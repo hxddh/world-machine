@@ -1,6 +1,6 @@
 [package]
 name = "world-machine-desktop"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
@@ -43,7 +43,7 @@ world-document = { path = "../../crates/world-document" }
 world-library = { path = "../../crates/world-library" }
 world-observer = { path = "../../crates/world-observer" }
 # The sitting's day, on this device's own calendar (src/observer.rs).
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+jiff = "0.2"
 world-gpui = { path = "../../crates/world-gpui" }
 world-i18n = { path = "../../crates/world-i18n" }
 world-sound = { path = "../../crates/world-sound" }

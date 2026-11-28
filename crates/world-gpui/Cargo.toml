@@ -7,7 +7,9 @@ publish = false
 
 [dependencies]
 world-art = { path = "../world-art" }
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# The local clock (the sky, a photo's name): chrono is unmaintained
+# (RUSTSEC-2026-0543).
+jiff = "0.2"
 world-theme = { path = "../world-theme" }
 world-projection = { path = "../world-projection" }
 world-i18n = { path = "../world-i18n" }
