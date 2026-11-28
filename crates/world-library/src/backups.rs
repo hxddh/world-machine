@@ -54,7 +54,7 @@ pub fn restore_backup(path: &Path) -> Result<Option<PathBuf>, LibraryError> {
             damaged = path.with_file_name(numbered);
             attempt += 1;
         }
-        fs::rename(path, &damaged)?;
+        rename_patiently(path, &damaged)?;
         Some(damaged)
     } else {
         None
@@ -63,7 +63,14 @@ pub fn restore_backup(path: &Path) -> Result<Option<PathBuf>, LibraryError> {
     // backup was just moved aside, so the last good save stays the backup.
     if let Err(error) = atomic_write(path, &good.bytes) {
         if let Some(damaged) = &kept {
-            let _ = fs::rename(damaged, path);
+            // Put back as it was; should even that fail, say where it is,
+            // or the World would seem to have vanished from Home.
+            if let Err(back) = rename_patiently(damaged, path) {
+                return Err(LibraryError::Io(io::Error::other(format!(
+                    "{error}; the World file is kept as {} ({back})",
+                    damaged.display()
+                ))));
+            }
         }
         return Err(error.into());
     }
@@ -153,12 +160,25 @@ pub(crate) fn keep_day_backup(path: &Path) {
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
     let temp = unique_temp_path(&day, &file_name);
-    // A copy, not a link: its time is when it was kept, so it is replaced
-    // a day later, not a day after the file was last written.
-    if fs::copy(path, &temp).is_ok() {
-        let _ = fs::rename(&temp, &day);
+    // A copy, not a link, stamped with when it was kept, so it is replaced
+    // a day later, not a day after the file was last written: `fs::copy`
+    // keeps the file's own time on macOS (a clone) and Windows.
+    if copy_synced(path, &temp, true).is_ok() {
+        let _ = rename_patiently(&temp, &day);
     }
     let _ = fs::remove_file(&temp);
+}
+
+/// Copies `from` to `to` and syncs the copy, so a rename of it over a good
+/// backup never leaves an empty or partial one after a power cut. `now`
+/// stamps the copy with the present time.
+fn copy_synced(from: &Path, to: &Path, now: bool) -> io::Result<()> {
+    fs::copy(from, to)?;
+    let copy = File::options().write(true).open(to)?;
+    if now {
+        copy.set_modified(std::time::SystemTime::now())?;
+    }
+    copy.sync_all()
 }
 
 /// Keeps the World file at `path`, as it is, as its backup (see
@@ -179,13 +199,13 @@ pub(crate) fn keep_backup(path: &Path) -> io::Result<()> {
     match fs::hard_link(path, &temp) {
         Ok(()) => {}
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
-        Err(_) => match fs::copy(path, &temp) {
-            Ok(_) => {}
+        Err(_) => match copy_synced(path, &temp, false) {
+            Ok(()) => {}
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
             Err(error) => return Err(error),
         },
     }
-    let kept = fs::rename(&temp, &backup);
+    let kept = rename_patiently(&temp, &backup);
     // Gone once renamed; still there if it failed, or if the backup already
     // was this very file (a rename onto itself does nothing).
     let _ = fs::remove_file(&temp);
@@ -245,6 +265,36 @@ pub(crate) fn unique_temp_path(path: &Path, file_name: &str) -> PathBuf {
     ))
 }
 
+/// How old a temporary file left beside the Worlds must be before it is
+/// taken for a crashed run's: a write holds one for milliseconds.
+const STALE_TEMP_AGE: std::time::Duration = std::time::Duration::from_secs(60 * 60);
+
+/// Removes the temporary files a crashed or killed run left in `folder`
+/// (`.<name>.….tmp`, see [`unique_temp_path`]), each as large as a whole
+/// World, once they are an hour old. Best effort.
+pub(crate) fn sweep_stale_temps(folder: &Path) {
+    let Ok(entries) = fs::read_dir(folder) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if !(name.starts_with('.') && name.ends_with(".tmp")) {
+            continue;
+        }
+        let old = entry
+            .metadata()
+            .ok()
+            .filter(|metadata| metadata.is_file())
+            .and_then(|metadata| metadata.modified().ok())
+            .and_then(|modified| modified.elapsed().ok())
+            .is_some_and(|age| age > STALE_TEMP_AGE);
+        if old {
+            let _ = fs::remove_file(entry.path());
+        }
+    }
+}
+
 /// Replaces the file at `path` whole with `bytes`: written beside it,
 /// synced, then renamed over it, so it is never left half written. For a
 /// file the player chose to replace; nothing of it is kept.
@@ -260,12 +310,39 @@ pub(crate) fn replace_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
         file.write_all(bytes)?;
         file.sync_all()?;
         drop(file);
-        fs::rename(&temp_path, path)
+        rename_patiently(&temp_path, path)?;
+        sync_folder(path);
+        Ok(())
     })();
     if written.is_err() {
         let _ = fs::remove_file(&temp_path);
     }
     written
+}
+
+/// Removing twice must not overwrite the first removal, so a name already
+/// taken in the `Removed` folder gains a numeric suffix.
+pub(crate) fn unique_removed_path(
+    removed_root: &Path,
+    file_name: &str,
+) -> Result<PathBuf, LibraryError> {
+    let candidate = removed_root.join(file_name);
+    if !candidate.try_exists()? {
+        return Ok(candidate);
+    }
+    let (stem, suffix) = match file_name.strip_suffix(WORLD_DOCUMENT_SUFFIX) {
+        Some(stem) => (stem, WORLD_DOCUMENT_SUFFIX),
+        None => (file_name, ""),
+    };
+    for attempt in 2..=u32::MAX {
+        let candidate = removed_root.join(format!("{stem}-{attempt}{suffix}"));
+        if !candidate.try_exists()? {
+            return Ok(candidate);
+        }
+    }
+    Err(LibraryError::Io(io::Error::other(
+        "the Removed folder already holds every candidate name for this World",
+    )))
 }
 
 #[cfg(test)]

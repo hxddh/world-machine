@@ -63,7 +63,7 @@ The model can only speak within the World's recorded facts and a closed set of m
 | Off by default | `app_settings.rs` (`world_voice` defaults to false); docs/PRIVACY.md |
 | Key kept in the login keychain, never handed to a Pack | `apps/world-machine-desktop/src/key_store.rs`, `world_voice.rs` |
 | Model endpoint | `crates/world-voice/src/lib.rs` (`ENDPOINT`) |
-| On-device model | `crates/world-voice/src/fm.rs`, `apps/fm-helper` |
+| On-device model | `crates/world-voice/src/fm.rs` |
 | A closed set of meanings; a proposal only | `systems/conversation/src/lib.rs` (`Listener`, `Listened`) |
 | Cites, names, language and length checks; certain, firm and doubtful findings | `systems/conversation/src/bounds` |
 | The judge answers a checklist and the game decides; it never keeps what the checks refused outright or found harmful, about the real world or full of instruction words; its verdict and model are recorded in the event | `systems/conversation/src/judge.rs` (`judge_prompt`, `checklist_verdict`) |

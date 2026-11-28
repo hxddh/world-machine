@@ -534,6 +534,64 @@ mod tests {
         WorldDocument::new(archive).with_display_title("Harbor Town")
     }
 
+    /// A pasted code nested a few hundred thousand brackets deep is a few
+    /// kilobytes of text, under every size bound. It used to overflow the
+    /// stack in the archive reader and take the whole app with it; it is
+    /// refused as damaged.
+    #[test]
+    fn a_deeply_nested_code_is_refused_not_a_crash() {
+        let json = String::from_utf8(document().to_compact_json().unwrap()).unwrap();
+        assert!(json.contains("\"events\":[]"), "{json}");
+        let depth = 300_000;
+        let nested = format!("{}1{}", "[".repeat(depth), "]".repeat(depth));
+        let hostile = json.replace(
+            "\"events\":[]",
+            &format!("\"events\":[{{\"k\":\"x\",\"t\":1,\"p\":{{\"f\":{nested}}}}}]"),
+        );
+        let code = code_of(hostile.as_bytes());
+        assert!(code.len() < MAX_CODE_TEXT, "{}", code.len());
+        let refused = std::thread::Builder::new()
+            .stack_size(1024 * 1024)
+            .spawn(move || decode_world_code(&code).is_err())
+            .unwrap()
+            .join()
+            .unwrap();
+        assert!(refused);
+    }
+
+    /// Codes whose JSON is damaged at random, each still carrying a sum that
+    /// matches, as a crafted code would, are refused or read, never a panic.
+    #[test]
+    fn randomly_damaged_codes_never_panic() {
+        let json = document().to_compact_json().unwrap();
+        let mut seed: u64 = 0x5eed_c0de;
+        let mut next = move || {
+            seed = seed
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (seed >> 33) as usize
+        };
+        let alphabet = b"[]{}\",:0123456789-.eE#\\ntfu\x00\xff";
+        for _ in 0..2_000 {
+            let mut bad = json.clone();
+            for _ in 0..1 + next() % 4 {
+                let at = next() % bad.len();
+                match next() % 3 {
+                    0 => bad[at] = alphabet[next() % alphabet.len()],
+                    1 => {
+                        bad.remove(at);
+                    }
+                    _ => bad.insert(at, alphabet[next() % alphabet.len()]),
+                }
+            }
+            let _ = decode_world_code(&code_of(&bad));
+        }
+        // Cut short anywhere.
+        for end in (0..json.len()).step_by(7) {
+            assert!(decode_world_code(&code_of(&json[..end])).is_err());
+        }
+    }
+
     #[test]
     fn a_code_decodes_to_the_same_document() {
         let document = document();

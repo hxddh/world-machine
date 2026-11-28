@@ -311,6 +311,10 @@ pub(crate) struct Looking {
     /// to whoever asked; or done, so their thanks show.
     pub(crate) favour_seen: Option<Option<world_projection::Favour>>,
     pub(crate) favour_beat: Option<(super::arrival::FavourBeat, Instant)>,
+    /// What the morning said was looked after overnight, once "Begin the
+    /// day" is pressed: the camera goes to it (`None` until it has), and
+    /// it glows a moment, so the morning shows what it told (S4).
+    pub(crate) tended_shown: Option<(SelectionId, Option<Instant>)>,
     /// Whether the scene had been painted last frame: the welcome waits
     /// for it.
     pub(crate) painted: bool,

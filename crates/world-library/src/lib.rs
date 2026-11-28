@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 
 mod backups;
+#[cfg(test)]
+mod backups_tests;
 mod change;
 mod lock;
 mod revision;
@@ -298,6 +300,8 @@ impl WorldLibrary {
             }
             Err(error) => return Err(LibraryError::Io(error)),
         };
+        // What a crashed run left half written goes, an hour on.
+        sweep_stale_temps(&self.root);
 
         let mut ids = Vec::new();
         let mut unreadable = Vec::new();
@@ -423,10 +427,15 @@ impl WorldLibrary {
         if !path.is_file() {
             return Err(LibraryError::UnknownDocument(id.clone()));
         }
-        // Its backups go with it, so they are not left behind on their own.
+        // Its backups go with it, so they are not left behind on their own,
+        // and go first: a move that fails part way then leaves the World
+        // where it was, openable, rather than removed with its backups left
+        // behind for a later World of the same name to be "restored" from.
         let backups = [backup_path(&path), day_backup_path(&path)];
-        let sources = std::iter::once(path)
-            .chain(backups.into_iter().filter(|backup| backup.is_file()))
+        let sources = backups
+            .into_iter()
+            .filter(|backup| backup.is_file())
+            .chain(std::iter::once(path.clone()))
             .collect::<Vec<_>>();
 
         let removed_root = self.removed_root();
@@ -439,9 +448,13 @@ impl WorldLibrary {
                 .to_string_lossy()
                 .into_owned();
             let destination = unique_removed_path(&removed_root, &file_name)?;
-            fs::rename(&source, &destination)?;
-            moved.get_or_insert(destination);
+            rename_patiently(&source, &destination)?;
+            moved = Some(destination);
         }
+        // Both folders, so the moves last through a power cut.
+        sync_folder(&path);
+        sync_folder(&removed_root.join(REMOVED_DIRECTORY));
+        // The World file moved last: where it is now.
         moved.ok_or_else(|| LibraryError::UnknownDocument(id.clone()))
     }
 
@@ -461,11 +474,14 @@ impl WorldLibrary {
         id: WorldDocumentId,
         source: &Path,
     ) -> Result<WorldDocumentSummary, LibraryError> {
+        // Taken before looking, so another app cannot make a World of this
+        // name in between and have it written over.
+        let _lock = Lock::take_new(&self.path(&id))?;
         if self.contains(&id)? {
             return Err(LibraryError::DocumentAlreadyExists(id));
         }
         let document = read_file(source)?.document;
-        self.save_document(&id, &document)?;
+        self.save_document_with_revision(&id, &document)?;
         Ok(summary(id, &document))
     }
 
@@ -1555,28 +1571,6 @@ fn required_archive(session: &dyn WorldSession) -> Result<WorldArchive, LibraryE
         .ok_or_else(|| LibraryError::ArchiveUnsupported(session.pack().id))
 }
 
-/// Removing twice must not overwrite the first removal, so a name already
-/// taken in the `Removed` folder gains a numeric suffix.
-fn unique_removed_path(removed_root: &Path, file_name: &str) -> Result<PathBuf, LibraryError> {
-    let candidate = removed_root.join(file_name);
-    if !candidate.try_exists()? {
-        return Ok(candidate);
-    }
-    let (stem, suffix) = match file_name.strip_suffix(WORLD_DOCUMENT_SUFFIX) {
-        Some(stem) => (stem, WORLD_DOCUMENT_SUFFIX),
-        None => (file_name, ""),
-    };
-    for attempt in 2..=u32::MAX {
-        let candidate = removed_root.join(format!("{stem}-{attempt}{suffix}"));
-        if !candidate.try_exists()? {
-            return Ok(candidate);
-        }
-    }
-    Err(LibraryError::Io(io::Error::other(
-        "the Removed folder already holds every candidate name for this World",
-    )))
-}
-
 #[derive(Debug)]
 pub enum LibraryError {
     InvalidDocumentId(String),
@@ -1848,7 +1842,7 @@ mod tests {
         }
     }
 
-    fn mock_archive(count: u64) -> WorldArchive {
+    pub(crate) fn mock_archive(count: u64) -> WorldArchive {
         WorldArchive {
             format: WORLD_ARCHIVE_FORMAT.into(),
             format_version: WORLD_ARCHIVE_VERSION,
@@ -1882,7 +1876,7 @@ mod tests {
         registry
     }
 
-    fn temp_root(label: &str) -> PathBuf {
+    pub(crate) fn temp_root(label: &str) -> PathBuf {
         let nonce = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()

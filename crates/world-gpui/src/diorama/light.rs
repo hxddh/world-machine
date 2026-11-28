@@ -1403,3 +1403,53 @@ pub(super) fn paint_framing_strip(
         }
     }
 }
+
+/// A thing's lit glass after dusk (a lamp at the end of a pier, a lamp
+/// box's lantern, a kiosk's window) shines as a building's windows and the
+/// spine's lamps do: a bloom round the glass and a halo in the place's own
+/// glow. It was painted lamplight yellow and nothing more, so the new
+/// pier's lamp read as unlit beside every lamp along the spine (S1d).
+pub(super) fn light_lamp_glass(canvas: &mut Canvas, frame: &Frame, scale: f32) {
+    if super::works::no_glow() {
+        return;
+    }
+    let mask = painter::find_colour(&canvas.pixmap, LAMPLIGHT, (14, 26, 34));
+    let width = canvas.pixmap.width() as usize;
+    let (mut lit, mut sx, mut sy) = (0.0_f32, 0.0_f32, 0.0_f32);
+    for (index, share) in mask.iter().enumerate() {
+        if *share > 0.0 {
+            lit += share;
+            sx += (index % width) as f32 * share;
+            sy += (index / width) as f32 * share;
+        }
+    }
+    // A few pixels of yellow are a trim, not a light.
+    if lit < 4.0 {
+        return;
+    }
+    let glow: gpui::Rgba = if frame.look.as_ref().is_some_and(|look| look.glow.is_some()) {
+        frame.glow().into()
+    } else {
+        gpui::Rgba {
+            r: 1.0,
+            g: 0.8,
+            b: 0.46,
+            a: 1.0,
+        }
+    };
+    painter::bloom(
+        &mut canvas.pixmap,
+        &mask,
+        ((lit.sqrt() * 0.5) as usize).clamp(2, 12),
+        [glow.r, glow.g, glow.b],
+        0.62,
+    );
+    // The halo round the light, as wide as the glass is big: in stage
+    // units, where the canvas paints.
+    let (origin_x, origin_y) = canvas.origin;
+    let (cx, cy) = (origin_x + sx / lit / scale, origin_y + sy / lit / scale);
+    let r = (lit.sqrt() / scale).max(frame.figure_h * 0.04);
+    let warm = Hsla::from(glow);
+    canvas.soft(cx, cy, r * 2.6, r * 2.6, r * 1.8, warm.opacity(0.3));
+    canvas.soft(cx, cy, r * 0.9, r * 0.9, r * 0.5, warm.opacity(0.45));
+}

@@ -16,7 +16,6 @@ use world_voice_prompt::{Hearing, Listened};
 pub use world_voice_prompt::{Listener, OwnEars};
 
 pub mod fm;
-pub mod helper;
 pub use fm::{FmCompletion, FmStatus};
 
 /// What an app hands a World for the player's words: the model's answer as
@@ -55,8 +54,24 @@ pub const VOICE_ENV: &str = "WORLD_MACHINE_POCKET_UNIVERSE_VOICE";
 pub const PI_PROGRAM_ENV: &str = "WORLD_MACHINE_PI_PROGRAM";
 pub const API_KEY_ENV: &str = "WORLD_MACHINE_ANTHROPIC_API_KEY";
 /// `curl`, run by its full path, so no program of that name earlier on
-/// `PATH` is handed a key.
-pub const CURL: &str = "/usr/bin/curl";
+/// `PATH` is handed a key: the system's own copy, which macOS and Linux keep
+/// in `/usr/bin` and Windows (10 1803 and later) in `System32`. It was
+/// `/usr/bin/curl` everywhere, so on Windows no request was ever sent and
+/// the voice and its judge stayed silent without a word.
+pub fn curl() -> String {
+    curl_for(cfg!(windows), std::env::var_os("SystemRoot").as_deref())
+}
+
+fn curl_for(windows: bool, system_root: Option<&std::ffi::OsStr>) -> String {
+    if !windows {
+        return "/usr/bin/curl".into();
+    }
+    let root = system_root
+        .and_then(|root| root.to_str())
+        .filter(|root| !root.is_empty())
+        .unwrap_or(r"C:\Windows");
+    format!(r"{}\System32\curl.exe", root.trim_end_matches(['\\', '/']))
+}
 /// The longest an API key is believed to be.
 pub const MOST_API_KEY: usize = 256;
 
@@ -379,8 +394,9 @@ pub struct ApiRequest {
 
 /// A value for a double-quoted line of `curl`'s configuration: its quotes
 /// and backslashes escaped, and any line break or other control character
-/// left out, so it can never end its line and start another.
-fn escape_config(value: &str) -> String {
+/// left out, so it can never end its line and start another. A path needs
+/// it as much as a key: `curl` reads `\U` in `C:\Users` as an escape.
+pub fn escape_config(value: &str) -> String {
     value
         .chars()
         .filter(|c| !c.is_control())
@@ -515,8 +531,9 @@ pub fn api_request_with(asking: &Asking, prompt: &str, key: &str, body_path: &st
     )
     .to_string();
     let config = format!(
-        "url = \"{ENDPOINT}\"\nheader = \"x-api-key: {}\"\nheader = \"anthropic-version: {API_VERSION}\"\nheader = \"content-type: application/json\"\ndata-binary = \"@{body_path}\"\n",
-        escape_config(key)
+        "url = \"{ENDPOINT}\"\nheader = \"x-api-key: {}\"\nheader = \"anthropic-version: {API_VERSION}\"\nheader = \"content-type: application/json\"\ndata-binary = \"@{}\"\n",
+        escape_config(key),
+        escape_config(body_path)
     );
     ApiRequest {
         body,
@@ -588,8 +605,9 @@ impl ApiCompletion {
         let _body = BodyFile::at(path, request.body.as_bytes())?;
         // `curl` stops itself at its `--max-time`; the run is stopped a
         // moment later in any case, so a request is never left running.
+        let curl = curl();
         let ran = fm::run_with_input(
-            CURL,
+            &curl,
             &request.args,
             Some(&request.config),
             time + Duration::from_millis(200),
@@ -727,16 +745,6 @@ impl ModelJudge {
     pub fn on_device(program: impl Into<String>) -> Self {
         Self {
             completion: Box::new(FmCompletion::judge(program)),
-            name: "apple-on-device".into(),
-        }
-    }
-
-    /// The on-device helper (`apps/fm-helper`) as a judge.
-    pub fn helper(program: impl Into<String>) -> Self {
-        Self {
-            completion: Box::new(helper::HelperJudge {
-                program: program.into(),
-            }),
             name: "apple-on-device".into(),
         }
     }
@@ -1380,6 +1388,38 @@ mod tests {
                 .count(),
             1
         );
-        assert_eq!(CURL, "/usr/bin/curl");
+        assert_eq!(curl_for(false, None), "/usr/bin/curl");
+    }
+
+    #[test]
+    fn windows_runs_the_systems_own_curl() {
+        use std::ffi::OsStr;
+        assert_eq!(
+            curl_for(true, Some(OsStr::new(r"D:\Windows\"))),
+            r"D:\Windows\System32\curl.exe"
+        );
+        assert_eq!(curl_for(true, None), r"C:\Windows\System32\curl.exe");
+    }
+
+    /// The body's file is named in `curl`'s configuration, where `\` is an
+    /// escape: a Windows temporary path lost its backslashes, so the body
+    /// was never found.
+    #[test]
+    fn a_windows_body_path_survives_the_configuration() {
+        let asking = Asking {
+            model: DEFAULT_MODEL,
+            max_tokens: 10,
+            timeout_seconds: 5,
+            schema: None,
+        };
+        let path = r"C:\Users\Léa\AppData\Local\Temp\wm\voice-1.json";
+        let request = api_request_with(&asking, "hi", "sk-ant-x", path);
+        assert!(
+            request.config.contains(
+                r#"data-binary = "@C:\\Users\\Léa\\AppData\\Local\\Temp\\wm\\voice-1.json""#
+            ),
+            "{}",
+            request.config
+        );
     }
 }

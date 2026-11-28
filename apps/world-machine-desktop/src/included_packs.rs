@@ -73,11 +73,18 @@ fn resource_root_for_executable(executable: &Path) -> Option<PathBuf> {
 }
 
 fn discover_in(root: &Path) -> Vec<IncludedPack> {
+    discover_with(root, crate::library_setup::builtin_pack_ids())
+}
+
+/// A World the app runs itself (`builtin`) is always there, with no file:
+/// it is compiled in, so no bundle of it is shipped, read or installed. A
+/// Pack the app launches is there when its bundle is.
+fn discover_with(root: &Path, builtin: &std::collections::BTreeSet<String>) -> Vec<IncludedPack> {
     INCLUDED_PACKS
         .iter()
         .filter_map(|spec| {
             let path = root.join(spec.file_name);
-            path.is_file().then(|| IncludedPack {
+            (builtin.contains(spec.id) || path.is_file()).then(|| IncludedPack {
                 pack: WorldPackRef::new(spec.id, spec.version),
                 title: spec.title,
                 description: spec.description,
@@ -135,7 +142,7 @@ mod tests {
         fs::write(root.join("pocket-universe.worldpack"), b"pocket").unwrap();
         fs::write(root.join("surprise.worldpack"), b"surprise").unwrap();
 
-        let packs = discover_in(&root);
+        let packs = discover_with(&root, &Default::default());
         assert_eq!(packs.len(), 1);
         assert_eq!(packs[0].pack.id, "world-machine.pocket-universe");
         assert_eq!(packs[0].pack.version, "1.0.0");
@@ -155,7 +162,6 @@ mod tests {
         let root = scratch_dir();
         fs::create_dir_all(&root).unwrap();
         fs::write(root.join("surprise.worldpack"), b"surprise").unwrap();
-        fs::write(root.join("tiny-society.worldpack"), b"society").unwrap();
         fs::write(root.join("pocket-universe.worldpack"), b"pocket").unwrap();
 
         let packs = discover_in(&root);
@@ -174,5 +180,19 @@ mod tests {
         assert!(packs[1..].iter().all(|pack| !pack.featured));
 
         fs::remove_dir_all(root).unwrap();
+    }
+
+    /// Tiny Society runs inside the app, so New features it with no bundle
+    /// of it shipped beside the app: the packaging no longer builds one, and
+    /// a folder with no Packs at all (the demo's) still offers it.
+    #[test]
+    fn a_world_the_app_runs_itself_needs_no_bundle() {
+        let root = scratch_dir();
+        let builtin = crate::library_setup::builtin_pack_ids();
+        let packs = discover_in(&root);
+        assert!(!packs.is_empty());
+        assert_eq!(packs.len(), builtin.len());
+        assert!(packs.iter().all(|pack| builtin.contains(&pack.pack.id)));
+        assert!(packs.iter().any(|pack| pack.featured), "New has its World");
     }
 }

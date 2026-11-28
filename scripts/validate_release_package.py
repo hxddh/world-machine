@@ -111,7 +111,8 @@ def validate(package_dir: Path, *, publishing: bool, require_signed: bool = Fals
     if not isinstance(architectures, list) or not architectures:
         raise ValueError("release manifest must contain at least one architecture")
     packs = manifest["included_packs"]
-    if not isinstance(packs, list) or not packs:
+    # A demo plays only the World the app runs itself, and ships no Pack.
+    if not isinstance(packs, list) or (not packs and manifest.get("edition") != "demo"):
         raise ValueError("release manifest must contain included World Packs")
 
     return manifest

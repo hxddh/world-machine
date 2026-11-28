@@ -77,6 +77,12 @@ impl Selection {
             // voice: somebody asked for this and would otherwise never learn
             // why their Worlds stayed silent.
             "api" => match key.map(str::trim).filter(|key| !key.is_empty()) {
+                // Checked as the app checks a key it stores: anything but
+                // letters, digits, `-` and `_` could end a line of `curl`'s
+                // configuration and start another.
+                Some(key) if !world_voice::is_plausible_api_key(key) => {
+                    return Err(format!("{API_KEY_ENV} does not look like an API key"))
+                }
                 Some(key) => Voice::Api(key.to_owned()),
                 None => return Err(format!("{VOICE_ENV}=api needs a key in {API_KEY_ENV}")),
             },
@@ -168,6 +174,17 @@ mod tests {
         // wondering why their Worlds never changed.
         for key in [None, Some(""), Some("   ")] {
             let error = Selection::from_env(Some("api"), key).unwrap_err();
+            assert!(error.contains(API_KEY_ENV), "{error}");
+        }
+    }
+
+    /// A key goes into `curl`'s configuration: one with a line break could
+    /// start an option of its own there, so anything that is not a key is
+    /// refused, as the app refuses it.
+    #[test]
+    fn a_key_that_is_not_one_is_refused() {
+        for key in ["sk-ant\noutput = /tmp/x", "sk ant", "sk\"ant"] {
+            let error = Selection::from_env(Some("api"), Some(key)).unwrap_err();
             assert!(error.contains(API_KEY_ENV), "{error}");
         }
     }

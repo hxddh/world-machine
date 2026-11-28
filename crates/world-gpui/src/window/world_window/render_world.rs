@@ -798,6 +798,15 @@ impl ProjectionView {
         // drawer, a photo and a postcard stay open (1.0 P2).
         if let Some(night) = lit(|| self.render_night(cx)) {
             root = root.child(night);
+            if self
+                .looking
+                .sitting
+                .asleep
+                .as_ref()
+                .is_some_and(|asleep| asleep.darkening())
+            {
+                self.request_frame(window, cx);
+            }
         }
         // The handles, the gauges and the zoom quieten at rest (1.0 P5).
         let (chrome, fading) = self.chrome_now(pointing.is_some(), still);

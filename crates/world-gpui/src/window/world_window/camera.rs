@@ -5,6 +5,10 @@
 
 use super::*;
 
+/// How long what the morning said was looked after glows once the camera
+/// has gone to it.
+const TENDED_GLOW: Duration = Duration::from_millis(3200);
+
 impl ProjectionView {
     /// Where the camera is now, moving toward where it was last sent.
     pub(super) fn camera(
@@ -302,6 +306,13 @@ impl ProjectionView {
         if let Some(whom) = super::arrival::marked(&self.snapshot) {
             glows.insert(whom, color(tokens::ACCENT).into());
         }
+        // What the morning said was looked after, for a moment once the
+        // camera is on it.
+        if let Some((tended, Some(since))) = self.looking.tended_shown {
+            if since.elapsed() < TENDED_GLOW {
+                glows.insert(tended, color(tokens::ACCENT).into());
+            }
+        }
         if let Some(command) = self.card_command() {
             let colour: Hsla = color(tokens::ACCENT).into();
             for target in command
@@ -314,6 +325,26 @@ impl ProjectionView {
             }
         }
         glows
+    }
+
+    /// The camera goes to what the morning said was looked after, once
+    /// the day is begun: where it stands on the stage, if it is there.
+    /// Never over a favour's ask, which has the camera already.
+    pub(super) fn notice_tended(&mut self, stage: &Stage) {
+        let Some((tended, None)) = self.looking.tended_shown else {
+            return;
+        };
+        let asked = matches!(
+            self.looking.favour_beat,
+            Some((super::arrival::FavourBeat::Asked { .. }, _))
+        );
+        match self.stage_x(stage, tended).filter(|_| !asked) {
+            Some(x) => {
+                self.looking.pan = Some(x);
+                self.looking.tended_shown = Some((tended, Some(Instant::now())));
+            }
+            None => self.looking.tended_shown = None,
+        }
     }
 
     /// While the player is placing something, everywhere it can go.
@@ -644,6 +675,7 @@ impl ProjectionView {
         self.notice_paint(stage, diorama::painted(window));
         self.notice_free_offer();
         self.notice_favour(stage);
+        self.notice_tended(stage);
         // A farewell: the camera goes to whoever says goodbye, or, if they
         // are indoors at that hour, to whoever is out on the place, who says
         // it instead.

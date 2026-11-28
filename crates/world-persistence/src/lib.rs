@@ -1579,6 +1579,49 @@ mod tests {
         }
     }
 
+    /// A payload nested far deeper than anything a World writes, as a
+    /// hostile World file or World code can hold (a megabyte of `[` deflates
+    /// to a kilobyte), is refused like any other damaged archive. It used to
+    /// recurse once per bracket in the compact reader and overflow the
+    /// stack, which takes the whole app down rather than refusing a file.
+    #[test]
+    fn a_deeply_nested_payload_is_refused_not_a_stack_overflow() {
+        let mut archive = WorldArchive::capture(
+            WorldPackRef::new("test.counter", "1"),
+            &World::new(baseline()),
+        )
+        .unwrap();
+        archive.world_time = 3;
+        archive.events = vec![ArchivedEvent::from(&event(1, 3, Vec::new()))];
+        let json =
+            String::from_utf8(archive.to_compact_json(&serde_json::Map::new()).unwrap()).unwrap();
+        assert!(json.contains("\"Hello\""), "{json}");
+        let nested = |depth: usize, open: &str, close: &str| {
+            json.replace(
+                "\"Hello\"",
+                &format!("{}1{}", open.repeat(depth), close.repeat(depth)),
+            )
+        };
+        for (open, close) in [("[", "]"), ("{\"a\":", "}")] {
+            let bad = nested(200_000, open, close);
+            // On a thread with a small stack: Windows gives its main thread
+            // a megabyte.
+            let refused = std::thread::Builder::new()
+                .stack_size(1024 * 1024)
+                .spawn(move || WorldArchive::from_json(&bad).is_err())
+                .unwrap()
+                .join()
+                .unwrap();
+            assert!(refused, "{open}");
+            // Nesting a World could write still reads, the same by both
+            // readers.
+            let shallow = nested(60, open, close);
+            let read = WorldArchive::from_json(&shallow).unwrap();
+            let value: serde_json::Value = serde_json::from_str(&shallow).unwrap();
+            assert_eq!(read, WorldArchive::from_json_value(&value).unwrap());
+        }
+    }
+
     /// A little World that makes, changes and unmakes things and their
     /// relations, to sum up.
     fn busy_history() -> (WorldState, Vec<Event>) {

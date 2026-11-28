@@ -2,6 +2,36 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v1.1.0 (unreleased)
+
+What an adversarial read of 1.0 found, each confirmed by a test that failed first, and the morning and the night made to show what they say. Saves from `v1.0.0` open, replay and play on as they are; no Pack, Action, payload or file format changed, so no version was bumped, and `v1.1.0-harbour.world` and `v1.1.0-maple.world` join the release saves. The [review](docs/REVIEW_v1.1.md) lists what was refuted as well.
+
+- **A hostile World file or World code can no longer crash the app.** The compact archive reader recursed once per bracket, so a payload nested a few hundred thousand deep (a kilobyte or two of deflated text, under every size bound) overflowed the stack and aborted the whole process when it was opened or a code was pasted. Nesting past 100 now goes to the general reader, whose JSON parser refuses it as damaged. A randomly damaged code corpus is tested too.
+- **Windows.**
+  - A double-clicked `.world`, `.worldcode` or `.worldpack` opens. 1.0 read the `C:\Users\…` path Explorer passes as a URL with the scheme `c`, and refused every one.
+  - The installer registers `.worldpack` too.
+  - World voice and its judge run Windows' own `curl.exe` (1.0 ran `/usr/bin/curl` everywhere, so they were silent on Windows). The request's temporary file is escaped in `curl`'s configuration, where `\U` in `C:\Users` was read as an escape. No console window flashes up for `curl` or Pi.
+  - Pocket Universe's Pack refuses a key that is not one, as the app does, before it reaches `curl`'s configuration.
+- **Saves, under what real disks do.**
+  - The day backup is stamped with when it was kept. `fs::copy` keeps the file's own time on macOS and Windows, so a World last saved days ago was kept as a day backup that already looked old, and the second save of the sitting replaced it with the first.
+  - Backups copied on disks without hard links are synced before they replace a good one.
+  - Every rename of a save, a backup, an export, a restore or a removal is tried again while Windows' indexer or antivirus holds the file, not just the last one.
+  - Removing a World moves its backups first and the World last, so a removal that fails part way leaves the World where it was, rather than leaving its backups behind for a later World of the same name.
+  - A restore that cannot put the damaged file back says where it is.
+  - Import takes the World's lock before it looks whether the name is free.
+  - Temporary files a crashed run left beside the Worlds are cleared an hour on.
+  - The folders are synced after Save As, an export over a file, and a removal.
+- **The morning and the night.**
+  - "Begin the day" takes the camera to what was looked after overnight, which glows a moment: the morning shows what it tells.
+  - The label is "Looked after overnight", and the line no longer opens with "Overnight, " every morning, in all three languages. This is the window's reading; the line each World records is unchanged.
+  - The morning card says which day it is, and Goodnight "The end of Day 6", where the HUD is hidden.
+  - Goodnight darkens the day's own sky through a warm dusk into the night, instead of cutting from noon to 23:00. Reduce Motion cuts as before.
+  - A thing's lit glass shines after dusk as the spine's lamps do: the lamp at the end of the new pier was unlit while every other lamp glowed.
+- **Less to ship.** Tiny Society, which the app runs itself, is no longer built, signed and shipped as a Pack nothing reads (macOS, the demo and Windows); New still features it, with no file. The demo ships no Pack at all. Pocket Universe's Pack is signed on Windows with the app when a certificate is set. The never-packaged Swift `fm-helper` and its unread code are gone.
+- **Words that had drifted:** `RUNTIME.md` and the README said both Worlds were installed Packs and Pocket Universe the start; `ARCHITECTURE.md` drew `world-gpui` on `world-core` and three crates as "future"; the store page's English heading, every language's demo line and the Chinese and Japanese clock still described v0.29.
+
+**Looked at and not done:** Photo, postcards and moment strips still copy the screen with the system's own tools (see [KNOWN_ISSUES](docs/KNOWN_ISSUES.md)), and homes and works still open nothing when clicked. Nothing here has run on a real Mac or Windows PC, and the Chinese and Japanese still want a native reader.
+
 ## v1.0.0 (2026-11-14)
 
 The first stable 1.0, after `v1.0.0-pre.1` (2026-10-31). It is what a review of the pre-release found standing between it and a stranger using it: a World that could freeze or die mid-turn, things only the Mac's menu bar could reach, saves that failed on ordinary disks, and words and layouts that broke for new players and at large text. Saves from `v1.0.0-pre.1` open as they are; nothing in a World file, a Pack or an Action changed.

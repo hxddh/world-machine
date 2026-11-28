@@ -35,6 +35,7 @@ pub(crate) fn archive_kept<'a>(
         bytes: json.as_bytes(),
         at: 0,
         scratch: Vec::new(),
+        depth: 0,
     };
     let (archive, extra, written) = reader.top(extra)?;
     reader.whitespace();
@@ -63,7 +64,15 @@ struct Reader<'a> {
     at: usize,
     /// Changes read for the event at hand, kept between events.
     scratch: Vec<ArchivedStateChange>,
+    /// How many lists and maps the value at hand is inside.
+    depth: usize,
 }
+
+/// The deepest a value is read here. Deeper text, which no World writes but
+/// a hostile file or code can hold, goes to the general reader, whose JSON
+/// parser refuses nesting past its own limit; reading it here would recurse
+/// once a bracket and overflow the stack.
+const MAX_DEPTH: usize = 100;
 
 impl<'a> Reader<'a> {
     fn peek(&self) -> Option<u8> {
@@ -219,20 +228,21 @@ impl<'a> Reader<'a> {
     }
 
     fn value(&mut self) -> Option<ArchivedValue> {
+        if matches!(self.peek()?, b'[' | b'{') {
+            if self.depth >= MAX_DEPTH {
+                return None;
+            }
+            self.depth += 1;
+            let value = self.nested();
+            self.depth -= 1;
+            return value;
+        }
+        self.scalar()
+    }
+
+    /// A list or a map, read as a value.
+    fn nested(&mut self) -> Option<ArchivedValue> {
         Some(match self.peek()? {
-            b'n' => {
-                self.word(b"null")?;
-                ArchivedValue::Null
-            }
-            b't' => {
-                self.word(b"true")?;
-                ArchivedValue::Bool(true)
-            }
-            b'f' => {
-                self.word(b"false")?;
-                ArchivedValue::Bool(false)
-            }
-            b'"' => ArchivedValue::Text(self.string()?),
             b'[' => {
                 self.at += 1;
                 let mut values = Vec::new();
@@ -247,7 +257,25 @@ impl<'a> Reader<'a> {
                 }
                 ArchivedValue::List(values)
             }
-            b'{' => self.map_value()?,
+            _ => self.map_value()?,
+        })
+    }
+
+    fn scalar(&mut self) -> Option<ArchivedValue> {
+        Some(match self.peek()? {
+            b'n' => {
+                self.word(b"null")?;
+                ArchivedValue::Null
+            }
+            b't' => {
+                self.word(b"true")?;
+                ArchivedValue::Bool(true)
+            }
+            b'f' => {
+                self.word(b"false")?;
+                ArchivedValue::Bool(false)
+            }
+            b'"' => ArchivedValue::Text(self.string()?),
             b'-' | b'0'..=b'9' => ArchivedValue::Integer(self.integer()?),
             _ => return None,
         })

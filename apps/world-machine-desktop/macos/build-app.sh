@@ -70,16 +70,18 @@ sign_executable() {
 # the Info.plist check, so those four cannot disagree with each other; and
 # scripts/check-included-packs.py ties this list to the Pack ids the app
 # expects to find and to the versions the world crates actually build.
+#
+# Tiny Society is not here: the app runs it itself (world-builtins), so a
+# bundle of it would be built, signed and shipped for nothing to read.
 INCLUDED_PACK_NAMES=(
     pocket-universe
-    tiny-society
 )
-# The demo is Tiny Society's first hour, and ships that Pack alone.
-DEMO_PACK_NAMES=(
-    tiny-society
-)
+# The demo is Tiny Society's first hour, which the app runs itself: it ships
+# no Pack at all. (Arrays are expanded with ${a[@]+"${a[@]}"} below, as the
+# bash macOS ships treats an empty one as unset under `set -u`.)
+DEMO_PACK_NAMES=()
 if [[ "$DEMO" == "1" ]]; then
-    EMBEDDED_PACK_NAMES=("${DEMO_PACK_NAMES[@]}")
+    EMBEDDED_PACK_NAMES=(${DEMO_PACK_NAMES[@]+"${DEMO_PACK_NAMES[@]}"})
 else
     EMBEDDED_PACK_NAMES=("${INCLUDED_PACK_NAMES[@]}")
 fi
@@ -90,7 +92,7 @@ PACKAGES=(
 BINARIES=(
     world-machine-desktop
 )
-for pack_name in "${INCLUDED_PACK_NAMES[@]}"; do
+for pack_name in ${EMBEDDED_PACK_NAMES[@]+"${EMBEDDED_PACK_NAMES[@]}"}; do
     PACKAGES+=(-p "$pack_name-pack")
     BINARIES+=("$pack_name-pack")
 done
@@ -149,19 +151,19 @@ else:
 
 BINARY_PATH="$BIN_DIR/$BINARY_NAME"
 PACK_BINARIES=()
-for pack_name in "${INCLUDED_PACK_NAMES[@]}"; do
+for pack_name in ${EMBEDDED_PACK_NAMES[@]+"${EMBEDDED_PACK_NAMES[@]}"}; do
     PACK_BINARIES+=("$BIN_DIR/$pack_name-pack")
 done
 for executable in \
     "$BINARY_PATH" \
-    "${PACK_BINARIES[@]}"; do
+    ${PACK_BINARIES[@]+"${PACK_BINARIES[@]}"}; do
     if [[ ! -x "$executable" ]]; then
         echo "built binary is missing or not executable: $executable" >&2
         exit 1
     fi
 done
 
-for pack_binary in "${PACK_BINARIES[@]}"; do
+for pack_binary in ${PACK_BINARIES[@]+"${PACK_BINARIES[@]}"}; do
     sign_executable "$pack_binary"
 done
 
@@ -210,7 +212,7 @@ if [[ ! -s "$RESOURCES_DIR/AppIcon.icns" ]]; then
     exit 1
 fi
 
-for pack_name in "${EMBEDDED_PACK_NAMES[@]}"; do
+for pack_name in ${EMBEDDED_PACK_NAMES[@]+"${EMBEDDED_PACK_NAMES[@]}"}; do
     bundle="$INCLUDED_PACK_DIR/$pack_name.worldpack"
     "$BIN_DIR/$pack_name-pack" --write-bundle "$bundle"
     if [[ ! -s "$bundle" ]]; then
@@ -225,7 +227,7 @@ plutil -lint "$APP_DIR/Contents/Info.plist"
 
 python3 - "$APP_DIR/Contents/Info.plist" "$INCLUDED_PACK_DIR" \
     "$APP_NAME" "$BUNDLE_ID" "$HANDLER_RANK" "$TYPE_DECLARATIONS" \
-    "${EMBEDDED_PACK_NAMES[@]}" <<'PY'
+    ${EMBEDDED_PACK_NAMES[@]+"${EMBEDDED_PACK_NAMES[@]}"} <<'PY'
 import plistlib
 import sys
 from pathlib import Path
@@ -278,8 +280,8 @@ assert "public.data" in pack["UTTypeConformsTo"]
 assert "public.content" in pack["UTTypeConformsTo"]
 assert pack["UTTypeTagSpecification"]["public.filename-extension"] == ["worldpack"]
 
+# The demo ships none: the World it plays is compiled into the app.
 expected_packs = {f"{name}.worldpack" for name in sys.argv[7:]}
-assert expected_packs, "build-app.sh passed no included Pack names"
 actual_packs = {path.name for path in included_pack_dir.iterdir() if path.is_file()}
 assert actual_packs == expected_packs, (actual_packs, expected_packs)
 assert all((included_pack_dir / name).stat().st_size > 0 for name in expected_packs)
