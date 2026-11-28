@@ -72,6 +72,24 @@ def bundles_written_by_build() -> set[str]:
     }
 
 
+def built_in_pack_ids() -> set[str]:
+    """Pack ids the app runs itself: the Worlds world-builtins registers.
+
+    Their Home entry needs no bundle (`included_packs.rs`), so build-app.sh
+    must not write one, which nothing would ever read.
+    """
+    source = (ROOT / "crates/world-builtins/src/lib.rs").read_text()
+    body = re.search(r"fn registrations\(&self\)[^{]*\{(?P<body>.*?)\n    \}", source, re.DOTALL)
+    if body is None:
+        raise SystemExit("could not find BuiltinWorlds::registrations in world-builtins")
+    crates = set(re.findall(r"(\w+)::\w+_registration\(\)", body.group("body")))
+    return {
+        pack_id
+        for pack_id, source_dir in PACK_SOURCES.items()
+        if source_dir.parent.name.replace("-", "_") in crates
+    }
+
+
 def main() -> int:
     problems: list[str] = []
     specs = declared_specs()
@@ -95,13 +113,24 @@ def main() -> int:
                 f"The app would refuse to install its own bundled Pack."
             )
 
-    declared_files = {spec.get("file_name", "") for spec in specs}
+    built_in = built_in_pack_ids()
+    declared_files = {
+        spec.get("file_name", "") for spec in specs if spec.get("id") not in built_in
+    }
     built_files = bundles_written_by_build()
     for missing in sorted(declared_files - built_files):
         problems.append(
             f"{INCLUDED_PACKS.name} expects {missing}, but build-app.sh never writes it"
         )
-    for extra in sorted(built_files - declared_files):
+    for spec in specs:
+        if spec.get("id") in built_in and spec.get("file_name") in built_files:
+            problems.append(
+                f"build-app.sh writes {spec.get('file_name')}, but the app runs "
+                f"{spec.get('id')} itself and never reads it"
+            )
+    for extra in sorted(built_files - declared_files - {
+        spec.get("file_name", "") for spec in specs if spec.get("id") in built_in
+    }):
         problems.append(
             f"build-app.sh writes {extra}, but {INCLUDED_PACKS.name} never lists it, "
             f"so the app would ignore it"

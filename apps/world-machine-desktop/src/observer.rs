@@ -212,19 +212,16 @@ fn begin(
 /// this device's calendar, as the calendar has it that night (a change of
 /// clocks between now and then included).
 pub fn next_sitting_in() -> Option<u64> {
-    use chrono::TimeZone;
-    let now = chrono::Local::now();
-    let midnight = now.date_naive().succ_opt()?.and_hms_opt(0, 0, 0)?;
-    let next = chrono::Local
-        .from_local_datetime(&midnight)
-        .earliest()
-        // A midnight the clocks skip: the first hour after it.
-        .or_else(|| {
-            chrono::Local
-                .from_local_datetime(&(midnight + chrono::TimeDelta::hours(1)))
-                .earliest()
-        })?;
-    u64::try_from(next.timestamp() - now.timestamp()).ok()
+    let now = jiff::Zoned::now();
+    // A midnight the clocks skip is taken as the moment after the gap, the
+    // first the day has.
+    let next = now
+        .date()
+        .tomorrow()
+        .ok()?
+        .to_zoned(now.time_zone().clone())
+        .ok()?;
+    u64::try_from(next.timestamp().as_second() - now.timestamp().as_second()).ok()
 }
 
 /// How long a window waits to look for a new sitting: until a moment past
@@ -266,8 +263,11 @@ fn asleep_on(document: &WorldDocumentSummary, today: i64) -> bool {
 
 /// Today, on this device's calendar.
 fn today() -> i64 {
-    let now = chrono::Local::now();
-    local_day(now.timestamp(), now.offset().local_minus_utc() as i64)
+    let now = jiff::Zoned::now();
+    local_day(
+        now.timestamp().as_second(),
+        i64::from(now.offset().seconds()),
+    )
 }
 
 #[cfg(test)]

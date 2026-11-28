@@ -641,7 +641,7 @@ pub(crate) fn save_picture(bounds: gpui::Bounds<gpui::Pixels>, title: &str, stam
             }
         })
         .collect::<String>();
-    let stamp = chrono::Local::now().format("%Y-%m-%d at %H.%M.%S");
+    let stamp = jiff::Zoned::now().strftime("%Y-%m-%d at %H.%M.%S");
     let plain = folder.join(format!("{}.png", name.trim()));
     let path = if stamped || plain.exists() {
         folder.join(format!("{} {stamp}.png", name.trim()))

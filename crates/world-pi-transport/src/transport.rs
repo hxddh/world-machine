@@ -274,7 +274,16 @@ impl PersistentPiRpcTransport {
     }
 
     fn start(&self) -> Result<Live, PiRpcTransportError> {
-        let mut child = Command::new(&self.command.program)
+        let mut command = Command::new(&self.command.program);
+        // A window app's child gets a console window of its own on Windows,
+        // which flashes up for every request unless it is told not to.
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            command.creation_flags(CREATE_NO_WINDOW);
+        }
+        let mut child = command
             .args(&self.command.args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

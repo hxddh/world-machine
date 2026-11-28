@@ -28,6 +28,7 @@ use gpui::{
     div, prelude::FluentBuilder, px, Context, Div, FontWeight, InteractiveElement, ParentElement,
     Role, StatefulInteractiveElement, Styled,
 };
+use std::time::{Duration, Instant};
 use world_projection::{Morning, ProjectionCommand, ProjectionSnapshot, SelectionId};
 use world_theme::tokens;
 
@@ -93,11 +94,79 @@ impl Sitting {
 
 /// The World asleep: its view draws its own scene at night
 /// ([`ProjectionView::held_hour`]), every other window keeping the clock.
-pub(crate) struct Asleep;
+pub(crate) struct Asleep {
+    /// When Goodnight was said, while the evening still darkens towards
+    /// the night it is held at: `None` once it has, and for a World that
+    /// was already asleep when its window opened.
+    dusk: Option<Instant>,
+}
+
+/// How long the day's own sky stays under a deepening dusk after
+/// Goodnight, before the night is held under it.
+const DUSK_IN: Duration = Duration::from_millis(1100);
+/// How long the night then takes to clear to the asleep veil.
+const DUSK_OUT: Duration = Duration::from_millis(900);
+/// How deep the dusk is when the night takes its place under it: deep
+/// enough that the change of sky beneath does not show.
+const DUSK_DEEPEST: f32 = 0.86;
 
 impl Asleep {
     fn hold() -> Self {
-        Asleep
+        Asleep { dusk: None }
+    }
+
+    /// Asleep from now, the evening darkening first (never with Reduce
+    /// Motion, nor in tests, where every picture is whole at once).
+    fn at_dusk(still: bool) -> Self {
+        Asleep {
+            dusk: (!still && !crate::painter::synchronous()).then(Instant::now),
+        }
+    }
+
+    /// How far into the dusk this is, if it is still going.
+    fn dusk_elapsed(&self) -> Option<Duration> {
+        self.dusk
+            .map(|since| since.elapsed())
+            .filter(|elapsed| *elapsed < DUSK_IN + DUSK_OUT)
+    }
+
+    /// Whether the night is held yet: not while the day's sky still shows
+    /// under the dusk.
+    pub(crate) fn night_held(&self) -> bool {
+        self.dusk_elapsed().is_none_or(|elapsed| elapsed >= DUSK_IN)
+    }
+
+    /// Whether the dusk is still changing, so a frame is wanted.
+    pub(crate) fn darkening(&self) -> bool {
+        self.dusk_elapsed().is_some()
+    }
+
+    /// The veil over the place, and how much of the note shows: deepening
+    /// from nothing to [`DUSK_DEEPEST`], warm at first, then clearing to
+    /// [`ASLEEP_VEIL`] over the held night as the note comes up.
+    fn veil(&self) -> (gpui::Hsla, f32) {
+        dusk_veil(self.dusk_elapsed())
+    }
+}
+
+/// [`Asleep::veil`] at `elapsed` into the dusk (`None`: done).
+pub(crate) fn dusk_veil(elapsed: Option<Duration>) -> (gpui::Hsla, f32) {
+    let night = gpui::hsla(0.63, 0.35, 0.06, ASLEEP_VEIL);
+    let Some(elapsed) = elapsed else {
+        return (night, 1.0);
+    };
+    let smooth = |t: f32| t * t * (3.0 - 2.0 * t);
+    if elapsed < DUSK_IN {
+        // The day goes: through a warm dusk to the deep blue of night.
+        let t = smooth(elapsed.as_secs_f32() / DUSK_IN.as_secs_f32());
+        let hue = 0.07 + (0.63 - 0.07) * t;
+        let sat = 0.55 - 0.2 * t;
+        let light = 0.32 - 0.26 * t;
+        (gpui::hsla(hue, sat, light, DUSK_DEEPEST * t), 0.0)
+    } else {
+        let t = smooth(((elapsed - DUSK_IN).as_secs_f32() / DUSK_OUT.as_secs_f32()).min(1.0));
+        let alpha = DUSK_DEEPEST + (ASLEEP_VEIL - DUSK_DEEPEST) * t;
+        (gpui::hsla(0.63, 0.35, 0.06, alpha), t)
     }
 }
 
@@ -203,7 +272,10 @@ impl ProjectionView {
         if self.sleep_now_offered() {
             self.sleep_now(cx);
         } else {
+            // The evening darkens into the night, rather than noon cutting
+            // to 23:00 (art direction, S4).
             self.fall_asleep();
+            self.looking.sitting.asleep = Some(Asleep::at_dusk(cx.reduce_motion()));
         }
         cx.notify();
     }
@@ -302,6 +374,23 @@ impl ProjectionView {
         }
     }
 
+    /// Today, in the World's own words, as the HUD tells it: "Day 7".
+    pub(crate) fn day_shown(&self) -> String {
+        crate::i18n::moment_label(&self.snapshot, self.snapshot.world_time)
+    }
+
+    /// The day Goodnight ends, as the HUD tells it once the World sleeps:
+    /// the day just lived, not the one its last turn already began
+    /// (the morning said "Day 12"; Goodnight once said "The end of Day 13").
+    pub(crate) fn day_lived(&self) -> String {
+        let time = crate::i18n::day_lived(
+            self.snapshot.world_time,
+            self.snapshot.calendar.as_ref(),
+            true,
+        );
+        crate::i18n::moment_label(&self.snapshot, time)
+    }
+
     /// The morning to show: this day's, until it is read, and never over
     /// a goodnight, a sleep, a farewell or a return being told.
     pub(crate) fn morning_shown(&self) -> Option<&Morning> {
@@ -320,6 +409,13 @@ impl ProjectionView {
     /// "Begin the day": the morning is put away, and the day's main
     /// question is the card in front.
     pub(crate) fn begin_the_day(&mut self) {
+        // What was looked after is shown, not only told: the next frame
+        // takes the camera to it.
+        self.looking.tended_shown = self
+            .morning_shown()
+            .and_then(|morning| morning.tended.as_ref())
+            .and_then(|tended| tended.about)
+            .map(|about| (about, None));
         self.mark_morning_read();
         self.looking.card = 0;
         self.looking.answer = self.first_available_answer();
@@ -396,6 +492,9 @@ impl ProjectionView {
             .occlude()
             .w(px(460.0))
             .max_w_full()
+            // Never taller than the stage, as the morning's paper: at large
+            // text its words scroll and its buttons stay on screen.
+            .max_h_full()
             .p_6()
             .rounded_2xl()
             .bg(scene_paper())
@@ -405,20 +504,34 @@ impl ProjectionView {
             .flex()
             .flex_col()
             .gap_3()
-            .child(ui::caption("That's the day"))
+            .child(ui::caption(crate::i18n::fill(
+                "The end of {day}",
+                &[("day", &self.day_lived())],
+            )))
             .child(ui::heading("Goodnight"))
-            .child(ui::body(if freely {
-                "Everyone's heading home. Sleep now and the next morning comes at once: a letter, today's choice, something looked after, and a find for your book."
-            } else {
-                "Everyone's heading home. Come back tomorrow for the morning: a letter, today's choice, something looked after, and a find for your book."
-            }))
-            .child(ui::caption(
-                "No hurry. The town will wait for you.",
-            ))
             .child(
+                div()
+                    .id("goodnight-words")
+                    .flex_1()
+                    .min_h(px(0.0))
+                    .overflow_y_scroll()
+                    .flex()
+                    .flex_col()
+                    .gap_3()
+                    .child(ui::body(if freely {
+                        "Everyone's heading home. Sleep now and the next morning comes at once: a letter, today's choice, something looked after, and a find for your book."
+                    } else {
+                        "Everyone's heading home. Come back tomorrow for the morning: a letter, today's choice, something looked after, and a find for your book."
+                    }))
+                    .child(ui::caption("No hurry. The town will wait for you.")),
+            )
+            .child(
+                // Wraps, so at large text or in a narrow window the buttons
+                // go one under the other on the paper, never off its edge.
                 div()
                     .pt_2()
                     .flex()
+                    .flex_wrap()
                     .justify_end()
                     .gap_2()
                     .child(
@@ -444,6 +557,12 @@ impl ProjectionView {
 
     fn render_asleep(&self, cx: &mut Context<Self>) -> Div {
         let freely = self.sleep_now_offered();
+        let (veil, note_shows) = self
+            .looking
+            .sitting
+            .asleep
+            .as_ref()
+            .map_or_else(|| dusk_veil(None), Asleep::veil);
         let note = div()
             .id("asleep")
             .role(Role::Status)
@@ -491,7 +610,7 @@ impl ProjectionView {
             .top_0()
             .left_0()
             .size_full()
-            .bg(gpui::hsla(0.63, 0.35, 0.06, ASLEEP_VEIL))
+            .bg(veil)
             .child(
                 div()
                     .absolute()
@@ -502,7 +621,7 @@ impl ProjectionView {
                     .pb_4()
                     .flex()
                     .justify_center()
-                    .child(note.occlude()),
+                    .child(note.occlude().opacity(note_shows)),
             )
     }
 
@@ -545,8 +664,8 @@ impl ProjectionView {
         if let Some(tended) = &morning.tended {
             parts = parts.child(
                 part("morning-tended")
-                    .child(ui::section_label("Looked after"))
-                    .child(ui::body(tended.line.clone())),
+                    .child(ui::section_label("Looked after overnight"))
+                    .child(ui::body(tended_line(&tended.line))),
             );
         }
         if let Some(find) = &morning.find {
@@ -581,6 +700,8 @@ impl ProjectionView {
             .flex()
             .flex_col()
             .gap_3()
+            // The HUD is hidden under the morning, so the day is told here.
+            .child(ui::caption(self.day_shown()))
             .child(ui::heading("Good morning"))
             .child(
                 div()
@@ -602,6 +723,23 @@ impl ProjectionView {
             );
         Some(hanging(paper))
     }
+}
+
+/// What was looked after overnight, as the morning shows it: the time is in
+/// its label ("Looked after overnight"), so the line does not open with it
+/// every morning. Every such line a World records begins "Overnight, ", in
+/// every language's catalog alike; the recorded line stays as it is.
+pub(crate) fn tended_line(line: &str) -> String {
+    for opener in ["Overnight, ", "夜里，", "夜のうちに、"] {
+        if let Some(rest) = line.strip_prefix(opener) {
+            let mut chars = rest.chars();
+            return match chars.next() {
+                Some(first) => first.to_uppercase().chain(chars).collect(),
+                None => line.to_string(),
+            };
+        }
+    }
+    line.to_string()
 }
 
 /// How tall the morning's paper stands, in rems: room for a letter of
@@ -987,6 +1125,47 @@ mod tests {
         crate::scene::set_clock(None);
     }
 
+    /// The morning shows what it told: once the day is begun, the camera
+    /// goes to what was looked after overnight, and it glows a moment
+    /// (S4: "nothing glides to what was looked after").
+    #[gpui::test]
+    fn beginning_the_day_takes_the_camera_to_what_was_looked_after(cx: &mut TestAppContext) {
+        crate::scene::set_clock(Some(12));
+        let mut snapshot = morning_town();
+        let tended = snapshot
+            .canvas
+            .items
+            .iter()
+            .rev()
+            .find(|item| item.kind != world_projection::CanvasItemKind::Actor)
+            .map(|item| item.id)
+            .expect("something in the town besides its people");
+        if let Some(line) = snapshot
+            .morning
+            .as_mut()
+            .and_then(|morning| morning.tended.as_mut())
+        {
+            line.about = Some(tended);
+        }
+        let Opened { view, mut cx, .. } = open(cx, snapshot, Some(Allowance { left: 1, of: 1 }));
+        let cx = &mut cx;
+        view.update(cx, |view, _| view.looking.pan = None);
+        let begin = cx.debug_bounds("morning-begin").expect("Begin the day");
+        cx.simulate_click(begin.center(), Modifiers::none());
+        cx.run_until_parked();
+        view.update(cx, |_, cx| cx.notify());
+        cx.run_until_parked();
+        view.read_with(cx, |view, _| {
+            assert!(
+                matches!(view.looking.tended_shown, Some((about, Some(_))) if about == tended),
+                "{:?}",
+                view.looking.tended_shown
+            );
+            assert!(view.looking.pan.is_some(), "the camera goes to it");
+        });
+        crate::scene::set_clock(None);
+    }
+
     #[gpui::test]
     fn without_an_allowance_days_pass_as_they_always_have(cx: &mut TestAppContext) {
         crate::scene::set_clock(Some(12));
@@ -1334,6 +1513,54 @@ mod tests {
         crate::scene::set_clock(None);
     }
 
+    /// At 200% text in Japanese, Goodnight's two buttons stay on its paper,
+    /// however narrow it is: "まだ起きている" stuck out past the card's left
+    /// edge in the release window, as their row could not wrap.
+    #[gpui::test]
+    fn goodnights_buttons_stay_on_its_paper_at_large_text(app: &mut TestAppContext) {
+        use world_i18n::{install_for, set_thread_language, Language};
+        install_for(Language::Japanese, crate::i18n::APP_JA);
+        set_thread_language(Some(Language::Japanese));
+        crate::scene::set_clock(Some(20));
+        crate::with_text_scale(200, || {
+            let Opened { view, mut cx, .. } =
+                open(app, morning_town(), Some(Allowance { left: 1, of: 1 }));
+            let cx = &mut cx;
+            // A narrow window: the test's text is narrower than a real
+            // font's, so the room is narrowed to match what was seen.
+            cx.simulate_resize(gpui::size(gpui::px(380.0), gpui::px(860.0)));
+            view.update(cx, |view, cx| {
+                view.begin_the_day();
+                cx.notify();
+            });
+            pass_day(&view, cx);
+            let paper = cx.debug_bounds("goodnight").expect("Goodnight");
+            for button in ["goodnight-not-yet", "goodnight-sleep"] {
+                let at = cx.debug_bounds(button).expect(button);
+                assert!(
+                    at.left() >= paper.left()
+                        && at.right() <= paper.right()
+                        && at.bottom() <= paper.bottom(),
+                    "{button} {at:?} off the paper {paper:?}"
+                );
+            }
+            // A short window too: the paper keeps to the stage, its words
+            // scroll, and both buttons stay in the window.
+            cx.simulate_resize(gpui::size(gpui::px(380.0), gpui::px(520.0)));
+            view.update(cx, |_, cx| cx.notify());
+            cx.run_until_parked();
+            for button in ["goodnight-not-yet", "goodnight-sleep"] {
+                let at = cx.debug_bounds(button).expect(button);
+                assert!(
+                    at.bottom() <= gpui::px(520.0),
+                    "{button} {at:?} below the window"
+                );
+            }
+        });
+        crate::scene::set_clock(None);
+        set_thread_language(None);
+    }
+
     /// The evening is the player's (1.0 P2): "Not yet" puts the Goodnight
     /// card away, and the place stays open (the drawer, people, what the
     /// hands make) with no card that passes a day, until the player says
@@ -1535,5 +1762,50 @@ mod tests {
         let (a, b) = (luminance(ink), luminance(paper));
         let ratio = (a.max(b) + 0.05) / (a.min(b) + 0.05);
         assert!(ratio >= 4.5, "{ratio}");
+    }
+
+    /// What was looked after no longer opens "Overnight, " every morning:
+    /// the label says when, in all three languages (art direction, S4).
+    #[test]
+    fn a_tended_line_leaves_its_time_to_the_label() {
+        assert_eq!(
+            super::tended_line("Overnight, Quill swept the step of the mill."),
+            "Quill swept the step of the mill."
+        );
+        assert_eq!(super::tended_line("夜里，奎尔扫了台阶。"), "奎尔扫了台阶。");
+        assert_eq!(
+            super::tended_line("夜のうちに、クイルが石段を掃いてくれた。"),
+            "クイルが石段を掃いてくれた。"
+        );
+        assert_eq!(super::tended_line("Quill came by."), "Quill came by.");
+        assert_eq!(super::tended_line("Overnight, "), "Overnight, ");
+    }
+
+    /// Goodnight darkens the evening into the night rather than cutting
+    /// noon to 23:00: the day's sky stays under a dusk that deepens from
+    /// nothing, warm first, until it hides the change of sky; then it
+    /// clears to the asleep veil while the note comes up (S4).
+    #[test]
+    fn goodnight_darkens_through_dusk_into_the_night() {
+        use std::time::Duration;
+        let at = |ms: u64| super::dusk_veil(Some(Duration::from_millis(ms)));
+        let (start, note) = at(0);
+        assert!(start.a < 0.01 && note == 0.0);
+        let (early, _) = at(300);
+        assert!(early.h < 0.3, "warm at first: {early:?}");
+        let (deep, note) = at(1099);
+        assert!(deep.a > 0.8 && note == 0.0, "{deep:?}");
+        let (clearing, note) = at(1500);
+        assert!(clearing.a < deep.a && note > 0.0 && note < 1.0);
+        let (done, note) = super::dusk_veil(None);
+        assert!((done.a - super::ASLEEP_VEIL).abs() < 1e-6 && note == 1.0);
+        let (last, _) = at(1999);
+        assert!(
+            (last.a - done.a).abs() < 0.01,
+            "it ends where the night is held"
+        );
+        // A window opened on a World already asleep holds the night at once.
+        assert!(super::Asleep::hold().night_held());
+        assert!(!super::Asleep::hold().darkening());
     }
 }

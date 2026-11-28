@@ -162,7 +162,8 @@ from pathlib import Path
 
 pack_dir = Path(app_dir) / "Contents" / "Resources" / "World Packs"
 included_packs = sorted(path.name for path in pack_dir.glob("*.worldpack"))
-if not included_packs:
+# The demo plays only Tiny Society, which the app runs itself.
+if not included_packs and edition == "full":
     raise SystemExit("release app does not contain any included World Packs")
 
 manifest = {

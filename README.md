@@ -39,7 +39,7 @@ bash apps/world-machine-desktop/macos/build-app.sh
 bash apps/world-machine-desktop/macos/package-release.sh
 ```
 
-A source-tree `cargo run` does not scan for Packs. The packaged app discovers only the fixed `Contents/Resources/World Packs` allowlist and activates those on first launch; any other `.worldpack` requires a review of its executable identity and SHA-256 before it runs.
+Tiny Society is compiled into the app, so a source-tree `cargo run` plays it at once. The app does not scan for Packs: the packaged app discovers only the fixed `World Packs` allowlist beside it (Pocket Universe) and activates it on first launch; any other `.worldpack` requires a review of its executable identity and SHA-256 before it runs.
 
 ## Architecture rule
 

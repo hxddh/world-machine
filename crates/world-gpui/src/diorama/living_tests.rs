@@ -1007,3 +1007,36 @@ fn a_span_baked_ahead_of_a_pan_covers_the_view() {
         }
     }
 }
+
+/// The lamp at the end of the new pier shines at night as the spine's
+/// lamps do: its baked picture has a warm halo round the glass, out where
+/// the pier itself paints nothing, and by day it has none (S1d: the lamp
+/// on the new pier was unlit at 21:00 while the others glowed).
+#[test]
+fn the_new_piers_lamp_is_lit_at_night() {
+    let snapshot = day_163();
+    let halo = |hour: f32| {
+        let frame = frame_of(&snapshot, (1100.0, 848.0), None, hour, 0.0);
+        let pier = frame
+            .things
+            .iter()
+            .find(|thing| thing.palette.art.is_some_and(|art| art.key() == "new-pier"))
+            .expect("day 163 has its new pier");
+        let sprite = ls::bake_thing(&frame, pier, 1.0, [1.0, 1.0, 1.0]).expect("a picture");
+        // Faint warm pixels: light, not the pier's own paint.
+        sprite
+            .image
+            .as_bytes(0)
+            .expect("its pixels")
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .filter(|bgra| {
+                let (blue, red, a) = (bgra[0], bgra[2], bgra[3]);
+                (8..120).contains(&a) && red > blue.saturating_add(40)
+            })
+            .count()
+    };
+    let (night, noon) = (halo(21.0), halo(12.0));
+    assert!(night > 4 * noon.max(10), "night {night}, noon {noon}");
+}

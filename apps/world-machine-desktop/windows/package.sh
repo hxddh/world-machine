@@ -40,13 +40,18 @@ sign() {
 }
 
 cargo build --locked --release -p world-machine-desktop ${FEATURES:+--features "$FEATURES"}
-cargo build --locked --release -p tiny-society-pack -p pocket-universe-pack
+cargo build --locked --release -p pocket-universe-pack
 
 rm -rf "$OUT"
 mkdir -p "$STAGE/World Packs"
 cp target/release/world-machine-desktop.exe "$STAGE/World Machine.exe"
 sign "$STAGE/World Machine.exe"
-for pack in tiny-society pocket-universe; do
+# Tiny Society runs inside the app; only Pocket Universe is a Pack it launches.
+for pack in pocket-universe; do
+    # Signed before it is bundled, as the Mac build signs its Packs: the
+    # app runs it as a child process, which Defender and SmartScreen judge
+    # on its own signature, and the catalog pins the bundle as it ships.
+    sign "target/release/$pack-pack.exe"
     "target/release/$pack-pack.exe" --write-bundle "$STAGE/World Packs/$pack.worldpack"
 done
 python "$HERE/make-icon.py" apps/world-machine-desktop/macos/icon.png "$STAGE/World Machine.ico"
@@ -90,7 +95,7 @@ files = sorted(name for name in os.listdir(".") if name.endswith((".zip", ".exe"
 json.dump(
     {"app_version": version, "tag": label, "platform": "windows-x64",
      "signing": signing, "files": files,
-     "included_packs": ["tiny-society.worldpack", "pocket-universe.worldpack"]},
+     "included_packs": ["pocket-universe.worldpack"]},
     open("release-manifest-windows.json", "w"), indent=2)
 PY
 ls -l "$OUT"

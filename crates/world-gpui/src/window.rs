@@ -1393,10 +1393,13 @@ impl ProjectionView {
         if let Some(farewell) = &self.looking.farewell {
             return Some(farewell.hour);
         }
+        // Not yet while the evening darkens towards it after Goodnight:
+        // the day's own sky shows under the dusk until then.
         self.looking
             .sitting
             .asleep
-            .is_some()
+            .as_ref()
+            .is_some_and(|asleep| asleep.night_held())
             .then_some(sitting::ASLEEP_HOUR)
     }
 

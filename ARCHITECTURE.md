@@ -26,16 +26,16 @@ Runtime services:
 ## Dependency direction
 
 ```text
-world-core
-   |\
-   | +--> world-gpui        (future)
-   |
-   +----> world-agent       (future)
-             |
-             +--> world-pi  (future)
-
+world-core --> world-projection --> world-gpui      (renders projections only)
+world-core --> world-agent --> world-pi-rpc          (Pi over RPC, out of process)
+                                world-pi-transport
 world-core --> reusable systems --> world packs
+world packs --> world-builtins --> world-machine-desktop
 ```
+
+`world-gpui` never sees `world-core` directly: it draws projection models
+(`world-projection`, `world-pack-protocol`), and `scripts/check-boundaries.sh`
+holds that.
 
 Forbidden:
 

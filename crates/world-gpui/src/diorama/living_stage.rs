@@ -1672,7 +1672,12 @@ impl Raw {
 
 /// A thing as the live layer draws it, lit by `tint`, with its contact
 /// shadow.
-fn bake_thing(frame: &Frame, thing: &ThingPaint, scale: f32, tint: [f32; 3]) -> Option<Sprite> {
+pub(super) fn bake_thing(
+    frame: &Frame,
+    thing: &ThingPaint,
+    scale: f32,
+    tint: [f32; 3],
+) -> Option<Sprite> {
     let w = thing.w;
     let tall = thing
         .drawing
@@ -1751,6 +1756,9 @@ fn bake_thing(frame: &Frame, thing: &ThingPaint, scale: f32, tint: [f32; 3]) -> 
             1.0,
         ),
         None => art::paint_thing(&mut facing, x, base, w, thing.shape, &thing.palette, 0.0),
+    }
+    if lit {
+        light_lamp_glass(&mut canvas, frame, scale);
     }
     Sprite::cropped(canvas.pixmap, (left, top), scale)
 }

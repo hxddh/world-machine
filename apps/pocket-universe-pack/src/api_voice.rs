@@ -67,7 +67,8 @@ pub(crate) fn build_request(facts: &[NarrationFacts], key: &str, body_path: &str
         .expect("string writes cannot fail");
     writeln!(config, "header = \"content-type: application/json\"")
         .expect("string writes cannot fail");
-    writeln!(config, "data-binary = \"@{body_path}\"").expect("string writes cannot fail");
+    writeln!(config, "data-binary = \"@{}\"", escape_config(body_path))
+        .expect("string writes cannot fail");
 
     ApiRequest {
         body,
@@ -83,12 +84,9 @@ pub(crate) fn build_request(facts: &[NarrationFacts], key: &str, body_path: &str
     }
 }
 
-/// `curl` config values are double-quoted, so a backslash or quote inside one
-/// would end it early. A key never contains either, but the escaping is here so
-/// that stays true of whatever is pasted in.
-fn escape_config(value: &str) -> String {
-    value.replace('\\', "\\\\").replace('"', "\\\"")
-}
+// `curl` config values are double-quoted: the voice's own escaping, which
+// also leaves out line breaks, so nothing can start a line of its own.
+use world_voice::escape_config;
 
 /// The shape the narration comes back in: a list of lines, in order.
 fn lines_format() -> serde_json::Value {
@@ -177,7 +175,7 @@ impl ApiNarrator {
     fn ask(&mut self, facts: &[NarrationFacts]) -> Option<String> {
         let body_file = write_body_file(facts, &self.key)?;
         let request = build_request(facts, &self.key, body_file.path()?);
-        let mut child = Command::new(world_voice::CURL)
+        let mut child = Command::new(world_voice::curl())
             .args(&request.args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

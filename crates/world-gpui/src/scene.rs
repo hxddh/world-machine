@@ -274,15 +274,15 @@ pub(crate) fn set_clock(hour: Option<u32>) {
 /// This computer's clock, whatever is pinned or held: the hour (0 to 23)
 /// and the seconds since it began.
 pub(crate) fn clock() -> (u32, f32) {
-    use chrono::Timelike;
     #[cfg(test)]
     if let Some(hour) = CLOCK.with(|clock| clock.get()) {
         return (hour, 1800.0);
     }
-    let now = chrono::Local::now();
+    let now = jiff::Zoned::now();
     (
-        now.hour(),
-        (now.minute() * 60 + now.second()) as f32 + now.nanosecond().min(999_999_999) as f32 / 1e9,
+        now.hour() as u32,
+        (i32::from(now.minute()) * 60 + i32::from(now.second())) as f32
+            + now.subsec_nanosecond().clamp(0, 999_999_999) as f32 / 1e9,
     )
 }
 

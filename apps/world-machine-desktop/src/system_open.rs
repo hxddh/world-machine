@@ -3,16 +3,25 @@ use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use url::Url;
 
-static OPEN_URLS: OnceLock<Mutex<Vec<String>>> = OnceLock::new();
+/// What the system asked to open: an open event's URL, or a file named on
+/// the command line. They are kept apart because a Windows path is not a
+/// URL, yet parses as one: `C:\Users\Leo\Meadow.world` reads as scheme `c`.
+#[derive(Debug)]
+enum Opened {
+    Url(String),
+    Path(PathBuf),
+}
 
-fn queue() -> &'static Mutex<Vec<String>> {
-    OPEN_URLS.get_or_init(|| Mutex::new(Vec::new()))
+static OPENED: OnceLock<Mutex<Vec<Opened>>> = OnceLock::new();
+
+fn queue() -> &'static Mutex<Vec<Opened>> {
+    OPENED.get_or_init(|| Mutex::new(Vec::new()))
 }
 
 pub fn install(application: &Application) {
     application.on_open_urls(|urls| {
         if let Ok(mut pending) = queue().lock() {
-            pending.extend(urls);
+            pending.extend(urls.into_iter().map(Opened::Url));
         }
     });
     // Windows and Linux hand a double-clicked file to a new launch on its
@@ -20,7 +29,7 @@ pub fn install(application: &Application) {
     let files = files_from_args(std::env::args_os().skip(1));
     if !files.is_empty() {
         if let Ok(mut pending) = queue().lock() {
-            pending.extend(files);
+            pending.extend(files.into_iter().map(|file| Opened::Path(file.into())));
         }
     }
 }
@@ -36,16 +45,24 @@ pub fn files_from_args(args: impl IntoIterator<Item = std::ffi::OsString>) -> Ve
 }
 
 pub fn drain_paths() -> Vec<Result<PathBuf, String>> {
-    let urls = match queue().lock() {
+    let opened = match queue().lock() {
         Ok(mut pending) => std::mem::take(&mut *pending),
         Err(_) => return vec![Err("system open-event queue is poisoned".into())],
     };
-    urls.into_iter()
-        .map(|url| path_from_open_url(&url))
+    opened
+        .into_iter()
+        .map(|opened| match opened {
+            Opened::Url(url) => path_from_open_url(&url),
+            Opened::Path(path) => Ok(path),
+        })
         .collect()
 }
 
 pub fn path_from_open_url(value: &str) -> Result<PathBuf, String> {
+    // A drive letter is a path, never a URL scheme anyone opens us with.
+    if is_drive_path(value) {
+        return Ok(PathBuf::from(value));
+    }
     match Url::parse(value) {
         Ok(url) if url.scheme() == "file" => url
             .to_file_path()
@@ -56,6 +73,15 @@ pub fn path_from_open_url(value: &str) -> Result<PathBuf, String> {
         )),
         Err(_) => Ok(PathBuf::from(value)),
     }
+}
+
+/// Whether `value` starts like a Windows path on a drive: `C:\` or `C:/`.
+fn is_drive_path(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && matches!(bytes[2], b'\\' | b'/')
 }
 
 #[cfg(test)]
@@ -100,6 +126,16 @@ mod tests {
         ]);
         assert_eq!(found, vec![file.to_string_lossy().into_owned()]);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Explorer launches `"World Machine.exe" "C:\Users\Leo\Meadow.world"`;
+    /// that used to be refused as "unsupported system open URL scheme: c",
+    /// so no double-click opened anything on Windows.
+    #[test]
+    fn a_windows_drive_path_is_a_path_not_a_url_scheme() {
+        for path in [r"C:\Users\Leo\Meadow.world", "d:/Worlds/Meadow.worldcode"] {
+            assert_eq!(path_from_open_url(path).unwrap(), PathBuf::from(path));
+        }
     }
 
     #[test]

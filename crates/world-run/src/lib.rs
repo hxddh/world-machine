@@ -66,7 +66,16 @@ pub struct Run<'a> {
 impl Run<'_> {
     /// Runs it to the end, its deadline or its cancelling.
     pub fn run(&self) -> Result<Ran, NotRun> {
-        let mut child = Command::new(self.program)
+        let mut command = Command::new(self.program);
+        // A window app's child gets a console window of its own on Windows,
+        // which flashes up for every request unless it is told not to.
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            command.creation_flags(CREATE_NO_WINDOW);
+        }
+        let mut child = command
             .args(self.args)
             .stdin(if self.input.is_some() {
                 Stdio::piped()

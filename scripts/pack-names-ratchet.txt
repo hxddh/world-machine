@@ -17,7 +17,7 @@ crates/world-pack-protocol 2
 crates/world-pack-testkit 11
 crates/world-projection 31
 crates/world-sound 14
-crates/world-voice 15
+crates/world-voice 8
 crates/world-voice-prompt 2
 systems/conversation 13
 systems/days 24
