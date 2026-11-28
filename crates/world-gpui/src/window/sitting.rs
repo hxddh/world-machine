@@ -379,6 +379,18 @@ impl ProjectionView {
         crate::i18n::moment_label(&self.snapshot, self.snapshot.world_time)
     }
 
+    /// The day Goodnight ends, as the HUD tells it once the World sleeps:
+    /// the day just lived, not the one its last turn already began
+    /// (the morning said "Day 12"; Goodnight once said "The end of Day 13").
+    pub(crate) fn day_lived(&self) -> String {
+        let time = crate::i18n::day_lived(
+            self.snapshot.world_time,
+            self.snapshot.calendar.as_ref(),
+            true,
+        );
+        crate::i18n::moment_label(&self.snapshot, time)
+    }
+
     /// The morning to show: this day's, until it is read, and never over
     /// a goodnight, a sleep, a farewell or a return being told.
     pub(crate) fn morning_shown(&self) -> Option<&Morning> {
@@ -491,7 +503,7 @@ impl ProjectionView {
             .gap_3()
             .child(ui::caption(crate::i18n::fill(
                 "The end of {day}",
-                &[("day", &self.day_shown())],
+                &[("day", &self.day_lived())],
             )))
             .child(ui::heading("Goodnight"))
             .child(ui::body(if freely {

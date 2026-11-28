@@ -24,7 +24,7 @@ What an adversarial read of 1.0 found, each confirmed by a test that failed firs
 - **The morning and the night.**
   - "Begin the day" takes the camera to what was looked after overnight, which glows a moment: the morning shows what it tells.
   - The label is "Looked after overnight", and the line no longer opens with "Overnight, " every morning, in all three languages. This is the window's reading; the line each World records is unchanged.
-  - The morning card says which day it is, and Goodnight "The end of Day 6", where the HUD is hidden.
+  - The morning card says which day it is, and Goodnight "The end of Day 6" (the day just lived, as the HUD tells it once the World sleeps), where the HUD is hidden.
   - Goodnight darkens the day's own sky through a warm dusk into the night, instead of cutting from noon to 23:00. Reduce Motion cuts as before.
   - A thing's lit glass shines after dusk as the spine's lamps do: the lamp at the end of the new pier was unlit while every other lamp glowed.
 - **Less to ship.** Tiny Society, which the app runs itself, is no longer built, signed and shipped as a Pack nothing reads (macOS, the demo and Windows); New still features it, with no file. The demo ships no Pack at all. Pocket Universe's Pack is signed on Windows with the app when a certificate is set. The never-packaged Swift `fm-helper` and its unread code are gone.
