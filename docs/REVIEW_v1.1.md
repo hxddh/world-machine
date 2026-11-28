@@ -48,7 +48,9 @@ See the [changelog](../CHANGELOG.md). Seen in the release window under Xvfb (`sc
 
 - The morning card names the day, and its "Looked after overnight" line reads as a sentence about someone, not "Overnight, …" again.
 - "Begin the day" glides to what was looked after, which glows a moment.
-- Goodnight says "The end of Day 6", and saying it darkens the day into the night instead of cutting from noon to 23:00.
+- Goodnight names the day just lived ("The end of Day 12" after a morning of "Day 12"), and saying it darkens the day into the night instead of cutting from noon to 23:00. The first release window showed "The end of Day 13": the day's last turn had already begun the next. It now uses the HUD's own rule for a sleeping World, and was shot again.
+
+Gates at the end: `check-boundaries.sh`, every `scripts/check-*.py`, `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace --no-fail-fast` (1,566 passed, 0 failed), and both release-shot scenarios with no unpainted frame (`first`: 1,009 frames, wash gone at 0.04 s; `return`: 496 frames, 0.05 s). CI's `deny` stays red on RUSTSEC-2026-0543 (`chrono` unmaintained, through gpui, no upgrade), as it does on `main`: whether to ignore it is the owner's call. `heapless` and `url`, flagged the same day, are bumped.
 - At night the new pier's lamp shines like the others.
 
 ## Still needs a real machine or a person
