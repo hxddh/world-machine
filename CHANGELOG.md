@@ -27,6 +27,7 @@ What an adversarial read of 1.0 found, each confirmed by a test that failed firs
   - The morning card says which day it is, and Goodnight "The end of Day 6" (the day just lived, as the HUD tells it once the World sleeps), where the HUD is hidden.
   - Goodnight darkens the day's own sky through a warm dusk into the night, instead of cutting from noon to 23:00. Reduce Motion cuts as before.
   - A thing's lit glass shines after dusk as the spine's lamps do: the lamp at the end of the new pier was unlit while every other lamp glowed.
+  - At 200% text in Japanese, Goodnight's "まだ起きている" button stuck out past the card's edge; its buttons (and the design card's) now wrap onto the paper.
 - **Less to ship.** Tiny Society, which the app runs itself, is no longer built, signed and shipped as a Pack nothing reads (macOS, the demo and Windows); New still features it, with no file. The demo ships no Pack at all. Pocket Universe's Pack is signed on Windows with the app when a certificate is set. The never-packaged Swift `fm-helper` and its unread code are gone.
 - **Words that had drifted:** `RUNTIME.md` and the README said both Worlds were installed Packs and Pocket Universe the start; `ARCHITECTURE.md` drew `world-gpui` on `world-core` and three crates as "future"; the store page's English heading, every language's demo line and the Chinese and Japanese clock still described v0.29.
 

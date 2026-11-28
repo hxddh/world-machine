@@ -515,9 +515,12 @@ impl ProjectionView {
                 "No hurry. The town will wait for you.",
             ))
             .child(
+                // Wraps, so at large text or in a narrow window the buttons
+                // go one under the other on the paper, never off its edge.
                 div()
                     .pt_2()
                     .flex()
+                    .flex_wrap()
                     .justify_end()
                     .gap_2()
                     .child(
@@ -1497,6 +1500,40 @@ mod tests {
         );
         assert!(crate::scene::pinned_hour().is_none());
         crate::scene::set_clock(None);
+    }
+
+    /// At 200% text in Japanese, Goodnight's two buttons stay on its paper,
+    /// however narrow it is: "まだ起きている" stuck out past the card's left
+    /// edge in the release window, as their row could not wrap.
+    #[gpui::test]
+    fn goodnights_buttons_stay_on_its_paper_at_large_text(app: &mut TestAppContext) {
+        use world_i18n::{install_for, set_thread_language, Language};
+        install_for(Language::Japanese, crate::i18n::APP_JA);
+        set_thread_language(Some(Language::Japanese));
+        crate::scene::set_clock(Some(20));
+        crate::with_text_scale(200, || {
+            let Opened { view, mut cx, .. } =
+                open(app, morning_town(), Some(Allowance { left: 1, of: 1 }));
+            let cx = &mut cx;
+            // A narrow window: the test's text is narrower than a real
+            // font's, so the room is narrowed to match what was seen.
+            cx.simulate_resize(gpui::size(gpui::px(380.0), gpui::px(860.0)));
+            view.update(cx, |view, cx| {
+                view.begin_the_day();
+                cx.notify();
+            });
+            pass_day(&view, cx);
+            let paper = cx.debug_bounds("goodnight").expect("Goodnight");
+            for button in ["goodnight-not-yet", "goodnight-sleep"] {
+                let at = cx.debug_bounds(button).expect(button);
+                assert!(
+                    at.left() >= paper.left() && at.right() <= paper.right(),
+                    "{button} {at:?} off the paper {paper:?}"
+                );
+            }
+        });
+        crate::scene::set_clock(None);
+        set_thread_language(None);
     }
 
     /// The evening is the player's (1.0 P2): "Not yet" puts the Goodnight
