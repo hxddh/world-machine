@@ -492,6 +492,9 @@ impl ProjectionView {
             .occlude()
             .w(px(460.0))
             .max_w_full()
+            // Never taller than the stage, as the morning's paper: at large
+            // text its words scroll and its buttons stay on screen.
+            .max_h_full()
             .p_6()
             .rounded_2xl()
             .bg(scene_paper())
@@ -506,14 +509,22 @@ impl ProjectionView {
                 &[("day", &self.day_lived())],
             )))
             .child(ui::heading("Goodnight"))
-            .child(ui::body(if freely {
-                "Everyone's heading home. Sleep now and the next morning comes at once: a letter, today's choice, something looked after, and a find for your book."
-            } else {
-                "Everyone's heading home. Come back tomorrow for the morning: a letter, today's choice, something looked after, and a find for your book."
-            }))
-            .child(ui::caption(
-                "No hurry. The town will wait for you.",
-            ))
+            .child(
+                div()
+                    .id("goodnight-words")
+                    .flex_1()
+                    .min_h(px(0.0))
+                    .overflow_y_scroll()
+                    .flex()
+                    .flex_col()
+                    .gap_3()
+                    .child(ui::body(if freely {
+                        "Everyone's heading home. Sleep now and the next morning comes at once: a letter, today's choice, something looked after, and a find for your book."
+                    } else {
+                        "Everyone's heading home. Come back tomorrow for the morning: a letter, today's choice, something looked after, and a find for your book."
+                    }))
+                    .child(ui::caption("No hurry. The town will wait for you.")),
+            )
             .child(
                 // Wraps, so at large text or in a narrow window the buttons
                 // go one under the other on the paper, never off its edge.
@@ -1527,8 +1538,22 @@ mod tests {
             for button in ["goodnight-not-yet", "goodnight-sleep"] {
                 let at = cx.debug_bounds(button).expect(button);
                 assert!(
-                    at.left() >= paper.left() && at.right() <= paper.right(),
+                    at.left() >= paper.left()
+                        && at.right() <= paper.right()
+                        && at.bottom() <= paper.bottom(),
                     "{button} {at:?} off the paper {paper:?}"
+                );
+            }
+            // A short window too: the paper keeps to the stage, its words
+            // scroll, and both buttons stay in the window.
+            cx.simulate_resize(gpui::size(gpui::px(380.0), gpui::px(520.0)));
+            view.update(cx, |_, cx| cx.notify());
+            cx.run_until_parked();
+            for button in ["goodnight-not-yet", "goodnight-sleep"] {
+                let at = cx.debug_bounds(button).expect(button);
+                assert!(
+                    at.bottom() <= gpui::px(520.0),
+                    "{button} {at:?} below the window"
                 );
             }
         });
