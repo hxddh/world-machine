@@ -1028,7 +1028,9 @@ fn the_new_piers_lamp_is_lit_at_night() {
             .image
             .as_bytes(0)
             .expect("its pixels")
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .filter(|bgra| {
                 let (blue, red, a) = (bgra[0], bgra[2], bgra[3]);
                 (8..120).contains(&a) && red > blue.saturating_add(40)
