@@ -47,17 +47,19 @@ pub type Rect = (f32, f32, f32, f32);
 /// The lights baked: each a set of sprites of its own.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Light {
+    Dawn,
     Noon,
     Dusk,
     Night,
 }
 
 impl Light {
-    pub const ALL: [Light; 3] = [Light::Noon, Light::Dusk, Light::Night];
+    pub const ALL: [Light; 4] = [Light::Dawn, Light::Noon, Light::Dusk, Light::Night];
 
     /// The hour each light is graded for (the contact sheet's).
     pub fn hour(self) -> f32 {
         match self {
+            Light::Dawn => 6.4,
             Light::Noon => 12.5,
             Light::Dusk => 19.2,
             Light::Night => 23.0,
@@ -66,6 +68,7 @@ impl Light {
 
     pub fn name(self) -> &'static str {
         match self {
+            Light::Dawn => "dawn",
             Light::Noon => "noon",
             Light::Dusk => "dusk",
             Light::Night => "night",
@@ -74,6 +77,7 @@ impl Light {
 
     pub(crate) fn daylight(self) -> Daylight {
         match self {
+            Light::Dawn => Daylight::Dawn,
             Light::Noon => Daylight::Day,
             Light::Dusk => Daylight::Dusk,
             Light::Night => Daylight::Night,
@@ -82,7 +86,7 @@ impl Light {
 
     /// Whether its windows are lit.
     fn lit(self) -> bool {
-        self != Light::Noon
+        matches!(self, Light::Dusk | Light::Night)
     }
 
     /// The two lights an hour falls between, and how far from the first
@@ -94,7 +98,7 @@ impl Light {
             t * t * (3.0 - 2.0 * t)
         };
         match hour {
-            h if (8.0..16.5).contains(&h) => (Light::Noon, Light::Noon, 0.0),
+            h if (8.5..16.5).contains(&h) => (Light::Noon, Light::Noon, 0.0),
             h if (16.5..19.2).contains(&h) => (Light::Noon, Light::Dusk, smooth((h - 16.5) / 2.7)),
             h if (19.2..20.25).contains(&h) => (Light::Dusk, Light::Dusk, 0.0),
             // Night by nine (v0.30 S1c round 2: at 21:00 the window was
@@ -102,7 +106,11 @@ impl Light {
             h if (20.25..21.0).contains(&h) => {
                 (Light::Dusk, Light::Night, smooth((h - 20.25) / 0.75))
             }
-            h if (5.0..8.0).contains(&h) => (Light::Night, Light::Noon, smooth((h - 5.0) / 3.0)),
+            // The morning has a light of its own (2.0), not a night fading
+            // straight into noon.
+            h if (4.75..6.25).contains(&h) => (Light::Night, Light::Dawn, smooth((h - 4.75) / 1.5)),
+            h if (6.25..6.9).contains(&h) => (Light::Dawn, Light::Dawn, 0.0),
+            h if (6.9..8.5).contains(&h) => (Light::Dawn, Light::Noon, smooth((h - 6.9) / 1.6)),
             _ => (Light::Night, Light::Night, 0.0),
         }
     }
@@ -1290,21 +1298,16 @@ pub(crate) fn bake_look(
             }
             // The light on the water: the same all the way across, so a strip
             // a few pixels wide, at the land's resolution.
-            let deep = vh - frame.front;
+            let line = frame.waterline();
+            let deep = vh - line;
             if frame.water && deep > 1.0 {
                 let s = land_scale.max(0.5);
                 let wide = WATER_STRIP as f32 / s;
                 if let Some(mut canvas) =
-                    Canvas::new(WATER_STRIP, (deep * s).ceil() as u32, s, (0.0, frame.front))
+                    Canvas::new(WATER_STRIP, (deep * s).ceil() as u32, s, (0.0, line))
                 {
-                    if paint_dusk_water(&mut canvas, frame, -wide, wide * 3.0, frame.front, vh)
-                        > 0.0
-                    {
-                        out.push(Piece::Water(Sprite::whole(
-                            canvas.pixmap,
-                            (0.0, frame.front),
-                            s,
-                        )));
+                    if paint_dusk_water(&mut canvas, frame, -wide, wide * 3.0, line, vh) > 0.0 {
+                        out.push(Piece::Water(Sprite::whole(canvas.pixmap, (0.0, line), s)));
                     }
                 }
             }
@@ -1722,11 +1725,7 @@ pub(super) fn bake_thing(
     let mut tinted = Tint::new(&mut canvas, tint);
     let mut under = Under {
         inner: &mut tinted,
-        most: if lit {
-            1.0
-        } else {
-            sky_luma(&frame.scenery) * WALLS_UNDER_SKY
-        },
+        most: if lit { 1.0 } else { walls_most(frame) },
     };
     let mut muted = Mute {
         inner: &mut under,
@@ -1875,11 +1874,7 @@ fn bake_poses(
         let mut lit_by = Tint::new(&mut canvas, tint);
         let mut tinted = Under {
             inner: &mut lit_by,
-            most: if lit {
-                1.0
-            } else {
-                sky_luma(&frame.scenery) * WALLS_UNDER_SKY
-            },
+            most: if lit { 1.0 } else { walls_most(frame) },
         };
         // Someone sitting sits on something, as the painter has them.
         if stance == Stance::Sitting && !person.figure.bird {

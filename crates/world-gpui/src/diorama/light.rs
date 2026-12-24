@@ -285,7 +285,30 @@ pub(super) fn paint_sky_on(
         ]),
         (0.0, 0.0),
         (0.0, horizon * 1.2),
-        &[(0.0, top), (1.0, bottom)],
+        &[
+            (0.0, top),
+            (
+                0.5,
+                mix(
+                    mix(top, bottom, 0.5),
+                    art::hex(0xc98a9c),
+                    if super::hillside::has(frame) {
+                        0.8 * dusk_share(frame.hour)
+                    } else {
+                        0.0
+                    },
+                ),
+            ),
+            // The last apricot lies along the horizon, not under it.
+            (
+                if super::hillside::has(frame) {
+                    1.0 - 0.18 * dusk_share(frame.hour)
+                } else {
+                    1.0
+                },
+                bottom,
+            ),
+        ],
     );
     let (across, high) = sun_at(frame.hour);
     let night = frame.daylight == Daylight::Night;
@@ -311,15 +334,20 @@ pub(super) fn paint_sky_on(
                 90.0 * k,
                 art::hex(0x8a9ad0).opacity(0.35),
             );
-            canvas.soft(mx, my, 22.0 * k, 22.0 * k, 2.0, art::hex(0xf4f1e6));
-            canvas.soft(
-                mx + 8.0 * k,
-                my - 5.0 * k,
-                20.0 * k,
-                20.0 * k,
-                2.0,
-                top.opacity(0.92),
-            );
+            // A crescent in its own shape: a disc of sky laid over the moon
+            // showed as a darker disc.
+            let r = 22.0 * k;
+            let mut moon = (0..=24)
+                .map(|n| {
+                    let turn = std::f32::consts::PI * n as f32 / 24.0;
+                    (mx - r * turn.sin(), my - r * turn.cos())
+                })
+                .collect::<Vec<_>>();
+            moon.extend((0..=24).map(|n| {
+                let turn = std::f32::consts::PI * (1.0 - n as f32 / 24.0);
+                (mx - r * 0.42 * turn.sin(), my - r * turn.cos())
+            }));
+            canvas.fill(&Shape::polygon(&moon), art::hex(0xf4f1e6));
         } else if high > -0.08 {
             let sun = art::hex(frame.scenery.sun);
             let (sx, sy) = (
@@ -388,6 +416,9 @@ pub(super) fn sky_colours(frame: &Frame) -> (Hsla, Hsla) {
             Daylight::Dawn => ((0xf0a0b8, 0.46), (0xffc0b8, 0.4)),
             // Gold all the way up: warm rose high, gold low (v0.29; the
             // violet top read as grey fog over the whole picture).
+            // Over a town by the sea it is the hour after: violet high up,
+            // rose, and the last apricot on the water (2.0).
+            Daylight::Dusk if super::hillside::has(frame) => ((0x4d5a9a, 0.9), (0xf9b487, 0.94)),
             Daylight::Dusk => ((0xe69c5e, 0.76), (0xffa844, 0.88)),
             Daylight::Night => ((0x0e1436, 0.78 + warm_top), (0x1c2450, 0.64 + warm_bottom)),
         };
@@ -533,6 +564,10 @@ pub(super) fn paint_clouds(
             - 160.0;
         let y = oy + sky * (0.12 + 0.11 * (index % 5) as f32);
         let s = (1.0 - (index % 5) as f32 * 0.12) * k;
+        if super::hillside::has(frame) {
+            super::hillside::paint_cloud(window, (x, y), s, cloud, frame, index);
+            continue;
+        }
         window.soft(x, y, 50.0 * s, 17.0 * s, 16.0 * s, cloud);
         window.soft(
             x + 30.0 * s,
@@ -899,7 +934,7 @@ pub(super) fn paint_spine_lamps(
             art::hex(0xffe2a8).opacity(0.9 * on),
         );
         if frame.water {
-            let front = screen(0.0, frame.front).1;
+            let front = screen(0.0, frame.waterline()).1;
             paint_reflection(
                 window,
                 sx,
@@ -1005,6 +1040,17 @@ pub(super) fn paint_reflection(
 pub(crate) fn luma(colour: Hsla) -> f32 {
     let rgba: gpui::Rgba = colour.into();
     0.2126 * rgba.r + 0.7152 * rgba.g + 0.0722 * rgba.b
+}
+
+/// How light a wall may be by day: a share of the sky's lightness, or in
+/// a town on a hillside, where walls stand before roofs and not the sky,
+/// as light as its limewash is (2.0).
+pub(super) fn walls_most(frame: &Frame) -> f32 {
+    if super::hillside::has(frame) {
+        1.0
+    } else {
+        sky_luma(&frame.scenery) * WALLS_UNDER_SKY
+    }
 }
 
 /// How light the place's sky is by day: its middle, between the top and
@@ -1239,7 +1285,7 @@ pub(super) fn paint_beacons(
             art::hex(0xfffbf2).opacity(on),
         );
         if frame.water {
-            let front = screen(0.0, frame.front).1;
+            let front = screen(0.0, frame.waterline()).1;
             paint_reflection(
                 window,
                 x,
@@ -1330,6 +1376,11 @@ pub(super) fn paint_framing_strip(
     screen: &dyn Fn(f32, f32) -> (f32, f32),
     light: [f32; 3],
 ) {
+    if super::hillside::has(frame) {
+        // The coping is painted with its wall, and nothing grows
+        // in it (2.0).
+        return;
+    }
     let z = frame.camera.zoom;
     let p = frame.figure_h * z;
     let foot = screen(0.0, frame.front).1;

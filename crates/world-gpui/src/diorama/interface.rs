@@ -975,6 +975,9 @@ pub(super) enum Layer {
 /// The stage rows (top and bottom, in stage pixels) a layer covers.
 pub(super) fn layer_rows(frame: &Frame, layer: Layer) -> (f32, f32) {
     match layer {
+        Layer::Land if super::hillside::has(frame) && !frame.blend_top => {
+            (super::hillside::top(frame), f32::MAX)
+        }
         Layer::Land => (
             frame.horizon + (frame.base - frame.horizon) * 0.3 - 16.0,
             f32::MAX,

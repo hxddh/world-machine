@@ -36,14 +36,15 @@ pub(crate) fn every_fixture() -> Vec<(String, ProjectionSnapshot)> {
         .collect()
 }
 
-/// The art director's bar (v0.30 S1c): with the camera at rest, people
-/// read as people, 120 to 160 px tall. In every fixture, in windows from
-/// 700 to 1,600 px high, at noon and at dusk: a grown-up on the people's
-/// line stands 120 to 160 px, the grown-ups standing in view stand 120 to
-/// 160 px at the median, and none of them is under 105 or over 180 (the
-/// depths of the people's ground make the nearer bigger).
+/// How big people are with the camera at rest (2.0: the place is the
+/// picture; from v0.30 to 1.x they stood 120 to 160 px, and neither the
+/// sky nor the sea was ever in the frame). In every fixture, in windows
+/// from 700 to 1,600 px high, at noon and at dusk: a grown-up on the
+/// people's line stands 68 to 92 px, the grown-ups standing in view stand
+/// 68 to 92 px at the median, and none of them is under 57 or over 103
+/// (the depths of the people's ground make the nearer bigger).
 #[test]
-fn people_at_rest_120_to_160_px() {
+fn people_at_rest_stand_about_80_px() {
     let mut seen = 0;
     for (name, snapshot) in every_fixture() {
         for window_h in (700..=1600).step_by(100) {
@@ -53,7 +54,7 @@ fn people_at_rest_120_to_160_px() {
                 let rest = Camera::rest_zoom(&stage);
                 let on_the_line = stage.figure_h * rest;
                 assert!(
-                    (120.0..=160.0).contains(&on_the_line),
+                    (68.0..=92.0).contains(&on_the_line),
                     "{name} in a window {window_h} high: {on_the_line:.0} px on the line"
                 );
                 let daylight = crate::scene::daylight_at(u32::from(hour));
@@ -102,11 +103,11 @@ fn people_at_rest_120_to_160_px() {
                     // The median of three or more: one or two may stand
                     // nearer or further.
                     assert!(
-                        heights.len() < 3 || (120.0..=160.0).contains(&median),
+                        heights.len() < 3 || (68.0..=92.0).contains(&median),
                         "{name} {window_h} high at {hour}: median {median:.0} px of {heights:?}"
                     );
                     assert!(
-                        heights[0] >= 105.0 && heights[heights.len() - 1] <= 180.0,
+                        heights[0] >= 57.0 && heights[heights.len() - 1] <= 103.0,
                         "{name} {window_h} high at {hour}: {heights:?}"
                     );
                 }

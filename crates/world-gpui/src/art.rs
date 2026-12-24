@@ -617,8 +617,9 @@ pub struct Palette {
     pub setting: Setting,
 }
 
-const ROOFS: [u32; 5] = [0xb5523b, 0x3f6a8a, 0x4a7a4f, 0x7a4b8a, 0x8a6a3a];
-const WALLS: [u32; 4] = [0xefe3cf, 0xe6d6c2, 0xf2ead9, 0xdcd3c6];
+// An old town's: burnt tile, slate and weathered brown over limewash (2.0).
+const ROOFS: [u32; 5] = [0xa8503c, 0x56687a, 0x8d4437, 0x7a5a4b, 0xb5653f];
+const WALLS: [u32; 6] = [0xefe3cc, 0xe2c9a6, 0xd98f74, 0xf1ece0, 0xa9bfc0, 0xe9d9b4];
 
 impl Palette {
     pub fn of(key: &str, lit: bool) -> Self {
@@ -709,12 +710,17 @@ impl Setting {
         }
     }
 
+    /// Whether its town climbs a hill behind the street (2.0).
+    pub fn climbs_a_hill(self) -> bool {
+        self == Setting::Harbour
+    }
+
     /// Whether gulls wheel over it.
     pub fn has_gulls(self) -> bool {
         self == Setting::Harbour
     }
 
-    /// Whether chimneys smoke in it: only the harbour's cottages have them.
+    /// Whether chimneys smoke in it: only its cottages have them.
     pub fn smokes(self) -> bool {
         self == Setting::Harbour
     }

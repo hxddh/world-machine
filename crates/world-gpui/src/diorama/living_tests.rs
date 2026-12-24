@@ -369,7 +369,7 @@ fn a_bake_takes_one_thread_on_a_small_machine() {
 /// and only then: never at noon or early at dusk.
 #[test]
 fn the_next_light_is_baked_before_its_fade_begins() {
-    use ls::Light::{Dusk, Night, Noon};
+    use ls::Light::{Dawn, Dusk, Night, Noon};
     let camera = Camera {
         x: 500.0,
         y: 400.0,
@@ -390,7 +390,8 @@ fn the_next_light_is_baked_before_its_fade_begins() {
     assert_eq!(lights(20.0), vec![(Dusk, true), (Night, false)]);
     assert_eq!(lights(20.5), vec![(Dusk, true), (Night, true)]);
     assert_eq!(lights(21.0), vec![(Night, true)]);
-    assert_eq!(lights(4.6), vec![(Night, true), (Noon, false)]);
+    assert_eq!(lights(4.6), vec![(Night, true), (Dawn, false)]);
+    assert_eq!(lights(6.5), vec![(Dawn, true), (Noon, false)]);
 }
 
 /// A frame of `snapshot` in a window `view` large, through `camera`, at

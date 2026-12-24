@@ -1,6 +1,6 @@
 # World Machine 2.0: a proposal, from a review of v1.1.0
 
-Reviewed on 2026-12-24 at `f238a50`. **Status: agreed as one release; under way.** The owner asked for a full review of the latest version and what the next major version must be for the product to reach the top of its genre, its look and interface above all, and then decided that it is not to be split into several versions. The four decisions at the end are still the owner's.
+Reviewed on 2026-12-24 at `f238a50`. **Status: agreed as one release; under way.** The owner asked for a full review of the latest version and what the next major version must be for the product to reach the top of its genre, its look and interface above all, and then decided that it is not to be split into several versions. Of the four decisions at the end the first is made; the others are still the owner's.
 
 **Verdict.** The engine is good enough. The picture, the people and the choices are not. 2.0 should be a new stage, a new interface and fewer, better words on the kernel there is.
 
@@ -81,7 +81,7 @@ Fixed on 2.0's branch, and released with it; there is no 1.1.x between.
 
 ## Decisions for the owner
 
-1. **Who draws?** Recommended: scenes in code, the eight residents designed by an illustrator.
+1. **Who draws?** Decided by the owner on 2026-12-24, as recommended: scenes in code, the eight main residents designed by an illustrator later. Until then people drawn in code stand in for them, and the scenes come first.
 2. **How many places?** Recommended: the harbour only. Older Pocket Universe Worlds still open.
 3. **How many days a sitting?** Recommended: the player ends the day, up to three by default, once part 5's stories exist; sooner would burn through what is written.
 4. **World voice?** Recommended: frozen for 2.0, neither extended nor advertised.

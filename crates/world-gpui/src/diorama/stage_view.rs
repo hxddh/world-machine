@@ -1883,7 +1883,7 @@ fn plan_window(hand: &mut Stagehand, frame: &Arc<Frame>, wants: &[Want]) -> (Pla
             );
             let mut count = 0;
             items.extend(
-                ls::water_draws(&view.look, &lens, frame.front, seconds, &mut count)
+                ls::water_draws(&view.look, &lens, frame.waterline(), seconds, &mut count)
                     .into_iter()
                     .map(|draw| Item {
                         opacity: *opacity,

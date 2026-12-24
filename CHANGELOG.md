@@ -6,6 +6,7 @@ Releases live on the [Releases page](https://github.com/hxddh/world-machine/rele
 
 One release: the plan is in the [review](docs/REVIEW_v2.0.md). Done so far:
 
+- **The harbour's stage (its people still to come).** The town now climbs a hill behind the street, with the sea to the horizon beside it; the street is paved, with planted beds, down to a stone sea wall, and its lights lie on the water. Dawn, day, dusk and night are each lit their own way, and buildings cast a shadow of their own shape. The view at rest is wider: people stand about 80 px tall, not 120 to 160, so the place is the picture. A speaker in a crowd is named over their head where there is no room at their feet.
 - **Updates.** An update is offered only when it has a package for this system: 1.1.0 was published for macOS alone, and Windows players were told of it. A stable release can no longer be published without its Windows package. Whoever tries a pre-release is told of the release it became.
 - **Settings.** A damaged settings file, or a later app's, is set aside whole and settings start again, rather than every change being refused from then on.
 - **Reading.** The smallest labels are darker by day and lighter in the dark appearance: 4.5:1 or more on every ground (they were 3.1 to 4.5).

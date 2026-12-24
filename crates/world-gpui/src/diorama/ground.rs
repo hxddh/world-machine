@@ -138,6 +138,12 @@ pub(super) fn paint_plan(
     } else {
         frame.feet - frame.figure_h * 0.25
     };
+    if super::hillside::has(frame) {
+        // The town stands on its street, not on a lawn (2.0).
+        super::hillside::paint(canvas, frame, (from, to));
+        super::hillside::paint_street(canvas, frame, (from, to));
+        return;
+    }
     paint_far_field(canvas, frame, (from, to), field, k);
     paint_between(canvas, frame, (from, to), field, k, spine);
     for patch in &frame.patches {

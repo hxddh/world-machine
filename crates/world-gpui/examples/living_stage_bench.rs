@@ -445,6 +445,7 @@ fn painted(
     use world_gpui::diorama::{self, Camera, Clock, Glows};
     use world_gpui::scene::Daylight;
     let daylight = match light {
+        Light::Dawn => Daylight::Dawn,
         Light::Noon => Daylight::Day,
         Light::Dusk => Daylight::Dusk,
         Light::Night => Daylight::Night,

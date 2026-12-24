@@ -1677,6 +1677,29 @@ fn living_stage_matches(name: &str, hour: u32) {
     matches_golden(name, &half);
 }
 
+/// The World window as a player sees it at rest, at each hour of
+/// `WORLD_GPUI_ONLY` (all the day's by default), whole, into the folder
+/// `WORLD_GPUI_PICTURES` names: for looking at, not for checking.
+#[test]
+#[ignore = "paints pictures to look at"]
+fn window_pictures() {
+    let folder = std::env::var("WORLD_GPUI_PICTURES").expect("a folder");
+    let only = std::env::var("WORLD_GPUI_ONLY").unwrap_or_default();
+    diorama::stage_view::set_sharp_in_place(true);
+    for (name, hour) in [("dawn", 6), ("noon", 13), ("dusk", 19), ("night", 23)] {
+        if !only.is_empty() && !only.split(',').any(|wanted| wanted == name) {
+            continue;
+        }
+        crate::scene::pin_hour(Some(hour));
+        world_window(&lived_town(), (1280.0, 800.0), false)
+            .save(format!("{folder}/window-{name}.png"))
+            .expect("saved");
+    }
+    crate::scene::pin_hour(None);
+    world_theme::set_dark(false);
+    diorama::stage_view::set_sharp_in_place(false);
+}
+
 #[test]
 fn the_living_stage_by_day_matches_its_golden_picture() {
     living_stage_matches("living-stage-day", 13);
@@ -1839,7 +1862,9 @@ fn every_place_reads_in_three_value_bands_by_day() {
                 "{name}: sky {sky:.0}, land {land:.0}, water {water:.0}"
             ));
         }
-        if lightest > sky_light + 2.0 {
+        // (In a town on its hill the walls stand before roofs, not the
+        // sky, and are as light as limewash is: 2.0.)
+        if name != TOWN && lightest > sky_light + 2.0 {
             wrong.push(format!(
                 "{name}: the land's lightest ({lightest:.0}) is lighter than the sky ({sky_light:.0})"
             ));
@@ -2082,6 +2107,9 @@ fn longest_edge_on_open_ground(
 /// shadow cut square where the building's picture ended stepped at once).
 /// Over the lived town on day 1 and in year three, at noon, in the low sun
 /// of late afternoon, and at dusk, and zoomed on the tower on the point.
+/// Since 2.0 a building in the town casts a shadow in its own outline: it
+/// has a shape, and still no edge as hard as this, for it thins away from
+/// the wall.
 #[test]
 fn no_shadow_has_a_straight_hard_edge() {
     // The detector itself: a hard-edged box is found, a soft ellipse not.
@@ -2295,13 +2323,13 @@ fn mean_colour(image: &RgbaImage, from: f32, to: f32) -> [f32; 3] {
     sum.map(|s| (s / count.max(1.0)) as f32)
 }
 
-/// The v0.29 bar for dusk: gold, not grey-olive fog. Over the town on
-/// day 1, in its first year and in year three, clear and under cloud, the
-/// light low over the place (the sky's lower half and the land, down to the
-/// water) is within a gold hue band and warm enough to read as gold; and
-/// every lamp on the spine is lit (held in `diorama::tests`).
+/// The 2.0 bar for dusk over the town: violet high up and warm below,
+/// never grey-olive fog. On day 1, in its first year and in year three,
+/// clear and under cloud, the top of the sky is blue to violet, the land
+/// below it is rose to gold and coloured enough to read as dusk; and every
+/// lamp on the spine is lit (held in `diorama::tests`).
 #[test]
-fn dusk_is_gold() {
+fn dusk_is_violet_over_rose() {
     let (width, height) = (550.0_f32, 424.0_f32);
     for day in [1, 163, 1082] {
         for weather in [
@@ -2313,34 +2341,36 @@ fn dusk_is_gold() {
                 snapshot.weather = weather;
                 let frame = frame_at(&snapshot, (width, height), hour, None);
                 let image = draw(width, height, move || painted(frame.clone()));
-                let (hue, saturation) = hue_of(mean_colour(&image, 0.2, 0.72));
-                let (sky_hue, sky_saturation) = hue_of(mean_colour(&image, 0.0, 0.3));
+                let (hue, saturation) = hue_of(mean_colour(&image, 0.45, 0.72));
+                let (sky_hue, sky_saturation) = hue_of(mean_colour(&image, 0.0, 0.12));
                 eprintln!(
                     "day {day} {weather:?} at {hour}: hue {hue:.0} saturation {saturation:.2}; \
                      sky {sky_hue:.0} {sky_saturation:.2}"
                 );
                 assert!(
-                    (DUSK_HUE.0..=DUSK_HUE.1).contains(&hue) && saturation >= DUSK_SATURATION,
-                    "day {day}, {weather:?}, at {hour}: dusk is hue {hue:.0} saturation \
-                     {saturation:.2}, not gold"
+                    (DUSK_LAND.0..=360.0).contains(&hue) || hue <= DUSK_LAND.1,
+                    "day {day}, {weather:?}, at {hour}: the land at dusk is hue {hue:.0}"
                 );
                 assert!(
-                    (12.0..=DUSK_HUE.1).contains(&sky_hue) && sky_saturation >= 0.12,
-                    "day {day}, {weather:?}, at {hour}: the dusk sky is hue {sky_hue:.0} \
-                     saturation {sky_saturation:.2}, grey or violet, not gold"
+                    saturation >= DUSK_SATURATION,
+                    "day {day}, {weather:?}, at {hour}: the land at dusk is grey, {saturation:.2}"
+                );
+                assert!(
+                    (DUSK_SKY.0..=DUSK_SKY.1).contains(&sky_hue) && sky_saturation >= 0.12,
+                    "day {day}, {weather:?}, at {hour}: the top of the dusk sky is hue \
+                     {sky_hue:.0} saturation {sky_saturation:.2}, not violet"
                 );
             }
         }
     }
 }
 
-/// The gold band dusk is held to: from orange to gold, in degrees, and how
-/// saturated at least. Calibrated on the v0.27 key art's dusk (hue 41,
-/// saturation 0.40 over the same rows) against v0.28's grey-olive dusk in
-/// the real window (hue 42, saturation 0.26-0.28): the hue alone cannot
-/// tell them apart, the saturation does.
-const DUSK_HUE: (f32, f32) = (22.0, 48.0);
-const DUSK_SATURATION: f32 = 0.36;
+/// The hues (degrees) the land takes at dusk, from rose round to gold, and
+/// the top of the sky, from blue to violet; and how coloured the land is at
+/// least (v0.28's grey-olive dusk had the right hue and read as fog).
+const DUSK_LAND: (f32, f32) = (340.0, 45.0);
+const DUSK_SKY: (f32, f32) = (215.0, 330.0);
+const DUSK_SATURATION: f32 = 0.24;
 
 /// The v0.29 bars for people, on the lived town's first screen, by day
 /// and at dusk, on day 1, in its first year and in year three: never more

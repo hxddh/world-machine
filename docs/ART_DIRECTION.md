@@ -30,6 +30,8 @@ A small place seen as a diorama: cut paper and gouache on a table, lit by a wind
 
 **Ground between clusters** is intended, never leftover lawn: fields with rows, hedgerows, kitchen gardens, drying greens, rock and tussock at the edges. An empty screen-width of plain meadow is a defect.
 
+**A town on its hill (2.0).** A harbour on the water stands on a stone street, not a lawn. Behind it an old town climbs in four terraces, each paler with the air before it, and where the hill dips the sea shows to its horizon. The hill's houses are backdrop: nobody lives in them and nothing is recorded of them. What the World built stands before them, bigger and unveiled.
+
 **The ground is one painted wash.**
 - It varies softly in tone, with no tile edges and no visible joins between bands or panels.
 - A seam a player can see is a defect.
@@ -90,7 +92,7 @@ Heights are given in **P**, the height of a standing adult resident.
 **Three value bands.**
 - The sky is lightest, the land is mid, the water is darkest.
 - People, doors and windows are the darkest accents on the land, so the eye finds them.
-- Nothing on the land is lighter than the sky by day.
+- Nothing on the land is lighter than the sky by day, but in a town on its hill, where limewashed walls stand before roofs and not the sky.
 
 **Each place has a palette** of five base colours and two accent hues:
 - Tiny Society: sea-green, sand, slate blue, warm stone, harbour-red and lamp-gold.
@@ -109,7 +111,7 @@ Heights are given in **P**, the height of a standing adult resident.
 **Time is light:**
 - **Dawn:** a pink sky and long blue shadows.
 - **Noon:** neutral, with short shadows.
-- **Dusk:** gold, long warm shadows, the first lamps lit.
+- **Dusk:** gold, long warm shadows, the first lamps lit. Over a town on its hill (2.0): violet high up, rose, and apricot at the horizon, with only the windows and lamps gold.
 - **Night:** warm windows with silhouettes in them, lamps along the spine, and their reflections broken on the water. Night is our best picture; spend detail there.
 
 **Weather** never greys the whole picture.
@@ -126,7 +128,7 @@ Heights are given in **P**, the height of a standing adult resident.
 ## 6. Composing each screen
 
 The camera has two framings (v0.30 S1c):
-- **At rest**, the World window's own view and its first screen: close enough that a grown-up on the quay stands 120–160 px tall (about 140 px; the zoom is 140 px over a resident's height at one window). It frames the street's front roofs, whole with a little over them, down to the people's line at no lower than 0.72 of the window (above the card's band); the water's edge may go under the card (v0.30 S1d). It goes up the place no further than a band of sky over the horizon, but at 140 px the people's line keeps the sky and the back row out of frame in most windows; the town's people, doors and the ground between them are the picture.
+- **At rest**, the World window's own view and its first screen: far enough back that the place is the picture: a grown-up on the quay stands about 80 px tall (68–92 px), a tenth of the window. It frames the hill or the horizon with a little sky, the street, the people's line at no lower than 0.72 of the window (above the card's band) and the water's edge. Until 2.0 people stood 140 px tall, and neither sky nor sea was ever in the frame.
 - **The overview**, one scroll out: the whole window's width of the place, as every screen was before v0.30. The sky rule below applies to it, and to the postcard, the strip and the key art.
 
 Each overview screen is composed from front to back:

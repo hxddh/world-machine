@@ -24,11 +24,14 @@
 //! and the living stage.
 
 mod ground;
+mod hillside;
 mod interface;
 mod keeping;
+mod lead;
 mod light;
 mod lived;
 pub mod living_stage;
+mod names;
 pub mod passers;
 mod people;
 mod scene;
@@ -40,6 +43,7 @@ mod yards;
 
 pub use interface::*;
 pub use light::*;
+pub use names::*;
 pub use people::*;
 pub use scene::*;
 pub use turn::Turn;
@@ -153,11 +157,34 @@ impl Frame {
     /// turned toward the place's own key light where its Pack gives one
     /// (a cold blue over the ice rather than a gold dusk).
     pub(crate) fn light(&self) -> [f32; 3] {
-        keyed_light(
-            light_at(self.hour, self.weather),
+        self.light_of(self.hour)
+    }
+
+    /// The light of `hour` over the place: its own key light in it, and
+    /// over a town by the sea a rose dusk, not a gold one (2.0).
+    fn light_of(&self, hour: f32) -> [f32; 3] {
+        let lit = keyed_light(
+            light_at(hour, self.weather),
             self.look.as_ref().and_then(|look| look.key),
-            self.hour,
-        )
+            hour,
+        );
+        if !hillside::has(self) {
+            return lit;
+        }
+        let share = dusk_share(hour);
+        let plain = light_at(12.0, self.weather);
+        let rose = [0.80, 0.69, 0.76];
+        [0, 1, 2].map(|c| lit[c] + (rose[c] * plain[c] - lit[c]) * share)
+    }
+
+    /// What dusk glazes the land and the hills with, and how strongly.
+    fn glaze(&self) -> ([f32; 3], f32) {
+        let (gold, strength) = dusk_glaze(self.hour, self.look.as_ref().and_then(|look| look.key));
+        if hillside::has(self) {
+            ([1.0, 0.56, 0.38], strength * 0.36)
+        } else {
+            (gold, strength)
+        }
     }
 
     /// The air over the place's field toward its hills: its Pack's own, or
@@ -370,6 +397,16 @@ impl Frame {
     #[cfg(test)]
     pub(crate) fn screen_of(&self, x: f32) -> (f32, f32) {
         self.at(x, self.feet)
+    }
+
+    /// Where the water begins: the land's edge, or the foot of its wall
+    /// where the wall is high enough to see.
+    fn waterline(&self) -> f32 {
+        if hillside::has(self) {
+            hillside::wall_foot(self)
+        } else {
+            self.front
+        }
     }
 
     /// The top of the quay, where the street ends and the stone begins.

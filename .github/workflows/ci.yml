@@ -30,13 +30,13 @@ permissions:
 #
 #   golden::no_night_glow_has_a_straight_hard_edge          world-gpui: the tile painter's
 #   golden::no_shadow_has_a_straight_hard_edge              night-glow, shadow, dusk and
-#   golden::dusk_is_gold                                    night-sky picture bars, each
+#   golden::dusk_is_violet_over_rose                        night-sky picture bars, each
 #   golden::at_night_nothing_over_the_scene_is_brighter_than_its_sky   drawn many times over
 env:
   SLOW: >-
     --skip golden::no_night_glow_has_a_straight_hard_edge
     --skip golden::no_shadow_has_a_straight_hard_edge
-    --skip golden::dusk_is_gold
+    --skip golden::dusk_is_violet_over_rose
     --skip golden::at_night_nothing_over_the_scene_is_brighter_than_its_sky
 
 jobs:

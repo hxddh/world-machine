@@ -1694,7 +1694,7 @@ pub const ZOOM_MOST: f32 = 3.4;
 
 /// How tall a grown-up standing on the line is drawn with the camera at
 /// rest, in window pixels (v0.30 S1c: the art director's 120 to 160 px).
-pub const REST_FIGURE: f32 = 140.0;
+pub const REST_FIGURE: f32 = 80.0;
 
 /// The lowest the people's line stands in the window with the camera at
 /// rest, as a share of its height (v0.30 S1d): over the card's band at the
@@ -1713,6 +1713,10 @@ pub const REST_OVER_ROOFS: f32 = 0.06;
 /// How much closer than rest the camera can always go, at the least: most
 /// of a press of the zoom control.
 const REST_ROOM: f32 = 1.12;
+
+/// How far over the horizon the hills stand, as a share of the stage's
+/// height: the camera at rest may stand high enough to show them (2.0).
+const REST_HILLS: f32 = 0.14;
 
 /// How many times closer than one window of the place the camera rests, for
 /// a stage whose grown-ups stand `figure_h` tall at one window: close
@@ -1829,7 +1833,8 @@ impl Camera {
     pub fn rest_y(stage: &Stage, zoom: f32) -> f32 {
         let seen = stage.height / zoom.max(1.0);
         let roofs = stage.street - stage.building_h * row_aged(0.60, stage.grown).1;
-        let mut top = (stage.feet - seen * REST_LINE_MOST).max(stage.horizon - seen * REST_SKY);
+        let mut top = (stage.feet - seen * REST_LINE_MOST)
+            .max(stage.horizon - stage.height * REST_HILLS - seen * REST_SKY);
         if top > roofs - seen * REST_OVER_ROOFS {
             top = (roofs - seen * REST_OVER_ROOFS).max(stage.feet - seen * REST_LINE_LOWEST);
         }
@@ -2129,7 +2134,11 @@ pub(super) fn paint_band_on(canvas: &mut Canvas, at: (i32, i32), frame: &Frame, 
         canvas.origin.0 + canvas.width() as f32 / canvas.scale + 20.0,
     );
     let step = 10.0;
-    for depth in 0..3 {
+    let hill = super::hillside::has(frame);
+    if hill {
+        super::hillside::paint_sea(canvas, frame, (from, to), (band.above, tall));
+    }
+    for depth in 0..if hill { 0 } else { 3 } {
         // Less air than v0.28's: the milky veil the v0.29 art director
         // saw over the whole picture.
         let air = [0.46, 0.2, 0.0][depth];
@@ -2169,24 +2178,44 @@ pub(super) fn paint_band_on(canvas: &mut Canvas, at: (i32, i32), frame: &Frame, 
     } else {
         (0.3, 0.55)
     };
-    canvas.gradient(
-        from,
-        band.above - band.view_h * 0.1,
-        to - from,
-        band.view_h * 0.1 + band.below,
-        180.0,
-        (haze.opacity(0.0), 0.0),
-        (haze.opacity(thickest), knee),
-    );
-    // The back row: the place's own drawings, far off and pale with the
-    // air between (ground.rs).
-    super::ground::paint_back_row(canvas, frame, band, (from, to));
-    // What the World has built stands along the ridge.
+    if !hill {
+        canvas.gradient(
+            from,
+            band.above - band.view_h * 0.1,
+            to - from,
+            band.view_h * 0.1 + band.below,
+            180.0,
+            (haze.opacity(0.0), 0.0),
+            (haze.opacity(thickest), knee),
+        );
+        // The back row: the place's own drawings, far off and pale with the
+        // air between (ground.rs).
+        super::ground::paint_back_row(canvas, frame, band, (from, to));
+        paint_ridge(canvas, frame, (from, to), &|along| {
+            band.mark_at(frame, along)
+        });
+    }
+    painter::grain_lit(canvas, at, 0.04, 0.035, frame.light());
+    let (gold, strength) = frame.glaze();
+    painter::glaze(&mut canvas.pixmap, gold, strength * 0.8);
+}
+
+/// What the World has built, small along the top of the hills, and the
+/// goals under way there: `at` says where on the ridge a share of the way
+/// along it is.
+pub(super) fn paint_ridge(
+    canvas: &mut Canvas,
+    frame: &Frame,
+    (from, to): (f32, f32),
+    at: &dyn Fn(f32) -> (f32, f32),
+) {
+    let far = art::hex(frame.scenery.far);
+    let haze = frame.haze();
     let silhouette = mix(art::shade(far, -0.3), haze, 0.12);
     let sun = art::hex(frame.scenery.sun);
     let mark_h = frame.building_h * 0.34;
     for mark in frame.marks.iter().filter(|mark| mark.grow >= 1.0) {
-        let (x, base) = band.mark_at(frame, mark.along);
+        let (x, base) = at(mark.along);
         let w = mark_h * 0.7;
         if x + w < from || x - w > to {
             continue;
@@ -2216,12 +2245,9 @@ pub(super) fn paint_band_on(canvas: &mut Canvas, at: (i32, i32), frame: &Frame, 
         );
     }
     for goal in &frame.goals {
-        let (x, base) = band.mark_at(frame, goal.along);
+        let (x, base) = at(goal.along);
         paint_goal(canvas, x, base, goal, silhouette, sun, frame.setting);
     }
-    painter::grain_lit(canvas, at, 0.04, 0.035, frame.light());
-    let (gold, strength) = dusk_glaze(frame.hour, frame.look.as_ref().and_then(|look| look.key));
-    painter::glaze(&mut canvas.pixmap, gold, strength * 0.8);
 }
 
 /// A goal on the ridge: finished, it stands as solid as anything else the
@@ -2419,8 +2445,11 @@ pub(super) fn paint_land_tile(
             light,
         )
     });
-    let (gold, strength) = dusk_glaze(frame.hour, frame.look.as_ref().and_then(|look| look.key));
+    let (gold, strength) = frame.glaze();
     painter::glaze(&mut canvas.pixmap, gold, strength);
+    if super::hillside::has(frame) {
+        super::hillside::paint_lights(&mut canvas, frame, view);
+    }
     if frame.blend_top {
         // A nearer row of a folded postcard: its field fades in from the
         // top, so the ground runs on from the row behind with no seam.
@@ -2438,100 +2467,6 @@ pub(super) fn paint_land_tile(
         super::ground::fade_in_down(&mut canvas.pixmap, from, to);
     }
     Some(canvas.pixmap)
-}
-
-/// On the ice, a lead of open water along the back of the causeway, so it
-/// runs between two waters and reads as a causeway, not a shoreline: one
-/// continuous channel of dark water (`Frame::lead`), its far edge soft
-/// where the ice thins toward it, its near edge the causeway's lit lip, a
-/// few pale glints on it, and the bridge's feet standing in it so the dark
-/// shows through the arch (v0.29 round 3: twelve pixels of dark behind the
-/// causeway read as its edge, not as water the bridge spans).
-fn paint_lead(canvas: &mut Canvas, frame: &Frame, (from, to): (f32, f32), k: f32) {
-    let Some((far, near)) = frame.lead() else {
-        return;
-    };
-    let deep = near - far;
-    if deep < 3.0 {
-        return;
-    }
-    let water = art::hex(frame.scenery.near);
-    let seed = seed_of_scenery(&frame.scenery);
-    let step = 14.0 * k;
-    let (a, b) = (((from - 60.0) / step).floor(), ((to + 60.0) / step).ceil());
-    // The edges wander a little, by the stage position, so tiles meet
-    // without a seam and a pan never changes them.
-    let wander = |x: f32, side: i32, by: f32| {
-        let n = (x / step).round() as i32;
-        let wob = (painter::hash2(n, 131 + side, seed) % 100) as f32 / 100.0 - 0.5;
-        wob * by
-    };
-    let band = |top: &dyn Fn(f32) -> f32, bottom: &dyn Fn(f32) -> f32| {
-        let mut shape = Shape::new();
-        let mut n = a;
-        shape.move_to(n * step, top(n * step));
-        while n <= b {
-            shape.line_to(n * step, top(n * step));
-            n += 1.0;
-        }
-        let mut n = b;
-        while n >= a {
-            shape.line_to(n * step, bottom(n * step));
-            n -= 1.0;
-        }
-        shape.close();
-        shape
-    };
-    // The far edge in long soft bays, never a saw.
-    let phase = (seed % 628) as f32 / 100.0;
-    let far_edge = |x: f32| {
-        far + deep
-            * (0.1 * (x / (61.0 * k) + phase).sin() + 0.05 * (x / (23.0 * k) + phase * 2.0).sin())
-    };
-    let near_edge = |x: f32| near + wander(x, 1, 1.2 * k);
-    // The thinning ice on the far side, soft from the outside in.
-    for (reach, opacity) in [(0.42_f32, 0.1_f32), (0.26, 0.2), (0.12, 0.4)] {
-        let shape = band(&|x| far_edge(x) - deep * reach, &|x| near_edge(x));
-        canvas.fill(&shape, water.opacity(opacity));
-    }
-    // The open water, darkest along the causeway's foot.
-    let open = band(&far_edge, &near_edge);
-    painter::fill_shaded(
-        canvas,
-        &open,
-        (0.0, far),
-        (0.0, near),
-        &[
-            (0.0, art::shade(water, 0.08)),
-            (0.5, water),
-            (1.0, art::shade(water, -0.12)),
-        ],
-    );
-    // The causeway's lip, lit, where its ice meets the water.
-    let rim = under_sky(&frame.scenery, art::hex(0xe8f1f7), GROUND_UNDER_SKY);
-    let mut lip = Shape::new();
-    let mut n = a;
-    lip.move_to(n * step, near_edge(n * step) + 0.6 * k);
-    while n <= b {
-        lip.line_to(n * step, near_edge(n * step) + 0.6 * k);
-        n += 1.0;
-    }
-    canvas.stroke(&lip, 1.6 * k, rim.opacity(0.55));
-    // A few pale glints on the water, never a line along it.
-    let spacing = 90.0 * k;
-    let mut n = ((from - spacing) / spacing).floor() as i32;
-    while (n as f32) * spacing < to + spacing {
-        let s = painter::hash2(n, 137, seed);
-        if !s.is_multiple_of(3) {
-            let x = n as f32 * spacing + (s % 1000) as f32 / 1000.0 * spacing * 0.6;
-            let y = far + deep * (0.35 + ((s >> 10) % 100) as f32 / 100.0 * 0.4);
-            let long = (10.0 + ((s >> 17) % 14) as f32) * k;
-            let mut glint = Shape::new();
-            glint.move_to(x, y).line_to(x + long, y);
-            canvas.stroke(&glint, 1.0 * k, rim.opacity(0.35));
-        }
-        n += 1;
-    }
 }
 
 /// The quay: a strip of pale stone along the water in the lower third,
@@ -2556,6 +2491,11 @@ pub(super) fn paint_quay(
             .unwrap_or(crate::setting::quay_inks(frame.setting, ground).0),
         GROUND_UNDER_SKY,
     );
+    let stone = if super::hillside::has(frame) {
+        super::hillside::stone(frame)
+    } else {
+        stone
+    };
     let step = 24.0;
     let mut deck = Shape::new();
     deck.move_to(from, top);
@@ -2590,7 +2530,7 @@ pub(super) fn paint_quay(
     kerb.move_to(from, top).line_to(to + step, top);
     canvas.stroke(&kerb, 1.4 * k, art::shade(stone, -0.4).opacity(0.45));
     if frame.setting == art::Setting::Ice {
-        paint_lead(canvas, frame, (from, to), k);
+        super::lead::paint_lead(canvas, frame, (from, to), k);
     }
     if !detail {
         return;
@@ -2707,7 +2647,14 @@ pub(super) fn paint_land(canvas: &mut Canvas, frame: &Frame, view: (f32, f32)) {
     };
     // The field, lighter toward the hills with the air between.
     let haze = frame.haze();
-    let field = edge(&|x| field_top(frame, x));
+    let hill = super::hillside::has(frame);
+    let field = edge(&|x| {
+        if hill {
+            super::hillside::ridge(frame, x)
+        } else {
+            field_top(frame, x)
+        }
+    });
     let field_y = frame.horizon + (frame.base - frame.horizon) * 0.3;
     canvas.fill(&field, ground);
     // The field paler toward the hills, with the air between.
@@ -2716,7 +2663,7 @@ pub(super) fn paint_land(canvas: &mut Canvas, frame: &Frame, view: (f32, f32)) {
         canvas.origin.1 + canvas.height() as f32 / canvas.scale,
     );
     let haze_to = field_y + (frame.base - field_y) * 0.9;
-    if tile_top < haze_to && tile_bottom > field_y - 30.0 {
+    if !hill && tile_top < haze_to && tile_bottom > field_y - 30.0 {
         let mut hazed = Canvas::new(canvas.width(), canvas.height(), canvas.scale, canvas.origin)
             .expect("a tile");
         // On the flat ice the far edge of the field melts into the air:
@@ -2739,7 +2686,7 @@ pub(super) fn paint_land(canvas: &mut Canvas, frame: &Frame, view: (f32, f32)) {
             sk::BlendMode::SourceOver,
         );
     }
-    if !frame.blend_top && frame.setting != art::Setting::Ice {
+    if !hill && !frame.blend_top && frame.setting != art::Setting::Ice {
         let mut rim = Shape::new();
         let mut x = from;
         rim.move_to(x, field_top(frame, x));
@@ -2819,7 +2766,10 @@ pub(super) fn paint_land(canvas: &mut Canvas, frame: &Frame, view: (f32, f32)) {
             art::shade(near, -0.3).opacity(0.4)
         },
     );
-    if frame.water {
+    if hill {
+        super::hillside::paint_wall(canvas, frame, (from, to));
+        super::hillside::paint_mirror(canvas, frame, (from, to));
+    } else if frame.water {
         paint_quay_wall(canvas, frame, (from, to), ground);
     }
     // What stands on the water line stands on a jetty or a spit (ground.rs).
@@ -2831,18 +2781,21 @@ pub(super) fn paint_land(canvas: &mut Canvas, frame: &Frame, view: (f32, f32)) {
     );
     // A frozen edge to the harbour in deep winter.
     if frame.ice && frame.water {
+        // Along the foot of the sea wall, where the wall is seen.
+        let drop = frame.waterline() - front;
+        let frozen = |x: f32| front_top(frame, x) + drop;
         let deep = (frame.height - front) * 0.16;
-        let ice = edge(&|x| front_top(frame, x) - 1.0);
+        let ice = edge(&|x| frozen(x) - 1.0);
         let mut sheet = Shape::new();
         let mut x = from;
-        sheet.move_to(x, front_top(frame, x) - 1.0);
+        sheet.move_to(x, frozen(x) - 1.0);
         while x < to + step {
             x += step;
-            sheet.line_to(x, front_top(frame, x) - 1.0);
+            sheet.line_to(x, frozen(x) - 1.0);
         }
         while x > from {
             let lip = deep * (0.75 + 0.25 * (x / (0.11 * w)).sin());
-            sheet.line_to(x, front_top(frame, x) + lip);
+            sheet.line_to(x, frozen(x) + lip);
             x -= step;
         }
         sheet.close();
@@ -2854,7 +2807,7 @@ pub(super) fn paint_land(canvas: &mut Canvas, frame: &Frame, view: (f32, f32)) {
             if x < from || x > to {
                 continue;
             }
-            let y = front_top(frame, x) + deep * 0.3;
+            let y = frozen(x) + deep * 0.3;
             let mut crack = Shape::new();
             crack
                 .move_to(x, y)
@@ -2897,7 +2850,10 @@ pub(super) fn paint_land(canvas: &mut Canvas, frame: &Frame, view: (f32, f32)) {
         water: frame.water,
         spine: frame.spine(),
     };
-    crate::setting::paint_ground_props(canvas, &dressing);
+    // Nothing grows wild on the town's stone (2.0).
+    if !hill {
+        crate::setting::paint_ground_props(canvas, &dressing);
+    }
     crate::setting::paint_sea_ice(canvas, &dressing);
     // What the season lays on the ground.
     let (count, inks): (f32, &[u32]) = match frame.cover {

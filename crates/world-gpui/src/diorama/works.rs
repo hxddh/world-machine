@@ -176,6 +176,12 @@ pub(super) fn painted_as(
         let [r, g, b] = variant.colour;
         palette.roof = art::hex(u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b));
     }
+    if setting.climbs_a_hill() {
+        // An old town's paint: the colour chosen for a roof is still that
+        // colour, weathered; its walls are as light as their limewash (2.0).
+        palette.roof = mix(palette.roof, art::hex(0x7a5a4b), 0.3);
+        return palette;
+    }
     // Nothing on the land is lighter than the sky (the art bible's §4).
     palette.wall = under_sky(scenery, palette.wall, WALLS_UNDER_SKY);
     palette
@@ -438,11 +444,7 @@ pub(super) fn sprite_and_glass(
     let lit_windows = matches!(frame.daylight, Daylight::Dusk | Daylight::Night);
     let mut under = Under {
         inner: &mut hand,
-        most: if lit_windows {
-            1.0
-        } else {
-            sky_luma(&frame.scenery) * WALLS_UNDER_SKY
-        },
+        most: if lit_windows { 1.0 } else { walls_most(frame) },
     };
     let mut mirrored = crate::brush::Xform {
         inner: &mut under,
@@ -670,6 +672,21 @@ pub(super) fn paint_window_pool(canvas: &mut Canvas, frame: &Frame, building: &B
         return;
     }
     let (w, h) = (building.w, building.h);
+    if super::hillside::has(frame) {
+        // Lamplight on the stones, not a yellow pool of paint: wide, weak
+        // and strongest at the wall (2.0).
+        for (rx, ry, share) in [(0.72, 0.16, 0.2), (0.5, 0.09, 0.26)] {
+            canvas.soft(
+                building.x,
+                building.base + h * 0.03,
+                w * rx,
+                h * ry,
+                h * ry * 1.6,
+                frame.glow().opacity(on * share),
+            );
+        }
+        return;
+    }
     canvas.soft(
         building.x,
         building.base + h * 0.1,
@@ -744,6 +761,10 @@ pub(super) fn paint_building_shadow(canvas: &mut Canvas, frame: &Frame, building
     let reach = h * long * 0.55;
     // Stronger as the sun sinks: a long warm shadow at dusk, still no more
     // than 30% dark.
+    if super::hillside::has(frame) {
+        super::hillside::paint_cast(canvas, building, (away, high), ink, shore);
+        return;
+    }
     let strength = if frame.weather == Weather::Cloudy {
         0.08
     } else {
@@ -876,11 +897,7 @@ pub(super) fn fetch_pictures(frame: &mut Frame, window: &mut Window, now: bool) 
     // A quarter hour at a time, so the light on a cloth moves on in steps.
     let hour = (frame.hour * 4.0).round() / 4.0;
     let grade = grade_at(hour);
-    let light = mark::rounded_light(keyed_light(
-        light_at(hour, frame.weather),
-        frame.look.as_ref().and_then(|look| look.key),
-        hour,
-    ));
+    let light = mark::rounded_light(frame.light_of(hour));
     let mirror = wind(frame) < 0.0;
     let view = frame.view_w;
     // By day a design is shown a little toward the place's own colours, so
