@@ -4,6 +4,7 @@ mod backups;
 #[cfg(test)]
 mod backups_tests;
 mod change;
+mod files;
 mod lock;
 mod revision;
 mod world_code;
@@ -11,6 +12,7 @@ mod world_file;
 mod writer;
 
 use change::{Changed, Saved};
+use files::{read_file, refuse_unopenable_file_at, ReadFile};
 use lock::Lock;
 use world_file::WorldFile;
 
@@ -27,8 +29,8 @@ use world_document::{
 };
 use world_host::{HostError, WorldRegistry, WorldSession};
 use world_persistence::{
-    ArchivedCheckpoint, CompactHistory, PersistenceError, WorldArchive, WorldPackRef,
-    NEWER_SAVE_MESSAGE, PREVIEW_SAVE_MESSAGE,
+    ArchivedCheckpoint, PersistenceError, WorldArchive, WorldPackRef, NEWER_SAVE_MESSAGE,
+    PREVIEW_SAVE_MESSAGE,
 };
 use world_projection::{ProjectionIntent, ProjectionSnapshot};
 
@@ -40,7 +42,10 @@ pub use world_code::{
 };
 
 pub(crate) use backups::*;
-pub use backups::{backup_path, day_backup_path, has_good_backup, restore_backup, DAMAGED_SUFFIX};
+pub use backups::{
+    backup_path, day_backup_path, has_good_backup, restore_backup, upgrade_backup_path,
+    DAMAGED_SUFFIX,
+};
 pub use lock::lock_path;
 pub use world_persistence::FormatAge;
 pub use writer::{files_written, flush_all as flush_all_writes};
@@ -636,6 +641,10 @@ pub struct DurableWorldSession {
     /// from save to save, so each change replays only the season since.
     checkpoint: Option<ArchivedCheckpoint>,
     session: Box<dyn WorldSession>,
+    /// The earlier Pack version the file was written by, when the World was
+    /// taken over from it and is not yet saved: the file is kept aside
+    /// before it is first written over.
+    upgraded_from: Option<String>,
     /// What the World calls itself as it last showed itself, which is what
     /// its name follows (see [`next_display_title`]).
     own_title: RefCell<Option<Option<String>>>,
@@ -670,6 +679,7 @@ impl DurableWorldSession {
             metadata: document.metadata,
             checkpoint: document.archive.checkpoint,
             session,
+            upgraded_from: None,
             own_title: RefCell::new(None),
             opened_from: RefCell::new(None),
         })
@@ -712,11 +722,17 @@ impl DurableWorldSession {
             history,
         } = file;
         let checkpoint = archive.checkpoint.clone();
+        let written_by = archive.pack.clone();
         let kept = history.and_then(|history| Saved::kept(&archive, history));
         let (session, lent) =
             registry.open_owned_archive_deflated(archive, WorldDocument::deflated_json(&bytes))?;
+        // Taken over from an earlier version of the Pack: the World holds
+        // more than its file does, so its next change writes the file whole.
+        let upgraded = session.pack() != written_by;
+        let kept = kept.filter(|_| !upgraded);
         Ok(Self {
             file: WorldFile::kept(target, revision, lock, kept),
+            upgraded_from: upgraded.then_some(written_by.version),
             metadata,
             checkpoint,
             session,
@@ -733,6 +749,7 @@ impl DurableWorldSession {
         } = document;
         Self {
             file,
+            upgraded_from: None,
             metadata,
             checkpoint: archive.checkpoint.take(),
             session,
@@ -986,9 +1003,14 @@ impl DurableWorldSession {
         export_read_file(file, destination, replace)
     }
 
-    /// Before a change: see [`WorldFile::ready_to_change`].
-    pub(crate) fn ready_to_change(&self, library: &WorldLibrary) -> Result<(), LibraryError> {
-        self.file.ready_to_change(library)
+    /// Before a change: see [`WorldFile::ready_to_change`]. A World taken
+    /// over from an earlier version has its file kept aside first.
+    pub(crate) fn ready_to_change(&mut self, library: &WorldLibrary) -> Result<(), LibraryError> {
+        self.file.ready_to_change(library)?;
+        if let Some(from) = self.upgraded_from.take() {
+            backups::keep_upgrade_backup(&self.file.path(library), &from);
+        }
+        Ok(())
     }
 
     pub fn reload(
@@ -1471,47 +1493,6 @@ fn summary_of(id: WorldDocumentId, document: &DocumentSummary) -> WorldDocumentS
 #[cfg(test)]
 fn read_document_file(path: &Path) -> Result<WorldDocument, LibraryError> {
     Ok(read_file(path)?.document)
-}
-
-/// A World file as read: its bytes, which revision of it they are, and the
-/// document they hold.
-struct ReadFile {
-    bytes: Vec<u8>,
-    revision: DocumentRevision,
-    document: WorldDocument,
-    /// Its history as the file writes it, when World Machine wrote it.
-    history: Option<CompactHistory>,
-}
-
-/// Reads a World file under the 1.0 save contract: one a v0.x preview or
-/// a newer World Machine wrote is refused whole
-/// ([`LibraryError::PreviewSave`], [`LibraryError::NewerSave`]), before
-/// any World is opened from it.
-fn read_file(path: &Path) -> Result<ReadFile, LibraryError> {
-    let bytes = fs::read(path)?;
-    let revision = DocumentRevision::from_bytes(&bytes);
-    let (document, history) = WorldDocument::from_bytes_kept(&bytes)?;
-    Ok(ReadFile {
-        bytes,
-        revision,
-        document,
-        history,
-    })
-}
-
-/// Refuses to write over the World file at `path` when a newer World
-/// Machine wrote it: what it holds may be what this one cannot read. A
-/// preview's file, or one that cannot be read at all, may be written over.
-fn refuse_unopenable_file_at(path: &Path) -> Result<(), LibraryError> {
-    let bytes = match fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
-        Err(error) => return Err(LibraryError::Io(error)),
-    };
-    match WorldDocument::writer_from_bytes(&bytes) {
-        Ok(writer) if writer.age() == FormatAge::Newer => Err(LibraryError::NewerSave),
-        _ => Ok(()),
-    }
 }
 
 /// Lets go of something large, such as a long World's history, on a

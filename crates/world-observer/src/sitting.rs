@@ -1,6 +1,6 @@
-//! Sittings (v0.30 S4, "one day a day"): a World moves one of its days a
-//! sitting, and a sitting is a day of the player's own, counted on the
-//! calendar of the device it is played on. How many World days a sitting
+//! Sittings (v0.30 S4): a World moves a few of its days a sitting, and a
+//! sitting is a day of the player's own, counted on the calendar of the
+//! device it is played on. How many World days a sitting
 //! may pass is worked out here, as a pure function of the World's ledger
 //! and the day the sitting begins on.
 //!
@@ -16,9 +16,11 @@
 /// play before Goodnight. A World Pack designs what those days bring.
 pub const FIRST_SITTING_DAYS: u32 = 6;
 
-/// How many World days any later sitting may pass, however long the player
-/// was away: a month away is one day, never thirty.
-pub const SITTING_DAYS: u32 = 1;
+/// How many World days any later sitting may pass at most, however long the
+/// player was away: a month away is three days, never thirty. It was one
+/// until 2.0, whose stories run over many days: the player ends each day,
+/// and stops when they like.
+pub const SITTING_DAYS: u32 = 3;
 
 pub const SECONDS_PER_DAY: i64 = 24 * 60 * 60;
 
@@ -82,7 +84,7 @@ impl SittingLedger {
 
     /// "Sleep now" (1.0 P2, an opt-in way to play freely): once the
     /// sitting begun on `today` has passed every day it may, the next
-    /// sitting begins at once, the same day, with its one World day; a day
+    /// sitting begins at once, the same day, with its own World days; a day
     /// of the player's that is not the latest sitting's begins its own
     /// sitting as opening would. A sitting with days still to pass goes on
     /// unchanged. Nothing is won or lost by it: the next sitting is the
@@ -174,7 +176,7 @@ fn allowance(number: u64) -> u32 {
     }
 }
 
-/// A later sitting beginning now: one World day, whatever came before.
+/// A later sitting beginning now: as many World days, whatever came before.
 fn later(ledger: &SittingLedger, days_away: u64) -> Sitting {
     let number = ledger.sittings.saturating_add(1);
     let allowance = allowance(number);
@@ -189,10 +191,10 @@ fn later(ledger: &SittingLedger, days_away: u64) -> Sitting {
 
 /// The sitting that begins (or goes on) when the World is opened on local
 /// day `today`, from its ledger. A new day of the player's is a new
-/// sitting, with one World day to pass, however many days they were away;
+/// sitting, with [`SITTING_DAYS`] to pass, however many days they were away;
 /// the same day again goes on with the sitting already begun, with what it
 /// has left. A day before the one the ledger names (a clock that was once
-/// ahead, and is right again) begins a new sitting of one day too, so a
+/// ahead, and is right again) begins a later sitting too, so a
 /// World is never kept asleep until the calendar catches up; and never the
 /// first sitting's days, so nothing is won by turning the clock.
 pub fn sitting_at(ledger: &SittingLedger, today: i64) -> Sitting {
@@ -264,7 +266,7 @@ mod tests {
     }
 
     #[test]
-    fn every_later_sitting_may_pass_one_day_however_long_away() {
+    fn every_later_sitting_may_pass_as_many_days_however_long_away() {
         let (_, ledger) = begin(&SittingLedger::default(), 100);
         let ledger = ledger.spent(100);
         for (away, today) in [(1, 101), (2, 102), (7, 107), (30, 130), (365, 465)] {
@@ -272,16 +274,16 @@ mod tests {
             assert!(next.new);
             assert_eq!(next.number, 2);
             assert_eq!(next.allowance, SITTING_DAYS, "{away} days away");
-            assert_eq!(next.left, 1);
+            assert_eq!(next.left, SITTING_DAYS);
             assert_eq!(next.days_away, away);
         }
-        // A month away is one day.
+        // A month away is no more than a day away.
         let (month, after) = begin(&ledger, 130);
-        assert_eq!(month.left, 1);
-        let after = after.spent(130);
+        assert_eq!(month.left, SITTING_DAYS);
+        let after = (0..SITTING_DAYS).fold(after, |after, _| after.spent(130));
         assert!(sitting_at(&after, 130).spent());
-        // And the next day, one more.
-        assert_eq!(sitting_at(&after, 131).left, 1);
+        // And the next day, as many more.
+        assert_eq!(sitting_at(&after, 131).left, SITTING_DAYS);
     }
 
     #[test]
@@ -290,8 +292,8 @@ mod tests {
         let (_, ledger) = begin(&ledger.spent(100), 101);
         let again = sitting_at(&ledger, 101);
         assert!(!again.new);
-        assert_eq!((again.number, again.left), (2, 1));
-        let ledger = ledger.spent(101);
+        assert_eq!((again.number, again.left), (2, SITTING_DAYS));
+        let ledger = (0..SITTING_DAYS).fold(ledger, |ledger, _| ledger.spent(101));
         let again = sitting_at(&ledger, 101);
         assert_eq!((again.number, again.left), (2, 0));
         // Spending in a sitting that is not today's changes nothing.
@@ -299,13 +301,13 @@ mod tests {
     }
 
     #[test]
-    fn a_clock_turned_back_begins_a_sitting_of_one_day() {
+    fn a_clock_turned_back_begins_a_later_sitting() {
         let (_, ledger) = begin(&SittingLedger::default(), 100);
         let (_, ledger) = begin(&ledger.spent(100).spent(100).spent(100), 105);
-        let ledger = ledger.spent(105);
+        let ledger = (0..SITTING_DAYS).fold(ledger, |ledger, _| ledger.spent(105));
         assert!(sitting_at(&ledger, 105).spent());
         // A clock that was once ahead (the 105th) and is right again: a
-        // new sitting of one day, never locked asleep until the 105th,
+        // later sitting, never locked asleep until the 105th,
         // and never the first sitting's days.
         for today in [104, 50, -3] {
             let back = sitting_at(&ledger, today);
@@ -396,7 +398,7 @@ mod tests {
         assert!(!ledger.read_morning(100, "two\nlines"));
         assert_eq!(ledger.morning_read_on(100), Some("event-1"));
         assert_eq!(ledger.morning_read_on(101), None);
-        // The next day: a new sitting of one day, its morning unread.
+        // The next day: a new sitting, its morning unread.
         let next = ledger.sit(101);
         assert!(next.new);
         assert_eq!((next.number, next.left), (2, SITTING_DAYS));
@@ -417,13 +419,13 @@ mod tests {
         }
         assert!(sitting_at(&ledger, 100).spent());
         ledger.read_morning(100, "event-3");
-        // Spent: the second sitting begins now, the same day, with its one
-        // day and its morning unread.
+        // Spent: the second sitting begins now, the same day, with its
+        // own days and its morning unread.
         let next = ledger.sleep_now(100);
         assert!(next.new);
         assert_eq!(
             (next.number, next.left, next.allowance),
-            (2, 1, SITTING_DAYS)
+            (2, SITTING_DAYS, SITTING_DAYS)
         );
         assert_eq!(ledger.sittings, 2);
         assert_eq!(ledger.began_on, Some(100));
@@ -432,12 +434,14 @@ mod tests {
         // Opened again that day, it goes on with that sitting.
         let again = sitting_at(&ledger, 100);
         assert!(!again.new);
-        assert_eq!((again.number, again.left), (2, 1));
-        // And again once that day is spent: the third, never more days.
-        ledger.spend_day(100);
+        assert_eq!((again.number, again.left), (2, SITTING_DAYS));
+        // And again once those are spent: the third, never more days.
+        for _ in 0..SITTING_DAYS {
+            ledger.spend_day(100);
+        }
         assert_eq!(ledger.sleep_now(100).number, 3);
         assert_eq!(sitting_at(&ledger, 100).left, SITTING_DAYS);
-        // Tomorrow is a sitting of one day, as it would have been.
+        // Tomorrow is a sitting of its own, as it would have been.
         let tomorrow = sitting_at(&ledger, 101);
         assert!(tomorrow.new);
         assert_eq!((tomorrow.number, tomorrow.left), (4, SITTING_DAYS));

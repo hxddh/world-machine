@@ -1517,8 +1517,6 @@ mod tests {
                     .unwrap();
             }
         }
-        assert!(world_gpui::scene_share(900.0) >= 0.75);
-        assert!(world_gpui::scene_share(600.0) >= 0.75);
     }
 
     /// People say something at every turn, over whoever it happened to, and

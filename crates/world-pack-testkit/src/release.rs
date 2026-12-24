@@ -104,8 +104,16 @@ pub fn assert_release_saves(
             .unwrap_or_else(|error| panic!("{at} opens: {error:?}"));
         let replayed = session.archive().unwrap().unwrap();
         assert!(
-            replayed.events == archive.events,
+            replayed.events.starts_with(&archive.events),
             "{at}: replays event for event"
+        );
+        // A save of an earlier version is taken over by the installed one,
+        // which says so in one Event of its own and nothing else.
+        let upgraded = session.pack() != archive.pack;
+        assert_eq!(
+            replayed.events.len() - archive.events.len(),
+            usize::from(upgraded),
+            "{at}: opening it appends an Event only to say it was upgraded"
         );
         let snapshot = session.snapshot();
         assert!(snapshot == shown, "{at}: opens as the app opened it");

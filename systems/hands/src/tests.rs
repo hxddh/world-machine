@@ -126,6 +126,7 @@ fn kit(_: &WorldState) -> Kit {
         },
         naming: |state, id| made(state).contains(&id).then(|| "work".to_string()),
         plot_stages: None,
+        alters: None,
         first_growing: None,
     }
 }
@@ -954,4 +955,113 @@ fn only_what_moves_a_work_on_is_its_next_stage_s_cause() {
         &event(vec![set(EntityId::new(8), RISING)]),
         work
     ));
+}
+
+/// The village's kit, whose things change and are taken to.
+fn alters_kit(state: &WorldState) -> Kit {
+    Kit {
+        alters: Some(crate::Alters {
+            paints: 3,
+            extension: 5,
+            extends: |_, _| true,
+        }),
+        ..kit(state)
+    }
+}
+
+fn alters_world(cash: i64) -> (World, ActionRegistry) {
+    let state = world(cash).0.state().clone();
+    let mut registry = ActionRegistry::new();
+    register_actions(&mut registry, alters_kit).unwrap();
+    (World::new(state), registry)
+}
+
+#[test]
+fn what_stands_is_turned_painted_and_built_on_to_once() {
+    let (mut world, registry) = alters_world(100);
+    world
+        .execute(&registry, &do_request(&plot_key("bandstand", "p1")))
+        .unwrap();
+    let work = made(world.state())[0];
+    let alter = |world: &mut World, change: &str| {
+        world
+            .execute(&registry, &alter_request(work, change))
+            .map(|event| event.payload.get("told").cloned())
+    };
+    // Nothing about it changes while it is still going up.
+    if building(world.state(), work) {
+        assert!(alter(&mut world, "turn").is_err());
+    }
+    for _ in 0..4 {
+        let next = world.world_time() + 10;
+        world.advance_to(&registry, next).unwrap();
+        let kit = alters_kit(world.state());
+        tick(&mut world, &registry, &kit).unwrap();
+    }
+    assert!(!building(world.state(), work));
+    let cash = integer(world.state(), FUND, "cash").unwrap();
+    assert_eq!(
+        alter(&mut world, "turn").unwrap(),
+        Some(Value::Text("You turned the bandstand round".into()))
+    );
+    assert!(turned(world.state(), work));
+    alter(&mut world, "turn").unwrap();
+    assert!(!turned(world.state(), work));
+    alter(&mut world, "paint-2").unwrap();
+    assert_eq!(paint_of(world.state(), work), Some(2));
+    assert!(alter(&mut world, "paint-2").is_err(), "that colour already");
+    assert!(alter(&mut world, "paint-3").is_err(), "no such paint");
+    assert_eq!(
+        integer(world.state(), FUND, "cash"),
+        Some(cash),
+        "both free"
+    );
+    alter(&mut world, "extend").unwrap();
+    assert!(extended(world.state(), work));
+    assert_eq!(integer(world.state(), FUND, "cash"), Some(cash - 5));
+    assert!(alter(&mut world, "extend").is_err(), "only once");
+    assert!(world
+        .execute(&registry, &alter_request(SQUARE, "turn"))
+        .is_err());
+    assert_eq!(world.replay().unwrap().state(), world.state());
+}
+
+#[test]
+fn someone_takes_to_what_you_arrange_and_a_world_without_it_never_does() {
+    for arranged in [true, false] {
+        let (mut world, registry) = if arranged {
+            alters_world(200)
+        } else {
+            world(200)
+        };
+        for deed in ["build.bench", "plant.garden"] {
+            let spot = if deed.starts_with("build") { 40 } else { 50 };
+            world
+                .execute(
+                    &registry,
+                    &do_request(&at_spot(&format!("{deed}.{}", SQUARE.0), spot)),
+                )
+                .unwrap();
+        }
+        for _ in 0..3 {
+            let next = world.world_time() + 10;
+            world.advance_to(&registry, next).unwrap();
+            let kit = if arranged {
+                alters_kit(world.state())
+            } else {
+                kit(world.state())
+            };
+            tick(&mut world, &registry, &kit).unwrap();
+        }
+        let liked = world.events_of_kind(&["arrangement_liked"]);
+        assert_eq!(liked.len(), usize::from(arranged));
+        if let Some(liked) = liked.first() {
+            assert_eq!(liked.actor, Some(ANN));
+            assert!(!liked.caused_by.is_empty(), "it follows from the arranging");
+            assert_eq!(
+                told(liked).as_deref().map(|told| told.contains("bench")),
+                Some(true)
+            );
+        }
+    }
 }

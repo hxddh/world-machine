@@ -1,0 +1,1417 @@
+[
+  {"spec": [
+    "mia_seal",
+    {"follow": ["@MIA", [{"Since": [5]}, {"met": []}, {"Unmarked": ["seal_found"]}]]},
+    {"()": [
+      "Mia found a seal pup on the shingle",
+      "There's a baby seal! All on its own! What do we do?"
+    ]},
+    [
+      {"other": [
+        "watch",
+        "Watch from afar",
+        "Its mother may be fishing. Nobody goes near.",
+        {"said": [
+          "seal_watched",
+          "The harbour kept its distance from the pup",
+          "I'm being SO quiet. You can't even hear me.",
+          [{"mark": ["seal_found"]}, {"mark": ["seal_watch"]}]
+        ]}
+      ]},
+      {"other": [
+        "carry",
+        "Carry it indoors",
+        "Warm and safe, but it will get used to people.",
+        {"said": [
+          "seal_carried",
+          "The pup was carried to the boathouse in a fish crate",
+          "Its name's Button. It sneezed on me!",
+          [{"mark": ["seal_found"]}, {"mark": ["seal_carry"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "seal_let_be",
+      "Nobody knew what to do, so Mia stood guard",
+      "Then I'll guard it myself.",
+      [{"mark": ["seal_found"]}, {"mark": ["seal_watch"]}]
+    ]}
+  ]},
+  {"spec": [
+    "mia_seal_night",
+    {"follow": ["@MIA", [{"Marked": ["seal_watch", 2]}, {"Unmarked": ["seal_kept"]}]]},
+    {"()": [
+      "The pup's mother hasn't come",
+      "It's getting dark. Somebody has to stay. I could. I think."
+    ]},
+    [
+      {"other": [
+        "sit_up",
+        "Sit up with her",
+        "One blanket, one lantern, a long cold night.",
+        {".remembered": [
+          {"said": [
+            "seal_night",
+            "Mia sat out the whole night on the shingle",
+            "It isn't dark all the way. There's stars in it.",
+            [{"mark": ["seal_kept"]}, {"mood": [1]}]
+          ]},
+          "I stayed out all night. In the dark. Me!"
+        ]}
+      ]},
+      {"other": [
+        "send_home",
+        "Send her to bed",
+        "Evan takes the watch. Mia won't sleep anyway.",
+        {"said": [
+          "seal_evan_watch",
+          "Evan sat by the pup till morning",
+          "I watched from my window. With the light off!",
+          [{"mark": ["seal_kept"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "seal_night_alone",
+      "Mia crept out and kept the watch by herself",
+      "Don't tell Emma. I was only a bit scared.",
+      [{"mark": ["seal_kept"]}]
+    ]}
+  ]},
+  {"spec": [
+    "mia_seal_friend",
+    {"follow": ["@MIA", [{"Marked": ["seal_carry", 2]}, {"Unmarked": ["seal_kept"]}]]},
+    {"()": [
+      "The pup follows Mia everywhere",
+      "Button thinks I'm its mum! It ate Jonas's whole bucket."
+    ]},
+    [
+      {"other": [
+        "teach",
+        "Teach it to fish",
+        "Days in cold water off the slip, and Jonas's herring.",
+        {".remembered": [
+          {"said": [
+            "seal_taught",
+            "Mia and Jonas taught the pup to fish off the slip",
+            "It caught one! It caught one! I cried a bit.",
+            [{"mark": ["seal_kept"]}, {"mood": [1]}]
+          ]},
+          "Button caught its own fish. I taught it."
+        ]}
+      ]},
+      {"other": [
+        "stop_feeding",
+        "Stop feeding it by hand",
+        "It has to go hungry a little to go home.",
+        {"said": [
+          "seal_weaned",
+          "Mia stopped feeding the pup from her hand",
+          "It cried at the door. So did I. But only on my side.",
+          [{"mark": ["seal_kept"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "seal_bucket",
+      "The pup ate well, and Jonas went without",
+      "Jonas only said 'Hm.' That means it's fine.",
+      [{"mark": ["seal_kept"]}]
+    ]}
+  ]},
+  {"spec": [
+    "mia_seal_home",
+    {"follow": ["@MIA", [{"Marked": ["seal_kept", 3]}, {"Unmarked": ["seal_home"]}]]},
+    {"()": ["Seals are calling off the point", "They came back for it. I wish they hadn't."]},
+    [
+      {"other": [
+        "together",
+        "All go down",
+        "The whole harbour says goodbye. No boats out today.",
+        {".remembered": [
+          {"said": [
+            "seal_sent_off",
+            "The whole harbour walked the pup down to the water",
+            "It looked back! You all saw. It looked back.",
+            [
+              {"mark": ["seal_home"]},
+              {"mood": [2]},
+              {"build": ["@SEAL_SIGN", "Button's sign", "signpost", "@PIER", "@None"]}
+            ]
+          ]},
+          "Whenever I see a seal, I say hello Button. Just in case."
+        ]}
+      ]},
+      {"other": [
+        "alone",
+        "Let her go alone",
+        "Nobody follows. Nobody sees her cry.",
+        {".remembered": [
+          {"said": [
+            "seal_let_go",
+            "Mia let the pup go at first light, alone",
+            "I told it a secret. It won't tell.",
+            [
+              {"mark": ["seal_home"]},
+              {"mood": [1]},
+              {"build": ["@SEAL_SIGN", "Button's sign", "signpost", "@PIER", "@None"]}
+            ]
+          ]},
+          "You can love something and it can go home. Both."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "seal_gone",
+      "One morning the pup was gone",
+      "It went without me. That's allowed, I suppose.",
+      [{"mark": ["seal_home"]}]
+    ]}
+  ]},
+  {"spec": [
+    "evan_shed",
+    {"follow": [
+      "@EVAN",
+      [
+        {"Marked": ["seal_found", 24]},
+        {"Unmarked": ["wren_seen"]},
+        {"Condition::IsNot": ["@EVAN", "@AWAY", "mainland"]}
+      ]
+    ]},
+    {"()": ["Evan has something in the shed", "Built a boat. Four winters. Only wants a mast."]},
+    [
+      {"other": [
+        "keep",
+        "Finish her for yourself",
+        "No buyer, no deadline, and no more excuses.",
+        {"said": [
+          "wren_kept",
+          "Evan set about finishing the boat for himself",
+          "For me, then. Funny. Never cut a plank for me before.",
+          [{"mark": ["wren_seen"]}, {"mark": ["wren_keep"]}]
+        ]}
+      ]},
+      {"other": [
+        "show",
+        "Show her to the yard",
+        "They may want her. Or him.",
+        {"said": [
+          "wren_shown",
+          "A man from the mainland yard came to see the boat",
+          "He ran his hand down her and said nothing for a bit. That's good.",
+          [{"mark": ["wren_seen"]}, {"mark": ["wren_show"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "wren_covered",
+      "Evan put the sheet back over the boat",
+      "She'll keep. I'll do the mast on Sundays.",
+      [{"mark": ["wren_seen"]}, {"mark": ["wren_keep"]}]
+    ]}
+  ]},
+  {"spec": [
+    "evan_leak",
+    {"follow": [
+      "@EVAN",
+      [
+        {"Marked": ["wren_keep", 2]},
+        {"Unmarked": ["wren_ready"]},
+        {"Condition::IsNot": ["@EVAN", "@AWAY", "mainland"]}
+      ]
+    ]},
+    {"()": ["Evan's boat leaks", "Tried her at night. Leaks like a basket."]},
+    [
+      {"other": [
+        "hands",
+        "All bring mallets",
+        "Many hands on the caulking. No secret after this.",
+        {".remembered": [
+          {"said": [
+            "wren_caulked",
+            "Half the harbour caulked Evan's boat",
+            "Jonas did the garboard. Didn't say a word. Did it perfect.",
+            [{"mark": ["wren_ready"]}, {"mood": [1]}]
+          ]},
+          "Thought they'd laugh at her. They brought mallets."
+        ]}
+      ]},
+      {"other": [
+        "strip",
+        "Start her again",
+        "Slower, and all his own.",
+        {"said": [
+          "wren_rebuilt",
+          "Evan took the planks off and fitted them again",
+          "Second time, you know where the wood wants to go.",
+          [{"mark": ["wren_ready"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "wren_bailed",
+      "Evan bailed the boat out and tried again",
+      "Down to a cup an hour. I can live with a cup.",
+      [{"mark": ["wren_ready"]}]
+    ]}
+  ]},
+  {"spec": [
+    "evan_yard",
+    {"follow": [
+      "@EVAN",
+      [
+        {"Marked": ["wren_show", 2]},
+        {"Unmarked": ["wren_ready"]},
+        {"Condition::IsNot": ["@EVAN", "@AWAY", "mainland"]}
+      ]
+    ]},
+    {"()": ["The yard has made Evan an offer", "They want her lines, and they want me. Good money."]},
+    [
+      {"other": [
+        "sell_lines",
+        "Sell only the drawings",
+        "90 for the harbour yard. Others will build her too.",
+        {"said": [
+          "wren_lines_sold",
+          "Evan sold his boat's drawings to the yard",
+          "There'll be six of her by spring. She'll be the only one that's mine.",
+          [{"earn": ["@HARBOR", 90]}, {"mark": ["wren_ready"]}]
+        ]}
+      ]},
+      {"other": [
+        "turn_down",
+        "Turn it all down",
+        "No money. He'll wonder about it for years.",
+        {".remembered": [
+          {"said": [
+            "wren_refused",
+            "Evan sent the yard man home",
+            "Said no before I'd thought. Then I thought. Still no.",
+            [{"mark": ["wren_ready"]}, {"mood": [1]}]
+          ]},
+          "I always said I'd go. Turns out I'd already decided."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "wren_waited",
+      "The yard stopped asking",
+      "Didn't answer them. That's an answer, that is.",
+      [{"mark": ["wren_ready"]}]
+    ]}
+  ]},
+  {"spec": [
+    "evan_launch",
+    {"follow": [
+      "@EVAN",
+      [
+        {"Marked": ["wren_ready", 3]},
+        {"Unmarked": ["wren_launched"]},
+        {"Condition::IsNot": ["@EVAN", "@AWAY", "mainland"]}
+      ]
+    ]},
+    {"()": [
+      "Evan's boat is ready for the water",
+      "She's done. The Wren. Small, and loud when she wants."
+    ]},
+    [
+      {"other": [
+        "crowd",
+        "Launch her with everyone",
+        "The whole quay stops work to watch him be nervous.",
+        {".remembered": [
+          {"said": [
+            "wren_launched_all",
+            "The Wren went down the slip with the whole harbour watching",
+            "She floats. Look at that. She floats.",
+            [
+              {"mark": ["wren_launched"]},
+              {"mood": [2]},
+              {"build": ["@WREN", "The Wren", "boat", "@PIER", "@None"]}
+            ]
+          ]},
+          "I take the Wren round the point most evenings. Come if you like."
+        ]}
+      ]},
+      {"other": [
+        "dawn",
+        "Slip out at dawn",
+        "Just the two of you. Nobody else will see it.",
+        {".remembered": [
+          {"said": [
+            "wren_launched_dawn",
+            "The Wren slipped out at first light",
+            "Four winters. Took four minutes. Worth it.",
+            [
+              {"mark": ["wren_launched"]},
+              {"mood": [1]},
+              {"build": ["@WREN", "The Wren", "boat", "@PIER", "@None"]}
+            ]
+          ]},
+          "You were the first aboard. That's yours, whatever happens."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "wren_launched_alone",
+      "Evan launched the Wren on his own",
+      "Did it Tuesday. She's down by the pier if you want a look.",
+      [{"mark": ["wren_launched"]}, {"build": ["@WREN", "The Wren", "boat", "@PIER", "@None"]}]
+    ]}
+  ]},
+  {"spec": [
+    "leo_lamp",
+    {"follow": ["@LEO", [{"Marked": ["seal_found", 48]}, {"Unmarked": ["leo_seen"]}]]},
+    {"()": [
+      "The Anchor's lamp burns long after closing",
+      "Can't switch it off, mate. It gets so quiet."
+    ]},
+    [
+      {"other": [
+        "suppers",
+        "Ask him to supper",
+        "A different table each night. He'll have to sit down.",
+        {"said": [
+          "leo_suppers",
+          "Every kitchen in the harbour laid a place for Leo",
+          "Me? At a table? With a napkin? Go on, then.",
+          [{"mark": ["leo_seen"]}, {"mark": ["leo_supper"]}]
+        ]}
+      ]},
+      {"other": [
+        "late",
+        "Stay open late",
+        "He won't be alone. He won't sleep, either.",
+        {"said": [
+          "leo_late",
+          "The Anchor stayed open for whoever couldn't sleep",
+          "Jonas at three, Mara at half past. Never knew they were funny.",
+          [{"mark": ["leo_seen"]}, {"mark": ["leo_nights"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "leo_lamp_left",
+      "Leo left the lamp on again",
+      "Never mind me. Moths like it.",
+      [{"mark": ["leo_seen"]}, {"mark": ["leo_nights"]}]
+    ]}
+  ]},
+  {"spec": [
+    "leo_brother",
+    {"follow": ["@LEO", [{"Marked": ["leo_supper", 3]}, {"Unmarked": ["leo_wrote"]}]]},
+    {"()": ["Leo went quiet at supper", "I've a brother, Finn. Nine years, not a word."]},
+    [
+      {"other": [
+        "write_now",
+        "Fetch him a pen now",
+        "Before he makes a joke of it.",
+        {".remembered": [
+          {"said": [
+            "leo_wrote_supper",
+            "Leo wrote to his brother at Emma's table",
+            "Four words. 'Pub's warm. Come over.' Took me an hour.",
+            [{"mark": ["leo_wrote"]}, {"mood": [1]}]
+          ]},
+          "Funny, what you can write with someone sat next to you."
+        ]}
+      ]},
+      {"other": [
+        "wait",
+        "Pass the potatoes",
+        "Don't push. He'll write when he's ready.",
+        {"said": [
+          "leo_wrote_late",
+          "Leo wrote to his brother in his own time",
+          "Posted it. Then stood by the box like I could get it back.",
+          [{"mark": ["leo_wrote"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "leo_joked",
+      "Leo told a joke, and wrote the letter later",
+      "Made them laugh. Went home. Wrote it on a beer mat.",
+      [{"mark": ["leo_wrote"]}]
+    ]}
+  ]},
+  {"spec": [
+    "leo_worn",
+    {"follow": ["@LEO", [{"Marked": ["leo_nights", 3]}, {"Unmarked": ["leo_wrote"]}]]},
+    {"()": ["Leo fell asleep in the soup", "I'm fine! I'm fine. What day is it?"]},
+    [
+      {"other": [
+        "rest",
+        "Shut the pub for two nights",
+        "The regulars go dry, and Leo has nobody to hide behind.",
+        {".remembered": [
+          {"said": [
+            "leo_rested",
+            "The Anchor was dark for two whole nights",
+            "Slept. Woke up. Wrote to my brother. Finn. Nine years, that took.",
+            [{"mark": ["leo_wrote"]}]
+          ]},
+          "Turns out the quiet doesn't bite."
+        ]}
+      ]},
+      {"other": [
+        "share",
+        "Share out the late hours",
+        "Evan pours. Badly. Everyone loses a night a week.",
+        {"said": [
+          "leo_shared",
+          "The harbour took turns behind Leo's bar",
+          "Sat on the wrong side of my own bar. Wrote to my brother from there.",
+          [{"mark": ["leo_wrote"]}, {"mood": [1]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "leo_carried_on",
+      "Leo carried on until he couldn't",
+      "Mara sent me to bed. Me! Found an old letter under it. From my brother.",
+      [{"mark": ["leo_wrote"]}]
+    ]}
+  ]},
+  {"spec": [
+    "leo_finn",
+    {"follow": ["@LEO", [{"Marked": ["leo_wrote", 4]}, {"Unmarked": ["finn_came"]}]]},
+    {"()": ["A man off the ferry is asking for Leo", "He's got my nose. That's Finn. What do I say?"]},
+    [
+      {"other": [
+        "one_table",
+        "Lay one long table",
+        "The whole harbour, loud enough that nobody has to start.",
+        {".remembered": [
+          {"said": [
+            "finn_table",
+            "Leo's brother sat down to supper with the whole harbour",
+            "He told the one about the goat. It was always his. I'd been borrowing it.",
+            [
+              {"mark": ["finn_came"]},
+              {"mood": [2]},
+              {"build": ["@FINN_BENCH", "The brothers' bench", "bench", "@PUB", "@None"]}
+            ]
+          ]},
+          "Finn's coming again at the turn of the season. He's bringing the goat joke."
+        ]}
+      ]},
+      {"other": [
+        "two_stools",
+        "Leave them the key",
+        "No supper for anyone else at the Anchor tonight.",
+        {".remembered": [
+          {"said": [
+            "finn_stools",
+            "The brothers had the Anchor to themselves till morning",
+            "We didn't say much. Then we said all of it. Lamp's off, look.",
+            [
+              {"mark": ["finn_came"]},
+              {"mood": [1]},
+              {"build": ["@FINN_BENCH", "The brothers' bench", "bench", "@PUB", "@None"]}
+            ]
+          ]},
+          "I switch the lamp off now. Most nights."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "finn_alone",
+      "Leo and his brother stood on the quay a long while",
+      "We just stood there. Then he said 'You got old,' and that was enough.",
+      [
+        {"mark": ["finn_came"]},
+        {"build": ["@FINN_BENCH", "The brothers' bench", "bench", "@PUB", "@None"]}
+      ]
+    ]}
+  ]},
+  {"spec": [
+    "noah_letter",
+    {"follow": ["@NOAH", [{"Marked": ["leo_seen", 30]}, {"Unmarked": ["noah_read"]}]]},
+    {"()": [
+      "Noah has written a letter of resignation",
+      "I have drafted something. I should like a second opinion."
+    ]},
+    [
+      {"other": [
+        "tear",
+        "Ask him why",
+        "Just the two of you, and the door shut.",
+        {"said": [
+          "noah_confided",
+          "Noah put his letter back in the drawer",
+          "It is the old ledgers. I have found something in them.",
+          [{"mark": ["noah_read"]}, {"mark": ["noah_books"]}]
+        ]}
+      ]},
+      {"other": [
+        "ask_all",
+        "Put it to the harbour",
+        "In the open, with minutes taken. Hard to take back.",
+        {"said": [
+          "noah_meeting",
+          "Noah read his resignation aloud, and nobody spoke",
+          "Not one hand. Not for, not against. I have minuted the silence.",
+          [{"mark": ["noah_read"]}, {"mark": ["noah_silence"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "noah_filed",
+      "Noah filed his letter under 'pending'",
+      "It can wait. I shall go through the ledgers first.",
+      [{"mark": ["noah_read"]}, {"mark": ["noah_books"]}]
+    ]}
+  ]},
+  {"spec": [
+    "noah_ledger",
+    {"follow": ["@NOAH", [{"Marked": ["noah_books", 2]}, {"Unmarked": ["noah_answered"]}]]},
+    {"()": ["The harbour has overcharged Jonas for years", "Mooring fees, added twice. I signed them."]},
+    [
+      {"yes": [
+        "repay",
+        "Pay him back",
+        "60 from the harbour's purse, and the reason read out.",
+        [{"has": ["@HARBOR", 60]}],
+        {".remembered": [
+          {"said": [
+            "noah_repaid",
+            "The harbour paid Jonas back",
+            "He counted it, said 'Aye', and asked if I'd eaten. I had not.",
+            [{"pay": ["@HARBOR", "@JONAS", 60]}, {"mark": ["noah_answered"]}, {"mood": [1]}]
+          ]},
+          "I was wrong in public, and the roof stayed on. Noted."
+        ]}
+      ]},
+      {"other": [
+        "own_up",
+        "Own up",
+        "Free mooring from now on. It costs only Noah's pride.",
+        {".remembered": [
+          {"said": [
+            "noah_owned_up",
+            "Noah told Jonas to his face, and stopped his fees",
+            "I had a speech. He said 'Knew that.' He had known for years.",
+            [{"mark": ["noah_answered"]}]
+          ]},
+          "He knew, and never said. I think of that when I sign things."
+        ]}
+      ]},
+      {"other": [
+        "quiet",
+        "Correct it quietly",
+        "Nobody is embarrassed. Somebody always finds out.",
+        {"said": [
+          "noah_corrected",
+          "The mooring fees came down, and Noah said why to nobody",
+          "It is correct now. I had expected to feel better.",
+          [{"mark": ["noah_answered"]}, {"mood": [-1]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "noah_ledger_shut",
+      "Noah mended the ledger by himself, at night",
+      "Sums I can do. It is the other part.",
+      [{"mark": ["noah_answered"]}]
+    ]}
+  ]},
+  {"spec": [
+    "noah_box",
+    {"follow": ["@NOAH", [{"Marked": ["noah_silence", 2]}, {"Unmarked": ["noah_answered"]}]]},
+    {"()": [
+      "There are notes under Noah's door",
+      "Eleven notes. No signatures. One is a drawing of me as a gull."
+    ]},
+    [
+      {"other": [
+        "aloud",
+        "Read them out",
+        "The kind ones and the others, in front of everybody.",
+        {".remembered": [
+          {"said": [
+            "noah_read_out",
+            "Noah read out every note, the gull included",
+            "They laughed at the gull. I laughed at the gull. It is a good likeness.",
+            [{"mark": ["noah_answered"]}, {"mood": [2]}]
+          ]},
+          "People will tell you, if you put a box out and go away."
+        ]}
+      ]},
+      {"other": [
+        "reply",
+        "Answer each one",
+        "A week of evenings. The council papers wait.",
+        {"said": [
+          "noah_replied",
+          "Noah wrote back to every note",
+          "I did not know who they were from, so I answered as if to everyone.",
+          [{"mark": ["noah_answered"]}, {"mood": [1]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "noah_notes_kept",
+      "Noah kept the notes in his breast pocket",
+      "I read them on the ferry steps. Twice. The gull three times.",
+      [{"mark": ["noah_answered"]}]
+    ]}
+  ]},
+  {"spec": [
+    "noah_stands",
+    {"follow": ["@NOAH", [{"Marked": ["noah_answered", 3]}, {"Unmarked": ["noah_stood"]}]]},
+    {"()": [
+      "They have asked Noah to stand again",
+      "I have the letter still. I should like not to need it."
+    ]},
+    [
+      {"other": [
+        "stand",
+        "Burn the letter",
+        "Two more years as mayor. He'll miss his evenings.",
+        {".remembered": [
+          {"said": [
+            "noah_stood_again",
+            "Noah burned his letter in the Anchor's grate",
+            "Both copies. I was thorough.",
+            [
+              {"mark": ["noah_stood"]},
+              {"mood": [1]},
+              {"build": ["@QUESTION_BOX", "Noah's question box", "postbox", "@HARBOR", "@None"]}
+            ]
+          ]},
+          "The box is emptied on Fridays. There is usually a gull."
+        ]}
+      ]},
+      {"other": [
+        "share",
+        "Share the work",
+        "Emma takes the minutes. He must let her.",
+        {".remembered": [
+          {"said": [
+            "noah_shared",
+            "Noah stood again, with Emma to share the work",
+            "Her minutes are shorter than mine. They are also better. Noted.",
+            [
+              {"mark": ["noah_stood"]},
+              {"mood": [1]},
+              {"build": ["@QUESTION_BOX", "Noah's question box", "postbox", "@HARBOR", "@None"]}
+            ]
+          ]},
+          "I went home at six yesterday. I did not know what to do with myself."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "noah_stood_quietly",
+      "Noah simply went on being mayor",
+      "Nobody objected in time. I have taken that as a yes.",
+      [
+        {"mark": ["noah_stood"]},
+        {"build": ["@QUESTION_BOX", "Noah's question box", "postbox", "@HARBOR", "@None"]}
+      ]
+    ]}
+  ]},
+  {"spec": [
+    "sofia_boy",
+    {"follow": [
+      "@SOFIA",
+      [
+        {"Marked": ["noah_read", 40]},
+        {"Unmarked": ["boy_caught"]},
+        {"Condition::IsNot": ["@SOFIA", "@AWAY", "mainland"]}
+      ]
+    ]},
+    {"()": ["Sofia caught a boy taking apples", "Three apples. He'd put back the biggest one."]},
+    [
+      {"other": [
+        "feed",
+        "Feed him, ask nothing",
+        "It'll cost her, and she'll count every bite.",
+        {"said": [
+          "boy_fed",
+          "Sofia gave the boy a dinner and wrote it down",
+          "Wrote it under 'spoilage'. Don't look at me like that.",
+          [{"mark": ["boy_caught"]}, {"mark": ["boy_fed"]}]
+        ]}
+      ]},
+      {"other": [
+        "work",
+        "Let him work it off",
+        "Fair, and he keeps his chin up. He's small for crates.",
+        {"said": [
+          "boy_worked",
+          "The boy swept Sofia's shop for his apples",
+          "He counted the till without being asked. Right to the penny.",
+          [{"mark": ["boy_caught"]}, {"mark": ["boy_works"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "boy_ran",
+      "The boy ran, and Sofia left the apples out",
+      "I left them on the step. By accident. Obviously.",
+      [{"mark": ["boy_caught"]}, {"mark": ["boy_fed"]}]
+    ]}
+  ]},
+  {"spec": [
+    "sofia_ledger",
+    {"follow": [
+      "@SOFIA",
+      [
+        {"Marked": ["boy_fed", 3]},
+        {"Unmarked": ["boy_known"]},
+        {"Condition::IsNot": ["@SOFIA", "@AWAY", "mainland"]}
+      ]
+    ]},
+    {"()": [
+      "Sofia's sums don't add up",
+      "He's fed every ferry day. Nobody knows. Well. The ledger knows."
+    ]},
+    [
+      {"other": [
+        "tell",
+        "Tell the others",
+        "They'll all want to help. She'd rather they didn't fuss.",
+        {".remembered": [
+          {"said": [
+            "boy_shared",
+            "Sofia told the harbour about the boy",
+            "Now he's got three coats. Three! One had a sausage in it.",
+            [{"mark": ["boy_known"]}, {"mood": [1]}]
+          ]},
+          "I told them, and nobody asked what it cost. Imagine."
+        ]}
+      ]},
+      {"other": [
+        "keep_quiet",
+        "Keep the secret between you",
+        "His pride stays whole. So does the hole in the till.",
+        {".remembered": [
+          {"said": [
+            "boy_kept",
+            "Sofia kept the boy's dinners to herself",
+            "I was that boy once. I'd have died if anyone had said.",
+            [{"mark": ["boy_known"]}]
+          ]},
+          "Someone left bread out for me once. I never found out who."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "boy_guessed",
+      "Everybody had guessed about the boy already",
+      "They all knew. They've been leaving me vegetables. Unbelievable.",
+      [{"mark": ["boy_known"]}]
+    ]}
+  ]},
+  {"spec": [
+    "sofia_sums",
+    {"follow": [
+      "@SOFIA",
+      [
+        {"Marked": ["boy_works", 3]},
+        {"Unmarked": ["boy_known"]},
+        {"Condition::IsNot": ["@SOFIA", "@AWAY", "mainland"]},
+        {"has": ["@SOFIA", 10]}
+      ]
+    ]},
+    {"()": ["Sofia's boy is quick with numbers", "Pim found a mistake in my ledger. MY ledger."]},
+    [
+      {"other": [
+        "lessons",
+        "Send him to Emma's lessons",
+        "Sofia sweeps her own floor again.",
+        {".remembered": [
+          {"said": [
+            "boy_schooled",
+            "Pim sat down at the back of Emma's class",
+            "Emma says he does the sums before she's finished chalking.",
+            [{"mark": ["boy_known"]}, {"mood": [1]}]
+          ]},
+          "I bought him a slate. Full price. I didn't even haggle."
+        ]}
+      ]},
+      {"other": [
+        "wage",
+        "Pay him a proper wage",
+        "10 a market day, in his own hand.",
+        {"said": [
+          "boy_paid",
+          "Sofia put wages in Pim's hand",
+          "He asked for it in pennies, so it'd feel like more. Clever boy.",
+          [{"spend": ["@SOFIA", 10]}, {"mark": ["boy_known"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "boy_stayed",
+      "Pim went on sweeping, and Sofia went on pretending to mind",
+      "He's a nuisance. He's here at eight. I've put a stool by.",
+      [{"mark": ["boy_known"]}]
+    ]}
+  ]},
+  {"spec": [
+    "sofia_aunt",
+    {"follow": [
+      "@SOFIA",
+      [
+        {"Marked": ["boy_known", 4]},
+        {"Unmarked": ["pim_home"]},
+        {"Condition::IsNot": ["@SOFIA", "@AWAY", "mainland"]}
+      ]
+    ]},
+    {"()": ["The boy's aunt is on the quay", "She holds her purse shut with both hands. I know that."]},
+    [
+      {"other": [
+        "at_cost",
+        "Sell at cost",
+        "Say nothing. The shop makes nothing on it, ever.",
+        {".remembered": [
+          {"said": [
+            "aunt_at_cost",
+            "Sofia started a shelf where everything goes at cost",
+            "The sign says 'Old stock'. It isn't. Don't you dare tell.",
+            [
+              {"mark": ["pim_home"]},
+              {"mood": [1]},
+              {"build": ["@COST_SHELF", "The old-stock shelf", "stall", "@PUB", "@None"]}
+            ]
+          ]},
+          "The old-stock shelf's empty by noon. Worst business I ever did. I love it."
+        ]}
+      ]},
+      {"other": [
+        "tell_her",
+        "Tell her your story",
+        "Sofia has never said it out loud.",
+        {".remembered": [
+          {"said": [
+            "aunt_told",
+            "Sofia told a stranger what she'd never told the harbour",
+            "I said it. All of it. She put her purse down and had some tea.",
+            [
+              {"mark": ["pim_home"]},
+              {"mood": [2]},
+              {"build": ["@COST_SHELF", "The old-stock shelf", "stall", "@PUB", "@None"]}
+            ]
+          ]},
+          "I used to be poor. There. It gets easier every time."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "aunt_left_basket",
+      "A full basket went home with the boy's aunt",
+      "She'll find it at the bottom of her bag. By then she's at sea.",
+      [
+        {"mark": ["pim_home"]},
+        {"build": ["@COST_SHELF", "The old-stock shelf", "stall", "@PUB", "@None"]}
+      ]
+    ]}
+  ]},
+  {"spec": [
+    "jonas_buoy",
+    {"follow": ["@JONAS", [{"Marked": ["noah_read", 85]}, {"Unmarked": ["jonas_seen"]}]]},
+    {"()": ["Jonas turned back at the north buoy", "Flat calm. Turned her round anyway. Third time."]},
+    [
+      {"other": [
+        "ask",
+        "Ask him quietly",
+        "He may not answer. He may not like being asked.",
+        {"said": [
+          "jonas_asked",
+          "Jonas told what he sees at the north buoy",
+          "Father went in there. I can't swim. Never said.",
+          [{"mark": ["jonas_seen"]}, {"mark": ["jonas_told"]}]
+        ]}
+      ]},
+      {"other": [
+        "crew",
+        "Crew for him",
+        "Up at four. No talking. That's the crossing.",
+        {"said": [
+          "jonas_crewed",
+          "Jonas took a second pair of hands out with him",
+          "You can come. Sit there. Mind the rope.",
+          [{"mark": ["jonas_seen"]}, {"mark": ["jonas_crew"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "jonas_let_be",
+      "Jonas fished inshore and gave no reason",
+      "Fish inshore as well. Fewer of them.",
+      [{"mark": ["jonas_seen"]}, {"mark": ["jonas_crew"]}]
+    ]}
+  ]},
+  {"spec": [
+    "jonas_swim",
+    {"follow": ["@JONAS", [{"Marked": ["jonas_told", 2]}, {"Unmarked": ["jonas_ready"]}]]},
+    {"()": ["Jonas has asked how you float", "The lass says you lie back. That's all, she says."]},
+    [
+      {"other": [
+        "mia_teaches",
+        "Let Mia teach him",
+        "In the shallows, where everybody can see.",
+        {".remembered": [
+          {"said": [
+            "jonas_floated",
+            "Mia taught Jonas to float",
+            "Held my head up with one hand, she did. Seven years old.",
+            [{"mark": ["jonas_ready"]}, {"mood": [1]}]
+          ]},
+          "Lie back. That's all it is. Took me fifty years."
+        ]}
+      ]},
+      {"other": [
+        "night_swim",
+        "Teach him after dark",
+        "Nobody sees. The water's colder.",
+        {"said": [
+          "jonas_night_swim",
+          "Jonas learned to float where nobody could see",
+          "Cold. Stars all over. Didn't sink.",
+          [{"mark": ["jonas_ready"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "jonas_rope",
+      "Jonas tied a rope to the slip and worked it out himself",
+      "Swallowed half the harbour. Floated the other half.",
+      [{"mark": ["jonas_ready"]}]
+    ]}
+  ]},
+  {"spec": [
+    "jonas_frozen",
+    {"follow": ["@JONAS", [{"Marked": ["jonas_crew", 2]}, {"Unmarked": ["jonas_ready"]}]]},
+    {"()": ["Jonas froze at the north buoy", "Hands won't. Give us a minute."]},
+    [
+      {"other": [
+        "sit",
+        "Sit with him till it passes",
+        "No fish today. Just the two of you and the swell.",
+        {".remembered": [
+          {"said": [
+            "jonas_sat",
+            "Two people sat by the north buoy until it passed",
+            "Father's in there. Said hello to him. First time.",
+            [{"mark": ["jonas_ready"]}, {"mood": [1]}]
+          ]},
+          "You didn't say anything, out there. Good."
+        ]}
+      ]},
+      {"other": [
+        "row",
+        "Take the oars and row him in",
+        "He's safe. He'll hate that he was carried.",
+        {"said": [
+          "jonas_rowed",
+          "Jonas was rowed home, and asked to be taught to swim",
+          "Can't be rowed home twice. Teach me to float.",
+          [{"mark": ["jonas_ready"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "jonas_drifted",
+      "The Sea Finch drifted an hour before she turned for home",
+      "Drifted. Came right in the end. It does.",
+      [{"mark": ["jonas_ready"]}]
+    ]}
+  ]},
+  {"spec": [
+    "jonas_fog",
+    {"follow": ["@JONAS", [{"Marked": ["jonas_ready", 4]}, {"Unmarked": ["jonas_went"]}]]},
+    {"()": [
+      "Someone is calling beyond the north buoy",
+      "Fog. A dinghy, by the sound. Deep water. I'm the nearest boat."
+    ]},
+    [
+      {"other": [
+        "go",
+        "Go, Jonas",
+        "Alone, at the place he fears the most.",
+        {".remembered": [
+          {"said": [
+            "jonas_rescue",
+            "Jonas brought two people in out of the fog",
+            "Went in to my neck for the rope. Lay back. Floated.",
+            [
+              {"mark": ["jonas_went"]},
+              {"mood": [2]},
+              {"build": ["@FATHERS_LIGHT", "Father's light", "lantern", "@PIER", "@None"]}
+            ]
+          ]},
+          "I go past the north buoy now. I nod."
+        ]}
+      ]},
+      {"other": [
+        "go_with",
+        "Get in the boat with him",
+        "Two in the fog instead of one.",
+        {".remembered": [
+          {"said": [
+            "jonas_rescue_two",
+            "The Sea Finch came home out of the fog with four aboard",
+            "You held the lamp. I held the tiller. That's a crew.",
+            [
+              {"mark": ["jonas_went"]},
+              {"mood": [2]},
+              {"build": ["@FATHERS_LIGHT", "Father's light", "lantern", "@PIER", "@None"]}
+            ]
+          ]},
+          "There's a place for you on the Sea Finch. Always is."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "jonas_rang",
+      "Jonas rang his bell until the dinghy found the shore",
+      "Rang them in. Took all night. Next time I'll go.",
+      [
+        {"mark": ["jonas_went"]},
+        {"build": ["@FATHERS_LIGHT", "Father's light", "lantern", "@PIER", "@None"]}
+      ]
+    ]}
+  ]},
+  {"spec": [
+    "emma_primer",
+    {"follow": ["@EMMA", [{"Marked": ["jonas_seen", 50]}, {"Unmarked": ["primer_found"]}]]},
+    {"()": [
+      "Someone is borrowing the infants' primers",
+      "They come back with tarry thumbprints. No child did that."
+    ]},
+    [
+      {"other": [
+        "note",
+        "Leave a note",
+        "Kind, and slow. He may stop coming.",
+        {"said": [
+          "primer_note",
+          "Emma left a note in the reading primer",
+          "I wrote 'You are doing well. Page nine is hard for everyone.'",
+          [{"mark": ["primer_found"]}, {"mark": ["primer_notes"]}]
+        ]}
+      ]},
+      {"other": [
+        "ask",
+        "Follow the tar",
+        "Quicker. It may shame someone.",
+        {"said": [
+          "primer_tam",
+          "The tarry thumbs were Rolf's, off the ferry",
+          "Rolf! He steers by heart. He's never read a chart in his life.",
+          [{"mark": ["primer_found"]}, {"mark": ["primer_asked"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "primer_left",
+      "The primers went on coming and going",
+      "I put the next one out on top. In case.",
+      [{"mark": ["primer_found"]}, {"mark": ["primer_notes"]}]
+    ]}
+  ]},
+  {"spec": [
+    "emma_notes",
+    {"follow": ["@EMMA", [{"Marked": ["primer_notes", 3]}, {"Unmarked": ["tam_reads"]}]]},
+    {"()": ["There's an answer in the primer", "'DEAR MISS. I AM 41. IS IT TO LATE. ROLF, FERRY.'"]},
+    [
+      {"other": [
+        "lamplight",
+        "Teach him alone",
+        "Her evenings, and nobody need know.",
+        {".remembered": [
+          {"said": [
+            "tam_lamplight",
+            "A lamp burned late in the school for one tall pupil",
+            "He folds himself into the infants' bench. Knees by his ears.",
+            [{"mark": ["tam_reads"]}]
+          ]},
+          "Some pupils are forty-one. I'd only ever looked down for them."
+        ]}
+      ]},
+      {"other": [
+        "night_class",
+        "Open an evening class",
+        "He won't be the only one. He won't be private, either.",
+        {"said": [
+          "tam_night_class",
+          "Five grown-ups came to Emma's evening class",
+          "Five! I'd have laid out more chairs if I'd known who was hiding.",
+          [{"mark": ["tam_reads"]}, {"mood": [1]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "tam_alone",
+      "Rolf worked through the primer on his own",
+      "He's on the second book. He writes 'too' properly now. I checked.",
+      [{"mark": ["tam_reads"]}]
+    ]}
+  ]},
+  {"spec": [
+    "emma_shame",
+    {"follow": ["@EMMA", [{"Marked": ["primer_asked", 2]}, {"Unmarked": ["tam_reads"]}]]},
+    {"()": ["Rolf won't look at the school", "I asked in front of the crew. I teach children not to."]},
+    [
+      {"other": [
+        "sorry",
+        "Go and say sorry",
+        "With a secret of her own to put beside his.",
+        {".remembered": [
+          {"said": [
+            "tam_sorry",
+            "Emma told Rolf a secret of her own",
+            "I told him I nearly left, to teach somewhere bigger. He said 'Bigger how?'",
+            [{"mark": ["tam_reads"]}, {"mood": [1]}]
+          ]},
+          "'Bigger how?' I've thought about it every day since."
+        ]}
+      ]},
+      {"other": [
+        "mia_asks",
+        "Send Mia instead",
+        "She will ask him to read with her. A small trick, a kind one.",
+        {"said": [
+          "tam_mia",
+          "Mia asked Rolf to help with her reading",
+          "She pretends not to know the long words. She's a dreadful actress.",
+          [{"mark": ["tam_reads"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "tam_came_round",
+      "Rolf came to the school door by himself",
+      "He said 'Page nine, miss,' as if nothing had happened. Bless him.",
+      [{"mark": ["tam_reads"]}]
+    ]}
+  ]},
+  {"spec": [
+    "emma_ticket",
+    {"follow": ["@EMMA", [{"Marked": ["tam_reads", 4]}, {"Unmarked": ["tam_ticket"]}]]},
+    {"()": [
+      "Rolf's captain's paper is tomorrow",
+      "He knows every rock out there. He only has to read the questions."
+    ]},
+    [
+      {"other": [
+        "cross",
+        "Cross with him",
+        "No school for a day. The children will cope, loudly.",
+        {".remembered": [
+          {"said": [
+            "tam_passed_with",
+            "Emma waited on the mainland steps while Rolf sat his paper",
+            "He read me the certificate the whole way home. Every word. Even the printer's.",
+            [
+              {"mark": ["tam_ticket"]},
+              {"mood": [2]},
+              {"build": ["@EVENING_LAMP", "The evening-class lamp", "lantern", "@SCHOOL", "@None"]}
+            ]
+          ]},
+          "I wanted somewhere bigger. It was here. I'd only been open till three."
+        ]}
+      ]},
+      {"other": [
+        "card",
+        "Send a class card",
+        "He goes alone, and has to read it himself.",
+        {".remembered": [
+          {"said": [
+            "tam_passed_card",
+            "Rolf read the children's card on the crossing, and passed",
+            "Mia wrote 'GOOD LUK'. He corrected it. He CORRECTED it!",
+            [
+              {"mark": ["tam_ticket"]},
+              {"mood": [1]},
+              {"build": ["@EVENING_LAMP", "The evening-class lamp", "lantern", "@SCHOOL", "@None"]}
+            ]
+          ]},
+          "There's a captain's name on my register now. In his own hand."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "tam_passed",
+      "Rolf came back with a captain's ticket",
+      "Passed. He told Leo first, then the gulls, then me.",
+      [
+        {"mark": ["tam_ticket"]},
+        {"build": ["@EVENING_LAMP", "The evening-class lamp", "lantern", "@SCHOOL", "@None"]}
+      ]
+    ]}
+  ]},
+  {"spec": [
+    "mara_paper",
+    {"follow": ["@MARA", [{"Marked": ["primer_found", 95]}, {"Unmarked": ["mara_known"]}]]},
+    {"()": [
+      "A man has come about the bakery",
+      "I signed half a paper last winter, love. He's kept it."
+    ]},
+    [
+      {"other": [
+        "hear",
+        "Hear him out",
+        "Over tea, with the door shut. He's a good price in mind.",
+        {"said": [
+          "mara_heard",
+          "Mara gave the buyer tea and listened",
+          "He wants the shop, the name, and Gran's rye. In that order, he says.",
+          [{"mark": ["mara_known"]}, {"mark": ["mara_offer"]}]
+        ]}
+      ]},
+      {"other": [
+        "tell",
+        "Tell the harbour",
+        "They'll be hurt she didn't say.",
+        {"said": [
+          "mara_told",
+          "Mara told everyone she had nearly sold the bakery",
+          "You could have heard a crumb drop.",
+          [{"mark": ["mara_known"]}, {"mark": ["mara_hurt"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "mara_put_off",
+      "Mara told the man to come back another day",
+      "I gave him a bun and pointed at the ferry. He'll be back.",
+      [{"mark": ["mara_known"]}, {"mark": ["mara_offer"]}]
+    ]}
+  ]},
+  {"spec": [
+    "mara_price",
+    {"follow": ["@MARA", [{"Marked": ["mara_offer", 2]}, {"Unmarked": ["mara_kept"]}]]},
+    {"()": ["The buyer has doubled his price", "Twice the money, pet. I could sleep past three."]},
+    [
+      {"other": [
+        "no_sale",
+        "Tear it up",
+        "No money, and three o'clock every morning.",
+        {".remembered": [
+          {"said": [
+            "mara_tore",
+            "Mara tore the paper up and gave the buyer a loaf",
+            "He ate it on the ferry steps. Then he understood, I think.",
+            [{"mark": ["mara_kept"]}, {"mood": [1]}]
+          ]},
+          "I had the money in front of me, and all I could smell was bread."
+        ]}
+      ]},
+      {"other": [
+        "sell_name",
+        "Sell only the name",
+        "80, and strangers will eat 'Mara's' without knowing her.",
+        {"said": [
+          "mara_sold_name",
+          "Mara sold her name to go on biscuit tins",
+          "They've drawn me thinner. The biscuits are dreadful. The roof's paid for.",
+          [{"earn": ["@BAKERY", 80]}, {"mark": ["mara_kept"]}, {"mood": [-1]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "mara_no_answer",
+      "Mara baked, and let the offer go stale",
+      "Offers are like rolls, love. Leave them a day.",
+      [{"mark": ["mara_kept"]}]
+    ]}
+  ]},
+  {"spec": [
+    "mara_cross",
+    {"follow": ["@MARA", [{"Marked": ["mara_hurt", 2]}, {"Unmarked": ["mara_kept"]}]]},
+    {"()": ["Nobody came for bread this morning", "They're cross, love. Forty loaves and not a soul."]},
+    [
+      {"other": [
+        "deliver",
+        "Take the loaves round",
+        "Forty doors, forty sorries, and nothing in the till.",
+        {".remembered": [
+          {"said": [
+            "mara_delivered",
+            "Mara carried forty loaves to forty doors",
+            "Every one of them said the same. 'You should have asked us.'",
+            [{"mark": ["mara_kept"]}, {"mood": [2]}]
+          ]},
+          "Next winter's bad, I'm to say so. I've promised forty people."
+        ]}
+      ]},
+      {"other": [
+        "wait",
+        "Give them a day",
+        "Stale bread, and a quiet shop.",
+        {"said": [
+          "mara_waited",
+          "The queue came back to the bakery, one at a time",
+          "Jonas was first. 'Rye,' he said. That was the whole speech.",
+          [{"mark": ["mara_kept"]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "mara_queue",
+      "By the third day everyone wanted bread again",
+      "You can't stay cross on an empty stomach. That's just science, love.",
+      [{"mark": ["mara_kept"]}]
+    ]}
+  ]},
+  {"spec": [
+    "mara_after",
+    {"follow": ["@MARA", [{"Marked": ["mara_kept", 4]}, {"Unmarked": ["mara_passed_on"]}]]},
+    {"()": [
+      "Mara is thinking about who comes after",
+      "Gran's rye isn't written down, love. It's in my hands."
+    ]},
+    [
+      {"other": [
+        "teach",
+        "Teach it at dawn",
+        "Burnt loaves for a month, and flour everywhere.",
+        {".remembered": [
+          {"said": [
+            "mara_taught",
+            "The bakery taught Gran's rye to anyone up at dawn",
+            "Mia's are shaped like seals. They taste right, though. They taste right.",
+            [
+              {"mark": ["mara_passed_on"]},
+              {"mood": [2]},
+              {"build": ["@DAWN_BENCH", "The dawn bakers' bench", "bench", "@BAKERY", "@None"]}
+            ]
+          ]},
+          "Six people know Gran's rye now. She'd have been furious. Then proud."
+        ]}
+      ]},
+      {"other": [
+        "write",
+        "Write it all down",
+        "It'll last for ever. It won't have her hands in it.",
+        {".remembered": [
+          {"said": [
+            "mara_wrote",
+            "Mara filled a whole book with her gran's baking",
+            "'Till it feels right.' That's on every page. Good luck to them.",
+            [
+              {"mark": ["mara_passed_on"]},
+              {"mood": [1]},
+              {"build": ["@DAWN_BENCH", "The dawn bakers' bench", "bench", "@BAKERY", "@None"]}
+            ]
+          ]},
+          "The book's on the shelf by the oven, love. Help yourself."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "mara_hummed",
+      "Mara went on baking, and somebody small was watching",
+      "Mia's been at the window every dawn. She thinks I don't see.",
+      [
+        {"mark": ["mara_passed_on"]},
+        {"build": ["@DAWN_BENCH", "The dawn bakers' bench", "bench", "@BAKERY", "@None"]}
+      ]
+    ]}
+  ]}
+]

@@ -21,10 +21,15 @@ use world_core::{
     EventId, StateChange, Value, World, WorldError, WorldState,
 };
 
+mod alter;
 pub mod commands;
 mod mark;
 pub mod plots;
 mod rise;
+pub use alter::{
+    alter_request, alterable, arrangement_lines, extended, extension, favourite_of, paint_of,
+    turned, Alters, EXTENDED, FAVOURITE, PAINT, TURNED,
+};
 pub use mark::{
     building, design_parts, design_request, finished_at, name_request, named, offers, on_plots,
     open_plots, pattern_of, plot_key, plot_of, plot_work, plots_open_now, stage_plots, tidy_name,
@@ -190,6 +195,9 @@ pub struct Kit {
     /// [`Kit::growing`]. What a work takes is kept on it when it is begun,
     /// so a World's history never changes with the Kit.
     pub first_growing: Option<u64>,
+    /// What can be changed about what stands, if anything can: with this,
+    /// people take to what the player arranges, too.
+    pub alters: Option<Alters>,
 }
 
 /// How a Pack's plots open over the years: `first` from the start, then
@@ -867,6 +875,7 @@ pub fn register_actions(
     registry.register(mark::StagesPlots(kit))?;
     registry.register(mark::ClearsPlot(kit))?;
     rise::register(registry, kit)?;
+    alter::register(registry, kit)?;
     Ok(())
 }
 
@@ -1259,6 +1268,7 @@ pub fn tick(
     if people.is_empty() {
         return Ok(events);
     }
+    events.extend(alter::notice(world, actions, kit)?);
     // A harvest is something to keep, and no more than three things to
     // keep come in a week, whoever gives them.
     let week_began = world.world_time().saturating_sub(kit.period * 7);
@@ -1329,7 +1339,8 @@ pub fn tick(
         let pick = |salt: u64| {
             people[((fixture.0 ^ now.wrapping_mul(salt)) % people.len() as u64) as usize]
         };
-        let who = pick(0x9e37);
+        // Whoever took to it comes back to it.
+        let who = favourite_of(world.state(), kit, fixture).unwrap_or_else(|| pick(0x9e37));
         let mut request = ActionRequest::new("hands_enjoy")
             .actor(who)
             .arg("thing", Value::Entity(fixture))
@@ -1405,6 +1416,8 @@ pub fn is_hands(event: &Event) -> bool {
             | "work_rose"
             | "plot_cleared"
             | "designed"
+            | "altered"
+            | "arrangement_liked"
             | "named"
     )
 }

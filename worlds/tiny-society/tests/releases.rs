@@ -24,9 +24,6 @@ world_pack_testkit::release_saves!(
 #[test]
 fn every_release_save_opens_in_the_state_it_was_left_in() {
     world_pack_testkit::release::assert_release_states(&release_saves_dir(), |archive| {
-        tiny_society::TinySociety::resume_owned_archive(archive)
-            .expect("the save restores")
-            .world()
-            .clone()
+        tiny_society::TinySociety::recorded(archive).expect("the save restores")
     });
 }

@@ -169,6 +169,42 @@ pub(crate) fn keep_day_backup(path: &Path) {
     let _ = fs::remove_file(&temp);
 }
 
+/// Where the World file at `path` is kept as version `from` of its Pack
+/// left it: `<name>.world.<from>.bak`.
+pub fn upgrade_backup_path(path: &Path, from: &str) -> PathBuf {
+    let mut name = path
+        .file_name()
+        .map(|name| name.to_os_string())
+        .unwrap_or_default();
+    // A version is the file's own word: only what a version is made of.
+    let from: String = from
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-'))
+        .collect();
+    name.push(format!(".{from}.bak"));
+    path.with_file_name(name)
+}
+
+/// Keeps the World file at `path` as it is, once and for good, before a
+/// newer Pack first writes it: the earlier release refuses the file from
+/// then on, and opens this. One there already is never replaced, and one
+/// that cannot be kept never stops a save.
+pub(crate) fn keep_upgrade_backup(path: &Path, from: &str) {
+    let kept = upgrade_backup_path(path, from);
+    if kept.exists() {
+        return;
+    }
+    let file_name = kept
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let temp = unique_temp_path(&kept, &file_name);
+    if copy_synced(path, &temp, false).is_ok() {
+        let _ = rename_patiently(&temp, &kept);
+    }
+    let _ = fs::remove_file(&temp);
+}
+
 /// Copies `from` to `to` and syncs the copy, so a rename of it over a good
 /// backup never leaves an empty or partial one after a power cut. `now`
 /// stamps the copy with the present time.

@@ -563,8 +563,14 @@ fn one_name_rule_in_each_language() {
         .flat_map(str::split_whitespace)
         .filter(|name| name.chars().next().is_some_and(char::is_uppercase))
         // Names that are also words ("Snow", "Pebble Day", "the Sun's
-        // Return"), where a line may mean the word.
-        .filter(|name| !["Brr", "Frost", "Kelp", "Pebble", "Skip", "Snow", "Sun"].contains(name))
+        // Return", the boat the Wren, called after the bird), where a line
+        // may mean the word.
+        .filter(|name| {
+            ![
+                "Brr", "Frost", "Kelp", "Pebble", "Skip", "Snow", "Sun", "Wren",
+            ]
+            .contains(name)
+        })
         .collect::<BTreeSet<_>>();
     let mut broken = Vec::new();
     for (language, texts) in [("zh", world_builtins::ZH_HANS), ("ja", world_builtins::JA)] {

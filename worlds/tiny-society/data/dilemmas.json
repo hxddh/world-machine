@@ -1,0 +1,269 @@
+[
+  {"spec": [
+    "spring_quay",
+    {"follow": [
+      "@NOAH",
+      [
+        {"Season": [0]},
+        {"Since": [9]},
+        {"met": []},
+        {"Unmarked": ["spring_quay_asked"]},
+        {"has": ["@BAKERY", 10]},
+        {"has": ["@SOFIA", 10]}
+      ]
+    ]},
+    {"()": ["The ferry company wants half the quay", "They will pay well. We would lose the steps."]},
+    [
+      {"other": [
+        "lease",
+        "Lease it to them",
+        "180 for the harbour. No sitting on the steps till autumn.",
+        {".remembered": [
+          {"said": [
+            "quay_leased",
+            "Half the quay was roped off for the ferry company",
+            "The purse is full, and people are eating lunch standing up.",
+            [{"earn": ["@HARBOR", 180]}, {"mood": [-2]}, {"mark": ["spring_quay_asked"]}]
+          ]},
+          "I signed for the money. I miss the steps. Both are minuted."
+        ]}
+      ]},
+      {"other": [
+        "keep",
+        "Keep the quay",
+        "No money, and the ferry will charge more for freight.",
+        {".remembered": [
+          {"said": [
+            "quay_kept",
+            "The harbour kept its whole quay, and paid for it",
+            "We are poorer, and the steps are full. I counted. Fourteen people.",
+            [
+              {"spend": ["@SOFIA", 10]},
+              {"spend": ["@BAKERY", 10]},
+              {"mood": [2]},
+              {"mark": ["spring_quay_asked"]}
+            ]
+          ]},
+          "Nobody thanked us for keeping the steps. They just sat down."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "quay_undecided",
+      "The ferry company took a smaller slice and paid less",
+      "We did not decide, so they did. A lesson.",
+      [{"earn": ["@HARBOR", 40]}, {"mood": [-1]}, {"mark": ["spring_quay_asked"]}]
+    ]}
+  ]},
+  {"spec": [
+    "summer_well",
+    {"follow": [
+      "@EMMA",
+      [
+        {"Season": [1]},
+        {"Since": [9]},
+        {"met": []},
+        {"Unmarked": ["summer_well_asked"]},
+        {"has": ["@JONAS", 25]}
+      ]
+    ]},
+    {"()": ["The well is running low", "There's water for the gardens or the fish ice. Not both."]},
+    [
+      {"other": [
+        "gardens",
+        "Water the gardens",
+        "Jonas's catch won't keep. He'll sell it for less.",
+        {".remembered": [
+          {"said": [
+            "well_gardens",
+            "The gardens lived, and Jonas sold his fish cheap",
+            "The beans stood up again. Jonas carried the buckets. He would.",
+            [{"spend": ["@JONAS", 25]}, {"mood": [1]}, {"mark": ["summer_well_asked"]}]
+          ]},
+          "Everyone had beans that summer. I still think of who paid."
+        ]}
+      ]},
+      {"other": [
+        "ice",
+        "Make ice for the catch",
+        "The boats earn. The children's garden goes brown.",
+        {".remembered": [
+          {"said": [
+            "well_ice",
+            "The catch was saved, and the gardens went brown",
+            "We talked about it in class. It was the quietest lesson I've taught.",
+            [{"earn": ["@JONAS", 50]}, {"mood": [-2]}, {"mark": ["summer_well_asked"]}]
+          ]},
+          "We pressed one brown leaf in the register, so we'd remember."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "well_shared_thin",
+      "The water was shared out, and nobody had enough",
+      "Half a bucket each. Fair, and no use to anyone.",
+      [{"spend": ["@JONAS", 10]}, {"mood": [-1]}, {"mark": ["summer_well_asked"]}]
+    ]}
+  ]},
+  {"spec": [
+    "autumn_shoal",
+    {"follow": [
+      "@JONAS",
+      [
+        {"Season": [2]},
+        {"Since": [9]},
+        {"met": []},
+        {"Unmarked": ["autumn_shoal_asked"]},
+        {"has": ["@JONAS", 30]},
+        {"has": ["@SOFIA", 10]}
+      ]
+    ]},
+    {"()": ["The herring are coming in small", "Young ones. Take them now, there's none next year."]},
+    [
+      {"other": [
+        "rest_ground",
+        "Leave the ground alone",
+        "A thin autumn for every boat.",
+        {".remembered": [
+          {"said": [
+            "shoal_left",
+            "The boats left the north ground alone all autumn",
+            "Went past with empty nets. Heard them jumping. Let them.",
+            [
+              {"spend": ["@JONAS", 30]},
+              {"spend": ["@SOFIA", 10]},
+              {"mood": [1]},
+              {"mark": ["autumn_shoal_asked"]}
+            ]
+          ]},
+          "There'll be big ones out there. Someone's. Maybe the lass's."
+        ]}
+      ]},
+      {"other": [
+        "fish_ground",
+        "Fish it while it's there",
+        "A good autumn. Jonas won't talk about it.",
+        {".remembered": [
+          {"said": [
+            "shoal_fished",
+            "The boats fished the north ground until it was empty",
+            "Full hold. Quiet boat.",
+            [
+              {"earn": ["@JONAS", 70]},
+              {"earn": ["@HARBOR", 30]},
+              {"mood": [-2]},
+              {"mark": ["ground_emptied"]},
+              {"mark": ["autumn_shoal_asked"]}
+            ]
+          ]},
+          "Father'd have left them. Don't ask me again."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "shoal_moved",
+      "The shoal moved on before anyone chose",
+      "Gone. Sea chose.",
+      [{"spend": ["@JONAS", 10]}, {"mark": ["autumn_shoal_asked"]}]
+    ]}
+  ]},
+  {"spec": [
+    "coal_boat",
+    {"follow": [
+      "@NOAH",
+      [
+        {"Season": [3]},
+        {"Since": [9]},
+        {"met": []},
+        {"Unmarked": ["coal_boat_asked"]},
+        {"has": ["@HARBOR", 40]},
+        {"has": ["@PUB", 25]}
+      ]
+    ]},
+    {"()": ["The coal boat is a week late", "One heap left. It heats the school or the Anchor."]},
+    [
+      {"other": [
+        "school",
+        "Heat the school",
+        "The Anchor shuts. The old and the lonely sit in the cold.",
+        {".remembered": [
+          {"said": [
+            "coal_school",
+            "The school stayed warm, and the Anchor went dark",
+            "The children hung their mittens on the pipe. Leo sang to himself.",
+            [{"spend": ["@PUB", 25]}, {"mood": [-1]}, {"mark": ["coal_boat_asked"]}]
+          ]},
+          "I chose the school. I took Leo a blanket myself."
+        ]}
+      ]},
+      {"other": [
+        "anchor",
+        "Heat the Anchor",
+        "Everyone under one roof. No lessons till the boat comes.",
+        {".remembered": [
+          {"said": [
+            "coal_anchor",
+            "The whole harbour wintered in the Anchor",
+            "Infants asleep on the billiard table. The school pipes have burst, however.",
+            [{"spend": ["@HARBOR", 40]}, {"mood": [2]}, {"mark": ["coal_boat_asked"]}]
+          ]},
+          "The pipes cost forty. I would do it again. That is not minuted."
+        ]}
+      ]}
+    ],
+    {"said": [
+      "coal_split",
+      "The coal was split, and both rooms stayed cold",
+      "Half a fire is no fire. I should have chosen.",
+      [{"mood": [-1]}, {"mark": ["coal_boat_asked"]}]
+    ]}
+  ]},
+  {"spec": [
+    "empty_ground",
+    {"follow": [
+      "@JONAS",
+      [
+        {"Marked": ["ground_emptied", 20]},
+        {"Unmarked": ["ground_answered"]},
+        {"has": ["@JONAS", 20]}
+      ]
+    ]},
+    {"()": [
+      "There's nothing on the north ground",
+      "Hauled six times. Weed. That's ours, that is. We did that."
+    ]},
+    [
+      {"other": [
+        "close",
+        "Close it for a year",
+        "Longer trips, thinner pay, and a promise to keep.",
+        {".remembered": [
+          {"said": [
+            "ground_closed",
+            "The boats swore off the north ground for a year",
+            "Shook on it. All of us. That holds.",
+            [{"spend": ["@JONAS", 20]}, {"mark": ["ground_answered"]}, {"mood": [1]}]
+          ]},
+          "Took a year's word to mend one autumn."
+        ]}
+      ]},
+      {"other": [
+        "further",
+        "Fish further out",
+        "He goes past the buoy, into deep water.",
+        {"said": [
+          "ground_further",
+          "The boats went out past the buoy for their fish",
+          "Further each year. Father said that. Didn't mean it kindly.",
+          [{"earn": ["@JONAS", 20]}, {"mark": ["ground_answered"]}, {"mood": [-1]}]
+        ]}
+      ]}
+    ],
+    {"said": [
+      "ground_waited",
+      "Nobody spoke about the north ground",
+      "Nobody said anything. We all know.",
+      [{"mark": ["ground_answered"]}]
+    ]}
+  ]}
+]

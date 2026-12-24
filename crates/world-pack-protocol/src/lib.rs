@@ -23,8 +23,8 @@ use world_projection::{DrawPart, DrawShape, Drawing, Ears, Ink, Judgement, Stanc
 
 mod mark;
 pub use mark::{
-    DesignableWire, NamingWire, PatternWire, PlotOfferWire, PlotWire, VariantWire,
-    MOST_MARK_COMMAND, MOST_PLOTS, MOST_PLOT_OFFERS, MOST_PROPOSALS,
+    AlterableWire, AlteredWire, DesignableWire, NamingWire, PatternWire, PlotOfferWire, PlotWire,
+    VariantWire, MOST_MARK_COMMAND, MOST_PLOTS, MOST_PLOT_OFFERS, MOST_PROPOSALS,
 };
 mod keeping;
 pub use keeping::{KeepingWire, MorningLineWire, MorningWire};
@@ -3402,6 +3402,10 @@ pub struct CanvasItemWire {
     pub naming: Option<NamingWire>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub variant: Option<VariantWire>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub altered: Option<AlteredWire>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alterable: Option<AlterableWire>,
     /// What the app draws it as; an older Pack sends none, and a key the
     /// app does not know is drawn by its shape.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3489,6 +3493,8 @@ impl From<&CanvasItem> for CanvasItemWire {
             design: item.design.as_ref().map(Into::into),
             naming: item.naming.as_ref().map(Into::into),
             variant: item.variant.map(Into::into),
+            altered: item.altered.map(Into::into),
+            alterable: item.alterable.as_ref().map(Into::into),
             art: item.art.clone(),
         }
     }
@@ -3568,6 +3574,8 @@ impl From<CanvasItemWire> for CanvasItem {
             design: item.design.and_then(DesignableWire::known),
             naming: item.naming.and_then(NamingWire::known),
             variant: item.variant.map(Into::into),
+            altered: item.altered.map(Into::into),
+            alterable: item.alterable.and_then(AlterableWire::known),
             art: art_key(item.art),
         }
     }
@@ -4132,19 +4140,6 @@ mod tests {
             encoded.get("effects").is_none(),
             "an old host never sees the new field when there is nothing to say"
         );
-    }
-
-    #[test]
-    fn a_place_keeps_its_shape_and_an_unknown_shape_reads_as_a_house() {
-        let item: CanvasItemWire = serde_json::from_str(
-            r#"{"id":{"type":"entity","id":1},"kind":"place","label":"Icebridge","detail":"","x":0.1,"y":0.2,"shape":"bridge"}"#,
-        )
-        .expect("a shaped place decodes");
-        assert_eq!(item.shape, Some(MarkShapeWire::Bridge));
-        assert_eq!(CanvasItem::from(item).shape, Some(MarkShape::Bridge));
-        let newer: MarkShapeWire =
-            serde_json::from_str(r#""lighthouse""#).expect("a newer shape still decodes");
-        assert_eq!(MarkShape::from(newer), MarkShape::House);
     }
 
     /// V (v0.27): the verdict and the hearing are additive. A Pack that

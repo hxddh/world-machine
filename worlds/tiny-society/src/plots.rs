@@ -389,7 +389,7 @@ pub(crate) fn parse_command(command_id: &str) -> Option<(&str, EntityId, &str)> 
     let rest = command.strip_prefix(MARK_COMMAND)?;
     let (what, target) = rest.split_once('.')?;
     let target = EntityId::new(target.parse().ok()?);
-    matches!(what, "design" | "name").then_some((what, target, argument?))
+    matches!(what, "design" | "name" | "alter").then_some((what, target, argument?))
 }
 
 fn command(what: &str, target: EntityId) -> String {
@@ -419,12 +419,13 @@ pub(crate) fn request(command_id: &str) -> Option<world_core::ActionRequest> {
     let (what, target, argument) = parse_command(command_id)?;
     Some(match what {
         "design" => hands::design_request(target, argument),
+        "alter" => hands::alter_request(target, argument),
         _ => hands::name_request(target, argument),
     })
 }
 
 /// Harbour paints the town picks from for what it builds on a plot.
-const PAINTS: [[u8; 3]; 8] = [
+pub(crate) const PAINTS: [[u8; 3]; 8] = [
     [0xf3, 0xee, 0xe1],
     [0x3f, 0x6e, 0x9a],
     [0x5d, 0x8c, 0x74],
@@ -434,6 +435,17 @@ const PAINTS: [[u8; 3]; 8] = [
     [0xe2, 0xcf, 0xae],
     [0x6c, 0x76, 0x80],
 ];
+
+/// What stands with walls and a roof.
+const WALLS: &[MarkShape] = &[MarkShape::House, MarkShape::Shop, MarkShape::Tower];
+
+/// Whether a work can be built on to: a house or a shop, not a tower.
+pub(crate) fn extends(state: &WorldState, id: EntityId) -> bool {
+    matches!(
+        state.entity(id).and_then(|e| e.component("shape")),
+        Some(world_core::Value::Text(shape)) if ["house", "shop"].contains(&shape.as_str())
+    )
+}
 
 /// The harbour, as the plots read it.
 struct Harbour;
@@ -501,7 +513,7 @@ impl PlotPack for Harbour {
         PlotLook {
             paints: &PAINTS,
             salt: 29,
-            walls: &[MarkShape::House, MarkShape::Shop, MarkShape::Tower],
+            walls: WALLS,
             pairs: true,
         }
     }

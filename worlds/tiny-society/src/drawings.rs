@@ -280,7 +280,123 @@ fn tower_half(y: f32) -> f32 {
     0.3 - (y - 0.08) * (0.1 / 0.64)
 }
 
+const CREAM: Ink = Ink::Colour(0xf6f1e6);
+const IRON: Ink = Ink::Colour(0x3b3f4a);
+const STONE: Ink = Ink::Colour(0xb9b0a0);
+const BRASS: Ink = Ink::Colour(0xd8b25a);
+
+/// A sash window, its lower left corner at (`x`, `y`): a frame, glass with
+/// the sky caught across it, bars, and a sill.
+fn sash(x: f32, y: f32, w: f32, h: f32, frame: Ink) -> Vec<DrawPart> {
+    let edge = 0.012;
+    vec![
+        DrawPart::rect(x - edge, y - edge, w + edge * 2.0, h + edge * 2.0, frame),
+        DrawPart::rect(x, y, w, h, Ink::Glass),
+        DrawPart::rect(x, y + h * 0.88, w, h * 0.12, Ink::Glass).tone(-0.25),
+        DrawPart::line((x + w * 0.5, y), (x + w * 0.5, y + h), 0.01, frame),
+        DrawPart::line((x, y + h * 0.55), (x + w, y + h * 0.55), 0.01, frame),
+        DrawPart::rect(x - 0.022, y - 0.028, w + 0.044, 0.02, frame).tone(0.1),
+    ]
+}
+
+/// A hipped roof from its eave (`low`, `half` wide each side) to its ridge
+/// (`high`, `ridge` wide each side), in courses, its gutter dark and its
+/// ridge light.
+fn slates(half: f32, ridge: f32, low: f32, high: f32, tone: f32) -> Vec<DrawPart> {
+    let mut parts = vec![DrawPart::polygon(
+        &[(-half, low), (half, low), (ridge, high), (-ridge, high)],
+        Ink::Roof,
+    )
+    .tone(tone)];
+    let rows = 6;
+    let at = |row: f32| {
+        let t = row / rows as f32;
+        (half + (ridge - half) * t, low + (high - low) * t)
+    };
+    for row in 1..rows {
+        let (reach, y) = at(row as f32);
+        parts.push(
+            DrawPart::line((-reach + 0.006, y), (reach - 0.006, y), 0.006, Ink::Roof)
+                .tone(tone - 0.14),
+        );
+    }
+    // The odd slate laid later, or weathered more.
+    for (row, along, lighter) in [
+        (0, -0.6, true),
+        (0, 0.35, false),
+        (1, -0.2, false),
+        (1, 0.7, true),
+        (2, 0.1, true),
+        (2, -0.75, false),
+        (3, 0.5, false),
+        (3, -0.4, true),
+        (4, 0.2, true),
+    ] {
+        let (reach, y) = at(row as f32 + 1.0);
+        let tall = (high - low) / rows as f32;
+        parts.push(
+            DrawPart::rect(
+                along * (reach - 0.06) - 0.025,
+                y - tall * 0.92,
+                0.055,
+                tall * 0.8,
+                Ink::Roof,
+            )
+            .tone(tone + if lighter { 0.09 } else { -0.07 }),
+        );
+    }
+    parts.push(DrawPart::rect(-half, low - 0.012, half * 2.0, 0.018, Ink::Roof).tone(tone - 0.28));
+    parts.push(
+        DrawPart::rect(-ridge, high - 0.012, ridge * 2.0, 0.018, Ink::Roof).tone(tone + 0.12),
+    );
+    parts
+}
+
+/// A chimney from `low` to `high`, its cap and two pots.
+fn chimney(x: f32, low: f32, high: f32) -> Vec<DrawPart> {
+    let brick = Ink::Colour(0x9c6650);
+    vec![
+        DrawPart::rect(x, low, 0.085, high - low, brick),
+        DrawPart::line((x, high - 0.07), (x + 0.085, high - 0.07), 0.006, brick).tone(-0.15),
+        DrawPart::rect(x - 0.01, high - 0.02, 0.105, 0.025, brick).tone(-0.2),
+        DrawPart::rect(x + 0.012, high, 0.022, 0.035, Ink::Colour(0xc0785a)),
+        DrawPart::rect(x + 0.05, high, 0.022, 0.035, Ink::Colour(0xc0785a)),
+    ]
+}
+
+/// A panelled door from `x`, `w` wide and `h` tall, glazed above.
+fn front_door(x: f32, w: f32, h: f32, ink: Ink) -> Vec<DrawPart> {
+    let panel = w * 0.3;
+    vec![
+        DrawPart::rect(x - 0.02, 0.0, w + 0.04, h + 0.02, ink).tone(0.18),
+        DrawPart::rect(x, 0.0, w, h, ink),
+        DrawPart::rect(x + w * 0.14, h * 0.08, panel, h * 0.34, ink).tone(-0.16),
+        DrawPart::rect(x + w * 0.56, h * 0.08, panel, h * 0.34, ink).tone(-0.16),
+        DrawPart::rect(x + w * 0.14, h * 0.54, w * 0.72, h * 0.34, Ink::Glass),
+        DrawPart::line((x + w * 0.5, h * 0.54), (x + w * 0.5, h * 0.88), 0.008, ink),
+        DrawPart::ellipse(x + w * 0.88, h * 0.47, 0.011, 0.011, BRASS),
+        DrawPart::rect(x - 0.035, 0.0, w + 0.07, 0.018, STONE),
+    ]
+}
+
+/// Dressed stones up both corners of a wall `half` wide each side, from
+/// the ground to `top`.
+fn corners(half: f32, top: f32, tone: f32) -> Vec<DrawPart> {
+    let rows = 7;
+    let tall = (top - 0.05) / rows as f32;
+    (0..rows)
+        .flat_map(|row| {
+            let reach = if row % 2 == 0 { 0.06 } else { 0.04 };
+            let y = 0.05 + row as f32 * tall;
+            [-half, half - reach].map(|x| {
+                DrawPart::rect(x, y + tall * 0.08, reach, tall * 0.84, Ink::Wall).tone(tone)
+            })
+        })
+        .collect()
+}
+
 fn lighthouse() -> Drawing {
+    let red = Ink::Colour(0xc0463a);
     let band = |low: f32, high: f32| {
         DrawPart::polygon(
             &[
@@ -289,91 +405,190 @@ fn lighthouse() -> Drawing {
                 (tower_half(high), high),
                 (-tower_half(high), high),
             ],
-            Ink::Colour(0xc0463a),
+            red,
         )
     };
-    Drawing::new(
-        "lighthouse",
-        0.42,
-        vec![
-            DrawPart::polygon(
-                &[(-0.5, 0.0), (0.5, 0.0), (0.4, 0.09), (-0.44, 0.1)],
-                Ink::Colour(0x6b6f76),
-            ),
-            DrawPart::polygon(
-                &[
-                    (-tower_half(0.08), 0.08),
-                    (tower_half(0.08), 0.08),
-                    (tower_half(0.72), 0.72),
-                    (-tower_half(0.72), 0.72),
-                ],
-                Ink::Colour(0xf4f1ea),
-            ),
-            band(0.22, 0.32),
-            band(0.46, 0.56),
-            DrawPart::rect(-0.08, 0.08, 0.16, 0.12, Ink::Trim).round(0.06),
-            DrawPart::rect(-0.045, 0.37, 0.09, 0.06, Ink::Glass),
-            DrawPart::rect(-0.04, 0.61, 0.08, 0.05, Ink::Glass),
-            DrawPart::rect(-0.3, 0.72, 0.6, 0.035, Ink::Colour(0x3b3f4a)),
-            DrawPart::rect(-0.16, 0.755, 0.32, 0.12, Ink::Glass).tone(0.2),
-            DrawPart::line((-0.06, 0.755), (-0.06, 0.875), 0.02, Ink::Colour(0x3b3f4a)),
-            DrawPart::line((0.06, 0.755), (0.06, 0.875), 0.02, Ink::Colour(0x3b3f4a)),
-            DrawPart::polygon(
-                &[(-0.21, 0.875), (0.21, 0.875), (0.0, 0.985)],
-                Ink::Colour(0xb5523b),
-            ),
-            DrawPart::ellipse(0.0, 0.99, 0.03, 0.012, Ink::Colour(0x3b3f4a)),
-        ],
-    )
-}
-
-fn bakery() -> Drawing {
     let mut parts = vec![
-        DrawPart::rect(0.19, 0.72, 0.08, 0.22, Ink::Trim).tone(-0.1),
-        DrawPart::rect(-0.42, 0.0, 0.84, 0.62, Ink::Wall),
         DrawPart::polygon(
-            &[(-0.48, 0.6), (0.48, 0.6), (0.36, 0.86), (-0.36, 0.86)],
-            Ink::Roof,
+            &[(-0.5, 0.0), (0.5, 0.0), (0.4, 0.09), (-0.44, 0.1)],
+            Ink::Colour(0x6b6f76),
         ),
-        DrawPart::rect(-0.2, 0.66, 0.4, 0.08, Ink::Colour(0x6b4a33)).round(0.02),
-        DrawPart::ellipse(0.0, 0.7, 0.07, 0.025, Ink::Colour(0xe8b060)),
-    ];
-    // A striped awning with a scalloped edge over the window.
-    parts.push(DrawPart::polygon(
-        &[(-0.44, 0.52), (0.44, 0.52), (0.48, 0.42), (-0.48, 0.42)],
-        Ink::Colour(0xf7f4ee),
-    ));
-    for stripe in 0..6 {
-        let left = -0.48 + stripe as f32 * 0.16;
-        parts.push(DrawPart::polygon(
+        DrawPart::polygon(
             &[
-                (left + 0.02, 0.52),
-                (left + 0.1, 0.52),
-                (left + 0.1, 0.42),
-                (left + 0.0, 0.42),
+                (-tower_half(0.08), 0.08),
+                (tower_half(0.08), 0.08),
+                (tower_half(0.72), 0.72),
+                (-tower_half(0.72), 0.72),
             ],
-            Ink::Roof,
-        ));
+            Ink::Colour(0xf4f1ea),
+        ),
+        band(0.22, 0.32),
+        band(0.46, 0.56),
+    ];
+    // Courses of stone showing faintly through the paint.
+    for row in 0..15 {
+        let y = 0.12 + row as f32 * 0.04;
+        let half = tower_half(y) - 0.01;
+        let painted = (0.22..0.32).contains(&y) || (0.46..0.56).contains(&y);
+        let ink = if painted { red } else { Ink::Colour(0xf4f1ea) };
+        parts.push(DrawPart::line((-half, y), (half, y), 0.005, ink).tone(-0.09));
     }
-    for scallop in 0..8 {
-        parts.push(DrawPart::ellipse(
-            -0.42 + scallop as f32 * 0.12,
-            0.42,
-            0.06,
-            0.03,
-            Ink::Roof,
+    // The two edges of each band, a lick darker.
+    for y in [0.22, 0.32, 0.46, 0.56] {
+        let half = tower_half(y);
+        parts.push(DrawPart::line((-half, y), (half, y), 0.012, red).tone(-0.2));
+    }
+    // The door, in a stone surround up two steps, with a hood over it.
+    parts.extend([
+        DrawPart::rect(-0.12, 0.08, 0.24, 0.135, STONE).round(0.07),
+        DrawPart::rect(-0.08, 0.08, 0.16, 0.115, Ink::Trim).round(0.06),
+        DrawPart::line((0.0, 0.08), (0.0, 0.19), 0.008, Ink::Trim).tone(-0.25),
+        DrawPart::ellipse(0.045, 0.13, 0.012, 0.005, BRASS),
+        DrawPart::rect(-0.15, 0.072, 0.3, 0.012, STONE).tone(-0.1),
+        DrawPart::rect(-0.13, 0.084, 0.26, 0.008, STONE).tone(0.08),
+    ]);
+    // Small deep windows climbing the stair.
+    for (x, y) in [(-0.045, 0.36), (-0.04, 0.6)] {
+        parts.extend([
+            DrawPart::rect(x - 0.025, y - 0.008, 0.14, 0.072, CREAM).tone(-0.12),
+            DrawPart::rect(x, y, 0.09, 0.056, Ink::Glass),
+            DrawPart::line((x + 0.045, y), (x + 0.045, y + 0.056), 0.01, CREAM),
+            DrawPart::rect(x - 0.035, y - 0.014, 0.16, 0.009, STONE),
+        ]);
+    }
+    // The gallery on its brackets, and its railing.
+    for x in [-0.17, -0.06, 0.06, 0.17] {
+        parts.push(DrawPart::polygon(
+            &[(x - 0.02, 0.722), (x + 0.02, 0.722), (x * 0.86, 0.69)],
+            IRON,
         ));
     }
     parts.extend([
-        DrawPart::rect(-0.36, 0.08, 0.42, 0.28, Ink::Glass),
-        DrawPart::line((-0.15, 0.08), (-0.15, 0.36), 0.015, Ink::Trim),
-        DrawPart::rect(-0.38, 0.06, 0.46, 0.03, Ink::Trim),
-        DrawPart::ellipse(-0.27, 0.13, 0.05, 0.03, Ink::Colour(0xd9a05b)),
-        DrawPart::ellipse(-0.05, 0.13, 0.05, 0.03, Ink::Colour(0xc98a45)),
-        DrawPart::rect(0.13, 0.0, 0.2, 0.36, Ink::Trim).round(0.03),
-        DrawPart::rect(0.17, 0.22, 0.12, 0.1, Ink::Glass),
-        DrawPart::ellipse(0.29, 0.16, 0.012, 0.012, Ink::Colour(0xd8b25a)),
+        DrawPart::rect(-0.3, 0.72, 0.6, 0.02, IRON),
+        DrawPart::rect(-0.28, 0.74, 0.56, 0.01, IRON).tone(0.2),
+        DrawPart::rect(-0.16, 0.75, 0.32, 0.125, Ink::Glass).tone(0.2),
+        DrawPart::ellipse(0.0, 0.8, 0.05, 0.026, Ink::Colour(0xf6d98a)),
     ]);
+    for x in [-0.16, -0.08, 0.0, 0.08, 0.16] {
+        parts.push(DrawPart::line((x, 0.75), (x, 0.875), 0.014, IRON));
+    }
+    parts.push(DrawPart::line((-0.16, 0.815), (0.16, 0.815), 0.01, IRON));
+    for step in 0..11 {
+        let x = -0.28 + step as f32 * 0.056;
+        parts.push(DrawPart::line((x, 0.74), (x, 0.785), 0.009, IRON));
+    }
+    // The cap: ribbed copper gone red with paint, a ball and a vane.
+    parts.extend([
+        DrawPart::line((-0.285, 0.787), (0.285, 0.787), 0.013, IRON),
+        DrawPart::polygon(
+            &[
+                (-0.21, 0.875),
+                (0.21, 0.875),
+                (0.1, 0.94),
+                (0.0, 0.975),
+                (-0.1, 0.94),
+            ],
+            Ink::Colour(0xb5523b),
+        ),
+        DrawPart::polygon(
+            &[(-0.12, 0.88), (-0.03, 0.88), (0.0, 0.97), (-0.07, 0.94)],
+            Ink::Colour(0xb5523b),
+        )
+        .tone(0.12),
+        DrawPart::line((0.09, 0.878), (0.02, 0.965), 0.008, Ink::Colour(0xb5523b)).tone(-0.15),
+        DrawPart::rect(-0.23, 0.868, 0.46, 0.014, IRON),
+        DrawPart::line((0.0, 0.97), (0.0, 1.0), 0.014, IRON),
+        DrawPart::ellipse(0.0, 0.982, 0.028, 0.011, BRASS),
+    ]);
+    Drawing::new("lighthouse", 0.42, parts)
+}
+
+fn bakery() -> Drawing {
+    let mut parts = chimney(0.19, 0.7, 0.93);
+    parts.push(DrawPart::rect(-0.42, 0.0, 0.84, 0.62, Ink::Wall));
+    parts.extend(corners(0.42, 0.42, -0.08));
+    parts.push(DrawPart::rect(-0.42, 0.0, 0.84, 0.045, STONE));
+    parts.extend(slates(0.48, 0.36, 0.6, 0.86, 0.0));
+    // The board over the door: a loaf, and ears of wheat either side.
+    parts.extend([
+        DrawPart::rect(-0.23, 0.645, 0.46, 0.105, Ink::Colour(0x4c3425)).round(0.02),
+        DrawPart::rect(-0.215, 0.657, 0.43, 0.08, Ink::Colour(0x6b4a33)).round(0.015),
+        DrawPart::ellipse(0.0, 0.692, 0.075, 0.026, Ink::Colour(0xe8b060)),
+        DrawPart::line((-0.035, 0.7), (-0.015, 0.682), 0.007, Ink::Colour(0xb87c38)),
+        DrawPart::line((0.0, 0.704), (0.02, 0.684), 0.007, Ink::Colour(0xb87c38)),
+        DrawPart::line((0.035, 0.702), (0.05, 0.688), 0.007, Ink::Colour(0xb87c38)),
+    ]);
+    for side in [-1.0_f32, 1.0] {
+        parts.push(DrawPart::line(
+            (side * 0.12, 0.675),
+            (side * 0.18, 0.72),
+            0.006,
+            BRASS,
+        ));
+        for grain in 0..3 {
+            let t = grain as f32 * 0.3;
+            parts.push(DrawPart::ellipse(
+                side * (0.14 + 0.05 * t),
+                0.695 + 0.04 * t,
+                0.012,
+                0.009,
+                BRASS,
+            ));
+        }
+    }
+    // The window: a panelled riser, bread on the sill and loaves on a rack.
+    parts.extend([
+        DrawPart::rect(-0.38, 0.045, 0.46, 0.37, Ink::Trim),
+        DrawPart::rect(-0.36, 0.055, 0.13, 0.05, Ink::Trim).tone(-0.15),
+        DrawPart::rect(-0.215, 0.055, 0.13, 0.05, Ink::Trim).tone(-0.15),
+        DrawPart::rect(-0.07, 0.055, 0.13, 0.05, Ink::Trim).tone(-0.15),
+        DrawPart::rect(-0.36, 0.13, 0.42, 0.25, Ink::Glass),
+        DrawPart::rect(-0.4, 0.112, 0.5, 0.02, Ink::Trim).tone(0.18),
+        DrawPart::line((-0.36, 0.25), (0.06, 0.25), 0.01, Ink::Trim),
+    ]);
+    for (step, colour) in [0xd9a05b, 0xc98a45, 0xe2b070, 0xc98a45, 0xd9a05b]
+        .into_iter()
+        .enumerate()
+    {
+        let x = -0.315 + step as f32 * 0.082;
+        parts.push(DrawPart::ellipse(
+            x,
+            0.15,
+            0.036,
+            0.024,
+            Ink::Colour(colour),
+        ));
+        parts
+            .push(DrawPart::ellipse(x - 0.008, 0.158, 0.018, 0.007, Ink::Colour(colour)).tone(0.2));
+    }
+    for step in 0..6 {
+        let x = -0.335 + step as f32 * 0.068;
+        parts.push(DrawPart::rect(x, 0.256, 0.026, 0.075, Ink::Colour(0xcf9550)).round(0.012));
+    }
+    parts.push(DrawPart::line(
+        (-0.15, 0.13),
+        (-0.15, 0.38),
+        0.012,
+        Ink::Trim,
+    ));
+    parts.extend(front_door(0.14, 0.18, 0.37, Ink::Trim));
+    // A striped awning, its hem scalloped.
+    for stripe in 0..11 {
+        let (x, wide) = (-0.44 + stripe as f32 * 0.08, 0.08);
+        let ink = if stripe % 2 == 0 { Ink::Roof } else { CREAM };
+        let lean = |x: f32| x * 1.08;
+        parts.push(DrawPart::polygon(
+            &[
+                (x, 0.53),
+                (x + wide, 0.53),
+                (lean(x + wide), 0.43),
+                (lean(x), 0.43),
+            ],
+            ink,
+        ));
+        parts.push(DrawPart::ellipse(lean(x + wide / 2.0), 0.43, 0.043, 0.022, ink).tone(-0.05));
+    }
+    parts.push(DrawPart::rect(-0.45, 0.525, 0.9, 0.014, Ink::Roof).tone(-0.2));
     Drawing::new("bakery", 1.15, parts)
 }
 
@@ -384,67 +599,141 @@ fn school() -> Drawing {
             &[(0.44, 0.96), (0.58, 0.915), (0.44, 0.87)],
             Ink::Colour(0xc8553d),
         ),
-        DrawPart::rect(-0.07, 0.7, 0.14, 0.13, Ink::Wall),
-        DrawPart::ellipse(0.0, 0.76, 0.035, 0.035, Ink::Colour(0xd8a93a)),
-        DrawPart::polygon(&[(-0.1, 0.83), (0.1, 0.83), (0.0, 0.94)], Ink::Roof),
+        // The bell in its open turret.
+        DrawPart::rect(-0.08, 0.7, 0.16, 0.14, Ink::Wall),
+        DrawPart::rect(-0.05, 0.725, 0.1, 0.105, Ink::Colour(0x4a4038)).round(0.03),
+        DrawPart::ellipse(0.0, 0.775, 0.03, 0.03, Ink::Colour(0xd8a93a)),
+        DrawPart::rect(-0.036, 0.752, 0.072, 0.012, Ink::Colour(0xd8a93a)).tone(-0.15),
+        DrawPart::polygon(&[(-0.11, 0.835), (0.11, 0.835), (0.0, 0.945)], Ink::Roof),
+        DrawPart::line((-0.07, 0.87), (0.07, 0.87), 0.006, Ink::Roof).tone(-0.14),
+        DrawPart::line((-0.036, 0.905), (0.036, 0.905), 0.006, Ink::Roof).tone(-0.14),
+        DrawPart::line((0.0, 0.94), (0.0, 0.99), 0.01, IRON),
         DrawPart::rect(-0.45, 0.0, 0.9, 0.55, Ink::Wall).tone(-0.05),
-        DrawPart::polygon(
-            &[(-0.5, 0.53), (0.5, 0.53), (0.4, 0.72), (-0.4, 0.72)],
-            Ink::Roof,
-        ),
-        DrawPart::ellipse(0.0, 0.625, 0.055, 0.045, Ink::Colour(0xf7f4ee)),
-        DrawPart::line((0.0, 0.625), (0.0, 0.655), 0.008, Ink::Colour(0x2a2522)),
-        DrawPart::line((0.0, 0.625), (0.025, 0.625), 0.008, Ink::Colour(0x2a2522)),
     ];
-    for x in [-0.39, -0.23, 0.11, 0.27] {
-        parts.push(DrawPart::rect(x, 0.17, 0.12, 0.24, Ink::Glass));
-        parts.push(DrawPart::line(
-            (x + 0.06, 0.17),
-            (x + 0.06, 0.41),
-            0.01,
-            Ink::Wall,
-        ));
-        parts.push(DrawPart::rect(x - 0.01, 0.155, 0.14, 0.02, Ink::Trim));
-    }
+    parts.extend(corners(0.45, 0.52, 0.12));
+    parts.push(DrawPart::rect(-0.45, 0.0, 0.9, 0.05, STONE));
+    parts.extend(slates(0.5, 0.4, 0.53, 0.72, 0.0));
+    // The clock, in a gable of its own.
     parts.extend([
-        DrawPart::rect(-0.08, 0.0, 0.16, 0.32, Ink::Trim).round(0.02),
-        DrawPart::polygon(&[(-0.1, 0.32), (0.1, 0.32), (0.0, 0.38)], Ink::Trim).tone(-0.2),
-        DrawPart::rect(-0.12, 0.0, 0.24, 0.03, Ink::Colour(0x9a9a9a)),
+        DrawPart::polygon(&[(-0.13, 0.53), (0.13, 0.53), (0.0, 0.715)], Ink::Roof).tone(-0.12),
+        DrawPart::polygon(&[(-0.1, 0.53), (0.1, 0.53), (0.0, 0.68)], Ink::Wall).tone(0.08),
+        DrawPart::ellipse(0.0, 0.59, 0.045, 0.037, Ink::Trim),
+        DrawPart::ellipse(0.0, 0.59, 0.037, 0.031, CREAM),
+        DrawPart::line((0.0, 0.59), (0.0, 0.612), 0.008, Ink::Colour(0x2a2522)),
+        DrawPart::line((0.0, 0.59), (0.02, 0.59), 0.008, Ink::Colour(0x2a2522)),
+    ]);
+    for x in [-0.37, -0.22, 0.12, 0.27] {
+        parts.extend(sash(x, 0.17, 0.1, 0.24, CREAM));
+    }
+    // Children's paper shapes stuck inside two of the panes.
+    parts.extend([
+        DrawPart::ellipse(-0.345, 0.2, 0.014, 0.011, Ink::Colour(0xe0a03c)),
+        DrawPart::ellipse(0.345, 0.21, 0.014, 0.011, Ink::Colour(0xc8553d)),
+        DrawPart::ellipse(-0.17, 0.2, 0.012, 0.01, Ink::Colour(0x6d9a5a)),
+    ]);
+    // A porch: two posts, a pediment, double doors up a step.
+    parts.extend([
+        DrawPart::rect(-0.085, 0.0, 0.17, 0.33, Ink::Trim),
+        DrawPart::rect(-0.07, 0.03, 0.06, 0.12, Ink::Trim).tone(-0.16),
+        DrawPart::rect(0.01, 0.03, 0.06, 0.12, Ink::Trim).tone(-0.16),
+        DrawPart::rect(-0.07, 0.18, 0.06, 0.11, Ink::Glass),
+        DrawPart::rect(0.01, 0.18, 0.06, 0.11, Ink::Glass),
+        DrawPart::line((0.0, 0.0), (0.0, 0.33), 0.008, Ink::Trim).tone(-0.3),
+        DrawPart::rect(-0.115, 0.0, 0.03, 0.34, CREAM),
+        DrawPart::rect(0.085, 0.0, 0.03, 0.34, CREAM),
+        DrawPart::polygon(&[(-0.14, 0.335), (0.14, 0.335), (0.0, 0.42)], CREAM),
+        DrawPart::polygon(&[(-0.08, 0.35), (0.08, 0.35), (0.0, 0.398)], Ink::Roof),
+        DrawPart::rect(-0.14, 0.0, 0.28, 0.02, STONE).tone(0.08),
     ]);
     Drawing::new("school", 1.2, parts)
 }
 
 fn pub_() -> Drawing {
     let timber = Ink::Colour(0x4a3526);
-    let mut parts = vec![
-        DrawPart::rect(-0.3, 0.75, 0.08, 0.2, Ink::Trim).tone(-0.1),
-        DrawPart::rect(-0.42, 0.0, 0.84, 0.6, Ink::Wall).tone(0.2),
-        DrawPart::polygon(
-            &[(-0.48, 0.58), (0.48, 0.58), (0.3, 0.88), (-0.3, 0.88)],
-            Ink::Roof,
-        )
-        .tone(-0.25),
-    ];
-    for x in [-0.42, -0.14, 0.14, 0.42] {
-        parts.push(DrawPart::line((x, 0.33), (x, 0.6), 0.025, timber));
+    let mut parts = chimney(-0.3, 0.72, 0.94);
+    parts.push(DrawPart::rect(-0.42, 0.0, 0.84, 0.6, Ink::Wall).tone(0.2));
+    // The lower storey is brick to the sill, under a jettied upper one.
+    let brick = Ink::Colour(0xa8715a);
+    parts.push(DrawPart::rect(-0.42, 0.0, 0.84, 0.1, brick));
+    for row in 0..3 {
+        let y = 0.03 + row as f32 * 0.03;
+        parts.push(DrawPart::line((-0.42, y), (0.42, y), 0.005, brick).tone(0.14));
     }
-    parts.push(DrawPart::line((-0.42, 0.33), (0.42, 0.33), 0.03, timber));
-    parts.push(DrawPart::line((-0.14, 0.33), (0.14, 0.6), 0.02, timber));
-    parts.push(DrawPart::line((0.14, 0.33), (-0.14, 0.6), 0.02, timber));
+    parts.extend(slates(0.49, 0.31, 0.585, 0.88, -0.25));
+    // Timber framing: posts, a rail, and a brace in every bay.
+    for x in [-0.41, -0.14, 0.14, 0.41] {
+        parts.push(DrawPart::line((x, 0.33), (x, 0.585), 0.024, timber));
+    }
     parts.extend([
-        DrawPart::rect(-0.36, 0.08, 0.3, 0.2, Ink::Glass),
-        DrawPart::line((-0.26, 0.08), (-0.26, 0.28), 0.012, timber),
-        DrawPart::line((-0.16, 0.08), (-0.16, 0.28), 0.012, timber),
-        DrawPart::rect(-0.38, 0.06, 0.34, 0.03, timber),
-        DrawPart::rect(-0.35, 0.4, 0.16, 0.12, Ink::Glass),
-        DrawPart::rect(0.19, 0.4, 0.16, 0.12, Ink::Glass),
-        DrawPart::rect(0.06, 0.0, 0.17, 0.3, Ink::Colour(0x5a3b22)).round(0.04),
-        DrawPart::ellipse(0.29, 0.24, 0.025, 0.03, Ink::Glass).tone(0.3),
+        DrawPart::line((-0.41, 0.575), (0.41, 0.575), 0.02, timber),
+        DrawPart::line((-0.14, 0.34), (0.0, 0.57), 0.018, timber),
+        DrawPart::line((0.14, 0.34), (0.0, 0.57), 0.018, timber),
+        DrawPart::line((-0.4, 0.37), (-0.36, 0.345), 0.016, timber),
+        DrawPart::line((0.4, 0.37), (0.36, 0.345), 0.016, timber),
+        DrawPart::rect(-0.44, 0.315, 0.88, 0.032, timber),
+        DrawPart::rect(-0.44, 0.34, 0.88, 0.008, timber).tone(0.16),
+    ]);
+    for x in [-0.36, -0.22, -0.02, 0.2, 0.36] {
+        parts.push(DrawPart::polygon(
+            &[(x - 0.014, 0.316), (x + 0.014, 0.316), (x, 0.29)],
+            timber,
+        ));
+    }
+    for x in [-0.34, 0.21] {
+        parts.extend(sash(x, 0.4, 0.13, 0.13, timber));
+    }
+    // A window box under each of them.
+    for x in [-0.36, 0.19] {
+        parts.push(DrawPart::rect(x, 0.352, 0.17, 0.026, Ink::Trim));
+        for (step, colour) in [0x6d9a5a, 0xd77a6a, 0x7fae68, 0xe8b7c0, 0x6d9a5a]
+            .into_iter()
+            .enumerate()
+        {
+            parts.push(DrawPart::ellipse(
+                x + 0.017 + step as f32 * 0.034,
+                0.384,
+                0.019,
+                0.014,
+                Ink::Colour(colour),
+            ));
+        }
+    }
+    // The bow window of the snug, in small panes.
+    parts.extend([
+        DrawPart::rect(-0.385, 0.085, 0.35, 0.215, timber),
+        DrawPart::rect(-0.365, 0.105, 0.31, 0.178, Ink::Glass),
+        DrawPart::rect(-0.4, 0.075, 0.38, 0.02, timber).tone(0.16),
+    ]);
+    for pane in 1..5 {
+        let x = -0.365 + pane as f32 * 0.062;
+        parts.push(DrawPart::line((x, 0.105), (x, 0.283), 0.009, timber));
+    }
+    for y in [0.165, 0.225] {
+        parts.push(DrawPart::line((-0.365, y), (-0.055, y), 0.009, timber));
+    }
+    parts.extend(front_door(0.06, 0.17, 0.27, Ink::Colour(0x2f5a48)));
+    // A lantern by the door, a barrel and a bench against the wall.
+    parts.extend([
+        DrawPart::line((0.27, 0.25), (0.27, 0.272), 0.01, IRON),
+        DrawPart::rect(0.252, 0.195, 0.036, 0.055, Ink::Glass).tone(0.3),
+        DrawPart::rect(0.246, 0.247, 0.048, 0.01, IRON),
+        DrawPart::rect(0.3, 0.0, 0.085, 0.12, Ink::Colour(0x8a5e3c)).round(0.02),
+        DrawPart::line((0.3, 0.035), (0.385, 0.035), 0.009, IRON),
+        DrawPart::line((0.3, 0.088), (0.385, 0.088), 0.009, IRON),
+    ]);
+    // The Anchor's sign.
+    parts.extend([
         DrawPart::line((0.42, 0.5), (0.58, 0.5), 0.015, timber),
-        DrawPart::line((0.47, 0.5), (0.47, 0.46), 0.008, Ink::Colour(0x3b3f4a)),
-        DrawPart::line((0.55, 0.5), (0.55, 0.46), 0.008, Ink::Colour(0x3b3f4a)),
-        DrawPart::rect(0.45, 0.32, 0.12, 0.14, Ink::Colour(0x2e4a7a)).round(0.01),
-        DrawPart::rect(0.485, 0.35, 0.05, 0.07, Ink::Colour(0xe8b33c)),
+        DrawPart::line((0.42, 0.45), (0.47, 0.5), 0.01, timber),
+        DrawPart::line((0.47, 0.5), (0.47, 0.46), 0.008, IRON),
+        DrawPart::line((0.55, 0.5), (0.55, 0.46), 0.008, IRON),
+        DrawPart::rect(0.44, 0.31, 0.14, 0.155, BRASS).round(0.012),
+        DrawPart::rect(0.45, 0.32, 0.12, 0.135, Ink::Colour(0x2e4a7a)).round(0.01),
+        DrawPart::line((0.51, 0.34), (0.51, 0.425), 0.012, CREAM),
+        DrawPart::line((0.488, 0.405), (0.532, 0.405), 0.01, CREAM),
+        DrawPart::line((0.48, 0.365), (0.51, 0.34), 0.01, CREAM),
+        DrawPart::line((0.54, 0.365), (0.51, 0.34), 0.01, CREAM),
+        DrawPart::ellipse(0.51, 0.433, 0.011, 0.01, CREAM),
     ]);
     Drawing::new("pub", 1.05, parts)
 }

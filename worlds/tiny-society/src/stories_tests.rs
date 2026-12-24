@@ -57,7 +57,7 @@ fn lived(days: u64) -> (TinySocietyBranch, Vec<ProjectionSnapshot>) {
 fn short() -> &'static (TinySocietyBranch, Vec<ProjectionSnapshot>) {
     static SHORT: std::sync::OnceLock<(TinySocietyBranch, Vec<ProjectionSnapshot>)> =
         std::sync::OnceLock::new();
-    SHORT.get_or_init(|| lived(125))
+    SHORT.get_or_init(|| lived(232))
 }
 
 /// Everyone and every place the harbour could tell the life of.
@@ -365,7 +365,8 @@ fn scene_beats(world: &World) -> Vec<world_core::EventId> {
 /// anything but the words the Event recorded.
 #[test]
 fn scenes_replay_identically() {
-    let (branch, _) = short();
+    // Long enough for a birth, which is one of the scenes looked for.
+    let (branch, _) = &lived(425);
     let world = branch.world();
     let replayed = world.replay().unwrap();
     let reopened = TinySociety::resume_json(&branch.archive_json().unwrap()).unwrap();

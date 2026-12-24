@@ -237,6 +237,35 @@ impl WorldRegistration {
         self
     }
 
+    /// The Pack takes over the saves of these earlier versions of itself: it
+    /// opens them, keeps every Event they recorded, and appends one that says
+    /// the World goes on under its own rules. Said as capabilities, so a Pack
+    /// in a process of its own says it in its manifest.
+    pub fn with_upgrades_from<I, S>(mut self, versions: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<str>,
+    {
+        self.capabilities
+            .extend(versions.into_iter().map(|version| {
+                format!(
+                    "{}{}",
+                    world_projection::capability::UPGRADES_FROM,
+                    version.as_ref()
+                )
+            }));
+        self
+    }
+
+    /// Whether the Pack takes over the saves of an earlier `version`.
+    pub fn upgrades_from(&self, version: &str) -> bool {
+        self.capabilities.iter().any(|known| {
+            known
+                .strip_prefix(world_projection::capability::UPGRADES_FROM)
+                .is_some_and(|from| from == version)
+        })
+    }
+
     /// What the Pack says it can do.
     pub fn capabilities(&self) -> &[String] {
         &self.capabilities
@@ -345,6 +374,13 @@ impl WorldFamily {
 
     fn version(&self, version: &str) -> Option<&WorldRegistration> {
         self.registrations.get(version)
+    }
+
+    /// What opens a save of `version`: that very version, or else the active
+    /// one when it takes such saves over.
+    fn opener(&self, version: &str) -> Option<&WorldRegistration> {
+        self.version(version)
+            .or_else(|| Some(self.active()).filter(|active| active.upgrades_from(version)))
     }
 }
 
@@ -462,11 +498,12 @@ impl WorldRegistry {
             .map(|family| &family.active().descriptor)
     }
 
-    /// An exact registered Pack descriptor, including a historical compatible version.
+    /// The registered Pack that opens a save of `pack`: that very version, or
+    /// the active one if it takes such saves over.
     pub fn descriptor_for(&self, pack: &WorldPackRef) -> Option<&WorldDescriptor> {
         self.families
             .get(&pack.id)
-            .and_then(|family| family.version(&pack.version))
+            .and_then(|family| family.opener(&pack.version))
             .map(|registration| &registration.descriptor)
     }
 
@@ -563,7 +600,7 @@ impl WorldRegistry {
             .get(&archive.pack.id)
             .ok_or_else(|| HostError::UnknownWorld(archive.pack.id.clone()))?;
         family
-            .version(&archive.pack.version)
+            .opener(&archive.pack.version)
             .ok_or_else(|| HostError::VersionMismatch {
                 expected: family.active().descriptor.pack.clone(),
                 found: archive.pack.clone(),
