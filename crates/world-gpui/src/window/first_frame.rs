@@ -1,8 +1,8 @@
 //! A new World's first frame (1.0 P5): the place's landmarks whole, round
 //! whoever welcomes the player.
 //!
-//! The camera at rest (v0.30 S1c) is close: people 140 px tall, a window
-//! showing under half of what the overview shows. On most first days that
+//! The camera at rest (v0.30 S1c) is close: a window
+//! showing under three quarters of what the overview shows. On most first days that
 //! is the right frame, the welcomer in a ring before a home. But a place
 //! with a landmark wider than half that window (a bridge over a lead of
 //! open water) cannot show it at rest beside the welcomer and the homes
@@ -21,8 +21,10 @@
 use super::arrival::{best_view, busiest_view, opening_view};
 use crate::diorama::{keep_on, Camera, Stage};
 
-/// A landmark: a building wider than this share of the window at rest.
-pub(crate) const LANDMARK: f32 = 0.5;
+/// A landmark: a building wider than this share of the window at rest
+/// (half of it until 2.0, whose window at rest shows more of the place:
+/// the same width on the stage).
+pub(crate) const LANDMARK: f32 = 0.285;
 
 /// How many zooms between rest and the overview are tried.
 const STEPS: usize = 24;

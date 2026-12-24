@@ -838,6 +838,7 @@ fn told_timeline(world: &World) -> world_projection::TimelineProjection {
     let year = lives::year_length(&crate::life::cast());
     let mut timeline = world_projection::timeline_of(world, |event| {
         !calendar::is_day_begun(event)
+            && !crate::upgrade::is_upgrade(event)
             && (event.world_time == now
                 || !matches!(
                     event.kind.as_str(),

@@ -18,7 +18,10 @@
 
 #![forbid(unsafe_code)]
 
+mod goals;
 pub mod script;
+
+pub use goals::{finished, finished_goals, one_further, Finished};
 
 use std::collections::BTreeMap;
 use world_core::{
@@ -291,129 +294,11 @@ pub fn season(period: u64, length: u64) -> u64 {
 
 /// How far a goal has got, in parts.
 pub fn progress(state: &WorldState, deck: &Deck, goal: &str) -> i64 {
-    integer(state, deck.story, &key("goal", goal)).unwrap_or(0)
-}
-
-/// A goal that has all its parts done, and the moment it was finished.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Finished {
-    pub goal: &'static str,
-    /// The event that put its last part in place, and when; nothing when
-    /// the World's history begins after it (a World opened from a
-    /// checkpoint).
-    pub event: Option<(EventId, u64)>,
-}
-
-/// The goals finished so far, in the order they were finished: those
-/// whose finishing the history no longer holds first, in the deck's order.
-/// Read from the history's index of the story's changes, not by reading
-/// every event.
-pub fn finished_goals(world: &World, deck: &Deck) -> Vec<Finished> {
-    let state = world.state();
-    let when = finishing(world, deck);
-    let mut done = deck
-        .goals
-        .iter()
-        .filter(|goal| progress(state, deck, goal.id) >= goal.parts)
-        .map(|goal| Finished {
-            goal: goal.id,
-            event: when.get(goal.id).copied(),
-        })
-        .collect::<Vec<_>>();
-    done.sort_by_key(|finished| finished.event.map(|(id, _)| id));
-    done
-}
-
-/// What has been read of a World's history for [`finishing`], so a World
-/// asked again a day later reads only the day's events.
-struct Read {
-    story: EntityId,
-    goals: usize,
-    first: Option<EventId>,
-    /// How many events had been read, and the last of them.
-    events: usize,
-    last: Option<world_core::Event>,
-    /// How many of the story's changes had been read.
-    changes: usize,
-    when: BTreeMap<&'static str, (EventId, u64)>,
-}
-
-thread_local! {
-    static READ: std::cell::RefCell<Option<Read>> = const { std::cell::RefCell::new(None) };
-}
-
-/// The event that put each goal's last part in place, and when, from the
-/// history's index of the story's changes. What was read before is kept
-/// while the history it was read from is still the World's own.
-fn finishing(world: &World, deck: &Deck) -> BTreeMap<&'static str, (EventId, u64)> {
-    let events = world.events();
-    let index = world.history_index();
-    let changes = index.changes_of(deck.story);
-    READ.with(|read| {
-        let mut read = read.borrow_mut();
-        let still_ours = read.as_ref().is_some_and(|read| {
-            read.story == deck.story
-                && read.goals == deck.goals.len()
-                && read.first == events.first().map(|event| event.id)
-                && read.events <= events.len()
-                && read.changes <= changes.len()
-                && read.last.as_ref() == read.events.checked_sub(1).map(|at| &events[at])
-        });
-        if !still_ours {
-            *read = Some(Read {
-                story: deck.story,
-                goals: deck.goals.len(),
-                first: events.first().map(|event| event.id),
-                events: 0,
-                last: None,
-                changes: 0,
-                when: BTreeMap::new(),
-            });
-        }
-        let read = read.as_mut().expect("just made");
-        let parts = deck
-            .goals
-            .iter()
-            .map(|goal| (key("goal", goal.id), goal))
-            .collect::<BTreeMap<_, _>>();
-        for id in &changes[read.changes..] {
-            let Some(event) = world.event(*id) else {
-                continue;
-            };
-            for change in &event.changes {
-                let StateChange::SetComponent {
-                    entity,
-                    key,
-                    value: Value::Integer(done),
-                } = change
-                else {
-                    continue;
-                };
-                if *entity != deck.story {
-                    continue;
-                }
-                if let Some(goal) = parts.get(key) {
-                    if *done >= goal.parts {
-                        read.when
-                            .entry(goal.id)
-                            .or_insert((event.id, event.world_time));
-                    }
-                }
-            }
-        }
-        read.changes = changes.len();
-        read.events = events.len();
-        read.last = events.last().cloned();
-        read.when.clone()
-    })
-}
-
-/// Whether a goal has all its parts done.
-pub fn finished(state: &WorldState, deck: &Deck, goal: &str) -> bool {
+    let kept = integer(state, deck.story, &key("goal", goal)).unwrap_or(0);
     deck.goals
         .iter()
         .find(|spec| spec.id == goal)
-        .is_some_and(|spec| progress(state, deck, goal) >= spec.parts)
+        .map_or(kept, |spec| kept.min(spec.parts))
 }
 
 /// Whether a condition holds now.
@@ -676,7 +561,7 @@ pub const MOST_A_YEAR: usize = 6;
 pub const YEAR_PERIODS: u64 = 365;
 
 /// The periods a storylet last came up in, oldest first, at most
-/// [`MOST_A_YEAR`] of them.
+/// [`MOST_A_YEAR`] of them, all in the year to the last.
 fn recently_raised(state: &WorldState, deck: &Deck, id: &str) -> Vec<u64> {
     match state
         .entity(deck.story)
@@ -1035,7 +920,7 @@ fn applied(state: &WorldState, deck: &Deck, effects: &[Effect]) -> Vec<StateChan
                 let current = *values
                     .entry((deck.story, key.clone()))
                     .or_insert_with(|| integer(state, deck.story, &key).unwrap_or(0));
-                let next = (current + 1).min(parts);
+                let next = goals::advanced(state, deck, current, parts);
                 values.insert((deck.story, key.clone()), next);
                 changes.push(StateChange::SetComponent {
                     entity: deck.story,
@@ -1206,8 +1091,11 @@ impl Action for Arises {
             value: times.into(),
         });
         draft.payload.insert("times".into(), times.into());
+        // Only the last year's count, so only they are kept.
+        let now = period_index(state, &deck);
         let mut recent = recently_raised(state, &deck, storylet.id);
-        recent.push(period_index(state, &deck));
+        recent.retain(|at| now.saturating_sub(*at) < YEAR_PERIODS);
+        recent.push(now);
         let skip = recent.len().saturating_sub(MOST_A_YEAR);
         draft.changes.push(StateChange::SetComponent {
             entity: deck.story,
@@ -2110,7 +1998,7 @@ mod tests {
     const ANN: EntityId = EntityId::new(2);
     const BO: EntityId = EntityId::new(3);
 
-    fn deck() -> Deck {
+    pub(crate) fn deck() -> Deck {
         let coins = |by: i64| Effect::Add {
             entity: ANN,
             key: "coins",

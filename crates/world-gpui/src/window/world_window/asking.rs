@@ -3,6 +3,7 @@
 //! among the rest of the interface.
 
 use super::*;
+use crate::carrier::Carrier;
 
 impl ProjectionView {
     /// What someone can be asked, beside them: their questions, and once
@@ -97,7 +98,7 @@ impl ProjectionView {
                             .debug_selector(|| "favour-reply".into())
                             .px_3()
                             .py_2()
-                            .rounded_lg()
+                            .rounded_md()
                             .text_sm()
                             .cursor_pointer()
                             .border_1()
@@ -123,7 +124,7 @@ impl ProjectionView {
                     .gap_2()
                     .px_2()
                     .py_2()
-                    .rounded_lg()
+                    .rounded_md()
                     .bg(color(tokens::ACCENT_SOFT))
                     .child(portrait(likeness_of(&self.snapshot, asker), 28.0, false))
                     .child(
@@ -182,7 +183,7 @@ impl ProjectionView {
                     .aria_label(talk.question.clone())
                     .px_3()
                     .py_2()
-                    .rounded_lg()
+                    .rounded_md()
                     .text_sm()
                     .cursor_pointer()
                     .bg(color(if asked {
@@ -275,11 +276,7 @@ impl ProjectionView {
             .w(px(ASKING_WIDTH))
             .max_h(px((stage.height - ASKING_CLEAR - area.y).max(120.0)))
             .p_4()
-            .rounded_xl()
-            .bg(color(tokens::SURFACE))
-            .shadow_lg()
-            .border_1()
-            .border_color(color(tokens::BORDER))
+            .speech()
             .flex()
             .flex_col()
             .gap_2()
@@ -325,8 +322,8 @@ impl ProjectionView {
     }
 
     /// What of the interface lies over a stage `width` by `height`,
-    /// generously, for a speech bubble to keep clear of: the row of gauges
-    /// and handles, the zoom control, the card at the foot (stood aside
+    /// generously, for a speech bubble to keep clear of: the almanac tag,
+    /// the handles, the card at the foot (stood aside
     /// from whoever asks, at `asker_x`), an open drawer, and the card of
     /// whoever is being asked.
     pub(crate) fn interface_areas(
@@ -336,20 +333,7 @@ impl ProjectionView {
         asking: Option<(SelectionId, f32, f32)>,
         crowd: &[(f32, f32)],
     ) -> Vec<Area> {
-        let mut areas = vec![Area {
-            x: 0.0,
-            y: 0.0,
-            w: width,
-            h: HUD_ROOM,
-        }];
-        if !is_beginning(&self.snapshot) && self.retelling.is_none() {
-            areas.push(Area {
-                x: 16.0,
-                y: zoom_top(height),
-                w: ZOOM_SIZE.0,
-                h: ZOOM_SIZE.1,
-            });
-        }
+        let mut areas = hud_areas(width).to_vec();
         let room = width
             - if self.looking.drawer {
                 DRAWER_WIDTH
@@ -437,7 +421,7 @@ impl ProjectionView {
                             .max_w(px(220.0))
                             .px_2()
                             .py_1()
-                            .rounded_lg()
+                            .rounded_md()
                             .bg(color(tokens::ACCENT_SOFT))
                             .text_xs()
                             .text_color(color(tokens::ACCENT_TEXT))
@@ -480,7 +464,7 @@ impl ProjectionView {
                             .max_w(px(220.0))
                             .px_2()
                             .py_1()
-                            .rounded_lg()
+                            .rounded_md()
                             .bg(color(tokens::ACCENT_SOFT))
                             .text_xs()
                             .text_color(color(tokens::ACCENT_TEXT))
@@ -568,7 +552,7 @@ impl ProjectionView {
                     .aria_label(words.clone())
                     .px_2()
                     .py(px(2.0))
-                    .rounded_lg()
+                    .rounded_md()
                     .text_xs()
                     .cursor_pointer()
                     .bg(color(tokens::ROW_HOVER))

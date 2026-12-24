@@ -6,7 +6,8 @@
 
 use serde::{Deserialize, Serialize};
 use world_projection::{
-    clean_name, Design, Designable, MarkShape, Naming, Pattern, Plot, PlotOffer, Variant, Wears,
+    clean_name, Alterable, Altered, Design, Designable, MarkShape, Naming, Pattern, Plot,
+    PlotOffer, Variant, Wears,
 };
 
 use crate::{MarkShapeWire, MOST_CANVAS_WIDTH};
@@ -231,5 +232,122 @@ impl PlotWire {
                 })
                 .collect(),
         })
+    }
+}
+
+/// How the player changed something since it stood; an older Pack sends
+/// none, and an app that does not know it draws it as it was built.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub struct AlteredWire {
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub turned: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub paint: Option<[u8; 3]>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub extended: bool,
+}
+
+impl From<Altered> for AlteredWire {
+    fn from(altered: Altered) -> Self {
+        Self {
+            turned: altered.turned,
+            paint: altered.paint,
+            extended: altered.extended,
+        }
+    }
+}
+
+impl From<AlteredWire> for Altered {
+    fn from(altered: AlteredWire) -> Self {
+        Self {
+            turned: altered.turned,
+            paint: altered.paint,
+            extended: altered.extended,
+        }
+    }
+}
+
+/// The most paints an app offers for one thing.
+const MOST_PAINTS: usize = 16;
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub struct AlterableWire {
+    pub turn: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub paints: Vec<([u8; 3], String)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extend: Option<(String, String)>,
+}
+
+impl From<&Alterable> for AlterableWire {
+    fn from(alterable: &Alterable) -> Self {
+        Self {
+            turn: alterable.turn.clone(),
+            paints: alterable.paints.clone(),
+            extend: alterable.extend.clone(),
+        }
+    }
+}
+
+impl AlterableWire {
+    pub fn known(self) -> Option<Alterable> {
+        command_ok(&self.turn).then(|| Alterable {
+            turn: self.turn,
+            paints: self
+                .paints
+                .into_iter()
+                .filter(|(_, command)| command_ok(command))
+                .take(MOST_PAINTS)
+                .collect(),
+            extend: self.extend.filter(|(command, _)| command_ok(command)),
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::CanvasItemWire;
+    use world_projection::CanvasItem;
+
+    #[test]
+    fn a_place_keeps_its_shape_and_an_unknown_shape_reads_as_a_house() {
+        let item: CanvasItemWire = serde_json::from_str(
+            r#"{"id":{"type":"entity","id":1},"kind":"place","label":"Icebridge","detail":"","x":0.1,"y":0.2,"shape":"bridge"}"#,
+        )
+        .expect("a shaped place decodes");
+        assert_eq!(item.shape, Some(MarkShapeWire::Bridge));
+        assert_eq!(CanvasItem::from(item).shape, Some(MarkShape::Bridge));
+        let newer: MarkShapeWire =
+            serde_json::from_str(r#""lighthouse""#).expect("a newer shape still decodes");
+        assert_eq!(MarkShape::from(newer), MarkShape::House);
+    }
+
+    /// 2.0: what the player changed about something, and what they can
+    /// change, cross as they are; an older Pack sends neither, and a
+    /// command that could not be sent back is not offered.
+    #[test]
+    fn what_was_altered_and_can_be_crosses_as_an_addition() {
+        let old = r#"{"id":{"type":"entity","id":1},"kind":"place","label":"House","detail":"","x":0.1,"y":0.2}"#;
+        let mut item = CanvasItem::from(serde_json::from_str::<CanvasItemWire>(old).unwrap());
+        assert_eq!((item.altered, item.alterable.clone()), (None, None));
+        item.altered = Some(world_projection::Altered {
+            turned: true,
+            paint: Some([1, 2, 3]),
+            extended: true,
+        });
+        item.alterable = Some(world_projection::Alterable {
+            turn: "alter house turn".into(),
+            paints: vec![([1, 2, 3], "alter house paint-0".into())],
+            extend: Some(("alter house extend".into(), "60 coins".into())),
+        });
+        let json = serde_json::to_string(&CanvasItemWire::from(&item)).unwrap();
+        let back = CanvasItem::from(serde_json::from_str::<CanvasItemWire>(&json).unwrap());
+        assert_eq!(back, item);
+        // A turn that is no command at all: nothing is offered.
+        item.alterable.as_mut().unwrap().turn = String::new();
+        let json = serde_json::to_string(&CanvasItemWire::from(&item)).unwrap();
+        let back = CanvasItem::from(serde_json::from_str::<CanvasItemWire>(&json).unwrap());
+        assert_eq!(back.alterable, None);
     }
 }

@@ -590,14 +590,18 @@ fn work_stretch(id: &str, index: usize) -> usize {
     }
 }
 
+/// A finished work: its place in the catalog, and when it was finished.
+type Done = (usize, &'static Work, (i64, Option<u32>));
+
 /// The works finished so far, in the catalog's order, each with its place
-/// in the catalog and the day it was finished, when the World's history
-/// still holds that day (a World opened from a checkpoint may not).
-fn finished(world: &World) -> Vec<(usize, &'static Work, Option<u32>)> {
+/// in the catalog, its rank among the finished, and the day it was
+/// finished, when the World's history still holds that day (a World opened
+/// from a checkpoint may not).
+fn finished(world: &World) -> Vec<Done> {
     let deck = crate::story::deck();
     let when = storylets::finished_goals(world, deck)
         .into_iter()
-        .filter_map(|done| Some((done.goal, done.event?.1)))
+        .map(|done| (done.goal, (done.rank, done.event.map(|(_, at)| at))))
         .collect::<BTreeMap<_, _>>();
     let period = crate::persistence::WORLD_DAY_TICKS;
     catalog()
@@ -605,10 +609,9 @@ fn finished(world: &World) -> Vec<(usize, &'static Work, Option<u32>)> {
         .enumerate()
         .filter(|(_, work)| storylets::finished(world.state(), deck, work.id))
         .map(|(index, work)| {
-            let built = when
-                .get(work.id)
-                .map(|world_time| world_time.div_ceil(period) as u32);
-            (index, work, built)
+            let (rank, at) = when.get(work.id).copied().unwrap_or_default();
+            let day = at.map(|world_time| world_time.div_ceil(period) as u32);
+            (index, work, (rank, day))
         })
         .collect()
 }
@@ -961,7 +964,7 @@ fn errands(
 
 /// Where the harbour gathers on a festival: the bandstand, once there is
 /// one, or the maypole or the fountain, and otherwise outside the bakery.
-fn gathering(done: &[(usize, &'static Work, Option<u32>)], items: &[CanvasItem]) -> SelectionId {
+fn gathering(done: &[Done], items: &[CanvasItem]) -> SelectionId {
     ["bandstand", "maypole", "fountain"]
         .into_iter()
         .find_map(|id| {

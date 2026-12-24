@@ -58,6 +58,7 @@ mod staffing;
 mod story;
 mod talk;
 mod town;
+pub mod upgrade;
 #[cfg(test)]
 mod voice_tests;
 mod voices;
@@ -1051,6 +1052,7 @@ fn make_action_registry() -> Result<ActionRegistry, Box<dyn Error>> {
     social::register_actions(&mut actions)?;
     staffing::register_actions(&mut actions)?;
     story::register_actions(&mut actions)?;
+    upgrade::register_actions(&mut actions)?;
     years::register_actions(&mut actions)?;
     ritual::register_actions(&mut actions, life::rite())?;
     Ok(actions)

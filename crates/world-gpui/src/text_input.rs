@@ -586,7 +586,7 @@ impl Element for TextElement {
                             bounds.bottom(),
                         ),
                     ),
-                    rgba(0x4f78ff30),
+                    rgba(0x2f5e6830),
                 )),
                 None,
             )

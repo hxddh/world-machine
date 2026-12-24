@@ -59,7 +59,7 @@ impl WorldMachineHome {
         cx: &mut Context<Self>,
     ) {
         let is_library_world = session.document_id().is_some();
-        // One day a day (v0.30 S4): the sitting this opening is, from the
+        // A few days a visit: the sitting this opening is, from the
         // device's ledger; a new one brings the World's morning. Time away
         // no longer moves a World on its own. The demo keeps sittings too:
         // its first session is the first sitting, and its second morning

@@ -548,6 +548,7 @@ pub fn library(p: &mut Pen) {
 pub fn gym_hall(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.48, 0.0, 0.48, 0.6, wall);
+    p.plinth(-0.48, 0.48, 0.05, wall);
     p.dome(0.0, 0.6, 0.5, 0.3, roof);
     for step in 0..5 {
         let u = -0.36 + step as f32 * 0.18;
@@ -561,9 +562,10 @@ pub fn gym_hall(p: &mut Pen) {
 pub fn science_shed(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.36, 0.0, 0.36, 0.5, wall);
+    p.plinth(-0.36, 0.36, 0.05, wall);
     p.poly(&[(-0.4, 0.5), (0.4, 0.62), (0.4, 0.56), (-0.4, 0.46)], roof);
     p.window(-0.26, 0.24, -0.06, 0.4);
-    p.rect(0.08, 0.0, 0.24, 0.36, shade(p.trim, -0.1));
+    p.door(0.08, 0.24, 0.36, shade(p.trim, -0.1));
     let metal = p.k.metal;
     p.line((0.3, 0.6), (0.3, 0.95), 0.012, metal);
     for side in [-1.0_f32, 1.0] {
@@ -614,9 +616,19 @@ pub fn rope_swing(p: &mut Pen) {
     let wood = p.k.wood;
     p.rect(-0.4, 0.0, -0.26, 0.9, shade(wood, -0.1));
     p.line((-0.3, 0.82), (0.4, 0.86), 0.05, shade(wood, -0.1));
-    p.circ(-0.3, 0.92, 0.2, p.k.leaf);
-    p.circ(0.1, 0.96, 0.2, shade(p.k.leaf, 0.08));
-    p.circ(0.36, 0.9, 0.14, shade(p.k.leaf, -0.06));
+    for (u, v, r, tone) in [
+        (-0.38, 0.88, 0.13, -0.1),
+        (0.34, 0.87, 0.13, -0.1),
+        (0.0, 0.88, 0.13, -0.13),
+        (-0.24, 0.93, 0.18, -0.02),
+        (0.14, 0.93, 0.17, 0.0),
+        (0.36, 0.92, 0.12, 0.04),
+        (-0.06, 0.96, 0.15, 0.04),
+        (-0.3, 0.97, 0.09, 0.1),
+        (0.1, 0.98, 0.09, 0.13),
+    ] {
+        p.circ(u, v, r, shade(p.k.leaf, tone));
+    }
     let swing = 0.06 * p.sway;
     p.line(
         (0.2, 0.84),
@@ -682,6 +694,7 @@ pub fn ice_cream_stand(p: &mut Pen) {
 pub fn boathouse(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.44, 0.0, 0.44, 0.52, wall);
+    p.plinth(-0.44, 0.44, 0.05, wall);
     for step in 0..8 {
         let v = 0.06 + step as f32 * 0.06;
         p.line((-0.44, v), (0.44, v), 0.004, shade(wall, -0.12));
@@ -799,18 +812,36 @@ pub fn paper_lanterns(p: &mut Pen) {
 pub fn lamp_post(p: &mut Pen) {
     p.shadow(0.2);
     let metal = p.k.dark;
-    p.rect(-0.1, 0.0, 0.1, 0.06, metal);
+    let light = shade(metal, 0.22);
+    p.rect(-0.12, 0.0, 0.12, 0.02, shade(metal, -0.2));
+    p.rect(-0.09, 0.02, 0.09, 0.075, metal);
+    p.rect(-0.105, 0.075, 0.105, 0.088, light);
     p.poly(
-        &[(-0.05, 0.06), (0.05, 0.06), (0.025, 0.8), (-0.025, 0.8)],
+        &[(-0.065, 0.088), (0.065, 0.088), (0.034, 0.2), (-0.034, 0.2)],
         metal,
     );
-    p.rect(-0.08, 0.3, 0.08, 0.32, metal);
-    p.line((-0.12, 0.8), (0.12, 0.8), 0.02, metal);
+    p.rect(-0.05, 0.2, 0.05, 0.212, light);
     p.poly(
-        &[(-0.1, 0.82), (0.1, 0.82), (0.13, 0.94), (-0.13, 0.94)],
-        p.glass,
+        &[(-0.03, 0.212), (0.03, 0.212), (0.02, 0.78), (-0.02, 0.78)],
+        metal,
     );
-    p.poly(&[(-0.15, 0.94), (0.15, 0.94), (0.0, 1.0)], metal);
+    p.line((-0.01, 0.1), (-0.008, 0.77), 0.012, light);
+    for v in [0.44, 0.76] {
+        p.rect(-0.04, v, 0.04, v + 0.012, shade(metal, -0.1));
+    }
+    // The ladder bar, and scrolls under the lantern.
+    p.line((-0.13, 0.71), (0.13, 0.71), 0.016, metal);
+    for side in [-1.0_f32, 1.0] {
+        p.circ(side * 0.13, 0.71, 0.014, light);
+        p.curve(
+            (side * 0.015, 0.75),
+            (side * 0.09, 0.76),
+            (side * 0.08, 0.805),
+            0.014,
+            metal,
+        );
+    }
+    p.lantern(0.0, 0.8, 0.125, 0.2, metal);
 }
 
 /// A trestle stall under a striped awning, produce on the counter.

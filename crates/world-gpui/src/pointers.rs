@@ -58,9 +58,9 @@ impl Pointer {
         match self {
             Pointer::Hands => "Make something: build, plant, give or invite. Open your hands here, or press H.",
             Pointer::Cards => "More cards are waiting. ‹ and › leaf through them, and More turns one over (Space).",
-            Pointer::Drawer => "The drawer keeps the story, keepsakes, the book and who is who. Open it here, or press ⌘I.",
+            Pointer::Drawer => "The notebook keeps the story, keepsakes, the book and who is who. Open it here, or press ⌘I.",
             Pointer::Zoom => "Look closer with + and −, a pinch, or the scroll wheel.",
-            Pointer::Letters => "A letter came for you. It waits in the drawer (⌘I).",
+            Pointer::Letters => "A letter came for you. It waits in the notebook (⌘I).",
             Pointer::Strip => "Keep this World along the edge of your screen as a strip (⌥⌘S).",
         }
     }

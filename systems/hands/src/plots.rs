@@ -11,8 +11,8 @@
 use crate::{Effect, Kit, Thing, Verb};
 use world_core::{ActionRegistry, EntityId, Event, EventId, Value, World, WorldError, WorldState};
 use world_projection::{
-    CanvasItem, CanvasItemKind, Designable, MarkShape, Naming, PlotOffer, SelectionId, Variant,
-    Wears,
+    Alterable, Altered, CanvasItem, CanvasItemKind, Designable, MarkShape, Naming, PlotOffer,
+    SelectionId, Variant, Wears,
 };
 
 /// The row plots lie in, behind the front row: no other row's spots are
@@ -321,6 +321,30 @@ pub fn dress(pack: &impl PlotPack, world: &World, items: &mut [CanvasItem]) {
                 "Made by you"
             }
             .into();
+        }
+        if crate::alterable(state, &kit, id) {
+            let command = pack.command("alter", id);
+            let with = |change: &str| world_projection::command_with(&command, change);
+            item.altered = Some(Altered {
+                turned: crate::turned(state, id),
+                paint: crate::paint_of(state, id).and_then(|paint| look.paints.get(paint).copied()),
+                extended: crate::extended(state, id),
+            });
+            item.alterable = Some(Alterable {
+                turn: with("turn"),
+                paints: look
+                    .paints
+                    .iter()
+                    .enumerate()
+                    .map(|(at, colour)| (*colour, with(&format!("paint-{at}"))))
+                    .collect(),
+                extend: crate::extension(state, &kit, id)
+                    .map(|cost| (with("extend"), cost.to_string())),
+            });
+            // Whose favourite it has become.
+            if let Some(who) = crate::favourite_of(state, &kit, id) {
+                item.detail = format!("{}'s favourite spot", lives::first_name(state, who));
+            }
         }
         if pack.naming(state, id).is_some() {
             item.naming = Some(Naming {

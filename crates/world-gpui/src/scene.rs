@@ -1153,7 +1153,7 @@ pub fn scene_walking(
         .flex_shrink_0()
         .w_full()
         .h(px(stage_height))
-        .rounded_xl()
+        .rounded_md()
         .overflow_hidden()
         .border_1()
         .border_color(ui::color(tokens::BORDER))
@@ -1502,7 +1502,7 @@ fn gauge_meter(gauge: &world_projection::Gauge, movement: Option<i32>) -> Div {
         .min_w(px(0.0))
         .px_3()
         .py_2()
-        .rounded_lg()
+        .rounded_md()
         .border_1()
         .border_color(ui::color(if movement.is_some() {
             tokens::ACCENT
@@ -1751,7 +1751,7 @@ fn place_node(
     div()
         .h(px(height))
         .px_3()
-        .rounded_lg()
+        .rounded_md()
         .when(glow.is_some() || selected, |tile| tile.border_2())
         .when(glow.is_none() && !selected, |tile| tile.border_1())
         .border_color(ui::color(edge))

@@ -1,3 +1,4 @@
+use crate::typeface::Typeset;
 use crate::ui::{self, color, ButtonKind};
 use crate::ProjectionController;
 use gpui::{
@@ -26,15 +27,15 @@ mod sitting;
 mod stories;
 #[cfg(test)]
 mod walk;
-mod world_window;
+pub(crate) mod world_window;
 pub use arrival::{first_screen_bar, first_screen_busy, FirstScreen};
 pub use farewell::{Farewell, FarewellAction};
 pub use sitting::Allowance;
 #[cfg(test)]
 pub(crate) use stories::{moment_strip, panel_scenes, strip_layout};
 #[cfg(test)]
-pub(crate) use world_window::{pointer_hint, postcard_paper, zoom_button, Caret};
-pub use world_window::{scene_share, speech_pages, words_at_rest, RESTING_WORD_LIMIT};
+pub(crate) use world_window::{handle, pointer_hint, postcard_paper, Caret};
+pub use world_window::{speech_pages, words_at_rest, RESTING_WORD_LIMIT};
 
 const ENTITY_HISTORY_LIMIT: usize = 6;
 const RELATION_HISTORY_LIMIT: usize = 6;
@@ -73,13 +74,30 @@ pub struct ProjectionView {
     revision: u64,
     /// What the host does to show this World as a strip along the edge of
     /// the screen, if it can.
-    strip: Option<ShowStrip>,
+    strip: Option<Ask>,
+    /// What the window it is in puts on its almanac tag and under More.
+    plate: Plate,
     /// The stories open or just come: presentation only.
     reading: stories::Reading,
 }
 
-/// What the host does to show a World as a strip.
-type ShowStrip = std::rc::Rc<dyn Fn(&mut Window, &mut gpui::App)>;
+/// What the window a World is in says of it and can do for it, now that
+/// the World's window has no bar of its own to say it in.
+#[derive(Clone, Default)]
+pub struct Plate {
+    /// What the World is called, in the player's language: its own title
+    /// when the window has none.
+    pub name: Option<String>,
+    /// When the next day comes, and the like.
+    pub line: Option<String>,
+    /// Opens the ways to share the World.
+    pub share: Option<Ask>,
+    /// Opens the app's own menu.
+    pub menu: Option<Ask>,
+}
+
+/// Something the window does when the player asks for it.
+pub type Ask = std::rc::Rc<dyn Fn(&mut Window, &mut gpui::App)>;
 
 impl ProjectionView {
     pub fn new(snapshot: ProjectionSnapshot) -> Self {
@@ -98,6 +116,7 @@ impl ProjectionView {
             looking: Default::default(),
             revision: 0,
             strip: None,
+            plate: Default::default(),
             reading: Default::default(),
         };
         view.looking.answer = view.first_available_answer();
@@ -125,6 +144,12 @@ impl ProjectionView {
     pub fn with_strip(mut self, show: impl Fn(&mut Window, &mut gpui::App) + 'static) -> Self {
         self.strip = Some(std::rc::Rc::new(show));
         self
+    }
+
+    /// What the window says and can do (see [`Plate`]). The window sets it
+    /// as it draws, before this view does.
+    pub fn set_plate(&mut self, plate: Plate) {
+        self.plate = plate;
     }
 
     pub fn without_header(mut self) -> Self {
@@ -408,7 +433,7 @@ impl ProjectionView {
         telling = telling.child(body);
         let card = div()
             .p_6()
-            .rounded_xl()
+            .rounded_md()
             .border_1()
             .border_color(color(scene::tone_token(beat.tone)))
             .bg(color(tokens::SURFACE))
@@ -600,7 +625,7 @@ impl ProjectionView {
                 .id(SharedString::from(format!("begin-{}", command.id)))
                 .flex_1()
                 .min_w(px(0.0))
-                .rounded_xl()
+                .rounded_md()
                 .overflow_hidden()
                 .border_1()
                 .border_color(color(tokens::BORDER))
@@ -1420,6 +1445,7 @@ impl ProjectionView {
         let world = self.render_world(window, cx);
         let mut root = div()
             .size_full()
+            .in_text()
             .bg(color(tokens::WINDOW))
             .text_color(color(tokens::TEXT))
             .flex()

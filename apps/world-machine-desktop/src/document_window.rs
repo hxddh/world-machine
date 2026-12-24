@@ -4,8 +4,9 @@
 //! a new day at midnight, sharing, the demo's farewell). Moved out of
 //! `main.rs` as it stood.
 
-#[allow(unused_imports)]
 use super::*;
+#[allow(unused_imports)]
+use world_gpui::typeface::Typeset;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum DocumentStatusTone {
@@ -702,13 +703,13 @@ impl WorldDocumentView {
             .role(gpui::Role::Menu)
             .aria_label(ui::t("Share"))
             .absolute()
-            .top(px(48.0))
+            .top(px(58.0))
             .right(px(16.0))
             .w(px(240.0))
             .p_1()
             .flex()
             .flex_col()
-            .rounded_lg()
+            .rounded_md()
             .border_1()
             .border_color(ui::color(tokens::BORDER))
             .bg(ui::color(tokens::SURFACE))
@@ -822,7 +823,7 @@ impl WorldDocumentView {
             .track_focus(&self.menu_keys)
             .on_key_down(cx.listener(Self::menu_key))
             .absolute()
-            .top(px(48.0))
+            .top(px(58.0))
             .right(px(16.0))
             .child(app_menu::menu_list(
                 &shell::app_menu(shell::MenuPlace::World),
@@ -950,103 +951,62 @@ impl Render for WorldDocumentView {
             .zip(unix_now())
             .map(|(at, now)| keeps_going_line(at.saturating_sub(now), &unit, rest, freely));
         // The World is called by its name, and only by its name; which file
-        // it lives in is for Export and Show in Finder to say.
-        let identity = div()
-            .flex_1()
-            .min_w(px(0.0))
-            .flex()
-            .gap_2()
-            .items_center()
-            .overflow_hidden()
-            .child(
-                div()
-                    .flex_shrink_0()
-                    .text_base()
-                    .font_weight(gpui::FontWeight::SEMIBOLD)
-                    .truncate()
-                    .child(ui::t(self.document_name.clone())),
-            )
-            .when_some(keeps_going, |identity, line| {
-                identity.child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_1()
-                        .min_w(px(0.0))
-                        .child(
-                            div()
-                                .flex_shrink_0()
-                                .size(px(6.0))
-                                .rounded_full()
-                                .bg(ui::color(tokens::SUCCESS)),
-                        )
-                        .child(ui::caption(line).truncate()),
-                )
-            });
-
-        let mut chrome = div()
-            .h(px(52.0))
-            .w_full()
-            .flex_shrink_0()
-            .flex()
-            .items_center()
-            .justify_between()
-            .px_5()
-            .gap_3()
-            .border_b_1()
-            .border_color(ui::color(tokens::BORDER))
-            .bg(ui::color(tokens::WINDOW))
-            .text_color(ui::color(tokens::TEXT))
-            .child(identity);
-
-        if let Some(status) = &self.status {
+        // it lives in is for Export and Show in Finder to say. The scene
+        // fills the window: the name hangs over it on the almanac tag, and
+        // sharing and the app menu (Settings, About, Save As, the World
+        // codes, Help and Quit, on every platform) are under More.
+        let plate = world_gpui::Plate {
+            name: Some(ui::t(self.document_name.clone()).to_string()),
+            line: keeps_going,
+            share: Some(Rc::new(|window, cx| {
+                window.dispatch_action(Box::new(about::ShowShare), cx)
+            })),
+            menu: Some(Rc::new(|window, cx| {
+                window.dispatch_action(Box::new(about::ShowAppMenu), cx)
+            })),
+        };
+        self.projection
+            .update(cx, |projection, _| projection.set_plate(plate));
+        // What just happened to the World's file, on a slip over the sky.
+        let status = self.status.as_ref().map(|status| {
             let foreground = match status.tone {
                 DocumentStatusTone::Success => tokens::SUCCESS,
                 DocumentStatusTone::Error => tokens::DANGER,
             };
-            chrome = chrome.child(
-                div()
-                    .text_xs()
-                    .text_color(ui::color(foreground))
-                    .child(status.message.clone()),
-            );
-        }
-        let share_open = self.share_open;
-        chrome = chrome.child(
             div()
-                .id("share-handle")
-                .role(gpui::Role::Button)
-                .aria_label(ui::t("Share"))
-                .aria_expanded(share_open)
-                .flex_shrink_0()
-                .px_3()
-                .py(px(5.0))
-                .rounded_md()
-                .text_sm()
-                .font_weight(gpui::FontWeight::MEDIUM)
-                .text_color(ui::color(tokens::TEXT))
-                .border_1()
-                .border_color(ui::color(tokens::BORDER_STRONG))
-                .when(share_open, |handle| {
-                    handle.bg(ui::color(tokens::ROW_SELECTED))
-                })
-                .hover(|style| style.bg(ui::color(tokens::ROW_HOVER)))
-                .cursor_pointer()
-                .child(ui::t("Share"))
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.share_open = !this.share_open;
-                    this.menu_open = false;
-                    cx.notify();
-                })),
-        );
-        // The app menu: Settings, About, Save As, the World codes, Help and
-        // Quit, on every platform.
-        let menu_open = self.menu_open;
-        chrome = chrome.child(
-            app_menu::menu_button("world-menu", menu_open)
-                .on_click(cx.listener(|this, _, window, cx| this.toggle_menu(window, cx))),
-        );
+                .absolute()
+                .top(px(16.0))
+                .left_0()
+                .right_0()
+                .flex()
+                .justify_center()
+                .child(
+                    div()
+                        .id("document-status")
+                        .role(gpui::Role::Status)
+                        .aria_label(status.message.clone())
+                        .max_w(px(420.0))
+                        .px_4()
+                        .py_2()
+                        .rounded(px(4.0))
+                        .bg(ui::color(tokens::SURFACE))
+                        .shadow_md()
+                        .text_sm()
+                        .text_color(ui::color(foreground))
+                        .child(status.message.clone()),
+                )
+        });
+        let (share_open, menu_open) = (self.share_open, self.menu_open);
         let share = share_open.then(|| self.share_list(cx));
+        let share_away = share_open.then(|| {
+            app_menu::backdrop::<Self>(
+                |this, _, cx| {
+                    this.share_open = false;
+                    cx.notify();
+                },
+                cx,
+            )
+        });
         let backdrop = menu_open.then(|| {
             app_menu::backdrop::<Self>(
                 |this, window, cx| {
@@ -1069,6 +1029,7 @@ impl Render for WorldDocumentView {
         div()
             .relative()
             .size_full()
+            .in_text()
             .flex()
             .flex_col()
             // World menu items dispatch to the frontmost window's root, so a
@@ -1091,7 +1052,16 @@ impl Render for WorldDocumentView {
                 let snapshot = this.projection.read(cx).snapshot().clone();
                 strip_window::toggle(&this.document, snapshot, cx);
             }))
-            .child(chrome)
+            .on_action(cx.listener(|this, _: &about::ShowShare, _, cx| {
+                this.share_open = !this.share_open;
+                this.menu_open = false;
+                cx.notify();
+            }))
+            .on_action(
+                cx.listener(|this, _: &about::ShowAppMenu, window, cx| {
+                    this.toggle_menu(window, cx)
+                }),
+            )
             .child(
                 div()
                     .flex_1()
@@ -1100,6 +1070,8 @@ impl Render for WorldDocumentView {
                     .overflow_hidden()
                     .child(self.projection.clone()),
             )
+            .children(status)
+            .children(share_away)
             .children(share)
             .children(backdrop)
             .children(menu)

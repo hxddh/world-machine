@@ -129,7 +129,8 @@ pub fn town_bars(snapshot: &ProjectionSnapshot, facts: &TownFacts<'_>) -> TownBa
     }
 }
 
-/// Asserts a town's bars: noon spread over its stretches once it has at
+/// Asserts a town's bars: noon spread over its stretches (a festival's a
+/// little less) once it has at
 /// least `spread_from` people (a handful cannot spread over three).
 pub fn check_town_bars(label: &str, bars: &TownBars, spread_from: usize) {
     eprintln!("{label}: {bars:?}");
@@ -138,7 +139,11 @@ pub fn check_town_bars(label: &str, bars: &TownBars, spread_from: usize) {
     assert_eq!(bars.shared_slots, 0, "{label}: {bars:?}");
     assert_eq!(bars.standing, bars.finished, "{label}: {bars:?}");
     if bars.people >= spread_from {
-        assert!(bars.busiest_at_noon <= 0.6, "{label}: {bars:?}");
+        // A festival's own stalls and games keep their people where they
+        // are (`days::town` gathers nobody that day), so one or two more
+        // may be in one stretch than an ordinary noon has.
+        let most = if bars.festival { 0.7 } else { 0.6 };
+        assert!(bars.busiest_at_noon <= most, "{label}: {bars:?}");
     }
     if bars.festival {
         assert!(bars.gathered_in_evening > 0.5, "{label}: {bars:?}");

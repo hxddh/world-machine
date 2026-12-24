@@ -14,7 +14,8 @@ on:
         description: >-
           Also build the Windows package (an unsigned installer and zip, see
           apps/world-machine-desktop/windows/package.sh) and, for a release,
-          publish it beside the Mac one. A tag push builds it when the
+          publish it beside the Mac one. A stable release always builds it;
+          a pre-release's tag push does when the
           repository variable WORLD_MACHINE_WINDOWS_RELEASE is `true`.
         required: false
         type: boolean
@@ -260,6 +261,7 @@ jobs:
       - name: Build and validate universal World Machine.app
         env:
           WORLD_MACHINE_UNIVERSAL: "1"
+          WORLD_MACHINE_RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: bash apps/world-machine-desktop/macos/build-app.sh
 
       - name: Package release build
@@ -292,6 +294,7 @@ jobs:
       - name: Build and validate universal World Machine Demo.app
         env:
           WORLD_MACHINE_UNIVERSAL: "1"
+          WORLD_MACHINE_RELEASE_TAG: ${{ steps.release.outputs.tag }}
           WORLD_MACHINE_DEMO: "1"
           WORLD_MACHINE_WISHLIST_URL: ${{ vars.WORLD_MACHINE_WISHLIST_URL }}
         run: bash apps/world-machine-desktop/macos/build-app.sh
@@ -358,14 +361,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Windows, behind a flag (the `windows` input, or the repository variable
+  # Windows, for every stable release (1.1.0 went out without it, and told
+  # Windows players of an update they could not install), and behind a flag
+  # for the rest (the `windows` input, or the repository variable
   # WORLD_MACHINE_WINDOWS_RELEASE for tag pushes): the app, its two included
   # Packs, an Inno Setup installer and a zip, unsigned. Signing is a hook:
   # set WORLD_MACHINE_WINDOWS_SIGN (see docs/RELEASE_SIGNING.md, "Windows")
   # once a certificate exists; nothing here requires one.
   windows-release:
     needs: nightly-gate
-    if: inputs.windows || vars.WORLD_MACHINE_WINDOWS_RELEASE == 'true'
+    if: >-
+      inputs.windows || vars.WORLD_MACHINE_WINDOWS_RELEASE == 'true'
+      || (startsWith(inputs.release_tag || github.ref_name, 'v')
+      && !contains(inputs.release_tag || github.ref_name, '-pre.'))
     runs-on: windows-2025
     permissions:
       contents: read
@@ -429,7 +437,9 @@ jobs:
       && needs.nightly-gate.result == 'success'
       && needs.macos-release.result == 'success'
       && needs.macos-release.outputs.publish == 'true'
-      && needs.windows-release.result != 'failure'
+      && (needs.windows-release.result == 'success'
+      || (needs.windows-release.result == 'skipped'
+      && contains(needs.macos-release.outputs.tag, '-pre.')))
       && needs.release-shots.result == 'success'
     runs-on: ubuntu-latest
     permissions:

@@ -227,40 +227,14 @@ fn sitters_feet_on_the_seat() {
         assert!((ratio * person.height - seat).abs() < 1.0);
         xs.push(person.x);
         // Drawn on it: the shoes on the ground, the hips on the plank.
-        let drawing = person.drawing.as_ref().expect("a drawing");
-        let on = super::people::seated(drawing, ratio, false);
-        let drop = world_projection::drop_of(Stance::Sitting);
-        let bottoms = on
-            .parts
-            .iter()
-            .filter(|part| part.shows_in(Stance::Sitting))
-            .filter_map(|part| match &part.shape {
-                world_projection::DrawShape::Rect { y, .. } => Some(*y - drop),
-                _ => None,
-            })
-            .collect::<Vec<_>>();
-        let lowest = bottoms.iter().copied().fold(f32::MAX, f32::min);
+        let (hips, soles) = crate::rig::seated_at(&person.figure, ratio);
         assert!(
-            lowest.abs() < 0.01,
-            "the shoes on the ground, not at {lowest}"
+            soles.iter().all(|sole| sole.abs() < 0.01),
+            "both shoes on the ground, not at {soles:?}"
         );
-        // Both legs: two shoes on the ground, one behind the other.
-        let shoes = bottoms.iter().filter(|bottom| bottom.abs() < 0.01).count();
-        assert!(shoes >= 2, "{shoes} shoe on the ground");
-        let hips = on
-            .parts
-            .iter()
-            .filter(|part| part.stances == [Stance::Sitting])
-            .filter_map(|part| match &part.shape {
-                world_projection::DrawShape::Rect { y, h, .. } if *y + *h > 0.36 + ratio - 0.2 => {
-                    Some(*y - drop)
-                }
-                _ => None,
-            })
-            .fold(f32::MIN, f32::max);
         assert!(
-            (hips - ratio).abs() < 0.05,
-            "hips at {hips}, the seat at {ratio}"
+            (hips - ratio).abs() < 0.03,
+            "sat at {hips}, the seat at {ratio}"
         );
     }
     xs.sort_by(f32::total_cmp);
@@ -867,4 +841,62 @@ fn the_keeper_s_legs_are_hidden_by_the_counter_when_painted() {
         differ * 20 <= all,
         "{differ} of {all} pixels of their legs show"
     );
+}
+
+/// Whatever moved people after they were spread out (their stops, a ring,
+/// a thing in the way, an errand out and its stay there), nobody standing
+/// is hidden behind somebody else standing.
+#[test]
+fn nobody_ends_hidden_behind_someone() {
+    let snapshot = crate::golden::lived_town();
+    for (w, h) in [(1280.0, 748.0), (1100.0, 708.0), (1280.0, 800.0)] {
+        for hour in [9, 13, 16, 19] {
+            for into in [0.0, 60.0, 150.0] {
+                let clock = Clock {
+                    into_hour: into,
+                    ..Clock::at(hour)
+                };
+                let stage = stage_at(&snapshot, w, h, clock);
+                let living = living(
+                    &stage,
+                    &snapshot,
+                    0.0,
+                    Daylight::Day,
+                    &Default::default(),
+                    None,
+                );
+                let frame = frame(
+                    &snapshot,
+                    &stage,
+                    &living,
+                    Camera::whole(&stage),
+                    0.0,
+                    Daylight::Day,
+                    &Glows::new(),
+                    1.0,
+                );
+                let fig = frame.camera.zoom * stage.figure_h;
+                let standing = frame
+                    .people
+                    .iter()
+                    .filter(|person| person.pose.stride.is_none())
+                    .collect::<Vec<_>>();
+                for (at, one) in standing.iter().enumerate() {
+                    for other in &standing[at + 1..] {
+                        let (dx, dy) = (one.x - other.x, one.y - other.y);
+                        assert!(
+                            dx.abs() >= fig * 0.3 || dy.abs() >= fig * 0.6,
+                            "{w}x{h} at {hour} and {into} s: {} and {} are {:.2} across, {:.2} deep: {:?} {:?}",
+                            one.index,
+                            other.index,
+                            dx / fig,
+                            dy / fig,
+                            stage.doing.get(&one.index),
+                            stage.doing.get(&other.index),
+                        );
+                    }
+                }
+            }
+        }
+    }
 }

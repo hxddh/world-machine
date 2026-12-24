@@ -26,6 +26,8 @@ pub(super) struct BuildingPaint {
     pub(super) flip: bool,
     /// A low wall run on to the neighbour on the left, and on the right.
     pub(super) joins: (bool, bool),
+    /// The player built on to it: a lean-to at its side.
+    pub(super) extended: bool,
 }
 
 impl BuildingPaint {
@@ -162,6 +164,13 @@ pub(super) struct RidgeGoal {
     pub(super) parts: u32,
 }
 
+/// Which way round something stands: as the town set it, or turned by the
+/// player.
+pub(super) fn flipped(item: &CanvasItem) -> bool {
+    item.variant.is_some_and(|variant| variant.flip)
+        != item.altered.is_some_and(|altered| altered.turned)
+}
+
 /// The colours something is painted in: its own, with the colour the town
 /// chose for it when it was built on a plot.
 pub(super) fn painted_as(
@@ -172,9 +181,18 @@ pub(super) fn painted_as(
 ) -> Palette {
     let mut palette =
         Palette::of_in(&item.id.stable_key(), lit, setting).drawn_as(item.art.as_deref());
-    if let Some(variant) = item.variant {
-        let [r, g, b] = variant.colour;
+    let paint = item
+        .altered
+        .and_then(|altered| altered.paint)
+        .or(item.variant.map(|variant| variant.colour));
+    if let Some([r, g, b]) = paint {
         palette.roof = art::hex(u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b));
+    }
+    if setting.climbs_a_hill() {
+        // An old town's paint: the colour chosen for a roof is still that
+        // colour, weathered; its walls are as light as their limewash (2.0).
+        palette.roof = mix(palette.roof, art::hex(0x7a5a4b), 0.3);
+        return palette;
     }
     // Nothing on the land is lighter than the sky (the art bible's §4).
     palette.wall = under_sky(scenery, palette.wall, WALLS_UNDER_SKY);
@@ -438,11 +456,7 @@ pub(super) fn sprite_and_glass(
     let lit_windows = matches!(frame.daylight, Daylight::Dusk | Daylight::Night);
     let mut under = Under {
         inner: &mut hand,
-        most: if lit_windows {
-            1.0
-        } else {
-            sky_luma(&frame.scenery) * WALLS_UNDER_SKY
-        },
+        most: if lit_windows { 1.0 } else { walls_most(frame) },
     };
     let mut mirrored = crate::brush::Xform {
         inner: &mut under,
@@ -452,6 +466,9 @@ pub(super) fn sprite_and_glass(
             [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]
         },
     };
+    if building.extended {
+        paint_lean_to(&mut mirrored, building, lit);
+    }
     // The tower on the point stands on the plinth of rocks painted under it (ground's
     // footings): its drawing's own flat foot, a dark slab at the waterline,
     // is left out.
@@ -610,6 +627,127 @@ pub(super) fn sprite_and_glass(
     )
 }
 
+/// The lean-to of a building the player built on to: a low room against its
+/// side under a roof falling away from it, with a window and a tub of
+/// flowers at its foot. Painted behind the building, in its own paints.
+fn paint_lean_to(brush: &mut dyn crate::brush::Brush, building: &BuildingPaint, lit: bool) {
+    use crate::brush::Shape;
+    let (w, h) = (building.w, building.h);
+    let (from, to) = (building.x + w * 0.26, building.x + w * 0.66);
+    let base = building.base;
+    let (high, low) = (base - h * 0.46, base - h * 0.3);
+    let palette = &building.palette;
+    let wall = art::shade(palette.wall, -0.05);
+    brush.fill(
+        &Shape::polygon(&[(from, high), (to, low), (to, base), (from, base)]),
+        wall,
+    );
+    let eave = w * 0.03;
+    brush.fill(
+        &Shape::polygon(&[
+            (from, high - h * 0.07),
+            (to + eave, low - h * 0.05),
+            (to + eave, low + h * 0.015),
+            (from, high),
+        ]),
+        palette.roof,
+    );
+    let (wide, tall) = (w * 0.09, h * 0.12);
+    let (x, y) = (building.x + w * 0.545 - wide / 2.0, base - h * 0.24);
+    let glass = if lit {
+        art::hex(
+            u32::from(LAMPLIGHT.0) << 16 | u32::from(LAMPLIGHT.1) << 8 | u32::from(LAMPLIGHT.2),
+        )
+    } else {
+        art::hex(0x5f7f92)
+    };
+    brush.rect(
+        x - 1.5,
+        y - 1.5,
+        wide + 3.0,
+        tall + 3.0,
+        1.0,
+        art::hex(0xf2eadb),
+    );
+    brush.rect(x, y, wide, tall, 0.5, glass);
+    brush.rect(x + wide / 2.0 - 0.5, y, 1.0, tall, 0.0, art::hex(0xf2eadb));
+    // The tub, and what grows in it.
+    let (tub, deep) = (w * 0.1, h * 0.05);
+    let at = building.x + w * 0.6;
+    for (dx, colour) in [(-0.3, 0x6d8f58), (0.05, 0x7fa166), (0.35, 0x6d8f58)] {
+        brush.fill(
+            &Shape::ellipse(at + dx * tub, base - deep * 1.35, tub * 0.32, deep * 0.7),
+            art::hex(colour),
+        );
+    }
+    brush.fill(
+        &Shape::ellipse(at + tub * 0.08, base - deep * 1.8, tub * 0.12, deep * 0.24),
+        art::hex(0xd77a6a),
+    );
+    brush.rect(
+        at - tub / 2.0,
+        base - deep,
+        tub,
+        deep,
+        1.0,
+        art::hex(0x8a5e3c),
+    );
+}
+
+/// The light on a thing once it is painted, as on a building: warmer on
+/// the sun's side, in shade on the other and at its foot, an ink line
+/// under it, and its own paper. Lit glass is left as bright as it is.
+pub(super) fn finish_thing(canvas: &mut Canvas, frame: &Frame, thing: &ThingPaint, scale: f32) {
+    let (w, tall) = (
+        thing.w,
+        thing
+            .drawing
+            .as_ref()
+            .map_or(thing.w * 0.6, |drawing| thing.w / drawing.aspect.max(0.05)),
+    );
+    let lit = matches!(frame.daylight, Daylight::Dusk | Daylight::Night);
+    let glass = lit.then(|| painter::find_colour(&canvas.pixmap, LAMPLIGHT, (14, 26, 34)));
+    let (across, high) = sun_at(frame.hour);
+    let day = sun_out(frame.weather) && high > 0.0 && frame.daylight != Daylight::Night;
+    let side = if across < 0.0 { -1.0 } else { 1.0 };
+    let strength = if day { 0.1 + 0.14 * across.abs() } else { 0.06 };
+    let (from, to) = (
+        canvas.device(thing.x - w * 0.5, 0.0).0,
+        canvas.device(thing.x + w * 0.5, 0.0).0,
+    );
+    let (foot, base) = (
+        canvas.device(0.0, thing.base - tall * 0.4).1,
+        canvas.device(0.0, thing.base).1,
+    );
+    painter::light_and_shade(
+        &mut canvas.pixmap,
+        (from, to),
+        side,
+        strength,
+        [1.0, 0.945, 0.84],
+        [0.16, 0.19, 0.29],
+        (foot, base),
+        0.16,
+        [1.0; 3],
+        glass.as_deref(),
+    );
+    painter::ground_line(
+        &mut canvas.pixmap,
+        (scale * 1.2).round().max(1.0) as usize,
+        0.32,
+    );
+    if day && matches!(frame.daylight, Daylight::Dawn | Daylight::Dusk) {
+        painter::rim(
+            &mut canvas.pixmap,
+            side,
+            (scale * 1.4).round().max(1.0) as i32,
+            [1.0, 0.76, 0.48],
+            0.45,
+        );
+    }
+    painter::grain(canvas, (0, 0), 0.05, 0.03);
+}
+
 /// Turns the pixels `mask` picks (by how much it picks them) to `rgb`,
 /// keeping their coverage.
 fn recolour(pixmap: &mut sk::Pixmap, mask: &[f32], rgb: [f32; 3]) {
@@ -670,6 +808,21 @@ pub(super) fn paint_window_pool(canvas: &mut Canvas, frame: &Frame, building: &B
         return;
     }
     let (w, h) = (building.w, building.h);
+    if super::hillside::has(frame) {
+        // Lamplight on the stones, not a yellow pool of paint: wide, weak
+        // and strongest at the wall (2.0).
+        for (rx, ry, share) in [(0.72, 0.16, 0.2), (0.5, 0.09, 0.26)] {
+            canvas.soft(
+                building.x,
+                building.base + h * 0.03,
+                w * rx,
+                h * ry,
+                h * ry * 1.6,
+                frame.glow().opacity(on * share),
+            );
+        }
+        return;
+    }
     canvas.soft(
         building.x,
         building.base + h * 0.1,
@@ -744,6 +897,10 @@ pub(super) fn paint_building_shadow(canvas: &mut Canvas, frame: &Frame, building
     let reach = h * long * 0.55;
     // Stronger as the sun sinks: a long warm shadow at dusk, still no more
     // than 30% dark.
+    if super::hillside::has(frame) {
+        super::hillside::paint_cast(canvas, building, (away, high), ink, shore);
+        return;
+    }
     let strength = if frame.weather == Weather::Cloudy {
         0.08
     } else {
@@ -876,11 +1033,7 @@ pub(super) fn fetch_pictures(frame: &mut Frame, window: &mut Window, now: bool) 
     // A quarter hour at a time, so the light on a cloth moves on in steps.
     let hour = (frame.hour * 4.0).round() / 4.0;
     let grade = grade_at(hour);
-    let light = mark::rounded_light(keyed_light(
-        light_at(hour, frame.weather),
-        frame.look.as_ref().and_then(|look| look.key),
-        hour,
-    ));
+    let light = mark::rounded_light(frame.light_of(hour));
     let mirror = wind(frame) < 0.0;
     let view = frame.view_w;
     // By day a design is shown a little toward the place's own colours, so

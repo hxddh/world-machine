@@ -9,7 +9,6 @@ Show All	すべてを表示
 Quit World Machine	World Machineを終了
 File	ファイル
 Import World…	ワールドを読み込む…
-Install World Pack…	ワールドパックをインストール…
 Refresh My Worlds	マイワールドを更新
 World	ワールド
 Branch This World	このワールドを分岐
@@ -202,7 +201,6 @@ Later	あとで
 Could not prepare {}: {error}	{}を準備できませんでした：{error}
 Could not prepare {}: bundle contains {} @ {}, expected {} @ {}	{}を準備できませんでした：バンドルの中身は{} @ {}ですが、{} @ {}のはずでした
 Preparing {} for its first launch…	{}の初回起動を準備しています…
-Install World Pack	ワールドパックをインストール
 Could not open Install Pack dialog: {error}	「パックをインストール」ダイアログを開けませんでした：{error}
 Install Pack dialog was interrupted: {error}	「パックをインストール」ダイアログが中断されました：{error}
 Pack was not installed.	パックはインストールされませんでした。
@@ -228,7 +226,7 @@ Could not open World: {} @ {} is installed but no longer matches its approved co
 Could not open World: it requires {} @ {}, but installed versions are {}.	ワールドを開けませんでした：{} @ {}が必要ですが、インストールされているバージョンは{}です。
 Install that exact Pack version.	そのバージョンのパックをインストールしてください。
 Could not open World: it requires {} @ {}, which is not installed.	ワールドを開けませんでした：{} @ {}が必要ですが、インストールされていません。
-Use Install Pack… to add that exact version.	「パックをインストール…」でそのバージョンを追加してください。
+Open that exact version’s .worldpack file to add it.	そのバージョンの .worldpack ファイルを開いて追加してください。
 Could not read World Library: {error}	ワールドライブラリを読み込めませんでした：{error}
 Could not show this World's branches: {error}	このワールドの分岐を表示できませんでした：{error}
 My Worlds · {count} World(s)	マイワールド · {count}件
@@ -643,13 +641,13 @@ Invite a Guest	お客さんを招く
 Start another World first: a guest comes from one of your other Worlds	先に別のワールドをはじめてください。お客さんは、あなたのほかのワールドからやって来ます
 Make something (H)	何かを作る（H）
 Show as a strip along the edge of the screen (⌥⌘S)	画面の端にストリップとして表示（⌥⌘S）
-The drawer: story, letters, keepsakes and the book (⌘I)	引き出し：物語、手紙、思い出の品、本（⌘I）
+The notebook: story, letters, keepsakes and the book (⌘I)	手帳：物語、手紙、思い出の品、本（⌘I）
 Zoom	拡大/縮小
 Zoom in (+)	拡大（+）
 Zoom out (−)	縮小（−）
 Previous card (↑)	前のカード（↑）
 Next card (↓)	次のカード（↓）
-Close the drawer	引き出しを閉じる
+Close the notebook	手帳を閉じる
 Close	閉じる
 Close the strip	ストリップを閉じる
 Put the letter away	手紙をしまう
@@ -659,9 +657,9 @@ Turn the card over: what this would change (Space)	カードを裏返す：こ�
 Turn the card back (Space)	カードを表に戻す（スペース）
 Make something: build, plant, give or invite. Open your hands here, or press H.	何かを作りましょう。建てる、植える、贈る、誘う。ここで手を開くか、Hキーを押してください。
 More cards are waiting. ‹ and › leaf through them, and More turns one over (Space).	ほかにもカードが待っています。‹と›でめくれて、「もっと見る」で裏返せます（スペース）。
-The drawer keeps the story, keepsakes, the book and who is who. Open it here, or press ⌘I.	引き出しには、物語、思い出の品、本、そして誰が誰なのかがしまってあります。ここから開くか、⌘Iを押してください。
+The notebook keeps the story, keepsakes, the book and who is who. Open it here, or press ⌘I.	手帳には、物語、思い出の品、本、そして誰が誰なのかがしまってあります。ここから開くか、⌘Iを押してください。
 Look closer with + and −, a pinch, or the scroll wheel.	+と−、ピンチ、スクロールホイールで近づいて見られます。
-A letter came for you. It waits in the drawer (⌘I).	あなた宛ての手紙が届きました。引き出しで待っています（⌘I）。
+A letter came for you. It waits in the notebook (⌘I).	あなた宛ての手紙が届きました。手帳で待っています（⌘I）。
 Keep this World along the edge of your screen as a strip (⌥⌘S).	このワールドを画面の端にストリップとして置いておけます（⌥⌘S）。
 Share	共有
 Copy World Code	ワールドコードをコピー
@@ -706,7 +704,7 @@ What could stand here	ここに建てられるもの
 What could stand here?	ここに何を建てる？
 Design…	デザイン…
 Name…	名前をつける…
-More in the drawer	続きは引き出しで
+More in the notebook	続きは手帳で
 Names proposed	名前の候補
 Enter to name it · Esc to leave it	リターンキーで名前を決定 · Escでそのまま
 Type a name, or pick one · Enter to name it	名前を入力するか、候補から選んでください · リターンキーで決定
@@ -754,7 +752,7 @@ Everything written, from cards to speech.	カードからせりふまで、す�
 Increase contrast	コントラストを上げる
 Quiet text and outlines drawn stronger.	控えめな文字や輪郭をくっきり描きます。
 # The drawer, kept as a book.
-The drawer	引き出し
+The notebook	手帳
 The story	物語
 Kept	とっておいたもの
 The book	本
@@ -805,7 +803,7 @@ Needs an API key, saved above	上で保存したAPIキーが必要です
 Stays on this Mac · free	このMacの中だけ · 無料
 No Worlds yet. Start one below; it grows a day at a time.	まだワールドがありません。下からはじめましょう。一日ずつ育っていきます。
 For World makers	ワールドをつくる人向け
-The drawer shows each World's inner workings: its records and counters.	引き出しに、ワールドの内部の記録やカウンターを表示します。
+The notebook shows each World's inner workings: its records and counters.	手帳に、ワールドの内部の記録やカウンターを表示します。
 Find {name}	{name}を探す
 Asking {name}	{name}に聞いている
 Not now: {reason}	今はできない：{reason}
@@ -845,7 +843,7 @@ Not yet	まだ起きている
 Evening	夕暮れ
 The day is done. Look around, talk and build as long as you like.	今日の用事はおしまい。見て回るのも、話すのも、建てるのも、好きなだけどうぞ。
 Play freely	自由に遊ぶ
-Goodnight offers Sleep now, and the next day comes at once. Off, each day you come back brings one new day.	おやすみのときに「もう眠る」を選べて、次の日がすぐに来ます。オフのときは、戻ってくる日ごとに新しい一日がひとつ来ます。
+Goodnight offers Sleep now, and the next day comes at once. Off, each day you come back brings up to three new days.	おやすみのときに「もう眠る」を選べて、次の日がすぐに来ます。オフのときは、戻ってきた日ごとに三日まで進められます。
 This World was saved by a newer World Machine. Update to open it.	この世界は新しいバージョンの World Machine で保存されています。開くにはアップデートしてください。
 This World is from a preview version and can't be opened.	この世界はプレビュー版のもので、開けません。
 This World code is from a preview version and can't be opened	この世界コードはプレビュー版のもので、開けません
@@ -867,7 +865,7 @@ Show Log in File Explorer	エクスプローラーでログを表示
 Show Log Folder	ログフォルダを表示
 No account, no telemetry. Your Worlds are files on this Mac; only the optional World voice sends anything out, and only once you turn it on.	アカウント不要、テレメトリなし。ワールドはこのMac上のファイルです。外に何かを送るのは任意のワールドボイスだけで、それもオンにしたときだけです。
 No account, no telemetry. Your Worlds are files on this computer; only the optional World voice sends anything out, and only once you turn it on.	アカウント不要、テレメトリなし。ワールドはこのコンピューター上のファイルです。外に何かを送るのは任意のワールドボイスだけで、それもオンにしたときだけです。
-Each day you come back, your World lives one more day. It is saved as you play.	戻ってくるたびに、ワールドは一日ずつ進みます。遊びながら自動で保存されます。
+Each day you come back, your World can live up to three more days. It is saved as you play.	戻ってきた日には、ワールドを三日まで進められます。遊びながら自動で保存されます。
 Up and down choose a card; Enter takes it.	上下キーでカードを選び、リターンキーで決定します。
 Esc puts away what is open.	Escで開いているものをしまいます。
 Click where you would like it in the scene. Or press Enter to do it later.	場面の置きたい場所をクリックしてください。Enter を押せば、あとで置くこともできます。
@@ -920,7 +918,7 @@ Take the card	カードを選んで決める
 Turn the card over	カードを裏返す
 Look along the place	あたりを見渡す
 Look closer or further	近づく・離れる
-Open the drawer	引き出しを開く
+Open the notebook	手帳を開く
 Take a photo	写真を撮る
 Make a postcard	絵はがきを作る
 Put away what is open	開いているものをしまう
@@ -943,7 +941,7 @@ Acknowledgements	謝辞
 These notes are in English.	この説明は英語です。
 Help → Report a Problem… tells us about anything else.	そのほかの問題は「ヘルプ → 問題を報告…」からお知らせください。
 World Machine is built with the work of many others. Each piece of software below is used under the licence named over it.	World Machineは多くの人の仕事の上に作られています。以下の各ソフトウェアは、その上に記したライセンスのもとで使われています。
-Fonts: none are bundled; the app draws with the system's own fonts.	フォント：同梱していません。アプリはシステムのフォントで描きます。
+Fonts: World Text and World Story are made from Alegreya, Alegreya Sans, LXGW WenKai and Klee One, under the SIL Open Font License 1.1, below.	フォント：World TextとWorld Storyは、Alegreya、Alegreya Sans、LXGW WenKai、Klee Oneから作られたもので、下記のSIL Open Font License 1.1に従います。
 Sounds: none are bundled; every sound is synthesised by world-sound.	サウンド：同梱していません。すべての音はworld-soundで合成しています。
 Pictures: the app's art is World Machine's own (Apache-2.0).	画像：アプリの絵はWorld Machine自身のものです（Apache-2.0）。
 Write to Support…	サポートに連絡…
@@ -960,7 +958,7 @@ Today's choice is a card at the bottom. Up and down choose an answer; Enter take
 Click someone to talk. Type anything, or pick one of the three things to ask under their answer.	人をクリックすると話せます。自由に入力するか、答えの下にある三つの質問から選んでください。
 A name at the top, such as Find Sofia, is a favour someone asked of you: click it to go to them.	上に出る名前（「ソフィアを探す」など）は誰かに頼まれたことです。クリックするとその人のところへ行きます。
 + at the top makes something with your own hands: pick it, then click where it should stand. Take back undoes the latest.	上の + で自分の手でものを作れます。選んでから、置きたい場所をクリックします。「片づける」で最後のひとつを戻せます。
-When you are done for the day, let the day pass. After the first session's days, Goodnight ends the sitting until tomorrow.	一日を終えたら「一日を過ごす」を選びましょう。最初の数日が過ぎたら、「おやすみなさい」でまた明日。
+When you are done for the day, let the day pass. After the last of today's days, Goodnight ends the sitting until tomorrow.	一日を終えたら「一日を過ごす」を選びましょう。今日の分の日が過ぎたら、「おやすみなさい」でまた明日。
 Play freely, in Settings, lets the next day begin as soon as you want it.	設定の「自由に遊ぶ」をオンにすると、次の日をいつでも始められます。
 Look closer with + and − at the left, or the scroll wheel.	左の + と −、またはスクロールホイールで寄ったり引いたりできます。
 Esc puts away what is open. The menu at the top right has My Worlds, Settings and Help.	Escで開いているものを閉じます。右上のメニューにはマイワールド、設定、ヘルプがあります。
@@ -985,3 +983,16 @@ Close Without Saving	保存せずに閉じる
 Keep Open	開いたままにする
 Keep World Machine Open	World Machineを開いたままにする
 Quit Without Saving	保存せずに終了
+# The handles over the sky, and the slip under More.
+Make	つくる
+Notebook	手帳
+Show as a strip	ストリップで表示
+Closer	近づく
+Farther	離れる
+Share…	共有…
+Menu…	メニュー…
+Whenever you're ready	いつでもどうぞ
+Turn round	向きを変える
+Build on · {cost}	建て増す · {cost}
+Paint	塗り替え
+Paint {number}	塗料 {number}

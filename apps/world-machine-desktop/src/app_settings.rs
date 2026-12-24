@@ -448,6 +448,10 @@ pub fn load(root: &Path) -> Result<AppSettings, AppSettingsError> {
     })?;
     let mut contents = String::new();
     file.read_to_string(&mut contents).map_err(|error| {
+        // Not text: the file is damaged, not the disk.
+        if error.kind() == std::io::ErrorKind::InvalidData {
+            return AppSettingsError::Malformed(error.to_string());
+        }
         AppSettingsError::Io(format!(
             "World Machine could not read settings at {}: {error}",
             path.display()
@@ -638,9 +642,36 @@ fn update_settings(
     let _guard = SETTINGS_UPDATE_LOCK
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let mut settings = load(root)?;
+    let mut settings = match load(root) {
+        Ok(settings) => settings,
+        // A file that cannot be read is a disk's trouble, and may pass.
+        Err(error @ AppSettingsError::Io(_)) => return Err(error),
+        // One that can be read but not understood (damaged, or a later
+        // app's) never will be, and would refuse every change from now on:
+        // it is set aside, whole, and settings start again.
+        Err(_) => {
+            set_settings_aside(root)?;
+            AppSettings::first_launch()
+        }
+    };
     update(&mut settings);
     save(root, &settings)
+}
+
+/// Moves a settings file this app cannot use beside itself, under a name
+/// nothing holds yet, so nothing of it is lost.
+fn set_settings_aside(root: &Path) -> Result<(), AppSettingsError> {
+    let path = settings_path(root);
+    let aside = (1_u32..)
+        .map(|n| root.join(format!("{SETTINGS_FILE_NAME}.unreadable-{n}")))
+        .find(|aside| !aside.exists())
+        .expect("a free name");
+    fs::rename(&path, &aside).map_err(|error| {
+        AppSettingsError::Io(format!(
+            "World Machine could not set aside the settings at {}: {error}",
+            path.display()
+        ))
+    })
 }
 
 fn write_temporary_settings(temp: &Path, payload: &[u8]) -> Result<(), AppSettingsError> {
@@ -893,16 +924,21 @@ mod tests {
     }
 
     #[test]
-    fn malformed_json_is_not_overwritten() {
+    fn damaged_settings_are_set_aside_and_changes_are_kept_again() {
         let fixture = Fixture::new();
         fs::create_dir_all(&fixture.root).unwrap();
         let path = settings_path(&fixture.root);
-        fs::write(&path, "{not-json").unwrap();
-        assert!(matches!(
-            save_pi_program(&fixture.root, abs("/new/pi")),
-            Err(AppSettingsError::Malformed(_))
-        ));
-        assert_eq!(fs::read_to_string(path).unwrap(), "{not-json");
+        // Cut short, emptied, and not text at all: each kept, none lost.
+        let damaged: [&[u8]; 3] = [b"{not-json", b"", &[0xff, 0xfe, 0x00]];
+        for (n, contents) in damaged.iter().enumerate() {
+            fs::write(&path, contents).unwrap();
+            save_text_scale(&fixture.root, 150).unwrap();
+            assert_eq!(load(&fixture.root).unwrap().text_scale, Some(150));
+            let aside = fixture
+                .root
+                .join(format!("{SETTINGS_FILE_NAME}.unreadable-{}", n + 1));
+            assert_eq!(&fs::read(aside).unwrap(), contents);
+        }
     }
 
     #[test]
@@ -913,10 +949,17 @@ mod tests {
         let contents = r#"{"version":2,"pi_program":null}"#;
         fs::write(&path, contents).unwrap();
         assert!(matches!(
-            save_world_voice(&fixture.root, true),
+            load(&fixture.root),
             Err(AppSettingsError::UnsupportedVersion(2))
         ));
-        assert_eq!(fs::read_to_string(path).unwrap(), contents);
+        assert_eq!(fs::read_to_string(&path).unwrap(), contents);
+        // A change made here starts this app's own, and keeps the later one's.
+        save_developer(&fixture.root, true).unwrap();
+        assert!(load(&fixture.root).unwrap().developer);
+        let aside = fixture
+            .root
+            .join(format!("{SETTINGS_FILE_NAME}.unreadable-1"));
+        assert_eq!(fs::read_to_string(aside).unwrap(), contents);
     }
 
     #[test]

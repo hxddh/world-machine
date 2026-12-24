@@ -1,4 +1,16 @@
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+/// The release tag this build was made for (`v2.0.0-pre.1`), which the
+/// package version leaves the `-pre.N` out of; none in a development build.
+const RELEASE_TAG: Option<&str> = option_env!("WORLD_MACHINE_RELEASE_TAG");
+
+/// The version this build was released as, its `-pre.N` included.
+pub fn release_version() -> &'static str {
+    match RELEASE_TAG {
+        Some(tag) if !tag.trim().is_empty() => tag.trim().trim_start_matches('v'),
+        _ => APP_VERSION,
+    }
+}
+
 pub const TARGET_ARCH: &str = std::env::consts::ARCH;
 pub const BUILD_COMMIT: &str = match option_env!("WORLD_MACHINE_BUILD_COMMIT") {
     Some(commit) => commit,

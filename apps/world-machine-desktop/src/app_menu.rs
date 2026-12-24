@@ -18,7 +18,6 @@ pub(crate) fn action_for(item: MenuItem) -> Box<dyn Action> {
         MenuItem::About => Box::new(about::About),
         MenuItem::MyWorlds => Box::new(about::ShowMyWorlds),
         MenuItem::ImportWorld => Box::new(about::ImportWorld),
-        MenuItem::InstallPack => Box::new(about::InstallPack),
         MenuItem::SaveAs => Box::new(about::SaveWorldAs),
         MenuItem::ReloadWorld => Box::new(about::ReloadWorld),
         MenuItem::CopyWorldCode => Box::new(about::CopyWorldCode),
@@ -127,7 +126,7 @@ pub(crate) fn menu_list<V: 'static>(
         .p_1()
         .flex()
         .flex_col()
-        .rounded_lg()
+        .rounded_md()
         .border_1()
         .border_color(ui::color(tokens::BORDER))
         .bg(ui::color(tokens::SURFACE))

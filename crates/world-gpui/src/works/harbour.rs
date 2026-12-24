@@ -57,10 +57,34 @@ pub fn lighthouse(p: &mut Pen) {
             red,
         );
     }
+    // The tower turns away from the light, a strip of shade down it, and
+    // its own small windows climb the stair.
+    p.poly(
+        &[(0.11, 0.08), (0.2, 0.08), (0.13, 0.78), (0.07, 0.78)],
+        gpui::black().opacity(0.1),
+    );
+    for v in [0.42, 0.67] {
+        p.rect(-0.03, v, 0.03, v + 0.045, p.k.pale);
+        p.rect(-0.02, v + 0.004, 0.02, v + 0.04, p.glass);
+    }
+    p.arch(-0.065, 0.065, 0.08, 0.195, p.k.stone);
     p.arch(-0.05, 0.05, 0.08, 0.18, shade(p.trim, -0.2));
     p.rect(-0.18, 0.78, 0.18, 0.8, p.k.dark);
     p.rect(-0.1, 0.8, 0.1, 0.9, p.glass);
+    for u in [-0.05, 0.0, 0.05] {
+        p.line((u, 0.8), (u, 0.9), 0.008, p.k.dark);
+    }
     p.line((-0.18, 0.84), (0.18, 0.84), 0.01, p.k.dark);
+    for step in 0..9 {
+        let u = -0.18 + step as f32 * 0.045;
+        p.line((u, 0.8), (u, 0.84), 0.006, p.k.dark);
+    }
+    for u in [-0.14, 0.0, 0.14] {
+        p.poly(
+            &[(u - 0.02, 0.78), (u + 0.02, 0.78), (u * 0.85, 0.755)],
+            p.k.dark,
+        );
+    }
     p.dome(0.0, 0.9, 0.12, 0.07, red);
     p.line((0.0, 0.96), (0.0, 1.0), 0.012, p.k.dark);
 }
@@ -144,37 +168,123 @@ pub fn school_garden(p: &mut Pen) {
 pub fn fishers_statue(p: &mut Pen) {
     p.shadow(0.44);
     let bronze = hex(0x7a8a70);
-    let (dark, stone) = (shade(bronze, -0.35), p.k.stone);
-    p.rect(-0.42, 0.0, 0.42, 0.26, stone);
-    p.rect(-0.46, 0.24, 0.46, 0.29, shade(stone, 0.1));
-    p.rect(-0.2, 0.08, 0.2, 0.16, shade(stone, -0.12));
-    for (u, lean) in [(-0.2, 0.05), (0.2, -0.05)] {
-        p.poly(
-            &[
-                (u - 0.08, 0.29),
-                (u + 0.08, 0.29),
-                (u + 0.07 + lean, 0.7),
-                (u - 0.07 + lean, 0.7),
-            ],
-            bronze,
-        );
-        p.circ(u + lean, 0.8, 0.075, bronze);
-        p.ell(u + lean, 0.86, 0.09, 0.025, dark);
-        p.face(u + lean, 0.8, 0.075, dark);
-        p.line((u + lean, 0.62), (u - lean * 4.0, 0.46), 0.03, bronze);
+    let (dark, light, stone) = (shade(bronze, -0.32), shade(bronze, 0.16), p.k.stone);
+    // Two steps and a die with its plaque.
+    p.rect(-0.46, 0.0, 0.46, 0.05, shade(stone, -0.12));
+    p.rect(-0.42, 0.05, 0.42, 0.09, shade(stone, 0.06));
+    p.rect(-0.36, 0.09, 0.36, 0.25, stone);
+    p.rect(0.2, 0.09, 0.36, 0.25, shade(stone, -0.1));
+    p.rect(-0.39, 0.25, 0.39, 0.285, shade(stone, 0.12));
+    p.rect(-0.17, 0.12, 0.17, 0.215, shade(p.k.brass, -0.3));
+    for v in [0.15, 0.18] {
+        p.line((-0.11, v), (0.11, v), 0.006, shade(p.k.brass, 0.1));
     }
-    // The net between them.
-    for step in 0..5 {
-        let t = step as f32 / 4.0;
+    // The net first, so the hands lie over it, its floats along the rope.
+    p.poly(
+        &[
+            (-0.15, 0.52),
+            (0.0, 0.46),
+            (0.15, 0.52),
+            (0.12, 0.33),
+            (0.0, 0.29),
+            (-0.12, 0.33),
+        ],
+        dark.opacity(0.28),
+    );
+    for step in 0..6 {
+        let t = step as f32 / 5.0;
         p.line(
-            (-0.18 + 0.36 * t, 0.46),
-            (-0.14 + 0.28 * t, 0.34),
+            (
+                -0.14 + 0.28 * t,
+                0.51 - 0.05 * (1.0 - (2.0 * t - 1.0).abs()),
+            ),
+            (
+                -0.11 + 0.22 * t,
+                0.32 - 0.02 * (1.0 - (2.0 * t - 1.0).abs()),
+            ),
             0.006,
             dark,
         );
     }
-    p.curve((-0.2, 0.46), (0.0, 0.4), (0.2, 0.46), 0.01, dark);
-    p.curve((-0.16, 0.34), (0.0, 0.3), (0.16, 0.34), 0.01, dark);
+    for (v, half) in [(0.44, 0.14), (0.38, 0.13), (0.33, 0.12)] {
+        p.curve((-half, v), (0.0, v - 0.05), (half, v), 0.006, dark);
+    }
+    p.curve((-0.16, 0.53), (0.0, 0.44), (0.16, 0.53), 0.014, dark);
+    for side in [-1.0_f32, 1.0] {
+        let at = |u: f32| side * u;
+        // Sea boots braced apart, an oilskin to the knee, its belt.
+        p.poly(
+            &[
+                (at(0.3), 0.285),
+                (at(0.22), 0.285),
+                (at(0.21), 0.45),
+                (at(0.28), 0.45),
+            ],
+            dark,
+        );
+        p.poly(
+            &[
+                (at(0.17), 0.285),
+                (at(0.09), 0.285),
+                (at(0.15), 0.45),
+                (at(0.21), 0.45),
+            ],
+            shade(dark, 0.08),
+        );
+        p.poly(
+            &[
+                (at(0.32), 0.4),
+                (at(0.13), 0.4),
+                (at(0.15), 0.62),
+                (at(0.19), 0.725),
+                (at(0.27), 0.725),
+                (at(0.31), 0.62),
+            ],
+            bronze,
+        );
+        p.poly(
+            &[
+                (at(0.32), 0.4),
+                (at(0.26), 0.4),
+                (at(0.265), 0.72),
+                (at(0.31), 0.62),
+            ],
+            shade(bronze, -0.14),
+        );
+        p.line((at(0.21), 0.42), (at(0.225), 0.7), 0.008, dark);
+        p.line((at(0.145), 0.52), (at(0.31), 0.52), 0.016, dark);
+        // Arms reaching to the rope, the near sleeve lit.
+        p.line(
+            (at(0.27), 0.68),
+            (at(0.2), 0.57),
+            0.055,
+            shade(bronze, -0.08),
+        );
+        p.line((at(0.2), 0.57), (at(0.12), 0.52), 0.045, light);
+        p.circ(at(0.115), 0.515, 0.024, bronze);
+        // A collar, a head bent to the work, a sou'wester.
+        p.line((at(0.185), 0.725), (at(0.275), 0.725), 0.03, dark);
+        p.line(
+            (at(0.225), 0.72),
+            (at(0.215), 0.79),
+            0.07,
+            shade(bronze, -0.1),
+        );
+        p.circ(at(0.215), 0.795, 0.064, bronze);
+        p.circ(at(0.19), 0.795, 0.01, dark);
+        p.poly(
+            &[
+                (at(0.135), 0.815),
+                (at(0.3), 0.8),
+                (at(0.31), 0.825),
+                (at(0.27), 0.835),
+                (at(0.16), 0.84),
+            ],
+            dark,
+        );
+        p.dome(at(0.217), 0.833, 0.062, 0.055, shade(bronze, -0.12));
+        p.dome(at(0.205), 0.84, 0.03, 0.035, light);
+    }
 }
 
 /// A fisherman in stone on a plinth, sou'wester on, a rod over his
@@ -308,9 +418,19 @@ pub fn quay_planters(p: &mut Pen) {
 pub fn lifeboat_station(p: &mut Pen) {
     let (white, blue) = (p.k.pale, p.k.second);
     p.rect(-0.42, 0.14, 0.34, 0.66, white);
+    p.boards(-0.42, 0.34, 0.14, 0.66, 9, white);
     p.pitched(-0.42, 0.34, 0.66, 0.9, p.k.accent);
     p.rect(-0.26, 0.14, 0.18, 0.54, blue);
+    for leaf in [-0.25, -0.03] {
+        for v in [0.17, 0.33] {
+            p.rect(leaf + 0.02, v, leaf + 0.18, v + 0.13, shade(blue, -0.12));
+        }
+        p.rect(leaf + 0.03, 0.47, leaf + 0.17, 0.52, p.glass);
+    }
     p.line((-0.04, 0.14), (-0.04, 0.54), 0.008, shade(blue, 0.3));
+    // A lifebelt by the doors.
+    p.circ(0.26, 0.4, 0.05, p.k.accent);
+    p.circ(0.26, 0.4, 0.028, white);
     p.porthole(-0.04, 0.73, 0.04);
     p.poly(
         &[(-0.3, 0.14), (0.22, 0.14), (0.36, 0.0), (-0.2, 0.0)],
@@ -325,17 +445,40 @@ pub fn lifeboat_station(p: &mut Pen) {
 /// A long village hall with tall windows, a porch and a bell-cote.
 pub fn village_hall(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
+    let stone = shade(p.k.stone, 0.05);
     p.rect(-0.46, 0.0, 0.46, 0.56, wall);
+    p.plinth(-0.46, 0.46, 0.06, p.k.stone);
+    p.quoins(-0.46, 1.0, 0.06, 0.54, stone);
+    p.quoins(0.46, -1.0, 0.06, 0.54, stone);
     p.pitched(-0.46, 0.46, 0.56, 0.84, roof);
-    for u in [-0.34, -0.2, 0.2, 0.34] {
-        p.arch(u - 0.045, u + 0.045, 0.16, 0.44, p.glass);
+    for u in [-0.33, -0.2, 0.2, 0.33] {
+        p.arch(u - 0.055, u + 0.055, 0.14, 0.46, stone);
+        p.arch(u - 0.042, u + 0.042, 0.16, 0.44, p.glass);
+        p.line((u, 0.16), (u, 0.43), 0.007, stone);
+        p.line((u - 0.042, 0.3), (u + 0.042, 0.3), 0.007, stone);
     }
     p.rect(-0.12, 0.0, 0.12, 0.4, shade(wall, 0.08));
     p.gable(-0.15, 0.15, 0.4, 0.52, shade(roof, -0.1));
-    p.arch(-0.05, 0.05, 0.0, 0.3, shade(p.trim, -0.1));
-    p.rect(0.24, 0.8, 0.34, 0.92, shade(wall, 0.05));
-    p.circ(0.29, 0.85, 0.025, p.k.brass);
+    p.arch(-0.065, 0.065, 0.0, 0.33, stone);
+    p.arch(-0.05, 0.05, 0.0, 0.31, shade(p.trim, -0.1));
+    p.line((0.0, 0.0), (0.0, 0.3), 0.006, shade(p.trim, -0.3));
+    p.rect(-0.1, 0.0, 0.1, 0.025, stone);
+    p.rect(0.24, 0.66, 0.34, 0.92, shade(wall, 0.05));
+    p.arch(0.262, 0.317, 0.8, 0.9, p.k.dark);
+    p.circ(0.29, 0.845, 0.022, p.k.brass);
     p.gable(0.22, 0.36, 0.92, 1.0, roof);
+    p.pennants(
+        (-0.46, 0.55),
+        (-0.13, 0.5),
+        5,
+        &[p.k.accent, p.k.pale, p.k.second],
+    );
+    p.pennants(
+        (0.13, 0.5),
+        (0.46, 0.55),
+        5,
+        &[p.k.second, p.k.pale, p.k.accent],
+    );
 }
 
 /// Three bathing huts in a row, each striped its own colour.
@@ -434,6 +577,7 @@ pub fn fish_market(p: &mut Pen) {
         p.rect(u - 0.018, 0.0, u + 0.018, 0.62, wood);
     }
     p.poly(&[(-0.5, 0.62), (0.5, 0.62), (0.4, 0.9), (-0.4, 0.9)], slate);
+    p.tiles(-0.5, -0.4, 0.4, 0.5, 0.62, 0.9, slate);
     p.rect(-0.5, 0.6, 0.5, 0.64, shade(slate, -0.2));
     for u in [-0.3, 0.0, 0.3] {
         p.rect(u - 0.12, 0.22, u + 0.12, 0.34, shade(wood, 0.1));
@@ -472,6 +616,7 @@ pub fn bread_oven(p: &mut Pen) {
 pub fn bell_tower(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.26, 0.0, 0.26, 0.56, wall);
+    p.plinth(-0.26, 0.26, 0.05, wall);
     p.arch(-0.07, 0.07, 0.0, 0.2, shade(p.trim, -0.1));
     p.window(-0.04, 0.32, 0.04, 0.42);
     p.rect(-0.3, 0.56, 0.3, 0.6, shade(wall, -0.15));
@@ -557,43 +702,98 @@ pub fn rowing_club(p: &mut Pen) {
 
 /// A duck pond with reeds and two ducks.
 pub fn duck_pond(p: &mut Pen) {
-    p.ell(0.0, 0.2, 0.48, 0.2, shade(p.k.leaf, -0.15));
-    p.ell(0.0, 0.2, 0.42, 0.15, p.k.water);
-    p.ell(-0.08, 0.24, 0.2, 0.04, shade(p.k.water, 0.3));
+    pool(p);
     for (u, dir) in [(-0.16, 1.0), (0.18, -1.0)] {
-        p.ell(u, 0.24, 0.07, 0.06, p.k.pale);
-        p.circ(u + dir * 0.06, 0.34, 0.035, hex(0x3f6a4a));
+        p.ell(u, 0.2, 0.09, 0.02, shade(p.k.water, 0.4));
+        p.ell(u, 0.25, 0.07, 0.06, p.k.pale);
+        p.ell(u - dir * 0.02, 0.26, 0.04, 0.035, shade(p.k.pale, -0.14));
+        p.circ(u + dir * 0.06, 0.34, 0.03, hex(0x3f6a4a));
         p.poly(
             &[
-                (u + dir * 0.09, 0.34),
-                (u + dir * 0.13, 0.33),
-                (u + dir * 0.09, 0.31),
+                (u + dir * 0.085, 0.35),
+                (u + dir * 0.125, 0.33),
+                (u + dir * 0.085, 0.31),
             ],
             p.k.brass,
         );
     }
-    for u in [0.36, 0.4, 0.44, -0.42, -0.38] {
-        p.line((u, 0.2), (u + 0.02, 0.8), 0.012, shade(p.k.leaf, -0.1));
+    reeds(p);
+}
+
+/// A pool in the grass: a bank of stones, the water deep at the back and
+/// the sky lying across it.
+fn pool(p: &mut Pen) {
+    let (bank, water, stone) = (shade(p.k.leaf, -0.12), p.k.water, p.k.stone);
+    p.ell(0.0, 0.2, 0.49, 0.2, bank);
+    for step in 0..18 {
+        let turn = step as f32 / 18.0 * std::f32::consts::TAU;
+        let tone = [0.1, -0.1, 0.0, -0.18][step % 4];
+        p.ell(
+            0.435 * turn.cos(),
+            0.2 + 0.155 * turn.sin(),
+            0.055,
+            0.045,
+            shade(stone, tone),
+        );
     }
-    p.ell(0.41, 0.7, 0.012, 0.06, p.k.wood);
+    p.ell(0.0, 0.2, 0.41, 0.135, shade(water, -0.28));
+    p.ell(0.0, 0.185, 0.395, 0.12, water);
+    for (u, v, half) in [(-0.14, 0.13, 0.16), (0.16, 0.24, 0.12), (0.05, 0.17, 0.07)] {
+        p.ell(u, v, half, 0.009, shade(water, 0.4));
+    }
+}
+
+/// Reeds and bulrushes at both ends of a pool.
+fn reeds(p: &mut Pen) {
+    let leaf = shade(p.k.leaf, -0.1);
+    for (n, u) in [0.34, 0.37, 0.4, 0.43, 0.46, -0.44, -0.41, -0.38, -0.35]
+        .into_iter()
+        .enumerate()
+    {
+        let (tall, lean) = (
+            0.55 + 0.1 * ((n * 7) % 4) as f32,
+            0.012 * ((n * 5) % 5) as f32 - 0.02,
+        );
+        let ink = if n % 2 == 0 { leaf } else { shade(leaf, 0.18) };
+        p.line((u, 0.16), (u + lean, tall), 0.011, ink);
+        if n % 3 == 1 {
+            p.ell(u + lean, tall, 0.011, 0.075, shade(p.k.wood, -0.1));
+        }
+    }
 }
 
 /// Two cottages joined under one long roof, two doors, two chimneys.
 pub fn row_cottages(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
-    p.rect(-0.46, 0.0, 0.46, 0.5, wall);
-    p.rect(0.0, 0.0, 0.46, 0.5, shade(wall, -0.05));
-    for u in [-0.28, 0.28] {
-        p.rect(u - 0.03, 0.62, u + 0.03, 0.9, shade(roof, -0.2));
+    let other = shade(wall, 0.12);
+    p.rect(-0.46, 0.0, 0.0, 0.5, wall);
+    p.rect(0.0, 0.0, 0.46, 0.5, other);
+    p.plinth(-0.46, 0.46, 0.05, p.k.stone);
+    for u in [-0.28, 0.0, 0.28] {
+        p.rect(u - 0.03, 0.68, u + 0.03, 0.92, shade(roof, -0.2));
+        p.rect(u - 0.038, 0.9, u + 0.038, 0.935, shade(roof, -0.32));
+        for pot in [-0.014, 0.014] {
+            p.rect(u + pot - 0.008, 0.935, u + pot + 0.008, 0.97, hex(0xb8694a));
+        }
     }
     p.poly(
         &[(-0.5, 0.5), (-0.36, 0.82), (0.36, 0.82), (0.5, 0.5)],
         roof,
     );
-    for u in [-0.23, 0.23] {
-        p.rect(u - 0.05, 0.0, u + 0.05, 0.24, shade(p.trim, -0.1));
-        p.window(u - 0.2, 0.26, u - 0.1, 0.38);
-        p.window(u + 0.1, 0.26, u + 0.2, 0.38);
+    p.tiles(-0.5, -0.36, 0.36, 0.5, 0.5, 0.82, roof);
+    p.line((0.0, 0.05), (0.0, 0.5), 0.012, shade(wall, -0.15));
+    for (u, ink) in [(-0.23, p.k.second), (0.23, p.k.accent)] {
+        // A dormer in the roof for each.
+        p.rect(u - 0.06, 0.54, u + 0.06, 0.66, wall);
+        p.window(u - 0.035, 0.56, u + 0.035, 0.64);
+        p.gable(u - 0.085, u + 0.085, 0.655, 0.75, shade(roof, -0.08));
+        p.door(u - 0.05, u + 0.05, 0.25, shade(ink, -0.05));
+        p.rect(u - 0.075, 0.265, u + 0.075, 0.285, p.k.pale);
+        for side in [-0.15, 0.15] {
+            p.window(u + side - 0.05, 0.22, u + side + 0.05, 0.38);
+            p.flowers(u + side - 0.055, u + side + 0.055, 0.19, 4, 0.016);
+            p.rect(u + side - 0.06, 0.165, u + side + 0.06, 0.2, p.k.wood);
+        }
     }
 }
 
@@ -726,28 +926,26 @@ pub fn tide_board(p: &mut Pen) {
 /// A reading room: a bay window full of books under a sign, a lamp lit.
 pub fn reading_room(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
+    let frame = shade(p.trim, 0.05);
     p.rect(-0.42, 0.0, 0.42, 0.72, wall);
+    p.plinth(-0.42, 0.42, 0.05, p.k.stone);
+    p.quoins(-0.42, 1.0, 0.05, 0.7, shade(wall, 0.12));
+    p.quoins(0.42, -1.0, 0.05, 0.7, shade(wall, 0.12));
     p.pitched(-0.42, 0.42, 0.72, 0.92, roof);
-    p.poly(
-        &[(-0.3, 0.22), (0.3, 0.22), (0.24, 0.16), (-0.24, 0.16)],
-        shade(wall, -0.2),
-    );
-    p.rect(-0.28, 0.22, 0.28, 0.58, p.glass);
-    for (step, ink) in [p.k.accent, p.k.second, p.k.brass, p.k.leaf, p.k.accent]
-        .iter()
-        .enumerate()
-    {
-        let u = -0.24 + step as f32 * 0.1;
-        p.rect(u, 0.24, u + 0.07, 0.36, *ink);
-        p.rect(u + 0.02, 0.4, u + 0.08, 0.5, shade(*ink, 0.2));
+    p.shopfront(-0.32, 0.2, 0.12, 0.54, frame);
+    // Two shelves of books behind the glass, and a lamp to read by.
+    let inks = [p.k.accent, p.k.second, p.k.brass, p.k.leaf, p.k.bloom];
+    for (shelf, v) in [0.21, 0.34].into_iter().enumerate() {
+        p.line((-0.32, v - 0.006), (0.12, v - 0.006), 0.01, frame);
+        for step in 0..9 {
+            let u = -0.31 + step as f32 * 0.047;
+            let tall = 0.075 + 0.014 * ((step * 5 + shelf) % 3) as f32;
+            p.rect(u, v, u + 0.034, v + tall, inks[(step * 2 + shelf) % 5]);
+        }
     }
-    p.line((-0.28, 0.38), (0.28, 0.38), 0.01, p.trim);
-    p.poly(
-        &[(-0.34, 0.58), (0.34, 0.58), (0.3, 0.64), (-0.3, 0.64)],
-        shade(roof, -0.1),
-    );
-    p.rect(-0.2, 0.66, 0.2, 0.72, p.k.dark);
-    p.rect(0.3, 0.0, 0.4, 0.2, shade(p.trim, -0.1));
+    p.awning(-0.38, 0.38, 0.65, 0.58, [shade(roof, -0.1), p.k.pale]);
+    p.door(0.2, 0.34, 0.42, frame);
+    p.rect(0.225, 0.24, 0.315, 0.38, p.glass);
 }
 
 /// A boat on a cradle half built, ribs showing, planks going on.
@@ -866,12 +1064,18 @@ pub fn sea_pool(p: &mut Pen) {
 pub fn net_loft(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.3, 0.0, 0.3, 0.78, wall);
+    p.plinth(-0.3, 0.3, 0.05, wall);
     p.pitched(-0.3, 0.3, 0.78, 0.98, roof);
+    p.boards(-0.3, 0.3, 0.05, 0.78, 12, wall);
     p.rect(-0.1, 0.52, 0.1, 0.72, shade(p.trim, -0.1));
     p.line((0.0, 0.82), (0.0, 0.76), 0.014, p.k.wood);
     p.line((-0.02, 0.82), (0.4, 0.82), 0.02, p.k.wood);
     p.line((0.36, 0.82), (0.36, 0.4), 0.006, p.k.dark);
+    p.line((0.0, 0.52), (0.0, 0.72), 0.008, shade(p.trim, -0.3));
     p.rect(-0.1, 0.0, 0.1, 0.28, shade(p.trim, -0.2));
+    p.line((-0.1, 0.02), (0.0, 0.26), 0.012, shade(p.trim, -0.05));
+    p.line((0.1, 0.02), (0.0, 0.26), 0.012, shade(p.trim, -0.05));
+    p.line((0.0, 0.0), (0.0, 0.28), 0.008, shade(p.trim, -0.35));
     p.window(-0.24, 0.34, -0.14, 0.44);
     let net = shade(p.k.second, 0.3);
     p.poly(
@@ -907,30 +1111,41 @@ pub fn book_nook(p: &mut Pen) {
 /// sign, a table outside.
 pub fn tea_rooms(p: &mut Pen) {
     let (wall, roof) = (p.k.pale, p.roof);
+    let frame = shade(roof, -0.12);
     p.rect(-0.44, 0.0, 0.44, 0.72, wall);
+    p.boards(-0.44, 0.44, 0.05, 0.72, 11, wall);
+    p.plinth(-0.44, 0.44, 0.05, p.k.stone);
+    p.quoins(-0.44, 1.0, 0.05, 0.7, shade(wall, -0.06));
+    p.quoins(0.44, -1.0, 0.05, 0.7, shade(wall, -0.06));
+    // Its signboard: a teapot under the curve of the parapet.
+    p.dome(0.0, 0.8, 0.3, 0.17, shade(roof, -0.2));
+    p.dome(0.0, 0.8, 0.27, 0.145, shade(roof, -0.05));
     p.rect(-0.46, 0.72, 0.46, 0.8, shade(roof, -0.15));
-    p.dome(0.0, 0.8, 0.3, 0.14, shade(roof, -0.1));
-    p.rect(-0.34, 0.14, 0.1, 0.44, p.glass);
-    for u in [-0.26, -0.12, 0.02] {
-        p.dome(u, 0.2, 0.05, 0.06, p.k.bloom);
+    p.rect(-0.48, 0.79, 0.48, 0.815, shade(roof, 0.05));
+    let cream = p.k.pale;
+    p.ell(0.0, 0.86, 0.05, 0.036, cream);
+    p.line((0.045, 0.86), (0.075, 0.885), 0.012, cream);
+    p.curve((-0.045, 0.88), (-0.095, 0.86), (-0.045, 0.84), 0.01, cream);
+    p.circ(0.0, 0.9, 0.01, cream);
+    p.shopfront(-0.34, 0.16, 0.1, 0.46, frame);
+    // On show: cakes on stands, and a row of cups.
+    for (u, ink) in [(-0.26, p.k.bloom), (-0.12, p.k.brass), (0.02, p.k.bloom)] {
+        p.line((u, 0.165), (u, 0.21), 0.01, cream);
+        p.rect(u - 0.05, 0.21, u + 0.05, 0.218, cream);
+        p.dome(u, 0.218, 0.042, 0.055, ink);
+        p.dome(u, 0.245, 0.03, 0.03, shade(ink, 0.2));
     }
-    for step in 0..7 {
-        let u = -0.44 + step as f32 * 0.126;
-        let ink = if step % 2 == 0 { roof } else { p.k.pale };
-        p.poly(
-            &[
-                (u, 0.6),
-                (u + 0.126, 0.6),
-                (u + 0.14, 0.48),
-                (u + 0.014, 0.48),
-            ],
-            ink,
-        );
+    p.awning(-0.42, 0.42, 0.62, 0.5, [roof, cream]);
+    p.door(0.18, 0.34, 0.4, frame);
+    p.rect(0.21, 0.24, 0.31, 0.36, p.glass);
+    p.line((0.44, 0.7), (0.54, 0.7), 0.01, p.k.dark);
+    p.line((0.5, 0.7), (0.5, 0.66), 0.006, p.k.dark);
+    p.ell(0.5, 0.62, 0.045, 0.04, p.k.second);
+    // A table and two chairs before the door, a bay tree in a tub.
+    p.rect(-0.47, 0.0, -0.39, 0.07, shade(p.k.wood, -0.1));
+    for (v, r) in [(0.13, 0.055), (0.19, 0.045), (0.24, 0.03)] {
+        p.circ(-0.43, v, r, shade(p.k.leaf, v - 0.2));
     }
-    p.rect(0.18, 0.0, 0.34, 0.4, shade(p.trim, -0.1));
-    p.line((0.4, 0.72), (0.4, 0.66), 0.01, p.k.dark);
-    p.ell(0.4, 0.62, 0.05, 0.04, p.k.second);
-    p.rect(0.44, 0.63, 0.47, 0.64, p.k.second);
 }
 
 /// A hand cart of loaves on two big wheels, a handle out front.
@@ -979,6 +1194,8 @@ pub fn pub_terrace(p: &mut Pen) {
 pub fn workshop(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.46, 0.0, 0.46, 0.56, wall);
+    p.plinth(-0.46, 0.46, 0.05, wall);
+    p.boards(-0.46, 0.46, 0.05, 0.56, 9, wall);
     for step in 0..3 {
         let u = -0.46 + step as f32 * 0.307;
         p.poly(
@@ -1101,7 +1318,32 @@ pub fn windbreak(p: &mut Pen) {
 pub fn chapel(p: &mut Pen) {
     let (wall, roof) = (p.k.stone, shade(p.k.second, -0.15));
     p.rect(-0.3, 0.0, 0.3, 0.52, wall);
+    p.plinth(-0.3, 0.3, 0.05, wall);
     p.gable(-0.34, 0.34, 0.52, 0.82, roof);
+    for row in 0..6 {
+        let v = 0.09 + row as f32 * 0.075;
+        for step in 0..5 {
+            let u = -0.29 + step as f32 * 0.12 + (row % 2) as f32 * 0.05;
+            p.rect(
+                u,
+                v,
+                u + 0.08,
+                v + 0.045,
+                shade(wall, [-0.05, 0.05, -0.02][(row + step) % 3]),
+            );
+        }
+    }
+    for side in [-1.0_f32, 1.0] {
+        p.poly(
+            &[
+                (side * 0.3, 0.0),
+                (side * 0.36, 0.0),
+                (side * 0.335, 0.32),
+                (side * 0.3, 0.38),
+            ],
+            shade(wall, -0.08),
+        );
+    }
     p.poly(
         &[
             (-0.1, 0.18),
@@ -1172,22 +1414,51 @@ pub fn driftwood_bench(p: &mut Pen) {
 /// A rope swing on an old oak, its seat a round of wood.
 pub fn oak_rope_swing(p: &mut Pen) {
     let wood = shade(p.k.wood, -0.1);
+    p.shadow(0.4);
+    // A trunk spreading into its roots, and the bough the swing hangs on.
     p.poly(
-        &[(-0.4, 0.0), (-0.2, 0.0), (-0.24, 0.72), (-0.36, 0.72)],
+        &[
+            (-0.47, 0.0),
+            (-0.38, 0.05),
+            (-0.355, 0.2),
+            (-0.37, 0.74),
+            (-0.2, 0.74),
+            (-0.225, 0.2),
+            (-0.19, 0.05),
+            (-0.1, 0.0),
+        ],
         wood,
     );
-    p.line((-0.28, 0.66), (0.36, 0.76), 0.04, wood);
-    for (u, v, r) in [
-        (-0.3, 0.84, 0.22),
-        (0.02, 0.9, 0.24),
-        (0.3, 0.82, 0.18),
-        (-0.1, 0.72, 0.16),
-    ] {
-        p.circ(u, v, r, shade(p.k.leaf, (u * 0.2).abs() - 0.05));
+    for (u, from, to) in [(-0.32, 0.08, 0.5), (-0.27, 0.2, 0.68), (-0.24, 0.05, 0.3)] {
+        p.line((u, from), (u - 0.01, to), 0.01, shade(wood, -0.14));
     }
-    let swing = 0.04 * p.sway;
-    p.line((0.2, 0.72), (0.2 + swing, 0.2), 0.012, hex(0xc9b48a));
-    p.ell(0.2 + swing, 0.18, 0.08, 0.025, p.k.wood);
+    p.poly(
+        &[(-0.26, 0.6), (0.36, 0.74), (0.36, 0.77), (-0.26, 0.7)],
+        wood,
+    );
+    let leaf = p.k.leaf;
+    for (u, v, r, tone) in [
+        (-0.34, 0.8, 0.17, -0.12),
+        (0.3, 0.79, 0.16, -0.1),
+        (-0.06, 0.77, 0.15, -0.14),
+        (-0.24, 0.88, 0.19, -0.03),
+        (0.16, 0.86, 0.19, -0.02),
+        (-0.02, 0.92, 0.2, 0.03),
+        (0.34, 0.86, 0.12, 0.04),
+        (-0.4, 0.86, 0.09, 0.05),
+        (-0.24, 0.94, 0.1, 0.1),
+        (0.02, 0.97, 0.1, 0.14),
+        (0.2, 0.92, 0.09, 0.1),
+        (-0.1, 0.86, 0.07, 0.07),
+        (0.08, 0.82, 0.07, -0.08),
+    ] {
+        p.circ(u, v, r, shade(leaf, tone));
+    }
+    let (swing, rope) = (0.04 * p.sway, hex(0xc9b48a));
+    for side in [-0.055, 0.055] {
+        p.line((0.2 + side, 0.72), (0.2 + side + swing, 0.2), 0.01, rope);
+    }
+    p.rect(0.12 + swing, 0.185, 0.28 + swing, 0.205, p.k.wood);
 }
 
 /// Painted pebbles in a row, each its own colour.
@@ -1677,9 +1948,10 @@ pub fn pebble_mosaic(p: &mut Pen) {
 pub fn music_shed(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.34, 0.0, 0.26, 0.6, wall);
+    p.plinth(-0.34, 0.26, 0.05, wall);
     p.pitched(-0.34, 0.26, 0.6, 0.86, roof);
     p.porthole(-0.04, 0.72, 0.06);
-    p.rect(-0.26, 0.0, -0.08, 0.4, shade(p.trim, -0.1));
+    p.door(-0.26, -0.08, 0.4, shade(p.trim, -0.1));
     p.window(0.04, 0.26, 0.18, 0.42);
     p.rr(0.28, 0.0, 0.5, 0.26, 0.04, p.k.accent);
     p.ell(0.39, 0.26, 0.11, 0.03, p.k.pale);
@@ -1712,14 +1984,16 @@ pub fn apple_press(p: &mut Pen) {
 pub fn sail_loft(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.36, 0.0, 0.36, 0.76, wall);
+    p.plinth(-0.36, 0.36, 0.05, wall);
     p.pitched(-0.36, 0.36, 0.76, 0.98, roof);
+    p.boards(-0.36, 0.36, 0.05, 0.76, 11, wall);
     p.rect(-0.2, 0.46, 0.2, 0.7, shade(p.trim, -0.15));
     p.poly(
         &[(-0.18, 0.7), (0.26, 0.66), (0.22, 0.3), (-0.14, 0.44)],
         p.k.pale,
     );
     p.line((-0.18, 0.7), (-0.14, 0.44), 0.008, shade(p.k.pale, -0.2));
-    p.rect(-0.08, 0.0, 0.08, 0.3, shade(p.trim, -0.1));
+    p.door(-0.08, 0.08, 0.3, shade(p.trim, -0.1));
     p.window(-0.3, 0.12, -0.18, 0.26);
     p.window(0.18, 0.12, 0.3, 0.26);
 }
@@ -1736,8 +2010,25 @@ pub fn crab_shack(p: &mut Pen) {
         &[(-0.46, 0.56), (0.26, 0.7), (0.26, 0.64), (-0.46, 0.5)],
         p.roof,
     );
-    p.rect(-0.3, 0.24, 0.1, 0.42, p.glass);
-    p.rect(-0.34, 0.2, 0.14, 0.24, shade(wood, -0.2));
+    // The hatch: a lamp inside, the day's catch chalked beside it, its
+    // flap propped up over the counter.
+    p.rect(-0.3, 0.24, 0.02, 0.42, p.glass);
+    p.poly(
+        &[(-0.32, 0.42), (0.04, 0.42), (0.08, 0.5), (-0.36, 0.5)],
+        p.k.accent,
+    );
+    p.line((-0.36, 0.5), (0.08, 0.5), 0.012, shade(p.k.accent, -0.2));
+    p.rect(-0.34, 0.2, 0.06, 0.24, shade(wood, -0.2));
+    for (u, ink) in [(-0.26, p.k.pale), (-0.16, p.k.brass), (-0.06, p.k.pale)] {
+        p.rect(u - 0.018, 0.24, u + 0.018, 0.29, ink);
+    }
+    p.rect(0.085, 0.2, 0.175, 0.4, p.k.dark);
+    for v in [0.24, 0.29, 0.34] {
+        p.line((0.1, v), (0.16, v), 0.007, p.k.pale);
+    }
+    for u in [-0.15, -0.05] {
+        p.line((u, 0.6), (u, 0.76), 0.012, p.k.dark);
+    }
     p.ell(-0.1, 0.78, 0.1, 0.06, p.k.accent);
     for side in [-1.0_f32, 1.0] {
         p.line(
@@ -1781,12 +2072,13 @@ pub fn net_store(p: &mut Pen) {
 pub fn radio_hut(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.3, 0.0, 0.2, 0.44, wall);
+    p.plinth(-0.3, 0.2, 0.05, wall);
     p.poly(
         &[(-0.34, 0.44), (0.24, 0.52), (0.24, 0.46), (-0.34, 0.4)],
         roof,
     );
     p.window(-0.22, 0.2, -0.04, 0.34);
-    p.rect(0.04, 0.0, 0.16, 0.3, shade(p.trim, -0.1));
+    p.door(0.04, 0.16, 0.3, shade(p.trim, -0.1));
     let metal = p.k.metal;
     p.rect(0.34, 0.0, 0.37, 0.98, metal);
     for step in 0..6 {
@@ -1848,32 +2140,38 @@ pub fn fishers_shelter(p: &mut Pen) {
 pub fn harbour_lamp(p: &mut Pen) {
     p.shadow(0.24);
     let iron = p.k.second;
-    p.rect(-0.12, 0.0, 0.12, 0.08, iron);
+    let (light, dark) = (shade(iron, 0.2), shade(iron, -0.25));
+    p.rect(-0.13, 0.0, 0.13, 0.03, dark);
+    p.rect(-0.1, 0.03, 0.1, 0.09, iron);
     p.poly(
-        &[(-0.06, 0.08), (0.06, 0.08), (0.03, 0.78), (-0.03, 0.78)],
+        &[(-0.065, 0.09), (0.065, 0.09), (0.035, 0.2), (-0.035, 0.2)],
         iron,
     );
+    p.rect(-0.028, 0.2, 0.028, 0.8, iron);
+    p.line((-0.014, 0.1), (-0.014, 0.78), 0.01, light);
+    for v in [0.2, 0.46, 0.76] {
+        p.rect(-0.045, v, 0.045, v + 0.014, dark);
+    }
     p.line((-0.14, 0.7), (0.14, 0.7), 0.014, iron);
     for side in [-1.0_f32, 1.0] {
         p.curve(
-            (0.0, 0.8),
-            (side * 0.2, 0.86),
-            (side * 0.3, 0.8),
-            0.016,
+            (0.0, 0.79),
+            (side * 0.18, 0.91),
+            (side * 0.3, 0.85),
+            0.02,
             iron,
         );
-        p.poly(
-            &[
-                (side * 0.3 - 0.07, 0.8),
-                (side * 0.3 + 0.07, 0.8),
-                (side * 0.3 + 0.05, 0.66),
-                (side * 0.3 - 0.05, 0.66),
-            ],
-            p.glass,
+        p.curve(
+            (side * 0.03, 0.72),
+            (side * 0.16, 0.74),
+            (side * 0.17, 0.83),
+            0.012,
+            iron,
         );
-        p.gable(side * 0.3 - 0.08, side * 0.3 + 0.08, 0.8, 0.86, iron);
+        p.lantern(side * 0.3, 0.655, 0.075, 0.2, iron);
     }
-    p.circ(0.0, 0.88, 0.04, p.k.brass);
+    p.line((0.0, 0.8), (0.0, 0.93), 0.018, iron);
+    p.circ(0.0, 0.94, 0.03, p.k.brass);
 }
 
 /// A rack of dinghies stacked upside down.
@@ -1930,21 +2228,58 @@ pub fn mooring_bench(p: &mut Pen) {
 /// A bookshop: a green front, books in the bow window, a hanging sign.
 pub fn bookshop(p: &mut Pen) {
     let (wall, green) = (p.wall, hex(0x2f5a48));
+    let gold = p.k.brass;
     p.rect(-0.42, 0.0, 0.42, 0.84, wall);
     p.pitched(-0.42, 0.42, 0.84, 1.0, p.roof);
-    p.rect(-0.42, 0.0, 0.42, 0.52, green);
-    p.rect(-0.4, 0.44, 0.4, 0.5, shade(green, -0.2));
-    p.rect(-0.34, 0.1, 0.06, 0.4, p.glass);
-    for step in 0..6 {
-        let u = -0.32 + step as f32 * 0.065;
-        let ink = [p.k.accent, p.k.brass, p.k.pale][step % 3];
-        p.rect(u, 0.12, u + 0.05, 0.22 + 0.03 * (step % 2) as f32, ink);
+    p.quoins(-0.42, 1.0, 0.54, 0.82, shade(wall, 0.12));
+    p.quoins(0.42, -1.0, 0.54, 0.82, shade(wall, 0.12));
+    p.rect(-0.42, 0.0, 0.42, 0.54, green);
+    // Its name board, between two scrolled ends, lettered in gold.
+    p.rect(-0.45, 0.53, 0.45, 0.555, shade(green, 0.12));
+    p.rect(-0.4, 0.45, 0.4, 0.52, shade(green, -0.2));
+    for step in 0..9 {
+        let u = -0.2 + step as f32 * 0.05;
+        let tall = if step % 3 == 0 { 0.028 } else { 0.02 };
+        p.rect(u - 0.012, 0.474, u + 0.012, 0.474 + tall, gold);
     }
-    p.rect(0.14, 0.0, 0.3, 0.38, shade(green, -0.3));
-    p.window(-0.28, 0.6, -0.12, 0.74);
-    p.window(0.12, 0.6, 0.28, 0.74);
-    p.line((0.42, 0.66), (0.54, 0.66), 0.012, p.k.dark);
-    p.rect(0.46, 0.5, 0.54, 0.64, p.k.brass);
+    p.shopfront(-0.36, 0.13, 0.08, 0.42, shade(green, 0.1));
+    for (shelf, v) in [0.14, 0.24].into_iter().enumerate() {
+        p.line((-0.36, v - 0.006), (0.08, v - 0.006), 0.01, p.k.wood);
+        for step in 0..11 {
+            let u = -0.35 + step as f32 * 0.038;
+            let ink = [p.k.accent, gold, p.k.pale, p.k.second, p.k.leaf][(step * 3 + shelf) % 5];
+            let tall = 0.055 + 0.012 * ((step * 5 + shelf) % 3) as f32;
+            p.rect(u, v, u + 0.029, v + tall, ink);
+        }
+    }
+    p.door(0.15, 0.31, 0.38, shade(green, -0.3));
+    p.rect(0.18, 0.2, 0.28, 0.34, p.glass);
+    p.window(-0.28, 0.62, -0.12, 0.77);
+    p.window(0.12, 0.62, 0.28, 0.77);
+    // The sign over the street: an open book.
+    p.line((0.42, 0.68), (0.56, 0.68), 0.012, p.k.dark);
+    p.poly(
+        &[(0.49, 0.64), (0.44, 0.66), (0.44, 0.57), (0.49, 0.55)],
+        p.k.pale,
+    );
+    p.poly(
+        &[(0.49, 0.64), (0.54, 0.66), (0.54, 0.57), (0.49, 0.55)],
+        shade(p.k.pale, -0.1),
+    );
+    // A barrow of second-hand ones on the pavement.
+    p.rect(-0.5, 0.06, -0.38, 0.13, p.k.wood);
+    for step in 0..4 {
+        let u = -0.49 + step as f32 * 0.027;
+        p.rect(
+            u,
+            0.13,
+            u + 0.021,
+            0.17,
+            [p.k.accent, p.k.pale, p.k.second][step % 3],
+        );
+    }
+    p.line((-0.48, 0.0), (-0.48, 0.06), 0.012, p.k.wood);
+    p.line((-0.4, 0.0), (-0.4, 0.06), 0.012, p.k.wood);
 }
 
 /// A cheese shop: a yellow-striped awning and wheels of cheese in the
@@ -1952,30 +2287,20 @@ pub fn bookshop(p: &mut Pen) {
 pub fn cheese_shop(p: &mut Pen) {
     let wall = p.wall;
     p.rect(-0.42, 0.0, 0.42, 0.84, wall);
+    p.plinth(-0.42, 0.42, 0.05, wall);
     p.rect(-0.44, 0.84, 0.44, 0.9, shade(wall, -0.2));
-    p.rect(-0.36, 0.1, 0.1, 0.44, p.glass);
-    for (u, v, r) in [(-0.24, 0.16, 0.07), (-0.06, 0.16, 0.07), (-0.15, 0.3, 0.06)] {
+    p.rect(-0.46, 0.89, 0.46, 0.915, shade(wall, -0.06));
+    p.shopfront(-0.36, 0.12, 0.1, 0.46, hex(0xa8742c));
+    for (u, v, r) in [
+        (-0.24, 0.18, 0.07),
+        (-0.06, 0.18, 0.07),
+        (-0.15, 0.28, 0.06),
+    ] {
         p.ell(u, v, r, 0.05, p.k.brass);
         p.rect(u - r, v - 0.05, u + r, v, shade(p.k.brass, 0.2));
     }
-    for step in 0..7 {
-        let u = -0.44 + step as f32 * 0.126;
-        let ink = if step % 2 == 0 {
-            hex(0xe8c14e)
-        } else {
-            p.k.pale
-        };
-        p.poly(
-            &[
-                (u, 0.62),
-                (u + 0.126, 0.62),
-                (u + 0.14, 0.5),
-                (u + 0.014, 0.5),
-            ],
-            ink,
-        );
-    }
-    p.rect(0.18, 0.0, 0.32, 0.4, shade(p.trim, -0.1));
+    p.awning(-0.42, 0.42, 0.63, 0.52, [hex(0xe8c14e), p.k.pale]);
+    p.door(0.18, 0.32, 0.4, shade(p.trim, -0.1));
     p.window(-0.3, 0.68, -0.14, 0.8);
     p.window(0.14, 0.68, 0.3, 0.8);
 }
@@ -1984,25 +2309,42 @@ pub fn cheese_shop(p: &mut Pen) {
 /// brass plate.
 pub fn surgery(p: &mut Pen) {
     let (wall, roof) = (p.k.pale, p.roof);
+    let stone = shade(p.k.stone, 0.05);
     p.rect(-0.4, 0.0, 0.4, 0.74, wall);
+    p.plinth(-0.4, 0.4, 0.06, p.k.stone);
+    for u in [-0.22, 0.24] {
+        p.rect(u - 0.035, 0.82, u + 0.035, 0.98, shade(roof, -0.25));
+        p.rect(u - 0.045, 0.96, u + 0.045, 0.985, shade(roof, -0.35));
+    }
     p.poly(
         &[(-0.44, 0.74), (-0.32, 0.92), (0.32, 0.92), (0.44, 0.74)],
         roof,
     );
-    for u in [-0.26, 0.26] {
-        p.window(u - 0.07, 0.46, u + 0.07, 0.64);
-        p.window(u - 0.07, 0.12, u + 0.07, 0.3);
+    p.tiles(-0.44, -0.32, 0.32, 0.44, 0.74, 0.92, roof);
+    p.rect(-0.4, 0.71, 0.4, 0.735, shade(wall, -0.14));
+    p.rect(-0.4, 0.385, 0.4, 0.4, stone);
+    p.quoins(-0.4, 1.0, 0.06, 0.7, stone);
+    p.quoins(0.4, -1.0, 0.06, 0.7, stone);
+    for u in [-0.24, 0.24] {
+        p.window(u - 0.07, 0.47, u + 0.07, 0.64);
+        p.window(u - 0.07, 0.13, u + 0.07, 0.31);
     }
-    p.arch(-0.07, 0.07, 0.0, 0.3, p.k.second);
-    p.rect(-0.1, 0.34, 0.1, 0.38, p.k.dark);
-    p.rr(-0.04, 0.38, 0.04, 0.46, 0.02, hex(0x6fa8dc));
-    p.rect(0.1, 0.16, 0.16, 0.22, p.k.brass);
+    p.window(-0.06, 0.5, 0.06, 0.64);
+    // The door under its hood, a fan of glass over it, a blue lamp.
+    p.rect(-0.1, 0.0, -0.075, 0.33, stone);
+    p.rect(0.075, 0.0, 0.1, 0.33, stone);
+    p.door(-0.07, 0.07, 0.26, p.k.second);
+    p.dome(0.0, 0.265, 0.07, 0.05, p.glass);
+    p.gable(-0.13, 0.13, 0.33, 0.385, stone);
+    p.rr(0.115, 0.3, 0.155, 0.35, 0.01, hex(0x6fa8dc));
+    p.rect(0.11, 0.16, 0.145, 0.22, p.k.brass);
 }
 
 /// A pottery: a shop with a bottle kiln beside it, smoke from its neck.
 pub fn pottery(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.46, 0.0, 0.04, 0.56, wall);
+    p.plinth(-0.46, 0.04, 0.05, wall);
     p.pitched(-0.46, 0.04, 0.56, 0.76, roof);
     p.rect(-0.36, 0.12, -0.12, 0.36, p.glass);
     for u in [-0.3, -0.18] {
@@ -2017,7 +2359,7 @@ pub fn pottery(p: &mut Pen) {
             hex(0xc0683f),
         );
     }
-    p.rect(-0.08, 0.0, 0.0, 0.3, shade(p.trim, -0.1));
+    p.door(-0.08, 0.0, 0.3, shade(p.trim, -0.1));
     let brick = hex(0xb0603f);
     p.poly(
         &[
@@ -2041,13 +2383,15 @@ pub fn pottery(p: &mut Pen) {
 pub fn gallery(p: &mut Pen) {
     let wall = p.k.pale;
     p.rect(-0.44, 0.0, 0.36, 0.72, wall);
+    p.plinth(-0.44, 0.36, 0.05, wall);
     p.rect(-0.46, 0.72, 0.38, 0.78, p.k.dark);
-    p.rect(-0.36, 0.14, 0.1, 0.56, p.glass);
+    p.shopfront(-0.36, 0.14, 0.1, 0.58, p.k.dark);
     for (u, v, ink) in [(-0.24, 0.36, p.k.accent), (-0.04, 0.3, p.k.second)] {
         p.rect(u - 0.08, v - 0.1, u + 0.08, v + 0.1, p.k.brass);
         p.rect(u - 0.06, v - 0.08, u + 0.06, v + 0.08, ink);
     }
-    p.rect(0.16, 0.0, 0.3, 0.44, p.k.dark);
+    p.door(0.16, 0.3, 0.44, p.k.dark);
+    p.rect(0.19, 0.2, 0.27, 0.4, p.glass);
     let wood = p.k.wood;
     p.line((0.4, 0.0), (0.46, 0.6), 0.014, wood);
     p.line((0.52, 0.0), (0.46, 0.6), 0.014, wood);
@@ -2061,6 +2405,7 @@ pub fn gallery(p: &mut Pen) {
 pub fn quilting_room(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.42, 0.0, 0.42, 0.56, wall);
+    p.plinth(-0.42, 0.42, 0.05, wall);
     p.pitched(-0.42, 0.42, 0.56, 0.9, roof);
     p.window(-0.32, 0.16, 0.12, 0.44);
     let inks = [p.k.accent, p.k.pale, p.k.second, p.k.brass];
@@ -2076,7 +2421,7 @@ pub fn quilting_room(p: &mut Pen) {
             );
         }
     }
-    p.rect(0.2, 0.0, 0.34, 0.36, shade(p.trim, -0.1));
+    p.door(0.2, 0.34, 0.36, shade(p.trim, -0.1));
     p.porthole(0.0, 0.68, 0.045);
 }
 
@@ -2157,6 +2502,7 @@ pub fn allotments(p: &mut Pen) {
 pub fn weaving_shed(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.44, 0.0, 0.44, 0.56, wall);
+    p.plinth(-0.44, 0.44, 0.05, wall);
     p.pitched(-0.44, 0.44, 0.56, 0.82, roof);
     p.window(-0.34, 0.14, 0.14, 0.46);
     let wood = p.k.wood;
@@ -2167,7 +2513,7 @@ pub fn weaving_shed(p: &mut Pen) {
         p.line((u, 0.18), (u, 0.42), 0.005, p.k.accent);
     }
     p.line((-0.26, 0.3), (0.06, 0.3), 0.012, p.k.second);
-    p.rect(0.22, 0.0, 0.34, 0.36, shade(p.trim, -0.1));
+    p.door(0.22, 0.34, 0.36, shade(p.trim, -0.1));
     p.line((0.44, 0.5), (0.56, 0.5), 0.01, wood);
     for (u, ink) in [(0.48, p.k.accent), (0.53, p.k.second)] {
         p.ell(u, 0.4, 0.025, 0.08, ink);
@@ -2178,11 +2524,12 @@ pub fn weaving_shed(p: &mut Pen) {
 pub fn study_hut(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.rect(-0.3, 0.0, 0.3, 0.54, wall);
+    p.plinth(-0.3, 0.3, 0.05, wall);
     p.gable(-0.38, 0.38, 0.54, 0.92, roof);
     p.porthole(-0.1, 0.34, 0.1);
     p.rect(-0.16, 0.26, -0.04, 0.28, p.k.dark);
     p.poly(&[(-0.12, 0.38), (-0.06, 0.38), (-0.08, 0.34)], p.k.brass);
-    p.rect(0.08, 0.0, 0.22, 0.32, shade(p.trim, -0.1));
+    p.door(0.08, 0.22, 0.32, shade(p.trim, -0.1));
     p.rect(-0.04, 0.6, 0.04, 0.72, p.k.pale);
     p.line((0.3, 0.7), (0.4, 0.84), 0.014, shade(p.k.stone, -0.3));
     p.rect(0.36, 0.84, 0.44, 0.9, shade(p.k.stone, -0.3));
@@ -2226,6 +2573,7 @@ pub fn story_stone(p: &mut Pen) {
 pub fn joinery(p: &mut Pen) {
     let (wall, roof) = (shade(p.k.wood, 0.25), p.roof);
     p.rect(-0.44, 0.0, 0.2, 0.6, wall);
+    p.plinth(-0.44, 0.2, 0.05, wall);
     p.pitched(-0.44, 0.2, 0.6, 0.86, roof);
     p.rect(-0.3, 0.0, 0.06, 0.44, p.k.dark);
     p.rect(-0.24, 0.16, 0.0, 0.2, p.k.wood);
@@ -2266,39 +2614,98 @@ pub fn summer_house(p: &mut Pen) {
 pub fn rose_arbour(p: &mut Pen) {
     p.shadow(0.44);
     let white = p.k.pale;
+    let shaded = shade(white, -0.12);
+    // Two trellised posts and a hoop between them.
     for u in [-0.36, 0.36] {
-        p.rect(u - 0.04, 0.0, u + 0.04, 0.66, white.opacity(0.9));
+        for side in [-0.045, 0.045] {
+            p.rect(u + side - 0.012, 0.0, u + side + 0.012, 0.66, white);
+        }
+        for rung in 0..6 {
+            let v = 0.06 + rung as f32 * 0.11;
+            p.line((u - 0.045, v), (u + 0.045, v + 0.1), 0.012, shaded);
+            p.line((u + 0.045, v), (u - 0.045, v + 0.1), 0.012, shaded);
+        }
     }
-    p.curve((-0.36, 0.66), (0.0, 1.06), (0.36, 0.66), 0.05, white);
-    for (u, v) in [
-        (-0.36, 0.3),
-        (-0.36, 0.56),
-        (-0.24, 0.84),
-        (0.0, 0.9),
-        (0.24, 0.84),
-        (0.36, 0.5),
-        (0.36, 0.2),
-    ] {
-        p.circ(u, v, 0.08, p.k.leaf);
-        p.circ(u + 0.03, v + 0.02, 0.03, p.k.bloom);
+    p.curve((-0.4, 0.64), (0.0, 1.16), (0.4, 0.64), 0.03, white);
+    p.curve((-0.32, 0.64), (0.0, 1.02), (0.32, 0.64), 0.024, shaded);
+    // The rose, up both sides and right over, thickest at the shoulders.
+    for step in 0..23 {
+        let t = step as f32 / 22.0;
+        let (u, v) = if t < 0.28 {
+            (-0.36, 0.08 + t / 0.28 * 0.56)
+        } else if t > 0.72 {
+            (0.36, 0.08 + (1.0 - t) / 0.28 * 0.56)
+        } else {
+            let along = (t - 0.28) / 0.44 * std::f32::consts::PI;
+            (-0.36 * along.cos(), 0.64 + 0.26 * along.sin())
+        };
+        let wander = ((step * 7) % 5) as f32 * 0.012 - 0.024;
+        let size = 0.062 + ((step * 5) % 4) as f32 * 0.008;
+        let tone = [-0.12, 0.02, 0.1][step % 3];
+        p.circ(u + wander, v, size, shade(p.k.leaf, tone));
     }
-    p.rect(-0.26, 0.2, 0.26, 0.26, p.k.wood);
-    p.rect(-0.26, 0.26, -0.22, 0.46, p.k.wood);
+    for step in 0..17 {
+        let t = (step as f32 + 0.5) / 17.0;
+        let (u, v) = if t < 0.28 {
+            (-0.36, 0.1 + t / 0.28 * 0.54)
+        } else if t > 0.72 {
+            (0.36, 0.1 + (1.0 - t) / 0.28 * 0.54)
+        } else {
+            let along = (t - 0.28) / 0.44 * std::f32::consts::PI;
+            (-0.36 * along.cos(), 0.64 + 0.26 * along.sin())
+        };
+        let wander = ((step * 11) % 7) as f32 * 0.014 - 0.042;
+        p.circ(u + wander, v + wander * 0.4, 0.026, p.k.bloom);
+        p.circ(u + wander, v + wander * 0.4, 0.012, shade(p.k.bloom, -0.12));
+    }
+    // The seat under it.
+    let wood = p.k.wood;
+    for u in [-0.22, 0.22] {
+        p.rect(u - 0.015, 0.0, u + 0.015, 0.44, shade(wood, -0.12));
+    }
+    p.rect(-0.26, 0.19, 0.26, 0.225, wood);
+    for v in [0.29, 0.36, 0.43] {
+        p.rect(-0.24, v, 0.24, v + 0.035, shade(wood, 0.05));
+    }
 }
 
 /// A frog pond with lily pads and a frog on one.
 pub fn frog_pond(p: &mut Pen) {
-    p.ell(0.0, 0.24, 0.48, 0.2, p.k.stone);
-    p.ell(0.0, 0.25, 0.42, 0.15, shade(p.k.water, -0.1));
-    for (u, v) in [(-0.2, 0.26), (0.1, 0.2), (0.22, 0.3)] {
-        p.ell(u, v, 0.08, 0.04, p.k.leaf);
+    pool(p);
+    let leaf = p.k.leaf;
+    for (u, v, size) in [
+        (-0.22, 0.24, 0.07),
+        (0.1, 0.17, 0.08),
+        (0.24, 0.25, 0.06),
+        (-0.08, 0.13, 0.06),
+    ] {
+        p.ell(u, v - 0.008, size, 0.034, shade(leaf, -0.3));
+        p.ell(u, v, size, 0.034, shade(leaf, 0.06));
+        p.line(
+            (u, v),
+            (u + size * 0.9, v + 0.012),
+            0.006,
+            shade(leaf, -0.25),
+        );
     }
-    p.circ(-0.14, 0.3, 0.02, p.k.bloom);
-    p.ell(0.1, 0.26, 0.05, 0.05, hex(0x6f9a3a));
-    p.circ(0.08, 0.32, 0.015, p.k.dark);
-    p.circ(0.12, 0.32, 0.015, p.k.dark);
-    for u in [-0.44, -0.4, 0.42] {
-        p.line((u, 0.2), (u + 0.01, 0.7), 0.012, shade(p.k.leaf, -0.1));
+    for (u, v) in [(-0.2, 0.28), (0.26, 0.29)] {
+        p.ell(u, v, 0.034, 0.035, shade(p.k.bloom, -0.05));
+        p.ell(u, v + 0.02, 0.016, 0.03, shade(p.k.bloom, 0.25));
+    }
+    let frog = hex(0x6f9a3a);
+    p.ell(0.1, 0.22, 0.05, 0.055, frog);
+    p.ell(0.1, 0.205, 0.035, 0.03, shade(frog, 0.3));
+    for u in [0.08, 0.12] {
+        p.circ(u, 0.29, 0.014, frog);
+        p.circ(u, 0.293, 0.007, p.k.dark);
+    }
+    // A mossy log lying out over the water, and a boulder at its end.
+    p.line((-0.5, 0.3), (-0.26, 0.5), 0.05, shade(p.k.wood, -0.15));
+    p.line((-0.49, 0.33), (-0.27, 0.525), 0.018, shade(leaf, 0.1));
+    p.ell(0.4, 0.4, 0.09, 0.2, shade(p.k.stone, -0.12));
+    p.ell(0.38, 0.45, 0.05, 0.1, shade(p.k.stone, 0.1));
+    for (u, tall) in [(0.27, 0.72), (0.3, 0.9), (0.33, 0.78)] {
+        p.line((u, 0.3), (u + 0.01, tall), 0.011, shade(leaf, -0.1));
     }
 }
 
@@ -2323,6 +2730,7 @@ pub fn clock_tower_square(p: &mut Pen) {
     let (wall, roof) = (p.wall, p.roof);
     p.shadow(0.36);
     p.rect(-0.3, 0.0, 0.3, 0.66, wall);
+    p.plinth(-0.3, 0.3, 0.05, wall);
     p.arch(-0.12, 0.12, 0.0, 0.22, shade(p.k.dark, 0.2));
     p.rect(-0.32, 0.3, 0.32, 0.32, shade(wall, -0.15));
     p.rect(-0.26, 0.66, 0.26, 0.78, shade(wall, 0.05));

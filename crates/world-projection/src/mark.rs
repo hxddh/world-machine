@@ -261,6 +261,26 @@ pub struct Naming {
     pub proposals: Vec<String>,
 }
 
+/// How the player changed something they made since it stood: which way it
+/// faces, the paint they gave it, and whether they built on to it.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct Altered {
+    pub turned: bool,
+    pub paint: Option<[u8; 3]>,
+    pub extended: bool,
+}
+
+/// What the player can change about something: whole commands, each sent
+/// as it is.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct Alterable {
+    pub turn: String,
+    /// Every paint there is, and the command that gives it.
+    pub paints: Vec<([u8; 3], String)>,
+    /// Building on, and what it costs, when it can be built on to.
+    pub extend: Option<(String, String)>,
+}
+
 /// How the town built something the player chose: its colour, which way
 /// it faces, and whether it joins what stands either side of it (a wall
 /// run on, a path between).

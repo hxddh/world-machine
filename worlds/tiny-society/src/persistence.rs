@@ -14,7 +14,7 @@ use world_persistence::{PersistenceError, WorldArchive, WorldPackRef};
 use world_projection::ProjectionSnapshot;
 
 pub const TINY_SOCIETY_PACK_ID: &str = "world-machine.tiny-society";
-pub const TINY_SOCIETY_PACK_VERSION: &str = "1.0.0";
+pub const TINY_SOCIETY_PACK_VERSION: &str = "2.0.0";
 
 pub(crate) const WORLD_DAY_TICKS: u64 = 10;
 const MORNING_OFFSET_TICKS: u64 = 5;
@@ -44,6 +44,9 @@ impl TinySociety {
     }
 
     pub fn resume_archive(archive: &WorldArchive) -> Result<Self, Box<dyn Error>> {
+        if archive.pack != tiny_society_pack_ref() {
+            return Self::resume_owned_archive(archive.clone());
+        }
         let baseline = seed::seed_world()?;
         let world = archive.restore(&tiny_society_pack_ref(), baseline)?;
         restored_simulation(world)
@@ -51,10 +54,22 @@ impl TinySociety {
 
     /// As [`Self::resume_archive`], taking the archive so its history is
     /// moved into the World rather than held twice while it opens.
-    pub fn resume_owned_archive(archive: WorldArchive) -> Result<Self, Box<dyn Error>> {
-        let baseline = seed::seed_world()?;
-        let world = archive.into_world(&tiny_society_pack_ref(), baseline)?;
+    /// A save of an earlier version is taken over by this one's rules (see
+    /// [`crate::upgrade`]).
+    pub fn resume_owned_archive(mut archive: WorldArchive) -> Result<Self, Box<dyn Error>> {
+        let from = crate::upgrade::taken_over(&mut archive);
+        let mut world = Self::recorded(archive)?;
+        if let Some(from) = from {
+            crate::upgrade::take_over(&mut world, build_action_registry()?, from)?;
+        }
         restored_simulation(world)
+    }
+
+    /// The World exactly as `archive` recorded it, whichever version of the
+    /// Pack wrote it, with nothing appended.
+    pub fn recorded(archive: WorldArchive) -> Result<World, Box<dyn Error>> {
+        let pack = archive.pack.clone();
+        Ok(archive.into_world(&pack, seed::seed_world()?)?)
     }
 
     pub fn resume_json(json: &str) -> Result<Self, Box<dyn Error>> {

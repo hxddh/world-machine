@@ -16,6 +16,7 @@
 
 use super::*;
 use gpui::ClipboardItem;
+use world_gpui::typeface::Typeset;
 use world_library::{
     looks_like_world_code, prepare_visit, write_world_code_file, VisitSource, WorldCodeError,
     WorldVisit, VISIT_TIMEOUT, WORLD_CODE_SUFFIX,
@@ -572,7 +573,7 @@ impl Render for FriendPicker {
                     .gap_3()
                     .items_center()
                     .p_2()
-                    .rounded_lg()
+                    .rounded_md()
                     .cursor_pointer()
                     .hover(|style| style.bg(ui::color(tokens::ROW_HOVER)))
                     .child(resident_portrait(guest))
@@ -602,6 +603,7 @@ impl Render for FriendPicker {
         div()
             .id("friend-picker")
             .size_full()
+            .in_text()
             .flex()
             .flex_col()
             .gap_2()
@@ -712,67 +714,45 @@ impl Render for WorldVisitView {
             "{name} (visit) — World Machine",
             &[("name", &self.name)],
         ));
-        let identity = div()
-            .flex_1()
-            .min_w(px(0.0))
-            .flex()
-            .gap_3()
-            .items_center()
-            .overflow_hidden()
-            .child(
-                div()
-                    .flex_shrink_0()
-                    .text_base()
-                    .font_weight(gpui::FontWeight::SEMIBOLD)
-                    .truncate()
-                    .child(self.name.clone()),
-            )
-            .child(
-                div()
-                    .flex_shrink_0()
-                    .px_2()
-                    .py(px(2.0))
-                    .rounded_md()
-                    .bg(ui::color(tokens::WARNING_SOFT))
-                    .text_xs()
-                    .font_weight(gpui::FontWeight::MEDIUM)
-                    .text_color(ui::color(tokens::WARNING))
-                    .child(ui::t(VISITING_LABEL)),
-            );
-        let mut chrome = div()
-            .h(px(52.0))
-            .w_full()
-            .flex_shrink_0()
-            .flex()
-            .items_center()
-            .justify_between()
-            .px_5()
-            .gap_3()
-            .border_b_1()
-            .border_color(ui::color(tokens::BORDER))
-            .bg(ui::color(tokens::WINDOW))
-            .text_color(ui::color(tokens::TEXT))
-            .child(identity);
-        if let Some(status) = &self.status {
+        self.projection.update(cx, |projection, _| {
+            projection.set_plate(world_gpui::Plate {
+                name: Some(self.name.clone()),
+                line: Some(ui::t(VISITING_LABEL).to_string()),
+                ..Default::default()
+            })
+        });
+        let status = self.status.as_ref().map(|status| {
             let foreground = match status.tone {
                 DocumentStatusTone::Success => tokens::SUCCESS,
                 DocumentStatusTone::Error => tokens::DANGER,
             };
-            chrome = chrome.child(
-                div()
-                    .text_xs()
-                    .text_color(ui::color(foreground))
-                    .child(status.message.clone()),
-            );
-        }
+            div()
+                .absolute()
+                .top(px(16.0))
+                .left_0()
+                .right_0()
+                .flex()
+                .justify_center()
+                .child(
+                    div()
+                        .px_4()
+                        .py_2()
+                        .rounded(px(4.0))
+                        .bg(ui::color(tokens::SURFACE))
+                        .shadow_md()
+                        .text_sm()
+                        .text_color(ui::color(foreground))
+                        .child(status.message.clone()),
+                )
+        });
         div()
             .size_full()
+            .in_text()
             .flex()
             .flex_col()
             .on_action(
                 cx.listener(|this, _: &about::CopyWorldCode, _, cx| this.copy_world_code(cx)),
             )
-            .child(chrome)
             .child(
                 div()
                     .flex_1()
@@ -781,6 +761,7 @@ impl Render for WorldVisitView {
                     .overflow_hidden()
                     .child(self.projection.clone()),
             )
+            .children(status)
     }
 }
 

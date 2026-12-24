@@ -2442,6 +2442,8 @@ fn specs() -> &'static [Spec] {
         specs.extend(incidents());
         specs.extend(calendar());
         specs.extend(threads());
+        specs.extend(stories());
+        specs.extend(dilemmas());
         specs.extend(climaxes());
         specs
     })
@@ -2783,11 +2785,7 @@ impl world_core::Action for LendsAHand {
         let said = LENT_LINES[(now as usize + done as usize) % LENT_LINES.len()];
         draft.payload.insert("said".into(), said.into());
         draft.changes = vec![
-            world_core::StateChange::SetComponent {
-                entity: STORY,
-                key: format!("story.goal.{}", work.id),
-                value: (done + 1).into(),
-            },
+            storylets::one_further(state, deck, work.id),
             world_core::StateChange::SetComponent {
                 entity: STORY,
                 key: LENT.into(),
@@ -3996,7 +3994,7 @@ fn finished_by(event: &Event) -> Option<&'static str> {
         } if *key == format!("story.goal.{goal}") => Some(*done),
         _ => None,
     })?;
-    (changed_to == parts).then_some(goal)
+    (changed_to >= parts).then_some(goal)
 }
 
 /// When a work is finished, whoever asked for it gives the player
@@ -4045,20 +4043,10 @@ pub(crate) use storylets::chapters_shown as chapters;
 // people who arrive are residents like any other, and what happened is
 // marked so that later questions can follow from it.
 
-pub(crate) const STALL: EntityId = EntityId::new(410);
-pub(crate) const BUNTING: EntityId = EntityId::new(411);
-pub(crate) const PIER: EntityId = EntityId::new(412);
-pub(crate) const LAMP: EntityId = EntityId::new(413);
-pub(crate) const CRATES: EntityId = EntityId::new(414);
-pub(crate) const GARDEN: EntityId = EntityId::new(415);
-pub(crate) const LANTERNS: EntityId = EntityId::new(416);
-pub(crate) const PENNANT: EntityId = EntityId::new(417);
-pub(crate) const PARCELS: EntityId = EntityId::new(418);
-pub(crate) const NETS: EntityId = EntityId::new(419);
-pub(crate) const JAM: EntityId = EntityId::new(420);
-pub(crate) const SHELF: EntityId = EntityId::new(421);
-pub(crate) const BENCHES: EntityId = EntityId::new(422);
-pub(crate) const BUCKET: EntityId = EntityId::new(423);
+mod things;
+pub(crate) use things::*;
+use things::{dilemmas, stories};
+
 /// People who can come to live in the harbour.
 pub(crate) const ADA: EntityId = EntityId::new(9);
 pub(crate) const IVO: EntityId = EntityId::new(10);
@@ -4415,6 +4403,14 @@ fn entity(node: &Node) -> EntityId {
         "SHELF" => SHELF,
         "SOFIA" => SOFIA,
         "STALL" => STALL,
+        "WREN" => WREN,
+        "SEAL_SIGN" => SEAL_SIGN,
+        "QUESTION_BOX" => QUESTION_BOX,
+        "FINN_BENCH" => FINN_BENCH,
+        "FATHERS_LIGHT" => FATHERS_LIGHT,
+        "EVENING_LAMP" => EVENING_LAMP,
+        "DAWN_BENCH" => DAWN_BENCH,
+        "COST_SHELF" => COST_SHELF,
         other => panic!("the story tables name no entity {other}"),
     }
 }
@@ -4496,6 +4492,23 @@ fn conditions(node: &Node) -> Vec<Condition> {
             Node::Call("Condition::Is", args) => {
                 Condition::Is(entity(&args[0]), key(&args[1]), args[2].text())
             }
+            Node::Call("Condition::IsNot", args) => {
+                Condition::IsNot(entity(&args[0]), key(&args[1]), args[2].text())
+            }
+            Node::Call("Since", args) => {
+                Condition::Since(HARBOR, crate::arrival::ARRIVED, args[0].int() as u64)
+            }
+            // The harbour and the player know each other: a new player has
+            // arrived, or, in a World older than arrivals, two market days
+            // have gone by.
+            Node::Call("met", _) => Condition::AnyOf(vec![
+                Condition::AtLeast(HARBOR, crate::arrival::ARRIVED, 1),
+                Condition::RaisedBefore("market_day"),
+            ]),
+            Node::Call("Season", args) => Condition::Season {
+                length: SEASON_DAYS,
+                season: args[0].int() as u64,
+            },
             Node::Call("has", args) => has(entity(&args[0]), args[1].int()),
             other => panic!("a condition wanted, not {other:?}"),
         })
@@ -4699,8 +4712,14 @@ pub(crate) fn fixtures(world: &World) -> Vec<world_projection::CanvasItem> {
 #[cfg(test)]
 pub(crate) fn follows_from_an_answer(id: &str) -> bool {
     static IDS: OnceLock<Vec<&'static str>> = OnceLock::new();
-    IDS.get_or_init(|| threads().iter().map(|spec| spec.storylet.id).collect())
-        .contains(&id)
+    IDS.get_or_init(|| {
+        threads()
+            .iter()
+            .chain(&stories())
+            .map(|spec| spec.storylet.id)
+            .collect()
+    })
+    .contains(&id)
 }
 
 /// Whether a storylet is one the calendar brings round again by design.
@@ -4752,34 +4771,4 @@ pub(crate) fn weather(world: &World) -> world_projection::Weather {
 }
 
 #[cfg(test)]
-mod tables_as_data {
-    /// Every story table's data parses, every call in it is one the Pack
-    /// knows, and each storylet is there once.
-    #[test]
-    fn the_story_tables_are_whole() {
-        for (table, json, specs) in [
-            ("wants", include_str!("../data/wants.json"), super::wants()),
-            (
-                "incidents",
-                include_str!("../data/incidents.json"),
-                super::incidents_at_any_time(),
-            ),
-            (
-                "threads",
-                include_str!("../data/threads.json"),
-                super::threads(),
-            ),
-        ] {
-            let tree = storylets::script::parse(json).unwrap();
-            assert!(tree.items().len() <= specs.len(), "{table}");
-            let ids = specs
-                .iter()
-                .map(|spec| spec.storylet.id)
-                .collect::<std::collections::BTreeSet<_>>();
-            assert_eq!(ids.len(), specs.len(), "{table}: no storylet twice");
-            for spec in &specs {
-                assert!(spec.storylet.choices.len() >= 2, "{}", spec.storylet.id);
-            }
-        }
-    }
-}
+mod tables_as_data;

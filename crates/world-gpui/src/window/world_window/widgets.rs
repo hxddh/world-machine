@@ -3,6 +3,7 @@
 //! buttons, photos and postcards saved to Pictures.
 
 use super::*;
+use crate::carrier::{icon, Mark};
 
 /// What the card says while a model writes someone's answer: residents'
 /// words are an AI's when the World voice is on.
@@ -145,8 +146,6 @@ pub(super) fn pill() -> Div {
         .gap_2()
 }
 
-/// A gauge as a pill: its name and a short bar, and while a choice is on
-/// the table which way the choice would move it and where it would end.
 /// How bright (as the eye has it, 0 to 1) a colour on the interface may
 /// be after dark, so it is never brighter than the night sky.
 pub(super) const NIGHT_BRIGHTNESS: f32 = 0.24;
@@ -169,138 +168,6 @@ pub(crate) fn at_night(colour: Hsla) -> Hsla {
     .into()
 }
 
-pub(super) fn hud_gauge(
-    gauge: &world_projection::Gauge,
-    shown: f32,
-    by: Option<i32>,
-) -> Stateful<Div> {
-    const BAR: f32 = 64.0;
-    // After dark the fill keeps its colour but not its glow: no brighter
-    // than the night sky it hangs in.
-    let night = |colour: Hsla| {
-        if scene::daylight_now() == scene::Daylight::Night {
-            at_night(colour)
-        } else {
-            colour
-        }
-    };
-    let fill: Hsla = night(color(scene::tone_token(gauge.tone)).into());
-    let now = shown.clamp(0.0, 1.0);
-    let then = by.map(|by| (now + by as f32 / 1000.0).clamp(0.0, 1.0));
-    let mut bar = div()
-        .relative()
-        .w(px(BAR))
-        .h(px(6.0))
-        .rounded_full()
-        .bg(color(tokens::BORDER))
-        .child(
-            div()
-                .absolute()
-                .top_0()
-                .left_0()
-                .h_full()
-                .w(px(BAR * now))
-                .rounded_full()
-                .bg(fill),
-        );
-    if let Some(then) = then {
-        let (from, to) = if then >= now {
-            (now, then)
-        } else {
-            (then, now)
-        };
-        bar = bar.child(
-            div()
-                .absolute()
-                .top_0()
-                .left(px(BAR * from))
-                .h_full()
-                .w(px(BAR * (to - from)))
-                .rounded_full()
-                .bg(night(color(tokens::ACCENT).into()).opacity(0.55)),
-        );
-    }
-    // The reading in the World's own words, a number where it counts
-    // one ("11,485"), so a cost can be weighed against it.
-    let mut pill = pill()
-        .id(SharedString::from(format!("gauge-{}", gauge.id)))
-        .role(Role::Meter)
-        .aria_label(format!("{}: {}", gauge.label, gauge.reading))
-        .child(
-            div()
-                .text_xs()
-                .text_color(color(tokens::TEXT_SECONDARY))
-                .child(gauge.label.clone()),
-        )
-        .child(bar)
-        .when(!gauge.reading.trim().is_empty(), |pill| {
-            pill.child(
-                div()
-                    .text_xs()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(color(tokens::TEXT))
-                    .child(gauge.reading.clone()),
-            )
-        });
-    if let Some(by) = by.filter(|by| *by != 0) {
-        pill = pill.child(
-            div()
-                .text_xs()
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(color(tokens::ACCENT_TEXT))
-                .child(scene::movement_arrows(by)),
-        );
-    }
-    pill
-}
-
-/// The hands' handle: a plus, pale on the accent while open.
-pub(super) fn plus_glyph(open: bool) -> gpui::Canvas<()> {
-    canvas(
-        |_, _, _| (),
-        move |bounds, _, window, _| {
-            let ink: Hsla = if open {
-                color(tokens::SURFACE).into()
-            } else {
-                color(tokens::TEXT_SECONDARY).into()
-            };
-            let x = f32::from(bounds.origin.x);
-            let y = f32::from(bounds.origin.y);
-            let w = f32::from(bounds.size.width);
-            let h = f32::from(bounds.size.height);
-            art::rect(window, x + w / 2.0 - 1.0, y + 2.0, 2.0, h - 4.0, 1.0, ink);
-            art::rect(window, x + 2.0, y + h / 2.0 - 1.0, w - 4.0, 2.0, 1.0, ink);
-        },
-    )
-}
-
-/// The strip's handle: a long, low window with a sliver of land in it.
-pub(super) fn strip_glyph() -> gpui::Canvas<()> {
-    canvas(
-        |_, _, _| (),
-        |bounds, _, window, _| {
-            let ink: Hsla = color(tokens::TEXT_SECONDARY).into();
-            let x = f32::from(bounds.origin.x);
-            let y = f32::from(bounds.origin.y);
-            let w = f32::from(bounds.size.width);
-            let h = f32::from(bounds.size.height);
-            // The screen's edge, and the strip along its foot.
-            art::rect(window, x + 1.0, y + 2.0, w - 2.0, 1.5, 0.5, ink);
-            art::rect(window, x + 1.0, y + 2.0, 1.5, h - 4.0, 0.5, ink);
-            art::rect(window, x + w - 2.5, y + 2.0, 1.5, h - 4.0, 0.5, ink);
-            art::rect(
-                window,
-                x + 1.0,
-                y + h * 0.62,
-                w - 2.0,
-                h * 0.38 - 2.0,
-                1.0,
-                ink,
-            );
-        },
-    )
-}
-
 /// A pointer's little arrow, in the accent colour.
 pub(super) fn caret(direction: Caret) -> gpui::Canvas<()> {
     canvas(
@@ -314,7 +181,6 @@ pub(super) fn caret(direction: Caret) -> gpui::Canvas<()> {
             let points = match direction {
                 Caret::Up => [(x, y + h), (x + w, y + h), (x + w / 2.0, y)],
                 Caret::Down => [(x, y), (x + w, y), (x + w / 2.0, y + h)],
-                Caret::Left => [(x + w, y), (x + w, y + h), (x, y + h / 2.0)],
             };
             art::polygon(window, &points, ink);
         },
@@ -337,7 +203,7 @@ pub(crate) fn pointer_hint(
         .gap_2()
         .px_3()
         .py_2()
-        .rounded_lg()
+        .rounded_md()
         .bg(color(tokens::SURFACE))
         .border_1()
         .border_color(color(tokens::ACCENT))
@@ -389,66 +255,7 @@ pub(crate) fn pointer_hint(
             .items_start()
             .child(note)
             .child(caret(direction).w(px(14.0)).h(px(8.0)).ml(px(24.0))),
-        Caret::Left => hint
-            .flex_row()
-            .items_center()
-            .child(caret(direction).w(px(8.0)).h(px(14.0)))
-            .child(note),
     }
-}
-
-/// One of the zoom control's two buttons, greyed at the end of its travel.
-pub(crate) fn zoom_button(
-    id: &'static str,
-    glyph: &'static str,
-    name: &'static str,
-    spent: bool,
-) -> Stateful<Div> {
-    ui::named(div().id(id), name)
-        .role(Role::Button)
-        .size(px(28.0))
-        .rounded_full()
-        .flex()
-        .items_center()
-        .justify_center()
-        .text_base()
-        .font_weight(FontWeight::MEDIUM)
-        .text_color(color(if spent {
-            tokens::TEXT_TERTIARY
-        } else {
-            tokens::TEXT_SECONDARY
-        }))
-        .when(!spent, |button| {
-            button
-                .cursor_pointer()
-                .hover(|style| style.bg(color(tokens::ROW_HOVER)))
-        })
-        .child(glyph)
-}
-
-/// The drawer's handle: three short lines.
-pub(super) fn drawer_glyph() -> gpui::Canvas<()> {
-    canvas(
-        |_, _, _| (),
-        |bounds, _, window, _| {
-            let ink: Hsla = color(tokens::TEXT_SECONDARY).into();
-            let x = f32::from(bounds.origin.x);
-            let y = f32::from(bounds.origin.y);
-            let w = f32::from(bounds.size.width);
-            let h = f32::from(bounds.size.height);
-            for row in 0..3 {
-                art::rect(
-                    window,
-                    x + 1.0,
-                    y + h * (0.22 + 0.28 * row as f32),
-                    w - 2.0,
-                    2.0,
-                    1.0,
-                    ink,
-                );
-            }
-        },
-    )
 }
 
 /// One entry in a list a screen reader reads out whole: a letter, a
@@ -507,7 +314,7 @@ pub(super) fn answer_button(
         .aria_size_of_set(count)
         .px_3()
         .py(px(5.0))
-        .rounded_lg()
+        .rounded_md()
         .border_1()
         .text_sm();
     if let Some(reason) = unavailable {
@@ -833,4 +640,157 @@ pub(crate) fn postcard_paper(card: &crate::postcard::Postcard, width: f32, heigh
                         .child(div().flex_shrink_0().child(ui::t("World Machine"))),
                 ),
         )
+}
+
+/// One of the World's states on its almanac tag: what it is and how it
+/// stands in the World's own words, with how it stands told by the ink of
+/// a small mark too, and while a choice is leaned on which way that would
+/// move it.
+pub(super) fn tag_line(gauge: &world_projection::Gauge, by: Option<i32>) -> Stateful<Div> {
+    // After dark the mark keeps its colour but not its glow.
+    let tone: Hsla = color(scene::tone_token(gauge.tone)).into();
+    let tone = if scene::daylight_now() == scene::Daylight::Night {
+        at_night(tone)
+    } else {
+        tone
+    };
+    div()
+        .id(SharedString::from(format!("gauge-{}", gauge.id)))
+        .role(Role::Meter)
+        .aria_label(format!("{}: {}", gauge.label, gauge.reading))
+        .flex()
+        .items_center()
+        .gap_2()
+        .text_sm()
+        .child(
+            canvas(
+                |_, _, _| (),
+                move |bounds, _, window, _| {
+                    let (x, y) = (f32::from(bounds.origin.x), f32::from(bounds.origin.y));
+                    let r = f32::from(bounds.size.width) / 2.0;
+                    let points = [(r, 0.0), (r * 2.0, r), (r, r * 2.0), (0.0, r)];
+                    let points = points.map(|(px, py)| (x + px, y + py));
+                    art::polygon(window, &points, tone);
+                },
+            )
+            .flex_shrink_0()
+            .size(px(8.0)),
+        )
+        .child(
+            div()
+                .text_color(color(tokens::TEXT_SECONDARY))
+                .child(gauge.label.clone()),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w(px(0.0))
+                .text_right()
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(color(tokens::TEXT))
+                .child(gauge.reading.clone()),
+        )
+        .children(by.filter(|by| *by != 0).map(|by| {
+            div()
+                .flex_shrink_0()
+                .font_weight(FontWeight::BOLD)
+                .text_color(color(tokens::ACCENT_TEXT))
+                .child(scene::movement_arrows(by))
+        }))
+}
+
+/// A line between the groups of a slip.
+pub(super) fn rule() -> Div {
+    div().my_1().h(px(1.0)).w_full().bg(color(tokens::BORDER))
+}
+
+/// A handle whose tip is the World's own words, `told`.
+pub(super) fn handle_told(id: &'static str, mark: Mark, told: String) -> Stateful<Div> {
+    slip(div().id(id), id, mark, false)
+        .aria_label(told.clone())
+        .tooltip(ui::tip(told))
+        .tooltip_show_delay(ui::TIP_DELAY)
+}
+
+/// A handle over the sky: its mark, and a word beside it where one helps,
+/// on a slip of paper. `name` is what a tip and a screen reader call it.
+pub(crate) fn handle(
+    id: &'static str,
+    mark: Mark,
+    label: Option<&'static str>,
+    name: &'static str,
+    open: bool,
+) -> Stateful<Div> {
+    slip(ui::named(div().id(id), name), id, mark, open)
+        .children(label.map(|label| div().child(ui::t(label))))
+}
+
+fn slip(on: Stateful<Div>, id: &'static str, mark: Mark, open: bool) -> Stateful<Div> {
+    let ink = if open {
+        tokens::ON_ACCENT
+    } else {
+        tokens::TEXT
+    };
+    on.role(Role::Button)
+        .debug_selector(move || id.into())
+        .min_w(gpui::rems(2.25))
+        .h(gpui::rems(2.25))
+        .px_2()
+        .rounded(px(6.0))
+        .shadow_sm()
+        .flex()
+        .items_center()
+        .justify_center()
+        .gap(px(6.0))
+        .text_sm()
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(color(ink))
+        .cursor_pointer()
+        .map(|handle| {
+            if open {
+                handle.bg(color(tokens::ACCENT))
+            } else {
+                handle
+                    .bg(scene_paper().opacity(0.94))
+                    .hover(|style| style.bg(color(tokens::ROW_HOVER)))
+            }
+        })
+        .child(icon(mark, px(18.0 * crate::text_scale()), ink))
+}
+
+/// A row of the slip that says what else there is to do.
+pub(super) fn more_row(
+    id: &'static str,
+    mark: Mark,
+    label: &'static str,
+    keys: Option<&'static str>,
+) -> Stateful<Div> {
+    let label = ui::t(label);
+    div()
+        .id(id)
+        .debug_selector(move || id.into())
+        .role(Role::MenuItem)
+        .aria_label(label.clone())
+        .px_2()
+        .py(gpui::rems(0.4))
+        .rounded(px(4.0))
+        .flex()
+        .items_center()
+        .gap_3()
+        .text_sm()
+        .text_color(color(tokens::TEXT))
+        .cursor_pointer()
+        .hover(|style| style.bg(color(tokens::ROW_HOVER)))
+        .child(icon(
+            mark,
+            px(18.0 * crate::text_scale()),
+            tokens::TEXT_SECONDARY,
+        ))
+        .child(div().flex_1().child(label))
+        .children(keys.map(|keys| {
+            div()
+                .text_xs()
+                .text_color(color(tokens::TEXT_TERTIARY))
+                .child(ui::t(keys))
+        }))
 }

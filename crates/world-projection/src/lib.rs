@@ -9,6 +9,7 @@ mod keeping;
 mod mark;
 mod morning;
 mod seams;
+mod season;
 mod stories;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -31,12 +32,13 @@ pub use guest::{
 pub use influence::effect_headline;
 pub use keeping::{Aim, Credit, Keeping, Page, YearClosed};
 pub use mark::{
-    clean_name, command_argument, command_with, Design, Designable, MarkError, MarkShape, Naming,
-    Pattern, Plot, PlotOffer, Variant, Wears, MOST_PATTERN_COLOURS, PATTERN_CELLS, PATTERN_PALETTE,
-    PATTERN_SIDE,
+    clean_name, command_argument, command_with, Alterable, Altered, Design, Designable, MarkError,
+    MarkShape, Naming, Pattern, Plot, PlotOffer, Variant, Wears, MOST_PATTERN_COLOURS,
+    PATTERN_CELLS, PATTERN_PALETTE, PATTERN_SIDE,
 };
 pub use morning::{Morning, MorningLine};
 pub use seams::{seams_in, speaks_of_self, Seam};
+pub use season::{GroundCover, Season};
 pub use stories::{
     cause_in_words, day_of, go_to_what_was_answered, latest_before, latest_moments, life_events,
     lowered, one_a_day, scene_id, Act, Almanac, Cue, Legend, LegendLine, Mark, Moment, MomentKind,
@@ -552,6 +554,10 @@ pub mod capability {
     /// It reads [`crate::Ears::Offered`]: a favour's quick reply, chosen
     /// with a click, done as offered rather than heard as words.
     pub const OFFERED_REPLIES: &str = "offered-replies";
+    /// Followed by an earlier version of the same Pack (`upgrades-from:1.0.0`):
+    /// it opens that version's saves and takes them over, keeping what they
+    /// recorded and appending an Event that says so.
+    pub const UPGRADES_FROM: &str = "upgrades-from:";
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -1821,47 +1827,6 @@ impl District {
     }
 }
 
-/// The season a World's calendar is in.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Season {
-    Spring,
-    Summer,
-    Autumn,
-    Winter,
-}
-
-impl Season {
-    /// The season as the index `Scenery::in_season` takes.
-    pub fn index(self) -> u64 {
-        match self {
-            Self::Spring => 0,
-            Self::Summer => 1,
-            Self::Autumn => 2,
-            Self::Winter => 3,
-        }
-    }
-
-    pub fn from_index(index: u64) -> Self {
-        match index % 4 {
-            0 => Self::Spring,
-            1 => Self::Summer,
-            2 => Self::Autumn,
-            _ => Self::Winter,
-        }
-    }
-}
-
-/// What covers the ground in a season.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum GroundCover {
-    Blossom,
-    Leaves,
-    Snow,
-    Frost,
-    /// Red dust drifted over everything, as in a Mars dust season.
-    Dust,
-}
-
 /// Where a person is from one hour of the day on: at a place, whether
 /// indoors there, what they are doing and with whom.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1985,6 +1950,10 @@ pub struct CanvasItem {
     pub naming: Option<Naming>,
     /// How the town built it, for something built on a plot.
     pub variant: Option<Variant>,
+    /// How the player changed it since.
+    pub altered: Option<Altered>,
+    /// What the player can change about it now.
+    pub alterable: Option<Alterable>,
     /// What the app draws it as, from its own library of drawings: a
     /// "clock-tower", a "telescope", a "bandstand", a "hab-module". A key
     /// the app does not know leaves it drawn by its `shape`.
@@ -2019,6 +1988,8 @@ impl Default for CanvasItem {
             design: None,
             naming: None,
             variant: None,
+            altered: None,
+            alterable: None,
             art: None,
         }
     }

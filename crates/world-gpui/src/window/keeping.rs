@@ -5,9 +5,11 @@
 //! here is read from the snapshot's `keeping`, in the World's own words.
 
 use super::drawer::{ink, leaf_heading, RULE};
-use super::world_window::{list_entry, scene_paper};
+use super::world_window::list_entry;
 use super::ProjectionView;
+use crate::carrier::Carrier;
 use crate::postcard::{INK, INK_SOFT};
+use crate::typeface::Typeset;
 use crate::ui::{self, color, ButtonKind};
 use gpui::{
     div, prelude::FluentBuilder, px, relative, Context, Div, FontWeight, InteractiveElement,
@@ -302,22 +304,13 @@ impl ProjectionView {
             .aria_label(closed.title.clone())
             .debug_selector(|| "year-end".into())
             .p_6()
-            .rounded_2xl()
-            .bg(scene_paper())
-            .shadow_lg()
-            .border_1()
-            .border_color(color(tokens::BORDER))
+            .letter()
             .flex()
             .flex_col()
             .items_center()
             .gap_3()
             .child(ui::caption("The year closes in the Book"))
-            .child(
-                div()
-                    .text_2xl()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(closed.title.clone()),
-            )
+            .child(div().text_2xl().titled().child(closed.title.clone()))
             .child(div().w(px(360.0)).child(credits(closed, CREDITS_SHOWN)))
             .child(div().pt_2().child(
                 ui::button("year-next", "Begin the new year", ButtonKind::Primary).on_click(

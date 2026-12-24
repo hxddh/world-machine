@@ -42,7 +42,7 @@ pub const ACKNOWLEDGEMENTS_TITLE: &str = "Acknowledgements";
 /// What the app carries that is not a crate, as the Acknowledgements window
 /// says it (and the generated file's header records it).
 pub const ASSET_NOTES: [&str; 3] = [
-    "Fonts: none are bundled; the app draws with the system's own fonts.",
+    "Fonts: World Text and World Story are made from Alegreya, Alegreya Sans, LXGW WenKai and Klee One, under the SIL Open Font License 1.1, below.",
     "Sounds: none are bundled; every sound is synthesised by world-sound.",
     "Pictures: the app's art is World Machine's own (Apache-2.0).",
 ];

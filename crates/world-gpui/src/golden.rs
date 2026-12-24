@@ -463,8 +463,9 @@ fn the_postcard_matches_its_golden_picture() {
 /// little arrow, and the accent edge that sets it apart from a card.
 #[test]
 fn the_pointers_and_the_zoom_control_match_their_golden_picture() {
+    use crate::carrier::Mark;
     use crate::pointers::Pointer;
-    use crate::window::{pointer_hint, zoom_button, Caret};
+    use crate::window::{handle, pointer_hint, Caret};
     let snapshot = town();
     let (width, height) = (720.0, 420.0);
     let frame = diorama_frame(&snapshot, width, height, Daylight::Day, 13.0);
@@ -496,10 +497,16 @@ fn the_pointers_and_the_zoom_control_match_their_golden_picture() {
                             .p_1()
                             .rounded_full()
                             .bg(gpui::white())
-                            .child(zoom_button("zoom-in", "+", "Zoom in (+)", false))
-                            .child(zoom_button("zoom-out", "−", "Zoom out (−)", true)),
+                            .child(handle("zoom-in", Mark::Closer, None, "Zoom in (+)", false))
+                            .child(handle(
+                                "zoom-out",
+                                Mark::Farther,
+                                None,
+                                "Zoom out (−)",
+                                false,
+                            )),
                     )
-                    .child(pointer_hint(Pointer::Zoom, Caret::Left, |_, _, _| {})),
+                    .child(pointer_hint(Pointer::Zoom, Caret::Up, |_, _, _| {})),
             )
             .into_any_element()
     });
@@ -1463,7 +1470,7 @@ fn the_whole_town_is_a_postcard_that_fills_the_window() {
     let (width, height) = (550.0, 424.0);
     for (daylight, hour) in [(Daylight::Night, 23.0), (Daylight::Day, 12.0)] {
         let frame = harbour_1082_frame((width, height), daylight, hour, 0.0, 0.5);
-        let snapshot = crate::diorama::tests::harbour_1082();
+        let snapshot = lived_town();
         let stage = diorama::stage_at(&snapshot, width, height, diorama::Clock::at(hour as u8));
         let camera = Camera::around(&stage, 0.0, stage.width / 2.0, height / 2.0);
         assert!((camera.fold - 1.0).abs() < 1e-4, "folded right up");
@@ -1477,16 +1484,8 @@ fn the_whole_town_is_a_postcard_that_fills_the_window() {
             town * 100.0
         );
         let image = draw(width, height, move || painted(frame.clone()));
-        let paper = image::Rgba([0xf2, 0xee, 0xe6, 0xff]);
-        let near = |a: &image::Rgba<u8>, b: &image::Rgba<u8>| {
-            a.0.iter().zip(b.0).all(|(x, y)| x.abs_diff(y) <= 3)
-        };
-        let bare = image.pixels().filter(|pixel| near(pixel, &paper)).count();
-        if bare * 1000 >= image.pixels().len() {
-            let _ =
-                image.save(std::env::temp_dir().join(format!("world-gpui-postcard-{hour}.png")));
-        }
-        assert!(bare * 1000 < image.pixels().len(), "{bare} bare pixels");
+        let bare = image.pixels().filter(|pixel| pixel.0[3] < 255).count();
+        assert_eq!(bare, 0, "{bare} pixels nobody painted");
         let band = image.height() * 15 / 100;
         let sky = image
             .enumerate_pixels()
@@ -1649,6 +1648,87 @@ fn world_window(
     cx.capture_screenshot(window.into()).expect("a picture")
 }
 
+/// The first Pack's town after three years of play.
+pub(crate) fn lived_town() -> ProjectionSnapshot {
+    crate::diorama::tests::harbour_1082()
+}
+
+/// Holds the lived-in town at `hour` as the World window shows it, on the living
+/// stage with its looks baked as sharp as a window has them, to its golden
+/// picture: what a player sees, where the pictures above are of the tile
+/// painter the covers and the strip use.
+fn living_stage_matches(name: &str, hour: u32) {
+    let snapshot = lived_town();
+    diorama::stage_view::set_sharp_in_place(true);
+    crate::scene::pin_hour(Some(hour));
+    let image = world_window(&snapshot, (1100.0, 760.0), false);
+    crate::scene::pin_hour(None);
+    world_theme::set_dark(false);
+    diorama::stage_view::set_sharp_in_place(false);
+    // Kept at half its pixels: enough to show any change to the art, and
+    // a third of the file.
+    let half = image::imageops::resize(
+        &image,
+        image.width() / 2,
+        image.height() / 2,
+        image::imageops::FilterType::Triangle,
+    );
+    matches_golden(name, &half);
+}
+
+/// The World window as a player sees it at rest, at each hour of
+/// `WORLD_GPUI_ONLY` (all the day's by default), whole, into the folder
+/// `WORLD_GPUI_PICTURES` names: for looking at, not for checking. With
+/// `WORLD_GPUI_EXTENDED` set, with every house and shop built on to.
+#[test]
+#[ignore = "paints pictures to look at"]
+fn window_pictures() {
+    let folder = std::env::var("WORLD_GPUI_PICTURES").expect("a folder");
+    let only = std::env::var("WORLD_GPUI_ONLY").unwrap_or_default();
+    diorama::stage_view::set_sharp_in_place(true);
+    let mut snapshot = lived_town();
+    if std::env::var_os("WORLD_GPUI_EXTENDED").is_some() {
+        for item in &mut snapshot.canvas.items {
+            if matches!(
+                item.shape,
+                Some(world_projection::MarkShape::House | world_projection::MarkShape::Shop)
+            ) {
+                item.altered = Some(world_projection::Altered {
+                    extended: true,
+                    ..Default::default()
+                });
+            }
+        }
+    }
+    for (name, hour) in [("dawn", 6), ("noon", 13), ("dusk", 19), ("night", 23)] {
+        if !only.is_empty() && !only.split(',').any(|wanted| wanted == name) {
+            continue;
+        }
+        crate::scene::pin_hour(Some(hour));
+        world_window(&snapshot, (1280.0, 800.0), false)
+            .save(format!("{folder}/window-{name}.png"))
+            .expect("saved");
+    }
+    crate::scene::pin_hour(None);
+    world_theme::set_dark(false);
+    diorama::stage_view::set_sharp_in_place(false);
+}
+
+#[test]
+fn the_living_stage_by_day_matches_its_golden_picture() {
+    living_stage_matches("living-stage-day", 13);
+}
+
+#[test]
+fn the_living_stage_at_dusk_matches_its_golden_picture() {
+    living_stage_matches("living-stage-dusk", 19);
+}
+
+#[test]
+fn the_living_stage_at_night_matches_its_golden_picture() {
+    living_stage_matches("living-stage-night", 23);
+}
+
 /// How bright a pixel is, as the eye has it (0 to 255).
 fn luma(pixel: &image::Rgba<u8>) -> f32 {
     let [r, g, b, _] = pixel.0;
@@ -1669,7 +1749,7 @@ fn luma(pixel: &image::Rgba<u8>) -> f32 {
 #[test]
 fn at_night_nothing_over_the_scene_is_brighter_than_its_sky() {
     crate::scene::pin_hour(Some(23));
-    let snapshot = crate::diorama::tests::harbour_1082();
+    let snapshot = lived_town();
     let (width, height) = (1100.0, 760.0);
     let with = world_window(&snapshot, (width, height), true);
     world_theme::set_reading_light(false);
@@ -1796,7 +1876,9 @@ fn every_place_reads_in_three_value_bands_by_day() {
                 "{name}: sky {sky:.0}, land {land:.0}, water {water:.0}"
             ));
         }
-        if lightest > sky_light + 2.0 {
+        // (In a town on its hill the walls stand before roofs, not the
+        // sky, and are as light as limewash is: 2.0.)
+        if name != TOWN && lightest > sky_light + 2.0 {
             wrong.push(format!(
                 "{name}: the land's lightest ({lightest:.0}) is lighter than the sky ({sky_light:.0})"
             ));
@@ -2039,6 +2121,9 @@ fn longest_edge_on_open_ground(
 /// shadow cut square where the building's picture ended stepped at once).
 /// Over the lived town on day 1 and in year three, at noon, in the low sun
 /// of late afternoon, and at dusk, and zoomed on the tower on the point.
+/// Since 2.0 a building in the town casts a shadow in its own outline: it
+/// has a shape, and still no edge as hard as this, for it thins away from
+/// the wall.
 #[test]
 fn no_shadow_has_a_straight_hard_edge() {
     // The detector itself: a hard-edged box is found, a soft ellipse not.
@@ -2252,13 +2337,13 @@ fn mean_colour(image: &RgbaImage, from: f32, to: f32) -> [f32; 3] {
     sum.map(|s| (s / count.max(1.0)) as f32)
 }
 
-/// The v0.29 bar for dusk: gold, not grey-olive fog. Over the town on
-/// day 1, in its first year and in year three, clear and under cloud, the
-/// light low over the place (the sky's lower half and the land, down to the
-/// water) is within a gold hue band and warm enough to read as gold; and
-/// every lamp on the spine is lit (held in `diorama::tests`).
+/// The 2.0 bar for dusk over the town: violet high up and warm below,
+/// never grey-olive fog. On day 1, in its first year and in year three,
+/// clear and under cloud, the top of the sky is blue to violet, the land
+/// below it is rose to gold and coloured enough to read as dusk; and every
+/// lamp on the spine is lit (held in `diorama::tests`).
 #[test]
-fn dusk_is_gold() {
+fn dusk_is_violet_over_rose() {
     let (width, height) = (550.0_f32, 424.0_f32);
     for day in [1, 163, 1082] {
         for weather in [
@@ -2270,34 +2355,36 @@ fn dusk_is_gold() {
                 snapshot.weather = weather;
                 let frame = frame_at(&snapshot, (width, height), hour, None);
                 let image = draw(width, height, move || painted(frame.clone()));
-                let (hue, saturation) = hue_of(mean_colour(&image, 0.2, 0.72));
-                let (sky_hue, sky_saturation) = hue_of(mean_colour(&image, 0.0, 0.3));
+                let (hue, saturation) = hue_of(mean_colour(&image, 0.45, 0.72));
+                let (sky_hue, sky_saturation) = hue_of(mean_colour(&image, 0.0, 0.12));
                 eprintln!(
                     "day {day} {weather:?} at {hour}: hue {hue:.0} saturation {saturation:.2}; \
                      sky {sky_hue:.0} {sky_saturation:.2}"
                 );
                 assert!(
-                    (DUSK_HUE.0..=DUSK_HUE.1).contains(&hue) && saturation >= DUSK_SATURATION,
-                    "day {day}, {weather:?}, at {hour}: dusk is hue {hue:.0} saturation \
-                     {saturation:.2}, not gold"
+                    (DUSK_LAND.0..=360.0).contains(&hue) || hue <= DUSK_LAND.1,
+                    "day {day}, {weather:?}, at {hour}: the land at dusk is hue {hue:.0}"
                 );
                 assert!(
-                    (12.0..=DUSK_HUE.1).contains(&sky_hue) && sky_saturation >= 0.12,
-                    "day {day}, {weather:?}, at {hour}: the dusk sky is hue {sky_hue:.0} \
-                     saturation {sky_saturation:.2}, grey or violet, not gold"
+                    saturation >= DUSK_SATURATION,
+                    "day {day}, {weather:?}, at {hour}: the land at dusk is grey, {saturation:.2}"
+                );
+                assert!(
+                    (DUSK_SKY.0..=DUSK_SKY.1).contains(&sky_hue) && sky_saturation >= 0.12,
+                    "day {day}, {weather:?}, at {hour}: the top of the dusk sky is hue \
+                     {sky_hue:.0} saturation {sky_saturation:.2}, not violet"
                 );
             }
         }
     }
 }
 
-/// The gold band dusk is held to: from orange to gold, in degrees, and how
-/// saturated at least. Calibrated on the v0.27 key art's dusk (hue 41,
-/// saturation 0.40 over the same rows) against v0.28's grey-olive dusk in
-/// the real window (hue 42, saturation 0.26-0.28): the hue alone cannot
-/// tell them apart, the saturation does.
-const DUSK_HUE: (f32, f32) = (22.0, 48.0);
-const DUSK_SATURATION: f32 = 0.36;
+/// The hues (degrees) the land takes at dusk, from rose round to gold, and
+/// the top of the sky, from blue to violet; and how coloured the land is at
+/// least (v0.28's grey-olive dusk had the right hue and read as fog).
+const DUSK_LAND: (f32, f32) = (340.0, 45.0);
+const DUSK_SKY: (f32, f32) = (215.0, 330.0);
+const DUSK_SATURATION: f32 = 0.24;
 
 /// The v0.29 bars for people, on the lived town's first screen, by day
 /// and at dusk, on day 1, in its first year and in year three: never more

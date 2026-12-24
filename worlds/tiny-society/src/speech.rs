@@ -43,6 +43,12 @@ pub(crate) const ELSEWHERE: &[&str] = &[
     "Clark",
     "Bess",
     "Pike",
+    "Finn",
+    "Pim",
+    "Rolf",
+    "Button",
+    "the Wren",
+    "鹪鹩号",
 ];
 
 /// Every name the harbour's lines can say, in each language it speaks:

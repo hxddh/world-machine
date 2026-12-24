@@ -231,7 +231,7 @@ click_world() { # click_world <x> <y> [seconds after]
 # Where the sitting's card has its button, in the World window: the
 # morning's "Begin the day" or Goodnight's "Goodnight", the one primary
 # button on the paper hanging from the top of the place (520 px wide at
-# most, centred in the 1100 px window, below the 52 px title bar). Found
+# most, centred in the 1100 px window). Found
 # as the block of the accent colour (world-theme's ACCENT) that survives
 # eroding by 24 x 6 px, so text drawn in or near it never counts; prints
 # its centre, or nothing when no such card is up.
@@ -242,8 +242,8 @@ sitting_button() {
     [ -n "$w" ] || return 1
     # The light appearance's accent by day, and under the lamp a card is
     # read by at night (world-theme's `lamplit`); the dark appearance's.
-    accent='#3a5796' lamp='#344b75'
-    [ "${APPEARANCE:-light}" = dark ] && accent='#7f9ddc' lamp='#7f9ddc'
+    accent='#2f5e68' lamp='#2a5151'
+    [ "${APPEARANCE:-light}" = dark ] && accent='#8fc3c4' lamp='#8fc3c4'
     timeout 10 xwd -id "$w" -silent > "$WORK/button.xwd" || return 1
     box=$(convert "$WORK/button.xwd" -alpha off -crop 520x460+290+100 +repage \
         -fuzz 1% -fill '#010203' -opaque "$accent" -opaque "$lamp" -fuzz 0 \
@@ -483,11 +483,13 @@ scenario_find() {
     begin_day
     sleep 2
     shot before
-    # The favour's Find chip, the last control but the menu in the bar.
+    # The favour's Find handle, left of Make.
     local from; from=$(camera_bound)
-    click_world "${FIND_X:-990}" 84 0
+    click_world "${FIND_X:-800}" 34 0
     after_move landing "$from"
     [ "$(camera_bound)" != "$from" ] || sitting_failed "Find did not move the camera"
+    # The pointer off the handle, so its tip is not in the picture.
+    xdotool mousemove --window "$(world_window)" 300 860
     sleep 1.5
     shot landed
     stop_app
@@ -497,7 +499,7 @@ scenario_find() {
 # A new sitting after time away: a harbour played eleven days (its first
 # sitting), then 72 hours away (`pretend_away` backdates the observer's
 # ledger). It opens on the morning card, once; "Begin the day", then the
-# sitting's one World day played to its Goodnight, and the World asleep.
+# sitting's three World days played to its Goodnight, and the World asleep.
 # Time away moves nothing: no return film. Opened again the same day, it
 # opens asleep, with no morning.
 scenario_return() {
@@ -509,7 +511,7 @@ scenario_return() {
     begin_day morning
     sleep 2
     shot day
-    play_to_goodnight 1 12 card
+    play_to_goodnight 3 40 card
     [ "$(ledger sittings)" = 2 ] || sitting_failed "sitting $(ledger sittings), not the second"
     stop_app
     measure
@@ -520,7 +522,7 @@ scenario_return() {
     shot reopened
     [ -z "$(sitting_button)" ] || sitting_failed "a card over the World opened again the same day"
     key Return 2
-    [ "$(ledger days)" = 1 ] || sitting_failed "a day passed in a spent sitting"
+    [ "$(ledger days)" = 3 ] || sitting_failed "a day passed in a spent sitting"
     stop_app
     measure
 }

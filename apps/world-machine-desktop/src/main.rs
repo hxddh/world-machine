@@ -2,7 +2,6 @@
 // A release build on Windows is a windowed program: no console window opens
 // beside it. Debug builds keep the console for what the app prints.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
-
 #[cfg(gui)]
 mod about;
 #[cfg(gui)]
@@ -31,11 +30,6 @@ mod strip_window;
 mod system_open;
 #[cfg(gui)]
 mod updates;
-#[cfg(gui)]
-/// A light-palette colour adapted to the current appearance.
-pub(crate) fn theme_rgb(hex: u32) -> gpui::Rgba {
-    gpui::rgb(world_theme::adapt(hex))
-}
 
 /// Re-renders every window when the system switches between light and dark;
 /// each window root then records the new appearance before it draws.
@@ -263,6 +257,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     application.run(move |cx: &mut App| {
+        world_gpui::typeface::install(cx);
         about::install(cx);
         text_field::bind_keys(cx);
         // A World's changes are written away from its turns; everything

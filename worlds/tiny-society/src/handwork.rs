@@ -294,6 +294,11 @@ pub(crate) fn kit(state: &WorldState) -> Kit {
         // day it is begun, its frame up the next, and finished the day
         // after that.
         first_growing: crate::arrival::arrived(state).map(|_| 2),
+        alters: Some(hands::Alters {
+            paints: crate::plots::PAINTS.len(),
+            extension: 60,
+            extends: crate::plots::extends,
+        }),
     }
 }
 

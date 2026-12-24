@@ -424,7 +424,7 @@ fn paint_bird(window: &mut dyn Brush, x: f32, y: f32, u: f32, figure: &Figure, p
 }
 
 /// What someone carries, held at (`x`, `y`).
-fn paint_carry(window: &mut dyn Brush, x: f32, y: f32, u: f32, carry: Carry) {
+pub(crate) fn paint_carry(window: &mut dyn Brush, x: f32, y: f32, u: f32, carry: Carry) {
     match carry {
         Carry::Tool => {
             rect(
@@ -524,6 +524,61 @@ fn paint_carry(window: &mut dyn Brush, x: f32, y: f32, u: f32, carry: Carry) {
     }
 }
 
+/// A small working boat, seen from the side: a sheer that rises to the bow,
+/// planks, a white rail, a wheelhouse with a red roof, and a mast. `sway`
+/// (-1 to 1) tips it on the swell.
+fn paint_boat(window: &mut dyn Brush, (x, base): (f32, f32), w: f32, palette: &Palette, sway: f32) {
+    let mut tipped = crate::brush::Xform::turned(window, (x, base), sway * 0.03);
+    let brush: &mut dyn Brush = &mut tipped;
+    let h = w * 0.55;
+    let (hull, wood) = (hex(0x9c3b2e), hex(0x6b4a33));
+    let edge = (w * 0.012).max(0.5);
+    let at = |along: f32, up: f32| (x + w * along, base - h * up);
+    // The mast and its stay, behind the house.
+    line(brush, at(-0.2, 0.3), at(-0.2, 1.12), w * 0.022, wood);
+    line(
+        brush,
+        at(-0.2, 1.08),
+        at(0.46, 0.52),
+        edge * 0.7,
+        shade(wood, -0.2),
+    );
+    // The wheelhouse, its window and roof.
+    let (cream, roof) = (hex(0xf3e9d8), hex(0xb2503c));
+    let boxed = |brush: &mut dyn Brush, left: f32, top: f32, wide: f32, tall: f32, ink: Hsla| {
+        let (a, b) = at(left, top);
+        rect(brush, a, b, w * wide, h * tall, w * 0.01, ink);
+    };
+    boxed(brush, -0.11, 0.84, 0.3, 0.5, shade(cream, -0.42));
+    boxed(brush, -0.1, 0.82, 0.28, 0.48, cream);
+    boxed(brush, 0.1, 0.82, 0.08, 0.48, shade(cream, -0.13));
+    boxed(brush, -0.05, 0.74, 0.12, 0.17, shade(palette.glass, -0.2));
+    boxed(brush, -0.04, 0.72, 0.1, 0.13, palette.glass);
+    boxed(brush, -0.14, 0.92, 0.36, 0.1, roof);
+    // The hull: its sheer, its planks and the shade at its foot.
+    let mut body = Shape::new();
+    let (stern, bow) = (at(-0.48, 0.42), at(0.52, 0.56));
+    let (sag, heel, fore) = (at(0.0, 0.3), at(-0.36, 0.0), at(0.34, 0.0));
+    body.move_to(stern.0, stern.1)
+        .curve_to(bow.0, bow.1, sag.0, sag.1)
+        .curve_to(fore.0, fore.1, at(0.46, 0.1).0, at(0.46, 0.1).1)
+        .line_to(heel.0, heel.1)
+        .curve_to(stern.0, stern.1, at(-0.47, 0.08).0, at(-0.47, 0.08).1)
+        .close();
+    brush.stroke(&body, edge * 2.0, shade(hull, -0.5));
+    brush.fill(&body, hull);
+    for (up, dip, ink) in [(0.3, 0.2, -0.2), (0.17, 0.09, -0.28)] {
+        let mut plank = Shape::new();
+        let (a, b, c) = (at(-0.44, up), at(0.45, up + 0.07), at(0.0, dip));
+        plank.move_to(a.0, a.1).curve_to(b.0, b.1, c.0, c.1);
+        brush.stroke(&plank, edge * 0.8, shade(hull, ink));
+    }
+    let mut rail = Shape::new();
+    rail.move_to(stern.0, stern.1)
+        .curve_to(bow.0, bow.1, sag.0, sag.1);
+    brush.stroke(&rail, w * 0.03, hex(0xefe4d0));
+}
+
 /// A head-and-shoulders portrait of someone inside `bounds`, for a card or
 /// a return beat: the same person as on the scene.
 pub fn paint_portrait(window: &mut dyn Brush, bounds: Bounds<gpui::Pixels>, figure: &Figure) {
@@ -617,8 +672,9 @@ pub struct Palette {
     pub setting: Setting,
 }
 
-const ROOFS: [u32; 5] = [0xb5523b, 0x3f6a8a, 0x4a7a4f, 0x7a4b8a, 0x8a6a3a];
-const WALLS: [u32; 4] = [0xefe3cf, 0xe6d6c2, 0xf2ead9, 0xdcd3c6];
+// An old town's: burnt tile, slate and weathered brown over limewash (2.0).
+const ROOFS: [u32; 5] = [0xa8503c, 0x56687a, 0x8d4437, 0x7a5a4b, 0xb5653f];
+const WALLS: [u32; 6] = [0xefe3cc, 0xe2c9a6, 0xd98f74, 0xf1ece0, 0xa9bfc0, 0xe9d9b4];
 
 impl Palette {
     pub fn of(key: &str, lit: bool) -> Self {
@@ -709,12 +765,17 @@ impl Setting {
         }
     }
 
+    /// Whether its town climbs a hill behind the street (2.0).
+    pub fn climbs_a_hill(self) -> bool {
+        self == Setting::Harbour
+    }
+
     /// Whether gulls wheel over it.
     pub fn has_gulls(self) -> bool {
         self == Setting::Harbour
     }
 
-    /// Whether chimneys smoke in it: only the harbour's cottages have them.
+    /// Whether chimneys smoke in it: only its cottages have them.
     pub fn smokes(self) -> bool {
         self == Setting::Harbour
     }
@@ -918,6 +979,188 @@ pub fn first_window(x: f32, base: f32, w: f32, h: f32, palette: &Palette) -> (f3
     (cx - window_w / 2.0, top, window_w, window_h)
 }
 
+/// Whether a pane is alight.
+fn alight(glass: Hsla) -> bool {
+    glass.l > 0.6 && glass.s > 0.6
+}
+
+/// A pane with what a hand puts on one: the sky caught across it by day,
+/// a glazing bar down it and one across, and a sill under it.
+pub(crate) fn glazing(
+    window: &mut dyn Brush,
+    (x, y, w, h): (f32, f32, f32, f32),
+    glass: Hsla,
+    frame: Hsla,
+) {
+    if w < 5.0 || h < 5.0 {
+        return;
+    }
+    if !alight(glass) {
+        polygon(
+            window,
+            &[
+                (x + w * 0.08, y + h * 0.62),
+                (x + w * 0.52, y),
+                (x + w * 0.82, y),
+                (x + w * 0.08, y + h * 0.98),
+            ],
+            gpui::white().opacity(0.16),
+        );
+        rect(window, x, y, w, h * 0.1, 0.0, shade(glass, -0.3));
+    }
+    let bar = (w.min(h) * 0.07).clamp(0.8, 2.4);
+    // A wide pane is several lights side by side.
+    let lights = (w / h * 1.4).round().clamp(2.0, 5.0) as usize;
+    for light in 1..lights {
+        let at = x + w * light as f32 / lights as f32;
+        rect(window, at - bar / 2.0, y, bar, h, 0.0, frame);
+    }
+    rect(window, x, y + h * 0.42, w, bar, 0.0, frame);
+    let (sill, over) = ((h * 0.09).clamp(1.2, 3.5), w * 0.07 + 1.0);
+    rect(
+        window,
+        x - over,
+        y + h,
+        w + over * 2.0,
+        sill,
+        0.0,
+        shade(frame, 0.06),
+    );
+    rect(
+        window,
+        x - over,
+        y + h + sill,
+        w + over * 2.0,
+        sill * 0.5,
+        0.0,
+        gpui::black().opacity(0.16),
+    );
+}
+
+/// The courses of a roof between its eave and its ridge, given by its
+/// corners from the eave's left round: each row a shade darker at its
+/// lower edge, a few slates of another tone, light along the ridge.
+pub(crate) fn courses(window: &mut dyn Brush, corners: [(f32, f32); 4], colour: Hsla, seed: u32) {
+    let [(l0, eave), (l1, ridge), (r1, _), (r0, _)] = corners;
+    let (tall, wide) = (eave - ridge, r0 - l0);
+    if tall < 9.0 || wide < 18.0 || colour.a < 0.9 {
+        return;
+    }
+    let rows = (tall / (wide * 0.055).clamp(4.0, 11.0)).round().max(2.0) as usize;
+    let edge = |up: f32, inset: f32| {
+        let (left, right) = (l0 + (l1 - l0) * up, r0 + (r1 - r0) * up);
+        let inset = inset.min((right - left) * 0.2);
+        (left + inset, right - inset, eave - tall * up)
+    };
+    let row = tall / rows as f32;
+    let mut turn = seed | 1;
+    for at in 0..rows {
+        let t = at as f32 / rows as f32;
+        let (left, right, y) = edge(t, 1.0);
+        if at > 0 {
+            line(
+                window,
+                (left, y),
+                (right, y),
+                (row * 0.13).max(0.7),
+                shade(colour, -0.13),
+            );
+        }
+        // The odd slate, laid later or weathered more.
+        let (inner_left, inner_right, _) = edge(t + 1.0 / rows as f32, 2.0);
+        let room = inner_right - inner_left;
+        for _ in 0..2 {
+            turn = turn.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            let along = (turn >> 16) as f32 % 997.0 / 997.0;
+            let slate = row * 1.5;
+            if room > slate * 2.5 {
+                let tone = if turn & 0x2_0000 == 0 { 0.07 } else { -0.07 };
+                rect(
+                    window,
+                    inner_left + along * (room - slate),
+                    y - row * 0.94,
+                    slate,
+                    row * 0.86,
+                    0.5,
+                    shade(colour, tone),
+                );
+            }
+        }
+    }
+    // The gutter along the eave, and light on the ridge.
+    let (left, right, y) = edge(0.0, 0.0);
+    rect(
+        window,
+        left,
+        y - row * 0.2,
+        right - left,
+        row * 0.2,
+        0.0,
+        shade(colour, -0.22),
+    );
+    if r1 - l1 > 2.0 {
+        rect(
+            window,
+            l1,
+            ridge,
+            r1 - l1,
+            row * 0.24,
+            0.0,
+            shade(colour, 0.12),
+        );
+    }
+}
+
+/// What a front door is made of: panels, a knob, and a step before it.
+pub(crate) fn door_leaf(window: &mut dyn Brush, (x, y, w, h): (f32, f32, f32, f32), ink: Hsla) {
+    if w < 7.0 {
+        return;
+    }
+    for (from, tall) in [(0.14, 0.3), (0.52, 0.36)] {
+        for side in [0.16, 0.56] {
+            rect(
+                window,
+                x + w * side,
+                y + h * from,
+                w * 0.28,
+                h * tall,
+                0.8,
+                shade(ink, -0.12),
+            );
+        }
+    }
+    circle(
+        window,
+        x + w * 0.86,
+        y + h * 0.54,
+        (w * 0.06).max(0.8),
+        hex(0xd8b45c),
+    );
+    rect(
+        window,
+        x - w * 0.14,
+        y + h * 0.965,
+        w * 1.28,
+        h * 0.05,
+        0.0,
+        hex(0xb9ae9c),
+    );
+}
+
+/// The foot of a wall: a course of stone it stands on.
+pub(crate) fn plinth(window: &mut dyn Brush, x: f32, base: f32, w: f32, tall: f32, wall: Hsla) {
+    rect(window, x, base - tall, w, tall, 0.0, shade(wall, -0.14));
+    rect(
+        window,
+        x,
+        base - tall,
+        w,
+        (tall * 0.2).max(0.6),
+        0.0,
+        shade(wall, 0.08),
+    );
+}
+
 fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palette: &Palette) {
     let house = House::of(palette);
     let (storeys, hipped, pitch, chimney_side) =
@@ -979,6 +1222,7 @@ fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palett
         2.0,
         palette.wall,
     );
+    plinth(window, left, base, body_w, h * 0.045, palette.wall);
     // The chimney, behind the roof's slope at one end.
     let chimney_x = body_x + chimney_side * body_w * 0.24;
     rect(
@@ -990,7 +1234,25 @@ fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palett
         1.0,
         shade(palette.roof, -0.2),
     );
+    rect(
+        window,
+        chimney_x - w * 0.062,
+        top + roof_h * 0.1,
+        w * 0.124,
+        roof_h * 0.1,
+        1.0,
+        shade(palette.roof, -0.3),
+    );
     let eave = w * 0.035;
+    let (ridge_left, ridge_right, ridge_y) = if hipped {
+        (
+            body_x - body_w * 0.2,
+            body_x + body_w * 0.2,
+            top + roof_h * 0.12,
+        )
+    } else {
+        (body_x, body_x, top)
+    };
     if hipped {
         polygon(
             window,
@@ -1013,6 +1275,17 @@ fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palett
             palette.roof,
         );
     }
+    courses(
+        window,
+        [
+            (left - eave, wall_top + 2.0),
+            (ridge_left, ridge_y),
+            (ridge_right, ridge_y),
+            (right + eave, wall_top + 2.0),
+        ],
+        palette.roof,
+        house.door,
+    );
     // The eave's shadow on the wall.
     rect(
         window,
@@ -1058,7 +1331,19 @@ fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palett
                 );
             }
         }
-        rect(window, wx, *wy, window_w, window_h, 2.0, palette.glass);
+        let frame = shade(palette.wall, 0.22);
+        let edge = w * 0.011;
+        rect(
+            window,
+            wx - edge,
+            wy - edge,
+            window_w + edge * 2.0,
+            window_h + edge * 2.0,
+            2.0,
+            frame,
+        );
+        rect(window, wx, *wy, window_w, window_h, 1.0, palette.glass);
+        glazing(window, (wx, *wy, window_w, window_h), palette.glass, frame);
         if dressing == 1 {
             rect(
                 window,
@@ -1087,6 +1372,11 @@ fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palett
         w * 0.14,
         door_h,
         w * 0.03,
+        door_ink,
+    );
+    door_leaf(
+        window,
+        (door_x - w * 0.07, base - door_h, w * 0.14, door_h),
         door_ink,
     );
     if annex == 3 {
@@ -1229,6 +1519,23 @@ pub fn paint_building(
                 2.0,
                 palette.roof,
             );
+            plinth(
+                window,
+                left + w * 0.06,
+                base,
+                w * 0.88,
+                h * 0.045,
+                palette.wall,
+            );
+            rect(
+                window,
+                left + w * 0.02,
+                top + h * 0.12,
+                w * 0.96,
+                h * 0.03,
+                2.0,
+                shade(palette.roof, 0.12),
+            );
             // A striped awning over the window.
             let stripes = 7;
             let awning_top = wall_top + h * 0.12;
@@ -1262,6 +1569,12 @@ pub fn paint_building(
                 2.0,
                 palette.glass,
             );
+            glazing(
+                window,
+                (left + w * 0.14, awning_top + h * 0.22, w * 0.46, h * 0.3),
+                palette.glass,
+                shade(palette.trim, 0.3),
+            );
             rect(
                 window,
                 left + w * 0.68,
@@ -1269,6 +1582,11 @@ pub fn paint_building(
                 w * 0.16,
                 h * 0.34,
                 2.0,
+                palette.trim,
+            );
+            door_leaf(
+                window,
+                (left + w * 0.68, base - h * 0.34, w * 0.16, h * 0.34),
                 palette.trim,
             );
         }
@@ -1526,55 +1844,7 @@ pub fn paint_thing(
                 );
             }
         }
-        MarkShape::Boat => {
-            let h = w * 0.55;
-            let tilt = sway * h * 0.05;
-            let hull = hex(0x9c3b2e);
-            polygon(
-                window,
-                &[
-                    (x - w * 0.5, base - h * 0.36 - tilt),
-                    (x + w * 0.5, base - h * 0.36 + tilt),
-                    (x + w * 0.36, base),
-                    (x - w * 0.36, base),
-                ],
-                hull,
-            );
-            rect(
-                window,
-                x - w * 0.46,
-                base - h * 0.42,
-                w * 0.92,
-                h * 0.07,
-                1.0,
-                gpui::white(),
-            );
-            rect(
-                window,
-                x - w * 0.12,
-                base - h * 0.72,
-                w * 0.3,
-                h * 0.32,
-                3.0,
-                hex(0xf3efe6),
-            );
-            rect(
-                window,
-                x - w * 0.06,
-                base - h * 0.65,
-                w * 0.14,
-                h * 0.12,
-                2.0,
-                palette.glass,
-            );
-            line(
-                window,
-                (x - w * 0.2, base - h * 0.4),
-                (x - w * 0.2, base - h * 1.2),
-                2.0,
-                hex(0x6b4a33),
-            );
-        }
+        MarkShape::Boat => paint_boat(window, (x, base), w, palette, sway),
         MarkShape::Parcel => {
             let h = w * 0.6;
             rect(window, x - w / 2.0, base - h, w, h, 3.0, hex(0xc79a5b));

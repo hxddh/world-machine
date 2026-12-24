@@ -545,13 +545,30 @@ fn a_warm_builder_draws_eight_newcomers_in_three_years() {
     for event in &drawn {
         eprintln!("  {}", story::told(world, event).unwrap_or_default());
     }
+    for event in world.events_of_kind(&["plot_finished"]) {
+        eprintln!(
+            "  day {}: {}",
+            event.world_time / crate::persistence::WORLD_DAY_TICKS,
+            story::told(world, event).unwrap_or_default()
+        );
+    }
     let archive = branch.archive().unwrap();
     let code = world_library::world_code_for_archive(archive, None).unwrap();
     eprintln!(
         "the warm builder's World code at three years: {} characters",
         code.len()
     );
-    assert!(drawn.len() >= 8, "{}", drawn.len());
+    // Eight, or as many as there was room for: people come and are born
+    // for other reasons too, and the works finished once the harbour is
+    // full draw nobody until someone goes.
+    let cast = crate::life::cast();
+    let people = story::people(world).len() + lives::children(world.state(), &cast).len();
+    eprintln!("{people} people at three years");
+    assert!(
+        drawn.len() >= 8 || (drawn.len() == 7 && people > cast.most_people),
+        "{} drawn, {people} people",
+        drawn.len()
+    );
     for event in &drawn {
         let who = event.targets[0];
         let Some(StoryPage::Legend(legend)) =

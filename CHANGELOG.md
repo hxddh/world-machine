@@ -2,6 +2,43 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v2.0.0 (2026-12-24)
+
+The harbour redrawn, its people given stories, and what you make given more ways to be yours. It is one release, planned in the [review](docs/REVIEW_v2.0.md) of 1.1.0. A World from `v1.0.0` or `v1.1.0` opens and plays on; the file as it was is kept beside it.
+
+**What you see**
+
+- **The harbour's stage.** The town climbs a hill behind the street, with the sea to the horizon beside it. Two paved streets, with greens, planted beds and steps between them, come down to a stone sea wall, and their lights lie on the water. Dawn, day, dusk and night are each lit their own way, and buildings cast a shadow of their own shape. The view at rest is wider: people stand about 80 px tall, not 120 to 160, so the place is the picture.
+- **People.** Everyone is drawn on a jointed rig: about five heads tall, with knees, elbows and hands that go where they are needed, and the ink edge and shaded side the buildings have. They stand with their hands in their pockets or behind their backs, walk with feet that plant, sit with their legs over the bench, and an elder leans on the cane. Their own hair, hats, aprons and beards are kept. Portraits are the same people. Penguins stay as they were.
+- **Buildings.** The lighthouse, bakery, school and pub are redrawn, and with them about twenty of the harbour's works: the tea rooms, bookshop, surgery, cheese shop, gallery, reading room, village hall, lifeboat station, chapel, lofts and more. Windows have frames, sills and the sky in them, roofs have courses, doors have panels, walls have a foot. The rest of the library shares those parts.
+- **The interface.** Three kinds of paper in place of cards: a letter, speech, and the notebook. Its own open typefaces come with the app for English, Chinese and Japanese, so it reads the same on every computer. Four controls at rest, everything else under **More**. Icons are one hand, drawn as strokes. No progress bars.
+- **Reading.** The smallest labels are darker by day and lighter in the dark appearance: 4.5:1 or more on every ground (they were 3.1 to 4.5).
+
+**What happens**
+
+- **Eight stories.** Each of the eight main residents has a story of their own over many days, with choices that change how it ends, what stands in the harbour after, and what they say of it.
+- **Five dilemmas.** Once a season or so the whole harbour has to give something up, and no answer is free.
+- **Up to three days a sitting** (it was one), each ended by you. A month away is still no more than a day away.
+- **Making.** What you built can be turned round, painted and, if it is a house or a shop, built on to. Someone may take to a place you arranged, say so, and be found there.
+
+**Underneath**
+
+- **Saves.** Tiny Society is `2.0.0` and takes over `1.0.0` saves: every old event is kept as it was recorded, one event says the World was upgraded, and the old file is kept for good as `<name>.world.1.0.0.bak`, which 1.1 still opens. 1.1 refuses the upgraded World as newer. The State each release left its save in is on record and checked, so a change to a Pack's seed can no longer alter old Worlds unseen. Reload no longer drops a turn the disk would not take.
+- **World codes.** A visitor's harbour is laid out as its owner's: the order works were finished in is kept in the World. It was read from the history, which a code carries only a season of, so a work could stand somewhere else for a visitor.
+- **Updates.** An update is offered only when it has a package for this system: 1.1.0 was published for macOS alone, and Windows players were told of it. A stable release can no longer be published without its Windows package. Whoever tries a pre-release is told of the release it became.
+- **Settings.** A damaged settings file, or a later app's, is set aside whole and settings start again, rather than every change being refused from then on.
+- **Install World Pack…** is gone from the menus: there is nothing to install with it yet.
+- **Dependencies.** `serde_json` 1.0.157, for three advisories published after 1.1.0.
+
+**Not done, and not measured.** These were left out of this release knowingly:
+
+- The Mac build is not notarized and the Windows build is not signed: both systems warn at the first launch ([INSTALL](docs/INSTALL.md)).
+- It has not run on a real Mac or a real Windows PC. Frame times, memory, sound and VoiceOver were checked only on Linux or not at all.
+- The eight main residents are drawn in code. An illustrator's versions are still to come.
+- The stories and every line of Chinese and Japanese were written by a model and checked by tests. No Chinese or Japanese writer has read them.
+- Nobody outside has played it: the plan's test with five strangers over five days was not held, and neither was the one that hides names to see whether each voice can be told.
+- Pocket Universe has the new people, light and interface, not a new scene of its own.
+
 ## v1.1.0 (2026-11-28)
 
 What an adversarial read of 1.0 found, each confirmed by a test that failed first, and the morning and the night made to show what they say. Saves from `v1.0.0` open, replay and play on as they are; no Pack, Action, payload or file format changed, so no version was bumped, and `v1.1.0-harbour.world` and `v1.1.0-maple.world` join the release saves. The [review](docs/REVIEW_v1.1.md) lists what was refuted as well.

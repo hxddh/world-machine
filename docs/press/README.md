@@ -21,7 +21,7 @@ Everything a store page, a journalist or a festival submission needs, in one pla
 | Genre | A cozy life sim that grows a day at a time: part idle game, part diorama, part story generator |
 | Languages | English, Simplified Chinese; Japanese with v0.26 |
 | Worlds included | Tiny Society (a harbour town) and Pocket Universe (a Mars colony, Maple Street in 1987, and Icebridge) |
-| Time away | One day each visit, three on the first; a month away is still one day |
+| Time away | Up to three days each visit, six on the first; a month away costs nothing |
 | Story tested over | Three in-game years (1,080 days) in every place, by scripted players |
 | Account, telemetry | None. Worlds are files on the player's Mac. |
 | AI | Optional, off by default, with the player's own key or their Mac's model; see [ai-disclosure.md](ai-disclosure.md) |

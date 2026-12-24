@@ -712,7 +712,7 @@ impl ProjectionView {
                     .max_w(px(420.0))
                     .px_4()
                     .py_2()
-                    .rounded_xl()
+                    .rounded_md()
                     .bg(color(tokens::SURFACE))
                     .shadow_md()
                     .flex()
@@ -787,12 +787,20 @@ impl ProjectionView {
             });
         if let Some(farewell) = lit(|| self.render_farewell(cx)) {
             // A farewell has the place to itself: no card, no handles.
-            return root.child(farewell).children(toast).into_any_element();
+            return root
+                .child(farewell)
+                .children(self.render_corner(cx))
+                .children(toast)
+                .into_any_element();
         }
         if let Some(sitting) = lit(|| self.render_sitting(cx)) {
             // The morning and the Goodnight card each have the place to
             // themselves: no card, no handles.
-            return root.child(sitting).children(toast).into_any_element();
+            return root
+                .child(sitting)
+                .children(self.render_corner(cx))
+                .children(toast)
+                .into_any_element();
         }
         // The World asleep is the town at night, under its handles: the
         // drawer, a photo and a postcard stay open (1.0 P2).
@@ -808,32 +816,41 @@ impl ProjectionView {
                 self.request_frame(window, cx);
             }
         }
-        // The handles, the gauges and the zoom quieten at rest (1.0 P5).
+        // The tag and the handles quieten at rest (1.0 P5).
         let (chrome, fading) = self.chrome_now(pointing.is_some(), still);
         if fading {
             self.request_frame(window, cx);
         }
-        root = root.child(self.render_hud(pointing, cx).opacity(chrome));
-        if !is_beginning(&self.snapshot) && self.retelling.is_none() {
-            let hint = pointing
-                .filter(|(pointer, _)| *pointer == Pointer::Zoom)
-                .map(|(pointer, age)| self.pointer_hint(pointer, age, Caret::Left, cx));
-            root = root.child(
-                div()
-                    .absolute()
-                    .left(px(16.0))
-                    .top(px(zoom_top(height)))
-                    .flex()
-                    .items_center()
-                    .gap_1()
-                    .opacity(chrome)
-                    .child(self.render_zoom(cx))
-                    .children(hint),
-            );
-        }
+        let hud = self.render_hud(pointing, cx).opacity(chrome);
+        // Open, More's slip hangs over whatever else is up; shut, the
+        // handles are under it.
+        let (hud, open) = if self.looking.more {
+            // A click anywhere else puts the slip away, and does no more.
+            let away = div()
+                .id("more-away")
+                .absolute()
+                .top_0()
+                .left_0()
+                .size_full()
+                .occlude()
+                .on_mouse_down(
+                    gpui::MouseButton::Left,
+                    cx.listener(|this, _, _, cx| {
+                        cx.stop_propagation();
+                        this.toggle_more(cx)
+                    }),
+                );
+            (
+                None,
+                Some(div().absolute().size_full().child(away).child(hud)),
+            )
+        } else {
+            (Some(hud), None)
+        };
+        root = root.children(hud);
         // What the player reads (the cards, the drawer, the pages) keeps
         // the window's own light at night; what hangs over the scene (the
-        // handles, the zoom, names and speech) is the night's.
+        // tag, the handles, names and speech) is the night's.
         if let Some(beginning) = lit(|| self.render_beginning(width >= 760.0, cx)) {
             root = root.child(
                 div()
@@ -979,6 +996,6 @@ impl ProjectionView {
                     .child(status.max_w(px(520.0)).shadow_md()),
             );
         }
-        root.children(toast).into_any_element()
+        root.children(open).children(toast).into_any_element()
     }
 }

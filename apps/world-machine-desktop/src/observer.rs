@@ -1,4 +1,4 @@
-//! Sittings (v0.30 S4, "one day a day"): a World moves one of its days a
+//! Sittings (v0.30 S4): a World moves a few of its days a
 //! sitting, and a sitting is a day of the player's own. The World's sitting
 //! ledger, which its file carries as host metadata beside its history (1.0;
 //! `world_document::DocumentSittings`), says which sitting opening a World
@@ -499,7 +499,7 @@ mod tests {
         // the day said goodnight to).
         assert!(asleep_on(&listed, 100));
         assert!(!asleep_on(&listed, 101));
-        // A month away: a new sitting of one day, and one morning.
+        // A month away: a new sitting, and one morning.
         let back = sit_on(&mut session, &registry, &library, 130).unwrap();
         assert!(back.sitting.new && back.morning);
         assert_eq!(back.sitting.left, SITTING_DAYS);
@@ -617,7 +617,7 @@ mod tests {
         let same = sit_on(&mut moved, &registry, &there, 900).unwrap();
         assert!(!same.sitting.new);
         assert_eq!(same.sitting.left, 0);
-        // The next: the second sitting, of one day.
+        // The next: the second sitting.
         let next = sit_on(&mut moved, &registry, &there, 901).unwrap();
         assert!(next.sitting.new);
         assert_eq!((next.sitting.number, next.sitting.left), (2, SITTING_DAYS));
@@ -724,7 +724,10 @@ mod tests {
         // Opened again the same day, it goes on with the second sitting.
         let again = sit_on(&mut session, &registry, &library, 500).unwrap();
         assert!(!again.sitting.new && !again.morning);
-        assert_eq!((again.sitting.number, again.sitting.left), (2, 1));
+        assert_eq!(
+            (again.sitting.number, again.sitting.left),
+            (2, SITTING_DAYS)
+        );
         let _ = fs::remove_dir_all(root);
     }
 

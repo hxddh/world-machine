@@ -265,6 +265,13 @@ pub fn paint_person(
     mood: Mood,
     pose: Pose,
 ) {
+    let act = crate::rig::Act {
+        detail: height >= crate::diorama::turn::READS_FROM,
+        ..crate::rig::Act::new(stance, mood, pose)
+    };
+    if crate::rig::paint(window, (x, y), height, figure, drawing, &act) {
+        return;
+    }
     paint_aged(
         window, x, y, height, figure, drawing, stance, mood, pose, true,
     );
@@ -599,6 +606,9 @@ pub fn paint_bust(
 ) {
     if figure.age == Age::Baby && !figure.bird {
         paint_baby_face(window, (x, y, w, h), figure);
+        return;
+    }
+    if crate::rig::paint_bust(window, (x, y, w, h), figure, drawing, stance, mood) {
         return;
     }
     let build = figure.age.proportions(false);

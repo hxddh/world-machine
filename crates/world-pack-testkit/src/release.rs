@@ -23,9 +23,11 @@
 
 use std::path::{Path, PathBuf};
 
+use world_core::{World, WorldState};
 use world_document::WorldDocument;
 use world_host::WorldRegistry;
 use world_library::{DurableWorldSession, WorldDocumentId, WorldLibrary};
+use world_persistence::WorldArchive;
 use world_projection::ProjectionIntent::InvokeCommand;
 
 use crate::replay::{assert_wire_decodes, builder_day};
@@ -102,8 +104,16 @@ pub fn assert_release_saves(
             .unwrap_or_else(|error| panic!("{at} opens: {error:?}"));
         let replayed = session.archive().unwrap().unwrap();
         assert!(
-            replayed.events == archive.events,
+            replayed.events.starts_with(&archive.events),
             "{at}: replays event for event"
+        );
+        // A save of an earlier version is taken over by the installed one,
+        // which says so in one Event of its own and nothing else.
+        let upgraded = session.pack() != archive.pack;
+        assert_eq!(
+            replayed.events.len() - archive.events.len(),
+            usize::from(upgraded),
+            "{at}: opening it appends an Event only to say it was upgraded"
         );
         let snapshot = session.snapshot();
         assert!(snapshot == shown, "{at}: opens as the app opened it");
@@ -135,6 +145,73 @@ pub fn assert_release_saves(
         );
     }
     saves.len()
+}
+
+/// Holds each release save in `dir` to the State its release left it in,
+/// written once beside it as `<save>.state` (a line of digest for the time
+/// and for every entity and relation, of the seed and of the end). The seed a history starts from is
+/// the Pack's code, not the file's, so a changed seed opens every old World
+/// as another one while each of the checks above still passes: only a
+/// record made before the change can tell. `restore` is the Pack's own way
+/// from an archive to its World. A save with no record yet has one written
+/// when [`WRITE_ENV`] is set, and fails otherwise.
+pub fn assert_release_states(dir: &Path, restore: impl Fn(WorldArchive) -> World) {
+    for save in release_saves(dir) {
+        let bytes = std::fs::read(&save).expect("the save");
+        let archive = WorldDocument::from_bytes(&bytes)
+            .expect("a World file")
+            .archive;
+        // Where the history starts as well as where it ends: a seeded value
+        // the events went on to replace shows only in the first.
+        let mut start = archive.clone();
+        start.events.clear();
+        start.checkpoint = None;
+        let mut found: Vec<String> = state_lines(restore(start).state())
+            .iter()
+            .map(|line| format!("seed {line}"))
+            .collect();
+        found.extend(state_lines(restore(archive).state()));
+        let record = save.with_extension("state");
+        if !record.exists() && std::env::var_os(WRITE_ENV).is_some() {
+            std::fs::write(&record, found.join("\n") + "\n").expect("the State written");
+            continue;
+        }
+        let kept = std::fs::read_to_string(&record).unwrap_or_else(|error| {
+            panic!("{}: {error}; set {WRITE_ENV} to write it", record.display())
+        });
+        let kept: Vec<&str> = kept.lines().collect();
+        let changed: Vec<_> = found
+            .iter()
+            .filter(|line| !kept.contains(&line.as_str()))
+            .collect();
+        assert!(
+            found.iter().map(String::as_str).eq(kept.iter().copied()),
+            "{}: opens in another State than its release left it in \
+             (did the seed change?): {changed:?}",
+            save.display()
+        );
+    }
+}
+
+fn state_lines(state: &WorldState) -> Vec<String> {
+    // FNV-1a over what Debug prints: stable, and enough to tell a change.
+    let digest = |text: String| {
+        text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+            (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+        })
+    };
+    let mut lines = vec![format!("time {}", state.world_time())];
+    lines.extend(
+        state
+            .entities()
+            .map(|e| format!("entity {} {:016x}", e.id, digest(format!("{e:?}")))),
+    );
+    lines.extend(
+        state
+            .relations()
+            .map(|r| format!("relation {} {:016x}", r.id, digest(format!("{r:?}")))),
+    );
+    lines
 }
 
 /// Writes a release's save: a new World of `pack_id`, begun with `begin`

@@ -27,7 +27,7 @@ use std::path::PathBuf;
 use world_document::DocumentSittings;
 use world_library::{DurableWorldSession, WorldDocumentId, WorldLibrary};
 use world_machine_desktop::demo::{self, Beat, Pace};
-use world_observer::{SittingLedger, FIRST_SITTING_DAYS};
+use world_observer::{SittingLedger, FIRST_SITTING_DAYS, SITTING_DAYS};
 use world_projection::{
     CanvasItemKind, ProjectionIntent, ProjectionSnapshot, SelectionId, SITTING_BEGINS_COMMAND,
 };
@@ -209,7 +209,7 @@ fn walk(label: &str, pace: &Pace) -> Walked {
                     note(&mut beats, Beat::Goodnight, walker.clock);
                     walker.clock += pace.choose_seconds;
                     let second = ledger.sleep_now(TODAY);
-                    assert_eq!((second.number, second.left), (2, 1));
+                    assert_eq!((second.number, second.left), (2, SITTING_DAYS));
                     keep(&mut walker, &ledger);
                     snapshot = walker
                         .session
@@ -234,7 +234,7 @@ fn walk(label: &str, pace: &Pace) -> Walked {
     let now = world_observer::sitting_at(&ledger, TODAY);
     assert_eq!(
         (now.number, now.left),
-        (2, 1),
+        (2, SITTING_DAYS),
         "the last day held, not spent"
     );
     // The wishlist card, read, and the wishlist chosen.

@@ -21,12 +21,14 @@
 //! None of it is World truth: the World only ever hears that a day passed,
 //! as it always has, from the day's own card.
 
-use super::world_window::{first_name, label_of, scene_paper};
+use super::world_window::{first_name, label_of};
 use super::ProjectionView;
+use crate::carrier::Carrier;
+use crate::typeface::Typeset;
 use crate::ui::{self, ButtonKind};
 use gpui::{
-    div, prelude::FluentBuilder, px, Context, Div, FontWeight, InteractiveElement, ParentElement,
-    Role, StatefulInteractiveElement, Styled,
+    div, prelude::FluentBuilder, px, Context, Div, InteractiveElement, ParentElement, Role,
+    Stateful, StatefulInteractiveElement, Styled,
 };
 use std::time::{Duration, Instant};
 use world_projection::{Morning, ProjectionCommand, ProjectionSnapshot, SelectionId};
@@ -450,11 +452,7 @@ impl ProjectionView {
             .debug_selector(|| "evening".into())
             .px_4()
             .py_3()
-            .rounded_2xl()
-            .bg(scene_paper())
-            .shadow_lg()
-            .border_1()
-            .border_color(ui::color(tokens::BORDER))
+            .letter()
             .flex()
             .items_center()
             .justify_between()
@@ -495,12 +493,8 @@ impl ProjectionView {
             // Never taller than the stage, as the morning's paper: at large
             // text its words scroll and its buttons stay on screen.
             .max_h_full()
-            .p_6()
-            .rounded_2xl()
-            .bg(scene_paper())
-            .border_1()
-            .border_color(ui::color(tokens::BORDER))
-            .shadow_lg()
+            .p_8()
+            .letter()
             .flex()
             .flex_col()
             .gap_3()
@@ -569,10 +563,8 @@ impl ProjectionView {
             .debug_selector(|| "asleep".into())
             .px_4()
             .py_3()
-            .rounded_2xl()
+            .letter()
             // Opaque, so its words keep their contrast over the night.
-            .bg(scene_paper())
-            .shadow_sm()
             .flex()
             .flex_col()
             .items_center()
@@ -627,52 +619,64 @@ impl ProjectionView {
 
     fn render_morning(&self, cx: &mut Context<Self>) -> Option<Div> {
         let morning = self.morning_shown()?;
-        let mut parts = div().flex().flex_col().gap_3();
+        let mut parts = div().flex().flex_col().gap_4();
         if let Some(letter) = &morning.letter {
             let from = label_of(&self.snapshot, letter.from)
                 .map(|name| first_name(&name))
                 .unwrap_or_default();
             parts = parts.child(
                 part("morning-letter")
-                    .child(ui::section_label(crate::i18n::fill(
+                    .aria_label(crate::i18n::fill(
                         "A letter from {name}",
                         &[("name", &world_i18n::tr_owned(&from))],
-                    )))
+                    ))
                     .child(
                         div()
-                            .text_sm()
-                            .italic()
+                            .text_lg()
+                            .in_story()
                             .line_height(gpui::relative(1.5))
                             .text_color(ui::color(tokens::TEXT))
                             .child(crate::wrap::text(ui::t(letter.note.clone()))),
-                    ),
-            );
-        }
-        if let Some(question) = &morning.question {
-            parts = parts.child(
-                part("morning-question")
-                    .child(ui::section_label("Today's choice"))
+                    )
+                    // Signed, as a letter is.
                     .child(
                         div()
-                            .text_sm()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(ui::color(tokens::TEXT))
-                            .child(crate::wrap::text(ui::t(question.prompt.clone()))),
+                            .w_full()
+                            .text_right()
+                            .text_base()
+                            .in_story()
+                            .italic()
+                            .text_color(ui::color(tokens::TEXT_SECONDARY))
+                            .child(ui::t(from.clone())),
                     ),
             );
         }
         if let Some(tended) = &morning.tended {
             parts = parts.child(
                 part("morning-tended")
-                    .child(ui::section_label("Looked after overnight"))
+                    .aria_label(ui::t("Looked after overnight"))
                     .child(ui::body(tended_line(&tended.line))),
             );
         }
         if let Some(find) = &morning.find {
             parts = parts.child(
                 part("morning-find")
-                    .child(ui::section_label("For your book"))
+                    .aria_label(ui::t("For your book"))
                     .child(ui::body(find.line.clone())),
+            );
+        }
+        if let Some(question) = &morning.question {
+            parts = parts.child(
+                part("morning-question")
+                    .child(ui::divider())
+                    .child(div().pt_2().child(ui::section_label("Today's choice")))
+                    .child(
+                        div()
+                            .text_base()
+                            .titled()
+                            .text_color(ui::color(tokens::TEXT))
+                            .child(crate::wrap::text(ui::t(question.prompt.clone()))),
+                    ),
             );
         }
         let paper = div()
@@ -691,12 +695,8 @@ impl ProjectionView {
             // Never taller than the stage, so "Begin the day" stays on
             // screen in a small window with large text; the parts scroll.
             .max_h_full()
-            .p_6()
-            .rounded_2xl()
-            .bg(scene_paper())
-            .border_1()
-            .border_color(ui::color(tokens::BORDER))
-            .shadow_lg()
+            .p_8()
+            .letter()
             .flex()
             .flex_col()
             .gap_3()
@@ -744,11 +744,13 @@ pub(crate) fn tended_line(line: &str) -> String {
 
 /// How tall the morning's paper stands, in rems: room for a letter of
 /// three lines and the other three parts, with "Begin the day" under them.
-const MORNING_REMS: f32 = 27.0;
+const MORNING_REMS: f32 = 31.0;
 
 /// One part of the morning, named for its tests.
-fn part(name: &'static str) -> Div {
+fn part(name: &'static str) -> Stateful<Div> {
     div()
+        .id(name)
+        .role(Role::Group)
         .debug_selector(move || name.into())
         .flex()
         .flex_col()
@@ -1592,7 +1594,7 @@ mod tests {
         });
         assert!(cx.debug_bounds("goodnight").is_none());
         assert!(cx.debug_bounds("evening").is_some(), "the evening's card");
-        assert!(cx.debug_bounds("photo-handle").is_some(), "the handles");
+        assert!(cx.debug_bounds("more-handle").is_some(), "the handles");
         // Time goes by, and nothing says Goodnight but the player.
         cx.executor()
             .advance_clock(std::time::Duration::from_secs(3600));
@@ -1644,21 +1646,14 @@ mod tests {
         assert!(cx.debug_bounds("asleep").is_some(), "the asleep note");
         assert!(cx.debug_bounds("morning").is_none());
         assert!(cx.debug_bounds("bottom-card").is_none(), "no day's card");
-        for handle in ["photo-handle", "postcard-handle"] {
-            assert!(cx.debug_bounds(handle).is_some(), "{handle}");
-        }
+        // Photo and Postcard are under More, which still opens.
+        assert!(cx.debug_bounds("more-handle").is_some(), "more-handle");
         assert!(
             cx.debug_bounds("asleep-sleep-now").is_none(),
             "no Sleep now unless playing freely"
         );
         let drawer = cx
-            .debug_bounds(
-                format!(
-                    "named: {}",
-                    ui::t("The drawer: story, letters, keepsakes and the book (⌘I)")
-                )
-                .leak(),
-            )
+            .debug_bounds("drawer-handle")
             .expect("the drawer's handle");
         cx.simulate_click(drawer.center(), Modifiers::none());
         cx.run_until_parked();

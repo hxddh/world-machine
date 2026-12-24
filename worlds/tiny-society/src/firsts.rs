@@ -14,8 +14,10 @@ pub(crate) const LETTERS_A_WEEK: usize = 2;
 /// a quarter a week).
 const LETTER_WEEKS: &[usize] = &[2, 1, 1, 0, 2, 1, 1, 2];
 
-/// One day in this many is left quiet, with nothing new at all.
-const STILL_EVERY: u64 = 40;
+/// One day in this many is left quiet, with nothing new at all. Not 40: a
+/// chapter that nothing closes sooner is over after 40 days, so for a
+/// player whose chapters go that way every quiet day was a chapter's last.
+const STILL_EVERY: u64 = 39;
 
 const CORNERS: &[Corner] = &[
     Corner {

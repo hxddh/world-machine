@@ -25,7 +25,7 @@ pub enum Turn {
 /// How tall, in window pixels, someone must be drawn for the turns and the
 /// detail to read; smaller (the overview, the strip, a cover) they are
 /// drawn as their Pack drew them.
-pub const READS_FROM: f32 = 90.0;
+pub const READS_FROM: f32 = 60.0;
 
 /// The head of a person's drawing: its largest ellipse of skin in the top
 /// third, as (x, y, rx, ry) in the drawing's units.

@@ -651,6 +651,7 @@ fn untold(
 /// What a morning tends: a line never told before, by someone of the
 /// place, about something the player made if anything of theirs is due a
 /// visit, else about one of the places of the town, in the season's way.
+/// One morning in four is about a place of the town whatever is due.
 /// What was seen to lately rests, and never the same thing (nor another of
 /// the same name) within three mornings, so what is looked after moves
 /// round the place.
@@ -673,6 +674,48 @@ fn tending(world: &World, cast: &Cast, rite: &Rite, today: u64) -> Option<Action
             .arg("thing", Value::Entity(thing))
             .arg("line", line)
     };
+    let town = || {
+        // Someone looks after one of the places, whichever waited longest, by preference someone who works
+        // there.
+        let mut places = places(world, cast);
+        places.sort_by_key(|place| {
+            (
+                seen_to_lately(state, *place, today, REST_PLACE)
+                    || lately.contains(&name(state, *place).to_lowercase()),
+                integer(state, *place, TENDED_ON).unwrap_or(-1),
+                mix(&[place.0, today, 229]),
+            )
+        });
+        let lines = season
+            .map(|season| PLACE_IN[season].as_slice())
+            .unwrap_or_default()
+            .iter()
+            .chain(&TENDING_PLACE)
+            .map(|line| line.to_string())
+            .collect::<Vec<_>>();
+        for place in places {
+            let mut here = people.clone();
+            here.sort_by_key(|person| {
+                (
+                    (cast.work)(state, *person) != Some(place),
+                    mix(&[person.0, today, 233]),
+                )
+            });
+            let named = name(state, place);
+            let words = [("place", named.as_str())];
+            if let Some((who, line)) = untold(state, &told, &lines, &here, start, 0, &words) {
+                return Some(request(who, place, line));
+            }
+        }
+        None
+    };
+    // One morning in four is the town's own, however much of the player's
+    // is due a visit.
+    if start % 4 == 3 {
+        if let Some(request) = town() {
+            return Some(request);
+        }
+    }
     let mut things = made_things(world, season)
         .into_iter()
         .filter(|(thing, _)| {
@@ -713,40 +756,8 @@ fn tending(world: &World, cast: &Cast, rite: &Rite, today: u64) -> Option<Action
             return Some(request(who, *thing, line));
         }
     }
-    // Nothing of the player's due a visit: someone looks after one of the
-    // places, whichever waited longest, by preference someone who works
-    // there.
-    let mut places = places(world, cast);
-    places.sort_by_key(|place| {
-        (
-            seen_to_lately(state, *place, today, REST_PLACE)
-                || lately.contains(&name(state, *place).to_lowercase()),
-            integer(state, *place, TENDED_ON).unwrap_or(-1),
-            mix(&[place.0, today, 229]),
-        )
-    });
-    let lines = season
-        .map(|season| PLACE_IN[season].as_slice())
-        .unwrap_or_default()
-        .iter()
-        .chain(&TENDING_PLACE)
-        .map(|line| line.to_string())
-        .collect::<Vec<_>>();
-    for place in places {
-        let mut here = people.clone();
-        here.sort_by_key(|person| {
-            (
-                (cast.work)(state, *person) != Some(place),
-                mix(&[person.0, today, 233]),
-            )
-        });
-        let named = name(state, place);
-        let words = [("place", named.as_str())];
-        if let Some((who, line)) = untold(state, &told, &lines, &here, start, 0, &words) {
-            return Some(request(who, place, line));
-        }
-    }
-    None
+    // Nothing of the player's is due a visit.
+    town()
 }
 
 /// What turns up for the book this morning: of the Pack's finds not yet

@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use tiny_society::TinySocietyBranch;
 use world_document::{DocumentSittings, WorldDocument};
 use world_library::{DurableWorldSession, WorldDocumentId, WorldLibrary};
-use world_observer::{SittingLedger, FIRST_SITTING_DAYS};
+use world_observer::{SittingLedger, FIRST_SITTING_DAYS, SITTING_DAYS};
 use world_projection::{CommandRole, ProjectionIntent, SITTING_BEGINS_COMMAND};
 
 fn temp_root(label: &str) -> PathBuf {
@@ -218,16 +218,16 @@ fn the_world_file_carries_the_ledger_beside_a_history_without_the_wall_clock() {
     let _ = std::fs::remove_dir_all(monthly_root);
 }
 
-/// The first sitting passes three days, every later one one: four sittings
-/// are six days, and five mornings: none on the harbour's first day, one
-/// on each later day of the first sitting as it comes (a new player's
-/// first session, played in one sitting), and one each later sitting.
+/// The first sitting passes six days, every later one three. A morning
+/// comes on each later day of the first sitting (a new player's first
+/// session, played in one sitting), none on the harbour's first day, and
+/// one opens each later sitting, however many days it passes.
 #[test]
-fn sittings_pass_three_days_then_one_each_with_a_morning_each() {
+fn sittings_pass_six_days_then_three_each_with_a_morning_each() {
     let branch = play(1_000, 1, 4);
     let world = branch.world();
     let days = world.events_of_kind(&["day_began"]).len() as u32;
-    assert_eq!(days, FIRST_SITTING_DAYS + 3);
+    assert_eq!(days, FIRST_SITTING_DAYS + 3 * SITTING_DAYS);
     let mornings = world.events_of_kind(&[ritual::MORNING_CAME]);
     assert_eq!(
         mornings.len() as u32,
@@ -249,7 +249,7 @@ fn sittings_pass_three_days_then_one_each_with_a_morning_each() {
     }
 }
 
-/// Six sittings, eight World days (past the think-aloud test's span):
+/// Six sittings, twenty-one World days (past the think-aloud test's span):
 /// every morning brings something new that is the player's (a find for
 /// the book, and something tended), the day's question leads when there
 /// is one, and no line of any morning comes twice. The first sitting's
