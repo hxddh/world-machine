@@ -640,7 +640,8 @@ impl Town {
     }
 
     /// The finished works of the catalog (`done`, by their place in the
-    /// catalog, with the period each was finished if known), and those
+    /// catalog, with its rank among the finished, 0 if none was kept, and
+    /// the period it was finished, if known), and those
     /// going up, each in its cluster: the oldest first, nearest the
     /// cluster's middle, so what is built never moves for what is built
     /// after it and a cluster grows outward. A work going up stands on its
@@ -649,7 +650,7 @@ impl Town {
         &mut self,
         items: &mut Vec<CanvasItem>,
         catalog: impl IntoIterator<Item = CatalogWork<'a>>,
-        done: &BTreeMap<usize, Option<u32>>,
+        done: &BTreeMap<usize, (i64, Option<u32>)>,
         art: impl Fn(&str) -> Option<String>,
     ) -> [Vec<SelectionId>; 3] {
         let mut works: [Vec<SelectionId>; 3] = Default::default();
@@ -670,8 +671,8 @@ impl Town {
         standing.sort_by_key(|(index, work, finished)| {
             let first = !on_water(work);
             match finished {
-                Some(day) => (first, 0, day.unwrap_or(0), *index),
-                None => (first, 1, 0, *index),
+                Some((rank, day)) => (first, 0, *rank, day.unwrap_or(0), *index),
+                None => (first, 1, 0, 0, *index),
             }
         });
         for (index, work, finished) in standing {
@@ -732,7 +733,7 @@ impl Town {
                 px,
                 row,
                 work.shape,
-                finished.flatten(),
+                finished.and_then(|(_, day)| day),
             );
             if finished.is_some() {
                 if let Some(at) = self.street.stretch_at(px) {

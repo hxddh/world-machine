@@ -1877,6 +1877,21 @@ fn plan_window(hand: &mut Stagehand, frame: &Arc<Frame>, wants: &[Want]) -> (Pla
                 Some(land) => &land.land,
                 None => &view.look.land,
             };
+            // As the place begins to fold, a nearer row's own far ground
+            // goes before the row behind slides in above it.
+            let going = 1.0 - frame.camera.fold / 0.6;
+            if part.blend_top && land.is_some() && going > 0.0 {
+                items.extend(
+                    view.look
+                        .land
+                        .iter()
+                        .filter_map(|sprite| lens.draw(sprite))
+                        .map(|draw| Item {
+                            opacity: *opacity * going,
+                            draw: cut(draw),
+                        }),
+                );
+            }
             items.extend(
                 tiles
                     .iter()

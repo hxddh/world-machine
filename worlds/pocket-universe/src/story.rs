@@ -1932,7 +1932,6 @@ impl world_core::Action for LendsToWork {
                 "lent a hand lately".into(),
             ));
         }
-        let done = storylets::progress(state, deck, rung.id);
         let mut draft = world_core::EventDraft::new("hand_lent");
         draft.actor = Some(rung.work.champion);
         draft.targets = vec![rung.work.champion];
@@ -1942,11 +1941,7 @@ impl world_core::Action for LendsToWork {
             format!("You lent a hand with {}", the(rung.label)).into(),
         );
         draft.changes = vec![
-            world_core::StateChange::SetComponent {
-                entity: STORY,
-                key: format!("story.goal.{}", rung.id),
-                value: (done + 1).into(),
-            },
+            storylets::one_further(state, deck, rung.id),
             world_core::StateChange::SetComponent {
                 entity: STORY,
                 key: LENT_WORK.into(),

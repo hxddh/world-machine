@@ -24,6 +24,7 @@ The harbour redrawn, its people given stories, and what you make given more ways
 **Underneath**
 
 - **Saves.** Tiny Society is `2.0.0` and takes over `1.0.0` saves: every old event is kept as it was recorded, one event says the World was upgraded, and the old file is kept for good as `<name>.world.1.0.0.bak`, which 1.1 still opens. 1.1 refuses the upgraded World as newer. The State each release left its save in is on record and checked, so a change to a Pack's seed can no longer alter old Worlds unseen. Reload no longer drops a turn the disk would not take.
+- **World codes.** A visitor's harbour is laid out as its owner's: the order works were finished in is kept in the World. It was read from the history, which a code carries only a season of, so a work could stand somewhere else for a visitor.
 - **Updates.** An update is offered only when it has a package for this system: 1.1.0 was published for macOS alone, and Windows players were told of it. A stable release can no longer be published without its Windows package. Whoever tries a pre-release is told of the release it became.
 - **Settings.** A damaged settings file, or a later app's, is set aside whole and settings start again, rather than every change being refused from then on.
 - **Install World Pack…** is gone from the menus: there is nothing to install with it yet.

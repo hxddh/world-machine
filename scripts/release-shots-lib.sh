@@ -488,6 +488,8 @@ scenario_find() {
     click_world "${FIND_X:-800}" 34 0
     after_move landing "$from"
     [ "$(camera_bound)" != "$from" ] || sitting_failed "Find did not move the camera"
+    # The pointer off the handle, so its tip is not in the picture.
+    xdotool mousemove --window "$(world_window)" 300 860
     sleep 1.5
     shot landed
     stop_app

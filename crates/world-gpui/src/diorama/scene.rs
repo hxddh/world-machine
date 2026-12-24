@@ -1773,13 +1773,15 @@ impl Fold {
         self.zoom
     }
 
-    /// How far a place that folds has folded with the camera `zoom` times
-    /// closer: not at all at one window, right up at its rows' zoom.
+    /// Whether a place that folds is folded (1) with the camera `zoom`
+    /// times closer, or lies as it is (0): folded from halfway out to its
+    /// rows' zoom. Never between, where the camera could stop on stretches
+    /// half slid apart; the camera eases from one to the other as it goes.
     pub fn folded(&self, zoom: f32) -> f32 {
-        if self.rows < 2 || zoom >= 1.0 {
+        if self.rows < 2 || zoom > (1.0 + self.zoom) / 2.0 {
             return 0.0;
         }
-        ease((1.0 - zoom) / (1.0 - self.zoom).max(1e-4))
+        1.0
     }
 
     /// Which row a stage point `x` along stands in.

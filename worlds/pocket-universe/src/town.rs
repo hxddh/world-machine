@@ -737,12 +737,11 @@ fn work_stretch(place: Place, id: &str, index: usize) -> usize {
         .unwrap_or(index % 3)
 }
 
-/// The works finished so far, oldest first.
 /// The works finished so far, in the catalog's order, each with its place
 /// in the catalog and the period it was finished, when the World's history
 /// still holds it (a World opened from a checkpoint may not).
 #[cfg(test)]
-fn finished(world: &World, place: Place) -> Vec<(usize, Work, Option<u32>)> {
+fn finished(world: &World, place: Place) -> Vec<(usize, Work, (i64, Option<u32>))> {
     let catalog = catalog(world, place);
     let done = finished_in(world, &catalog);
     catalog
@@ -753,22 +752,21 @@ fn finished(world: &World, place: Place) -> Vec<(usize, Work, Option<u32>)> {
 }
 
 /// Which works of a catalog are finished, by their place in it, with the
-/// period each was finished, if known.
-fn finished_in(world: &World, catalog: &[Work]) -> BTreeMap<usize, Option<u32>> {
+/// period each was finished, if known, and its rank among them.
+fn finished_in(world: &World, catalog: &[Work]) -> BTreeMap<usize, (i64, Option<u32>)> {
     let deck = crate::story::deck_ref();
     let when = storylets::finished_goals(world, deck)
         .into_iter()
-        .filter_map(|done| Some((done.goal, done.event?.1)))
+        .map(|done| (done.goal, (done.rank, done.event.map(|(_, at)| at))))
         .collect::<BTreeMap<_, _>>();
     catalog
         .iter()
         .enumerate()
         .filter(|(_, work)| storylets::finished(world.state(), deck, work.id))
         .map(|(index, work)| {
-            let built = when
-                .get(work.id)
-                .map(|world_time| world_time.div_ceil(crate::BACKGROUND_PERIOD) as u32);
-            (index, built)
+            let (rank, at) = when.get(work.id).copied().unwrap_or_default();
+            let day = at.map(|time: u64| time.div_ceil(crate::BACKGROUND_PERIOD) as u32);
+            (index, (rank, day))
         })
         .collect()
 }

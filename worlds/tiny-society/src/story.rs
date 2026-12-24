@@ -2785,11 +2785,7 @@ impl world_core::Action for LendsAHand {
         let said = LENT_LINES[(now as usize + done as usize) % LENT_LINES.len()];
         draft.payload.insert("said".into(), said.into());
         draft.changes = vec![
-            world_core::StateChange::SetComponent {
-                entity: STORY,
-                key: format!("story.goal.{}", work.id),
-                value: (done + 1).into(),
-            },
+            storylets::one_further(state, deck, work.id),
             world_core::StateChange::SetComponent {
                 entity: STORY,
                 key: LENT.into(),
@@ -3998,7 +3994,7 @@ fn finished_by(event: &Event) -> Option<&'static str> {
         } if *key == format!("story.goal.{goal}") => Some(*done),
         _ => None,
     })?;
-    (changed_to == parts).then_some(goal)
+    (changed_to >= parts).then_some(goal)
 }
 
 /// When a work is finished, whoever asked for it gives the player

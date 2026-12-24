@@ -9,7 +9,7 @@ crates/world-library/src/lib.rs 3314
 crates/world-pack-protocol/src/lib.rs 4518
 crates/world-projection/src/lib.rs 3094
 crates/world-voice-prompt/src/bounds/lexicon.rs 3777
-systems/storylets/src/lib.rs 3130
+systems/storylets/src/lib.rs 3018
 worlds/pocket-universe/src/eras.rs 3032
-worlds/pocket-universe/src/story.rs 4171
-worlds/tiny-society/src/story.rs 4778
+worlds/pocket-universe/src/story.rs 4166
+worlds/tiny-society/src/story.rs 4774
