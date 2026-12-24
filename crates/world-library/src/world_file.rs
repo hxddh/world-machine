@@ -95,6 +95,17 @@ impl WorldFile {
         self.writes.flush()
     }
 
+    /// Before the World is read anew from its file: what was handed over is
+    /// written first. A write refused because the file changed is let go
+    /// of; any other that failed (a full disk) holds the only copy of a
+    /// turn, so it is an error and the World stays as it is.
+    pub(crate) fn flush_or_let_go(&self) -> Result<(), LibraryError> {
+        match self.flush() {
+            Err(LibraryError::DocumentChanged(_)) => Ok(()),
+            flushed => flushed,
+        }
+    }
+
     /// What the file holds, as far as this World knows.
     pub(crate) fn expected_revision(&self) -> DocumentRevision {
         self.writes.on_disk().unwrap_or(self.revision)

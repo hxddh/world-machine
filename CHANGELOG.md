@@ -9,7 +9,8 @@ One release: the plan is in the [review](docs/REVIEW_v2.0.md). Done so far:
 - **Updates.** An update is offered only when it has a package for this system: 1.1.0 was published for macOS alone, and Windows players were told of it. A stable release can no longer be published without its Windows package. Whoever tries a pre-release is told of the release it became.
 - **Settings.** A damaged settings file, or a later app's, is set aside whole and settings start again, rather than every change being refused from then on.
 - **Reading.** The smallest labels are darker by day and lighter in the dark appearance: 4.5:1 or more on every ground (they were 3.1 to 4.5).
-- **Saves.** The State each release left its save in is on record and checked, so a change to a Pack's seed can no longer alter old Worlds unseen.
+- **Saves.** The State each release left its save in is on record and checked, so a change to a Pack's seed can no longer alter old Worlds unseen. Reload no longer drops a turn the disk would not take.
+- **Dependencies.** `serde_json` 1.0.157, for three advisories published after 1.1.0.
 
 ## v1.1.0 (2026-11-28)
 

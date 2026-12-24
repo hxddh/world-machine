@@ -61,7 +61,8 @@ Fixed on 2.0's branch, and released with it; there is no 1.1.x between.
 | `update_settings` loaded before it wrote | A damaged settings file refuses every later change | Done: it is set aside, whole, and settings start again |
 | Small labels at 3.58:1 | Hard to read | Done: 4.5:1 or more on every ground, both appearances, held by a test |
 | A World opens only under its exact Pack version | A 1.x World can never have 2.0's rules | To do: an explicit upgrade, old events kept, an "upgraded" event appended, the 1.0 seed pinned |
-| Golden pictures cover `diorama::paint`, not the living stage the window shows | A redraw is unguarded | To do: goldens of the living stage, then retire the tile painter |
+| Golden pictures cover `diorama::paint`, not the living stage the window shows | A redraw is unguarded | Done: the World window's living stage is held by day, at dusk and at night (`living-stage-*.png`). To do: retire the tile painter |
+| Reload read the file again even when the last turn could not be written to it | A full disk, then Reload, loses the turn | Done: Reload refuses, and the World stays as it is |
 
 ## The plan
 

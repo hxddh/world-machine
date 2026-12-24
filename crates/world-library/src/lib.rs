@@ -996,9 +996,7 @@ impl DurableWorldSession {
         registry: &WorldRegistry,
         library: &WorldLibrary,
     ) -> Result<ProjectionSnapshot, LibraryError> {
-        // What was handed over is written if it can be; a write refused
-        // because the file changed is let go of, as the World is read anew.
-        let _ = self.file.flush();
+        self.file.flush_or_let_go()?;
         let (document, revision) = self.target().load_with_revision(library)?;
         let replacement = open_document(registry, &document)?;
         self.file.read_again(revision);

@@ -1463,7 +1463,7 @@ fn the_whole_town_is_a_postcard_that_fills_the_window() {
     let (width, height) = (550.0, 424.0);
     for (daylight, hour) in [(Daylight::Night, 23.0), (Daylight::Day, 12.0)] {
         let frame = harbour_1082_frame((width, height), daylight, hour, 0.0, 0.5);
-        let snapshot = crate::diorama::tests::harbour_1082();
+        let snapshot = lived_town();
         let stage = diorama::stage_at(&snapshot, width, height, diorama::Clock::at(hour as u8));
         let camera = Camera::around(&stage, 0.0, stage.width / 2.0, height / 2.0);
         assert!((camera.fold - 1.0).abs() < 1e-4, "folded right up");
@@ -1649,6 +1649,49 @@ fn world_window(
     cx.capture_screenshot(window.into()).expect("a picture")
 }
 
+/// The first Pack's town after three years of play.
+fn lived_town() -> ProjectionSnapshot {
+    crate::diorama::tests::harbour_1082()
+}
+
+/// Holds the lived-in town at `hour` as the World window shows it, on the living
+/// stage with its looks baked as sharp as a window has them, to its golden
+/// picture: what a player sees, where the pictures above are of the tile
+/// painter the covers and the strip use.
+fn living_stage_matches(name: &str, hour: u32) {
+    let snapshot = lived_town();
+    diorama::stage_view::set_sharp_in_place(true);
+    crate::scene::pin_hour(Some(hour));
+    let image = world_window(&snapshot, (1100.0, 760.0), false);
+    crate::scene::pin_hour(None);
+    world_theme::set_dark(false);
+    diorama::stage_view::set_sharp_in_place(false);
+    // Kept at half its pixels: enough to show any change to the art, and
+    // a third of the file.
+    let half = image::imageops::resize(
+        &image,
+        image.width() / 2,
+        image.height() / 2,
+        image::imageops::FilterType::Triangle,
+    );
+    matches_golden(name, &half);
+}
+
+#[test]
+fn the_living_stage_by_day_matches_its_golden_picture() {
+    living_stage_matches("living-stage-day", 13);
+}
+
+#[test]
+fn the_living_stage_at_dusk_matches_its_golden_picture() {
+    living_stage_matches("living-stage-dusk", 19);
+}
+
+#[test]
+fn the_living_stage_at_night_matches_its_golden_picture() {
+    living_stage_matches("living-stage-night", 23);
+}
+
 /// How bright a pixel is, as the eye has it (0 to 255).
 fn luma(pixel: &image::Rgba<u8>) -> f32 {
     let [r, g, b, _] = pixel.0;
@@ -1669,7 +1712,7 @@ fn luma(pixel: &image::Rgba<u8>) -> f32 {
 #[test]
 fn at_night_nothing_over_the_scene_is_brighter_than_its_sky() {
     crate::scene::pin_hour(Some(23));
-    let snapshot = crate::diorama::tests::harbour_1082();
+    let snapshot = lived_town();
     let (width, height) = (1100.0, 760.0);
     let with = world_window(&snapshot, (width, height), true);
     world_theme::set_reading_light(false);

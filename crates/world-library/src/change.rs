@@ -553,6 +553,13 @@ mod tests {
         let archive_before = session.current_archive().unwrap();
         let snapshot_before = session.snapshot();
 
+        // Nor is it read again from its file, which has not got the turn.
+        assert!(matches!(
+            session.reload(&registry, &library),
+            Err(LibraryError::Io(_))
+        ));
+        assert_eq!(session.snapshot(), snapshot_before);
+
         // Nothing more is played while it cannot be written.
         let refused = session.handle(add(), &registry, &library);
         let refused_background = session.advance_background(3, &registry, &library);
