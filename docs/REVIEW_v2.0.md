@@ -1,6 +1,6 @@
 # World Machine 2.0: a proposal, from a review of v1.1.0
 
-Reviewed on 2026-12-24 at `f238a50`. **Status: proposed.** The owner asked for a full review of the latest version and what the next major version must be for the product to reach the top of its genre, its look and interface above all. Nothing here is built; the four decisions at the end are the owner's.
+Reviewed on 2026-12-24 at `f238a50`. **Status: agreed as one release; under way.** The owner asked for a full review of the latest version and what the next major version must be for the product to reach the top of its genre, its look and interface above all, and then decided that it is not to be split into several versions. The four decisions at the end are still the owner's.
 
 **Verdict.** The engine is good enough. The picture, the people and the choices are not. 2.0 should be a new stage, a new interface and fewer, better words on the kernel there is.
 
@@ -8,7 +8,7 @@ Reviewed on 2026-12-24 at `f238a50`. **Status: proposed.** The owner asked for a
 
 - **Seen.** The release app was built and driven under Xvfb: a new World's first days, day 61 (light and dark), and day 402 at noon, 19:00 and 22:00, at rest and zoomed out. Software rendering, so nothing here judges speed. No Mac or PC was used, and nobody played it for days.
 - **Read.** Three independent reads: the game and its words; the renderer; the kernel, saves and release. The claims under "Defects" were checked again against the code or the Releases page. Other counts are the reads' own.
-- **Drawn.** A target frame, in code, to test whether the look proposed can be made with what the renderer already does: [noon](art/v2.0-target-noon.jpg), [dusk](art/v2.0-target-dusk.jpg), [night](art/v2.0-target-night.jpg), [close](art/v2.0-target-close.jpg). It is a concept, not a capture; [the script that draws it](art/v2.0-target.js) (`drawHarbour(canvas, 'dusk')`) is kept as a reference for slice 2.
+- **Drawn.** A target frame, in code, to test whether the look proposed can be made with what the renderer already does: [noon](art/v2.0-target-noon.jpg), [dusk](art/v2.0-target-dusk.jpg), [night](art/v2.0-target-night.jpg), [close](art/v2.0-target-close.jpg). It is a concept, not a capture; [the script that draws it](art/v2.0-target.js) (`drawHarbour(canvas, 'dusk')`) is kept as a reference for part 2.
 
 ## Where it stands
 
@@ -49,20 +49,23 @@ Day 61 shows it all at once: the asker is out of frame, the ground is empty, and
 
 What is best must be kept: the dry, specific hand-written lines ("The Garden Fair was three marrows and a lettuce"), newcomers who come because of what you built, and lit windows at night.
 
-## Defects to fix first
+## Defects
 
-| Defect | Consequence | Fix |
+Fixed on 2.0's branch, and released with it; there is no 1.1.x between.
+
+| Defect | Consequence | In 2.0 |
 |---|---|---|
-| v1.1.0 has no Windows build, but `updates.rs` compares only the tag | Windows 1.0 players are told to update and find nothing to install | Publish it; compare against the platform's assets |
-| A World opens only under its exact Pack version | A 1.x World can never have 2.0's rules | An explicit upgrade: old events kept, an "upgraded" event appended, the 1.0 seed pinned |
-| The release-save test compares today's code with itself; the seed is rebuilt from code, not kept in the file | A change to the seed alters old Worlds and passes | Keep a digest of each release save's State and snapshot |
-| Golden pictures cover `diorama::paint`, not the living stage the window shows | A redraw is unguarded | Goldens of the living stage, then retire the tile painter |
-| `1.0.0-pre.1` compares equal to `1.0.0` | Its testers are never offered the stable build | Order pre-releases before their release |
-| `update_settings` loads before it writes | A damaged settings file refuses every later change | Set it aside and start from defaults |
+| v1.1.0 has no Windows build, but `updates.rs` compared only the tag | Windows 1.0 players are told to update and find nothing to install | Done: only a release with a package for this system is offered, and a stable release cannot be published without its Windows package |
+| The release-save test compared today's code with itself; the seed is rebuilt from code, not kept in the file | A change to the seed alters old Worlds and passes | Done: the State of each release save is on record beside it (`*.state`), written while the seeds were still 1.0's |
+| `1.0.0-pre.1` compared equal to `1.0.0` | Its testers are never offered the stable build | Done: a build knows the tag it was made for, and a pre-release comes before its release |
+| `update_settings` loaded before it wrote | A damaged settings file refuses every later change | Done: it is set aside, whole, and settings start again |
+| Small labels at 3.58:1 | Hard to read | Done: 4.5:1 or more on every ground, both appearances, held by a test |
+| A World opens only under its exact Pack version | A 1.x World can never have 2.0's rules | To do: an explicit upgrade, old events kept, an "upgraded" event appended, the 1.0 seed pinned |
+| Golden pictures cover `diorama::paint`, not the living stage the window shows | A redraw is unguarded | To do: goldens of the living stage, then retire the tile painter |
 
 ## The plan
 
-Each slice has a gate, and the next does not start until it is met.
+**One version.** Everything below ships together as 2.0.0, and nothing of it is released before the whole is done. The order is the order of building, not a list of releases; each part has a gate because the next is built on it.
 
 1. **Foundations.** The defects above, the save upgrade, living-stage goldens, and the external-Pack install surface withdrawn. *Gate: every 1.0 and 1.1 release save upgrades and plays on.*
 2. **One quay.** One screen of the new harbour: hillside, street, sea; one hand for people and things; shadows cast from outlines; reflections; four lights with dawn; two residents on a jointed rig. *Gate: a real-window capture beside the target frame, accepted by the owner, and no dropped frames on a real Mac.*
@@ -71,13 +74,13 @@ Each slice has a gate, and the next does not start until it is met.
 5. **People and choices.** One many-day story for each of the eight residents, one voice each through talk and letters, and one harbour-wide dilemma a season that gives something up. Chinese written by a Chinese writer. *Gate: with names hidden, testers can tell who is speaking.*
 6. **Making, and release.** Facing, colour and extensions; residents who answer an arrangement; notarization, signing, new store pictures. *Gate: five strangers, five days, and most open it on the fifth unasked.*
 
-**On rendering.** Stay on GPUI and bake better pictures. The target frame uses only layering, multiply grading, outline shadows and strip reflections, all possible at bake time. GPUI at the pinned revision has no public shader hook; a fork for live water and light is worth a small timed spike after slice 2, never a dependency.
+**On rendering.** Stay on GPUI and bake better pictures. The target frame uses only layering, multiply grading, outline shadows and strip reflections, all possible at bake time. GPUI at the pinned revision has no public shader hook; a fork for live water and light is worth a small timed spike after part 2, never a dependency.
 
-**On the kernel.** Nothing here needs a domain concept in `world-core`. Stories and dilemmas are Pack data with branching in `systems/storylets`; making belongs in `systems/hands`; layout, type and light are the renderer's. What a player placed is recorded as a place and a spot along it, so the new terrain must map every old spot to ground, which slice 1's upgraded saves should test.
+**On the kernel.** Nothing here needs a domain concept in `world-core`. Stories and dilemmas are Pack data with branching in `systems/storylets`; making belongs in `systems/hands`; layout, type and light are the renderer's. What a player placed is recorded as a place and a spot along it, so the new terrain must map every old spot to ground, which part 1's upgraded saves should test.
 
 ## Decisions for the owner
 
 1. **Who draws?** Recommended: scenes in code, the eight residents designed by an illustrator.
 2. **How many places?** Recommended: the harbour only. Older Pocket Universe Worlds still open.
-3. **How many days a sitting?** Recommended: the player ends the day, up to three by default, once slice 5's stories exist; sooner would burn through what is written.
+3. **How many days a sitting?** Recommended: the player ends the day, up to three by default, once part 5's stories exist; sooner would burn through what is written.
 4. **World voice?** Recommended: frozen for 2.0, neither extended nor advertised.

@@ -4,7 +4,7 @@ The plan is World Machine 1.0, "A finished harbour": seven slices, P0 to P7, fro
 
 - **Now: P0, a clean base.** No compatibility with any v0.x version or record. There is a 1.0 save contract ([SAVES.md](SAVES.md)), the sitting ledger lives in the World file, and the documents are current. CI is to run under 15 minutes, the nightly is to be green, and the largest files are to be split.
 - **v1.0.0** (stable) carries the fixes from [REVIEW_v1.0.md](REVIEW_v1.0.md): Tiny Society runs inside the app, a menu on every platform, saves that survive real disks, and a player who is told the loop.
-- **2.0 is proposed, not agreed**, in [REVIEW_v2.0.md](REVIEW_v2.0.md): a new stage, a new interface, and people and choices with more weight.
+- **Next: 2.0, as one release** ([REVIEW_v2.0.md](REVIEW_v2.0.md)): a new stage, a new interface, and people and choices with more weight.
 - **What is not done yet** is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md); what shipped is in the [changelog](../CHANGELOG.md).
 - **The kernel's rules** are in [AGENTS.md](../AGENTS.md) and [ARCHITECTURE.md](../ARCHITECTURE.md).
 

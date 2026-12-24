@@ -2,6 +2,15 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v2.0.0 (in progress)
+
+One release: the plan is in the [review](docs/REVIEW_v2.0.md). Done so far:
+
+- **Updates.** An update is offered only when it has a package for this system: 1.1.0 was published for macOS alone, and Windows players were told of it. A stable release can no longer be published without its Windows package. Whoever tries a pre-release is told of the release it became.
+- **Settings.** A damaged settings file, or a later app's, is set aside whole and settings start again, rather than every change being refused from then on.
+- **Reading.** The smallest labels are darker by day and lighter in the dark appearance: 4.5:1 or more on every ground (they were 3.1 to 4.5).
+- **Saves.** The State each release left its save in is on record and checked, so a change to a Pack's seed can no longer alter old Worlds unseen.
+
 ## v1.1.0 (2026-11-28)
 
 What an adversarial read of 1.0 found, each confirmed by a test that failed first, and the morning and the night made to show what they say. Saves from `v1.0.0` open, replay and play on as they are; no Pack, Action, payload or file format changed, so no version was bumped, and `v1.1.0-harbour.world` and `v1.1.0-maple.world` join the release saves. The [review](docs/REVIEW_v1.1.md) lists what was refuted as well.

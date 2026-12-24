@@ -53,7 +53,7 @@ WORLD_MACHINE_NOTARIZE=1 WORLD_MACHINE_NOTARY_PROFILE=world-machine \
 
 ## Windows
 
-The Windows package (`apps/world-machine-desktop/windows/package.sh`, run by the `windows-release` job of `release-package.yml` when the dispatch's `windows` box is ticked, or on a tag push when the repository variable `WORLD_MACHINE_WINDOWS_RELEASE` is `true`) is an Inno Setup installer and a zip of the same folder, **unsigned**. Windows SmartScreen shows "Windows protected your PC" on first run until the files are signed and have built up reputation; the package's `READ ME FIRST.txt` says what to click. `release-manifest-windows.json` records `"signing": "unsigned"`.
+The Windows package (`apps/world-machine-desktop/windows/package.sh`, run by the `windows-release` job of `release-package.yml` for every stable release, when the dispatch's `windows` box is ticked, or on a tag push when the repository variable `WORLD_MACHINE_WINDOWS_RELEASE` is `true`) is an Inno Setup installer and a zip of the same folder, **unsigned**. Windows SmartScreen shows "Windows protected your PC" on first run until the files are signed and have built up reputation; the package's `READ ME FIRST.txt` says what to click. `release-manifest-windows.json` records `"signing": "unsigned"`.
 
 Nothing requires a certificate. When one exists, signing is one hook: `package.sh` runs `$WORLD_MACHINE_WINDOWS_SIGN <file>` on `World Machine.exe` and on `pocket-universe-pack.exe` (before it is written into its `.worldpack`) before they are zipped and put in the installer, and on the installer after it is made, and the manifest then says `"signed"`. Two ways to fill it:
 

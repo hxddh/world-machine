@@ -18,3 +18,15 @@ world_pack_testkit::release_saves!(
     pocket_universe::NUDGE_COMMAND,
     "maple",
 );
+
+/// The State each release left its save in is on record: a change to the
+/// seed or to how a change is applied shows here.
+#[test]
+fn every_release_save_opens_in_the_state_it_was_left_in() {
+    world_pack_testkit::release::assert_release_states(&release_saves_dir(), |archive| {
+        pocket_universe::PocketUniverse::resume_owned_archive(archive)
+            .expect("the save restores")
+            .world()
+            .clone()
+    });
+}

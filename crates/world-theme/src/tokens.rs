@@ -57,7 +57,7 @@ pub const TEXT: Token = Token::new(0x1d1c1a, 0xedece8);
 /// Supporting text under a heading.
 pub const TEXT_SECONDARY: Token = Token::new(0x5c5952, 0xb2b0aa);
 /// Labels, timestamps, and anything that should recede.
-pub const TEXT_TERTIARY: Token = Token::new(0x8b877e, 0x85837d);
+pub const TEXT_TERTIARY: Token = Token::new(0x6d6a61, 0x95938c);
 
 /// The one colour that means "you can act here".
 pub const ACCENT: Token = Token::new(0x3a5796, 0x7f9ddc);
@@ -207,7 +207,7 @@ mod tests {
     fn labels_and_accents_stay_legible() {
         for ground in [WINDOW, SURFACE, SIDEBAR] {
             for ratio in both(TEXT_TERTIARY, ground) {
-                assert!(ratio >= 3.0, "{ratio}");
+                assert!(ratio >= 4.5, "{ratio}");
             }
             for ratio in both(ACCENT_TEXT, ground) {
                 assert!(ratio >= 4.5, "{ratio}");
