@@ -7,6 +7,7 @@ use gpui::{
     div, prelude::*, px, size, App, AppContext, Bounds, Context, IntoElement, Render, Styled,
     Window, WindowBounds, WindowOptions,
 };
+use world_gpui::typeface::Typeset;
 use world_gpui::ui;
 use world_machine_desktop::notices::{self, Block};
 use world_theme::tokens;
@@ -115,7 +116,12 @@ fn acknowledgements() -> gpui::Div {
                 .child(ui::detail(crates.join(", "))),
         );
     }
-    column
+    // The type's own licence, whole, as it asks to go with the fonts.
+    let mut licence = div().pt_3().flex().flex_col().gap_1();
+    for paragraph in world_gpui::typeface::LICENCE.split("\n\n") {
+        licence = licence.child(ui::detail(paragraph.replace('\n', " ")));
+    }
+    column.child(licence)
 }
 
 impl Render for NotesView {
@@ -150,6 +156,7 @@ impl Render for NotesView {
                 }
             })
             .size_full()
+            .in_text()
             .overflow_y_scroll()
             .bg(ui::color(tokens::WINDOW))
             .text_color(ui::color(tokens::TEXT))

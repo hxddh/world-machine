@@ -2407,7 +2407,7 @@ pub(super) fn ground_key(frame: &Frame, scale: f32) -> Key {
             .add(building.palette.seed)
             .add(building.drawing.as_ref().map(|d| d.id.clone()))
             .add(building.glow.is_some())
-            .add((building.flip, building.joins));
+            .add((building.flip, building.joins, building.extended));
         if let Some(glow) = building.glow {
             key.colour(glow);
         }

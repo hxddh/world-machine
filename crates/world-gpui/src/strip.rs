@@ -15,6 +15,7 @@
 use crate::art::{self, Pose};
 use crate::diorama::{self, Camera, Glows, Living, Stage};
 use crate::scene::{self, Daylight};
+use crate::typeface::Typeset;
 use crate::ui;
 use gpui::{
     canvas, div, point, prelude::*, px, size, App, Bounds, Context, FontWeight, Hsla, IntoElement,
@@ -818,7 +819,7 @@ impl StripView {
                 .flex()
                 .flex_col()
                 .gap_1()
-                .rounded_lg()
+                .rounded_md()
                 .shadow_md()
                 .bg(ui::color(tokens::SURFACE))
                 .text_color(ui::color(tokens::TEXT))
@@ -870,7 +871,7 @@ impl StripView {
                 .w(px(bubble_w))
                 .px_2()
                 .py_1()
-                .rounded_lg()
+                .rounded_md()
                 .shadow_sm()
                 .bg(ui::color(tokens::SURFACE))
                 .text_color(ui::color(tokens::TEXT))
@@ -923,7 +924,7 @@ impl StripView {
             .p_1()
             .flex()
             .flex_col()
-            .rounded_lg()
+            .rounded_md()
             .shadow_md()
             .bg(ui::color(tokens::SURFACE))
             .text_color(ui::color(tokens::TEXT))
@@ -1190,6 +1191,7 @@ impl Render for StripView {
                 "Click someone to say hello. Double-click to open the World",
             ))
             .size_full()
+            .in_text()
             .relative()
             .overflow_hidden()
             .bg(art::hex(

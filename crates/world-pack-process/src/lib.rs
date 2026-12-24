@@ -362,6 +362,8 @@ impl ProcessPack {
         let create_pack = self.clone();
         let open_pack = self.clone();
         let deflated_pack = self.clone();
+        // Said in the manifest, so which saves the Pack takes over is known
+        // before it is ever launched.
         WorldRegistration::new(descriptor, move || {
             ProcessWorldSession::create(create_pack.clone())
                 .map(|session| Box::new(session) as Box<dyn WorldSession>)
@@ -374,6 +376,7 @@ impl ProcessPack {
             ProcessWorldSession::open(deflated_pack.clone(), archive, Some(deflated))
                 .map(|session| Box::new(session) as Box<dyn WorldSession>)
         })
+        .with_capabilities(self.descriptor.capabilities.iter().cloned())
     }
 }
 
@@ -717,7 +720,13 @@ impl ProcessWorldSession {
             without_checkpoint = Some(whole);
         }
         let archive = without_checkpoint.as_ref().unwrap_or(archive);
-        if archive.pack != pack.descriptor.pack {
+        let takes_over = archive.pack.id == pack.descriptor.pack.id
+            && pack.descriptor.can(&format!(
+                "{}{}",
+                world_projection::capability::UPGRADES_FROM,
+                archive.pack.version
+            ));
+        if archive.pack != pack.descriptor.pack && !takes_over {
             return Err(HostError::session(format!(
                 "external Pack {}@{} cannot open archive {}@{}",
                 pack.descriptor.pack.id,

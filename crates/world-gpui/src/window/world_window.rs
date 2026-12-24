@@ -31,8 +31,6 @@ pub use bubbles::*;
 pub(crate) use dock::*;
 pub(crate) use widgets::*;
 
-/// How tall the bar a World window puts above this view is.
-pub(crate) const CHROME: f32 = 52.0;
 /// How wide the card and the drawer are.
 const CARD_WIDTH: f32 = 560.0;
 pub(crate) const DRAWER_WIDTH: f32 = 380.0;
@@ -89,14 +87,10 @@ pub(crate) use super::glide::CAMERA_SECONDS;
 use super::glide::{Bound, Glide};
 /// How many of today's exchanges with someone their card shows.
 const CONVERSATION_SHOWN: usize = 3;
-/// How long a gauge takes to slide to where a turn left it.
-const GAUGE_SECONDS: f32 = 0.9;
 /// How long something new takes to rise.
 const RISE_SECONDS: f32 = 1.1;
-/// How much one press of the zoom control (or + and −) zooms, and the
-/// closest the camera goes.
+/// How much one press of the zoom control (or + and −) zooms.
 const ZOOM_STEP: f32 = 1.25;
-const ZOOM_MOST: f32 = diorama::ZOOM_MOST;
 /// How wide a pointer is.
 const HINT_WIDTH: f32 = 280.0;
 /// The shortest stage the zoom control is pointed at on: shorter, the
@@ -158,12 +152,6 @@ fn free_view(stage: &Stage, zoom: Option<f32>, pan: Option<f32>, on: (f32, f32))
     }
 }
 
-/// Where the zoom control sits, down the left of a stage `height` tall:
-/// below the stakes, well above the card.
-fn zoom_top(height: f32) -> f32 {
-    (height * 0.38).max(96.0)
-}
-
 /// A rectangle on the stage: left, top, width, height.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Area {
@@ -188,7 +176,6 @@ impl Area {
 pub(crate) enum Caret {
     Up,
     Down,
-    Left,
 }
 
 /// The scene a return beat plays, as the World staged it.
@@ -212,6 +199,8 @@ pub(crate) struct Looking {
     pub(crate) answer: usize,
     pub(crate) card_back: bool,
     pub(crate) drawer: bool,
+    /// Whether the slip of what else there is hangs open.
+    pub(crate) more: bool,
     pub(crate) asking: Option<SelectionId>,
     pub(crate) answered: Option<(usize, Instant)>,
     pub(crate) beat_at: Option<Instant>,
@@ -568,12 +557,6 @@ pub fn words_at_rest(snapshot: &ProjectionSnapshot) -> usize {
         "Waits for you · a new day in 6 h".to_string(),
     ];
     word_count(&bar) + word_count(&resting_text(snapshot))
-}
-
-/// How much of a World window the scene takes: all of it below the bar,
-/// with everything else floating over it.
-pub fn scene_share(window_height: f32) -> f32 {
-    ((window_height - CHROME) / window_height).clamp(0.0, 1.0)
 }
 
 /// Words in a list of texts: runs with at least one letter in them.

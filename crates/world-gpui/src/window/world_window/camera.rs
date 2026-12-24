@@ -232,7 +232,7 @@ impl ProjectionView {
             .camera_now
             .unwrap_or_else(|| Camera::whole(&stage));
         let (x, y) = at.map_or((width / 2.0, height / 2.0), |at| {
-            (f32::from(at.x), f32::from(at.y) - CHROME)
+            (f32::from(at.x), f32::from(at.y))
         });
         if self.zoom_at(&stage, camera, factor, (x, y)) {
             pointers::used(Pointer::Zoom);
@@ -409,11 +409,7 @@ impl ProjectionView {
             .looking
             .camera_now
             .unwrap_or_else(|| Camera::whole(&stage));
-        let (x, _) = camera.stage_point(
-            &stage,
-            f32::from(position.x),
-            f32::from(position.y) - CHROME,
-        );
+        let (x, _) = camera.stage_point(&stage, f32::from(position.x), f32::from(position.y));
         self.place_hands_at(&stage, x, cx)
     }
 
@@ -440,25 +436,18 @@ impl ProjectionView {
     }
 
     /// Whether a window point is on the interface over the scene (the
-    /// row of gauges and handles, the zoom): a click there is never a
+    /// almanac tag, the handles): a click there is never a
     /// click on the ground.
     pub(super) fn on_a_control(
         &self,
         position: gpui::Point<gpui::Pixels>,
         window: &Window,
     ) -> bool {
-        let (_, height) = self.stage_size(window);
-        let (x, y) = (f32::from(position.x), f32::from(position.y) - CHROME);
-        let zoom = Area {
-            x: 16.0 - BUBBLE_CLEAR,
-            y: zoom_top(height) - BUBBLE_CLEAR,
-            w: ZOOM_SIZE.0 + BUBBLE_CLEAR * 2.0,
-            h: ZOOM_SIZE.1 + BUBBLE_CLEAR * 2.0,
-        };
-        let inside = |area: &Area| {
-            x >= area.x && x <= area.x + area.w && y >= area.y && y <= area.y + area.h
-        };
-        y < HUD_ROOM || inside(&zoom)
+        let (width, _) = self.stage_size(window);
+        let (x, y) = (f32::from(position.x), f32::from(position.y));
+        hud_areas(width)
+            .iter()
+            .any(|area| x >= area.x && x <= area.x + area.w && y >= area.y && y <= area.y + area.h)
     }
 
     /// Whether the player's hands hold something to put on the ground.
@@ -542,8 +531,8 @@ impl ProjectionView {
         let bounds = window.bounds();
         let viewport = window.viewport_size();
         // The window's own title bar is what its frame has beyond its
-        // content; the World's bar sits under it.
-        let bars = (f32::from(bounds.size.height) - f32::from(viewport.height)).max(0.0) + CHROME;
+        // content.
+        let bars = (f32::from(bounds.size.height) - f32::from(viewport.height)).max(0.0);
         let region = gpui::Bounds::new(
             gpui::point(bounds.origin.x, bounds.origin.y + px(bars)),
             gpui::size(

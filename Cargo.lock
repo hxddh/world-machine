@@ -5924,7 +5924,7 @@ dependencies = [
 
 [[package]]
 name = "tiny-society"
-version = "1.0.0"
+version = "2.0.0"
 dependencies = [
  "calendar",
  "chronicle",
@@ -5953,7 +5953,7 @@ dependencies = [
 
 [[package]]
 name = "tiny-society-pack"
-version = "1.0.0"
+version = "2.0.0"
 dependencies = [
  "serde_json",
  "tiny-society",
@@ -7233,6 +7233,7 @@ dependencies = [
  "libc",
  "serde_json",
  "tiny-skia",
+ "ttf-parser",
  "world-art",
  "world-i18n",
  "world-pack-protocol",
@@ -7282,7 +7283,7 @@ dependencies = [
 
 [[package]]
 name = "world-machine-desktop"
-version = "1.1.0"
+version = "2.0.0"
 dependencies = [
  "cpal",
  "gpui",

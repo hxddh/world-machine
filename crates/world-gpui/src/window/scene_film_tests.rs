@@ -300,7 +300,7 @@ const KINDS: [MomentKind; 7] = [
 #[test]
 fn the_card_keeps_clear_of_each_scene_at_every_camera_cue() {
     // The stage as the window lays it out, under its gauges.
-    let size = (1100.0, 848.0 - world_window::CHROME);
+    let size = (1100.0, 848.0);
     let snapshot = town();
     for hour in [11, 14] {
         let stage = diorama::stage_at(&snapshot, size.0, size.1, diorama::Clock::at(hour));
@@ -359,12 +359,7 @@ fn the_card_keeps_clear_of_each_scene_at_every_camera_cue() {
 fn a_beat_card_stands_still_through_its_scene(cx: &mut gpui::TestAppContext) {
     use gpui::VisualTestContext;
     let snapshot = town();
-    let stage = diorama::stage_at(
-        &snapshot,
-        1100.0,
-        848.0 - world_window::CHROME,
-        diorama::Clock::at(11),
-    );
+    let stage = diorama::stage_at(&snapshot, 1100.0, 848.0, diorama::Clock::at(11));
     let storm = staging::sample(&snapshot, &stage, MomentKind::Storm).expect("a storm");
     let mut briefed = snapshot.clone();
     briefed.briefing = Some(BriefingProjection {
@@ -458,12 +453,7 @@ fn scene_pictures() {
     let size = (1100.0, 848.0);
     let snapshot = town();
     // Staged on the stage the window lays out, under its gauges.
-    let stage = diorama::stage_at(
-        &snapshot,
-        size.0,
-        size.1 - world_window::CHROME,
-        diorama::Clock::at(14),
-    );
+    let stage = diorama::stage_at(&snapshot, size.0, size.1, diorama::Clock::at(14));
     let kinds = [
         MomentKind::Arrival,
         MomentKind::Quarrel,

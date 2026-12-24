@@ -3,15 +3,14 @@
 //! someone being asked go on the stage.
 
 use super::*;
+use crate::carrier::Carrier;
 
-/// How tall the row of gauges and handles over the sky is, generously.
+/// How tall the row of handles over the sky is, generously.
 pub(super) const HUD_ROOM: f32 = 64.0;
 /// How tall the card at the foot of the stage is, generously.
 pub(super) const CARD_ROOM: f32 = 250.0;
 /// How tall a chapter's ending card stands, generously, at text size 1.
 pub(super) const CHAPTER_ROOM: f32 = 400.0;
-/// The zoom control's size: two buttons, one over the other.
-pub(super) const ZOOM_SIZE: (f32, f32) = (36.0, 68.0);
 /// How far a bubble's tail reaches down to the head it speaks for.
 pub(super) const TAIL: f32 = 8.0;
 /// How much room is kept between a bubble and whatever it must not
@@ -212,23 +211,48 @@ pub(crate) fn place_bubbles(
     placed
 }
 
+/// How big the almanac tag at the top left is, generously, at the plain
+/// text size.
+pub(super) const TAG_ROOM: (f32, f32) = (264.0, 172.0);
+
+/// How far the handles at the top right reach in, generously, at the
+/// plain text size.
+const HANDLES_ROOM: f32 = 360.0;
+
+/// What of the interface hangs over the sky of a stage `width` wide: the
+/// almanac tag and the handles.
+pub(crate) fn hud_areas(width: f32) -> [Area; 2] {
+    let scale = crate::text_scale();
+    let handles = (HANDLES_ROOM * scale).min(width);
+    [
+        Area {
+            x: 0.0,
+            y: 0.0,
+            w: TAG_ROOM.0 * scale,
+            h: TAG_ROOM.1 * scale,
+        },
+        Area {
+            x: width - handles,
+            y: 0.0,
+            w: handles,
+            h: HUD_ROOM * scale,
+        },
+    ]
+}
+
 /// Where each pointer is drawn on a stage `width` by `height`, generously:
 /// under its handle in the top right, beside the zoom control, or just
 /// above the card.
 pub(crate) fn hint_area(pointer: Pointer, width: f32, height: f32) -> Area {
     match pointer {
-        Pointer::Hands | Pointer::Drawer | Pointer::Letters | Pointer::Strip => Area {
-            x: width - 16.0 - HINT_WIDTH - 60.0,
-            y: 40.0,
-            w: HINT_WIDTH + 60.0,
-            h: 140.0,
-        },
-        Pointer::Zoom => Area {
-            x: 16.0,
-            y: zoom_top(height) - 20.0,
-            w: 48.0 + HINT_WIDTH,
-            h: 110.0,
-        },
+        Pointer::Hands | Pointer::Drawer | Pointer::Letters | Pointer::Strip | Pointer::Zoom => {
+            Area {
+                x: width - 16.0 - HINT_WIDTH - 60.0,
+                y: 40.0,
+                w: HINT_WIDTH + 60.0,
+                h: 140.0,
+            }
+        }
         Pointer::Cards => Area {
             x: width / 2.0 - CARD_WIDTH / 2.0,
             y: height - 460.0,
@@ -468,7 +492,9 @@ pub(crate) fn lay_bubble(window: &Window, page: &str, strong: bool) -> (Vec<Stri
             }
         });
     let mut style = window.text_style();
-    style.font_size = gpui::rems(0.875).into();
+    // As it is drawn: in the story face (see `Carrier::speech`).
+    style.font_size = gpui::rems(1.0).into();
+    style.font_family = crate::typeface::story();
     if strong {
         style.font_weight = FontWeight::MEDIUM;
     }
@@ -615,10 +641,8 @@ pub(super) fn bubble(rows: Vec<String>, placed: Placed, opacity: f32, strong: bo
                 .w_full()
                 .px(px(BUBBLE_PAD))
                 .py_2()
-                .rounded_xl()
-                .bg(ground)
-                .shadow_md()
-                .text_sm()
+                .speech()
+                .text_base()
                 .text_center()
                 .when(strong, |text| text.font_weight(FontWeight::MEDIUM))
                 .text_color(ink)
@@ -651,7 +675,7 @@ pub(super) fn edge_tab(
     let words = div()
         .flex_1()
         .min_w(px(0.0))
-        .text_sm()
+        .text_base()
         .text_center()
         .when(strong, |text| text.font_weight(FontWeight::MEDIUM))
         .text_color(color(tokens::TEXT))
@@ -672,9 +696,7 @@ pub(super) fn edge_tab(
         .opacity(opacity)
         .px_2()
         .py_2()
-        .rounded_xl()
-        .bg(color(tokens::SURFACE))
-        .shadow_md()
+        .speech()
         .flex()
         .items_center()
         .gap_1();
@@ -716,11 +738,18 @@ pub(crate) fn asking_place(
         ASKING_CLEAR,
         (room - ASKING_CLEAR - ASKING_WIDTH).max(ASKING_CLEAR),
     );
-    let room_tall = (height - HUD_ROOM - ASKING_CLEAR).max(120.0);
+    // Under the handles, or under the almanac tag where that hangs.
+    let tag = TAG_ROOM.0 * scale;
+    let top = if left < tag && height > 560.0 {
+        TAG_ROOM.1 * scale
+    } else {
+        HUD_ROOM
+    };
+    let room_tall = (height - top - ASKING_CLEAR).max(120.0);
     let tall = ((360.0 + talked as f32 * 96.0) * scale).min(room_tall);
     Area {
         x: left,
-        y: (head - 24.0).clamp(HUD_ROOM, (height - ASKING_CLEAR - tall).max(HUD_ROOM)),
+        y: (head - 24.0).clamp(top, (height - ASKING_CLEAR - tall).max(top)),
         w: ASKING_WIDTH,
         h: tall,
     }

@@ -13,7 +13,7 @@ Tiny Society, the same one a new player of the full game meets:
    in the full app), and the window opens on that sitting's morning card.
    The ledger is host metadata in the World's file; the World itself is only
    told that a sitting began, never when. Nothing waits for a real day.
-3. **The wishlist card.** That sitting's one day is the demo's last
+3. **The wishlist card.** That sitting's first day is the demo's last
    (`demo::last_day`, day 7). Letting it pass shows the closing card at
    dusk instead: "Thanks for playing the demo", a recap of what the player
    did from the World's own record, a resident's goodbye, a postcard to

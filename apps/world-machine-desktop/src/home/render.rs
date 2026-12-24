@@ -79,9 +79,13 @@ impl WorldMachineHome {
         for sort in [WorldSort::Recent, WorldSort::Name] {
             let selected = self.world_sort == sort;
             let (border, background, text) = if selected {
-                (0x6f86b0, 0xe9eef7, 0x314b72)
+                (tokens::ACCENT, tokens::ACCENT_SOFT, tokens::ACCENT_TEXT)
             } else {
-                (0xd9d9d3, 0xffffff, 0x666666)
+                (
+                    tokens::BORDER_STRONG,
+                    tokens::SURFACE,
+                    tokens::TEXT_SECONDARY,
+                )
             };
             order = order.child(
                 div()
@@ -93,9 +97,9 @@ impl WorldMachineHome {
                     .p_2()
                     .rounded_md()
                     .border_1()
-                    .border_color(crate::theme_rgb(border))
-                    .bg(crate::theme_rgb(background))
-                    .text_color(crate::theme_rgb(text))
+                    .border_color(ui::color(border))
+                    .bg(ui::color(background))
+                    .text_color(ui::color(text))
                     .text_xs()
                     .child(sort.label())
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -288,7 +292,7 @@ impl WorldMachineHome {
                     .right(px(44.0))
                     .w(px(200.0))
                     .p_1()
-                    .rounded_lg()
+                    .rounded_md()
                     .bg(ui::color(tokens::SURFACE))
                     .border_1()
                     .border_color(ui::color(tokens::BORDER))
@@ -479,7 +483,7 @@ impl WorldMachineHome {
             )
             .w_full()
             .min_w(px(0.0))
-            .rounded_xl()
+            .rounded_md()
             .overflow_hidden()
             .border_1()
             .border_color(ui::color(tokens::BORDER))
@@ -502,7 +506,7 @@ impl WorldMachineHome {
             .min_w(px(260.0))
             .flex_1()
             .p_4()
-            .rounded_lg()
+            .rounded_md()
             .border_1()
             .border_color(ui::color(tokens::BORDER))
             .bg(ui::color(tokens::SURFACE))
@@ -607,7 +611,7 @@ impl WorldMachineHome {
             saved = saved.child(
                 div()
                     .p_4()
-                    .rounded_lg()
+                    .rounded_md()
                     .border_1()
                     .border_color(ui::color(tokens::BORDER))
                     .text_sm()
@@ -625,7 +629,7 @@ impl WorldMachineHome {
             saved = saved.child(
                 div()
                     .p_4()
-                    .rounded_lg()
+                    .rounded_md()
                     .border_1()
                     .border_color(ui::color(tokens::BORDER))
                     .text_sm()
@@ -659,9 +663,13 @@ impl WorldMachineHome {
         if pack_filters.len() > 1 {
             let all_selected = selected_world_pack.is_none();
             let (all_border, all_background, all_text) = if all_selected {
-                (0x6f86b0, 0xe9eef7, 0x314b72)
+                (tokens::ACCENT, tokens::ACCENT_SOFT, tokens::ACCENT_TEXT)
             } else {
-                (0xd9d9d3, 0xffffff, 0x666666)
+                (
+                    tokens::BORDER_STRONG,
+                    tokens::SURFACE,
+                    tokens::TEXT_SECONDARY,
+                )
             };
             world_filters = world_filters.child(
                 div()
@@ -670,9 +678,9 @@ impl WorldMachineHome {
                     .p_2()
                     .rounded_md()
                     .border_1()
-                    .border_color(crate::theme_rgb(all_border))
-                    .bg(crate::theme_rgb(all_background))
-                    .text_color(crate::theme_rgb(all_text))
+                    .border_color(ui::color(all_border))
+                    .bg(ui::color(all_background))
+                    .text_color(ui::color(all_text))
                     .text_xs()
                     .child(format!("All · {}", documents.len()))
                     .on_click(cx.listener(|this, _, _, cx| this.set_world_pack_filter(None, cx))),
@@ -680,9 +688,13 @@ impl WorldMachineHome {
             for (pack_id, count) in pack_filters.iter() {
                 let selected = selected_world_pack.as_deref() == Some(pack_id.as_str());
                 let (border, background, text) = if selected {
-                    (0x6f86b0, 0xe9eef7, 0x314b72)
+                    (tokens::ACCENT, tokens::ACCENT_SOFT, tokens::ACCENT_TEXT)
                 } else {
-                    (0xd9d9d3, 0xffffff, 0x666666)
+                    (
+                        tokens::BORDER_STRONG,
+                        tokens::SURFACE,
+                        tokens::TEXT_SECONDARY,
+                    )
                 };
                 let filter_pack = pack_id.clone();
                 let filter_title = self.pack_filter_title(pack_id);
@@ -693,9 +705,9 @@ impl WorldMachineHome {
                         .p_2()
                         .rounded_md()
                         .border_1()
-                        .border_color(crate::theme_rgb(border))
-                        .bg(crate::theme_rgb(background))
-                        .text_color(crate::theme_rgb(text))
+                        .border_color(ui::color(border))
+                        .bg(ui::color(background))
+                        .text_color(ui::color(text))
                         .text_xs()
                         .child(format!("{filter_title} · {count}"))
                         .on_click(cx.listener(move |this, _, _, cx| {
@@ -927,7 +939,7 @@ impl WorldMachineHome {
                         .pl_4()
                         .pr_2()
                         .py_2()
-                        .rounded_lg()
+                        .rounded_md()
                         .border_1()
                         .border_color(ui::color(tokens::BORDER_STRONG))
                         .bg(ui::color(tokens::SURFACE))

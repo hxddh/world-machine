@@ -1,6 +1,6 @@
 # World Machine 2.0: a proposal, from a review of v1.1.0
 
-Reviewed on 2026-12-24 at `f238a50`. **Status: agreed as one release; under way.** The owner asked for a full review of the latest version and what the next major version must be for the product to reach the top of its genre, its look and interface above all, and then decided that it is not to be split into several versions. Of the four decisions at the end the first is made, and the owner accepted the new harbour scene's direction from real-window captures on 2026-12-24 (its people were still the old figures); the other decisions are still the owner's.
+Reviewed on 2026-12-24 at `f238a50`. **Status: built, and released as 2.0.0.** What was and was not reached is under [What was built](#what-was-built). The owner asked for a full review of the latest version and what the next major version must be for the product to reach the top of its genre, its look and interface above all, and then decided that it is not to be split into several versions. The owner accepted the new harbour scene's direction from real-window captures on 2026-12-24 (its people were still the old figures), and the whole screen, its people and things included, later that day.
 
 **Verdict.** The engine is good enough. The picture, the people and the choices are not. 2.0 should be a new stage, a new interface and fewer, better words on the kernel there is.
 
@@ -60,7 +60,7 @@ Fixed on 2.0's branch, and released with it; there is no 1.1.x between.
 | `1.0.0-pre.1` compared equal to `1.0.0` | Its testers are never offered the stable build | Done: a build knows the tag it was made for, and a pre-release comes before its release |
 | `update_settings` loaded before it wrote | A damaged settings file refuses every later change | Done: it is set aside, whole, and settings start again |
 | Small labels at 3.58:1 | Hard to read | Done: 4.5:1 or more on every ground, both appearances, held by a test |
-| A World opens only under its exact Pack version | A 1.x World can never have 2.0's rules | To do: an explicit upgrade, old events kept, an "upgraded" event appended, the 1.0 seed pinned |
+| A World opens only under its exact Pack version | A 1.x World can never have 2.0's rules | Done: Tiny Society 2.0.0 takes over 1.0.0 saves; old events kept, one `world_upgraded` event appended, the 1.0 seed pinned, the old file kept beside the new ([SAVES](SAVES.md)) |
 | Golden pictures cover `diorama::paint`, not the living stage the window shows | A redraw is unguarded | Done: the World window's living stage is held by day, at dusk and at night (`living-stage-*.png`). To do: retire the tile painter |
 | Reload read the file again even when the last turn could not be written to it | A full disk, then Reload, loses the turn | Done: Reload refuses, and the World stays as it is |
 
@@ -75,6 +75,21 @@ Fixed on 2.0's branch, and released with it; there is no 1.1.x between.
 5. **People and choices.** One many-day story for each of the eight residents, one voice each through talk and letters, and one harbour-wide dilemma a season that gives something up. Chinese written by a Chinese writer. *Gate: with names hidden, testers can tell who is speaking.*
 6. **Making, and release.** Facing, colour and extensions; residents who answer an arrangement; notarization, signing, new store pictures. *Gate: five strangers, five days, and most open it on the fifth unasked.*
 
+**What the release does not wait for.** The owner decided on 2026-12-24 that 2.0.0 ships once parts 1 to 6 are built, without waiting for what only people can do: notarization, frame times on a real Mac, the illustrator's eight residents, a Chinese writer, and the five testers. The release notes say plainly that each is outstanding.
+
+## What was built
+
+| Part | Built | Gate |
+|---|---|---|
+| 1. Foundations | All of it, except that the tile painter stays: the strip (the small window) still uses it | Met: every release save upgrades and plays on, in a test |
+| 2. One quay | All of it | Accepted by the owner from captures. **Not met:** frames were never timed on a real Mac |
+| 3. The interface | All of it | Held by tests, not by a person at 200% text |
+| 4. The whole harbour | The hero buildings, and shared parts that lift the rest of the library; the other drawings were not each redrawn, and none was dropped | Memory is held by a test |
+| 5. People and choices | Eight stories, five dilemmas, their voices | **Not met:** no hidden-name test, no Chinese writer |
+| 6. Making, and release | Turn, paint, build on, and someone who takes to a place you arranged | **Not met:** no notarization or signing, no five strangers |
+
+The scores in "Where it stands" were not given again: whoever built it should not mark it.
+
 **On rendering.** Stay on GPUI and bake better pictures. The target frame uses only layering, multiply grading, outline shadows and strip reflections, all possible at bake time. GPUI at the pinned revision has no public shader hook; a fork for live water and light is worth a small timed spike after part 2, never a dependency.
 
 **On the kernel.** Nothing here needs a domain concept in `world-core`. Stories and dilemmas are Pack data with branching in `systems/storylets`; making belongs in `systems/hands`; layout, type and light are the renderer's. What a player placed is recorded as a place and a spot along it, so the new terrain must map every old spot to ground, which part 1's upgraded saves should test.
@@ -82,6 +97,8 @@ Fixed on 2.0's branch, and released with it; there is no 1.1.x between.
 ## Decisions for the owner
 
 1. **Who draws?** Decided by the owner on 2026-12-24, as recommended: scenes in code, the eight main residents designed by an illustrator later. Until then people drawn in code stand in for them, and the scenes come first.
+The other three were not answered one by one; the owner said to go on as recommended, and 2.0.0 is built that way.
+
 2. **How many places?** Recommended: the harbour only. Older Pocket Universe Worlds still open.
 3. **How many days a sitting?** Recommended: the player ends the day, up to three by default, once part 5's stories exist; sooner would burn through what is written.
 4. **World voice?** Recommended: frozen for 2.0, neither extended nor advertised.

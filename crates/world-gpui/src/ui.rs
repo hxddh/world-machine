@@ -7,6 +7,7 @@
 //! (`world_theme::tokens`), and one way of looking pressable, so a new panel
 //! looks like the rest of the app by default.
 
+use crate::typeface::Typeset;
 use gpui::{
     accesskit, div, prelude::*, px, relative, rgb, Div, Element, ElementId, FontWeight, Rgba, Role,
     SharedString, SpringAnimation, SpringAnimationElement, SpringConfig, Stateful,
@@ -119,11 +120,11 @@ fn keys_on(text: &str, mac: bool) -> String {
 mod keys_tests {
     #[test]
     fn the_command_key_is_shown_only_on_a_mac() {
-        let tip = "The drawer: story, letters, keepsakes and the book (⌘I)";
+        let tip = "The notebook: story, letters, keepsakes and the book (⌘I)";
         assert_eq!(super::keys_on(tip, true), tip);
         assert_eq!(
             super::keys_on(tip, false),
-            "The drawer: story, letters, keepsakes and the book (Ctrl+I)"
+            "The notebook: story, letters, keepsakes and the book (Ctrl+I)"
         );
         assert_eq!(super::keys_on("(⌥⌘S)", false), "(Ctrl+Alt+S)");
     }
@@ -133,7 +134,7 @@ mod keys_tests {
 pub fn page_title(text: impl Into<SharedString>) -> Div {
     div()
         .text_2xl()
-        .font_weight(FontWeight::SEMIBOLD)
+        .titled()
         .line_height(relative(1.25))
         .text_color(color(tokens::TEXT))
         .child(crate::wrap::text(t(text)))
@@ -142,8 +143,8 @@ pub fn page_title(text: impl Into<SharedString>) -> Div {
 /// A heading inside a page: a panel title or a story beat.
 pub fn heading(text: impl Into<SharedString>) -> Div {
     div()
-        .text_base()
-        .font_weight(FontWeight::SEMIBOLD)
+        .text_lg()
+        .titled()
         .line_height(relative(1.35))
         .text_color(color(tokens::TEXT))
         .child(crate::wrap::text(t(text)))
@@ -200,7 +201,7 @@ pub fn card() -> Div {
         .bg(color(tokens::SURFACE))
         .border_1()
         .border_color(color(tokens::BORDER))
-        .rounded_lg()
+        .rounded_md()
         .p_4()
 }
 
@@ -231,7 +232,7 @@ pub fn button(
         .flex_shrink_0()
         .px_3()
         .py(px(6.0))
-        .rounded_md()
+        .rounded(px(5.0))
         .text_sm()
         .font_weight(FontWeight::MEDIUM)
         .cursor_pointer()
@@ -267,6 +268,7 @@ impl gpui::Render for Tip {
             .role(Role::Tooltip)
             .aria_label(text.clone())
             .debug_selector(|| format!("tip: {text}"))
+            .in_text()
             .max_w(px(280.0))
             .px_2()
             .py_1()

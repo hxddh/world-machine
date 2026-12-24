@@ -183,48 +183,6 @@ impl WorldMachineHome {
         }
     }
 
-    pub(crate) fn install_pack(&mut self, cx: &mut Context<Self>) {
-        let picker = cx.prompt_for_paths(PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: false,
-            prompt: Some("Install World Pack".into()),
-        });
-        cx.spawn(async move |this, cx| {
-            let source = match picker.await {
-                Ok(Ok(Some(mut paths))) => paths.pop(),
-                Ok(Ok(None)) => return,
-                Ok(Err(error)) => {
-                    diagnostics::error(format!("install pack dialog: {error}"));
-                    let _ = this.update(cx, |this, cx| {
-                        this.status = Some(HomeStatus::error(
-                            world_machine_desktop::plain_errors::no_file_window(),
-                        ));
-                        cx.notify();
-                    });
-                    return;
-                }
-                Err(error) => {
-                    diagnostics::error(format!("install pack dialog: {error}"));
-                    let _ = this.update(cx, |this, cx| {
-                        this.status = Some(HomeStatus::error(
-                            world_machine_desktop::plain_errors::file_window_closed(),
-                        ));
-                        cx.notify();
-                    });
-                    return;
-                }
-            };
-            let Some(source) = source else {
-                return;
-            };
-            let _ = this.update(cx, |this, cx| {
-                this.review_pack_path(source, None, false, cx)
-            });
-        })
-        .detach();
-    }
-
     pub(crate) fn confirm_pack_install(&mut self, cx: &mut Context<Self>) {
         let Some(preview) = self.pending_pack_install.clone() else {
             return;
@@ -525,7 +483,7 @@ impl WorldMachineHome {
                 installed_versions.join(", ")
             ),
             PackAvailability::NotInstalled => format!(
-                "Could not open World: it requires {} @ {}, which is not installed. Use Install Pack… to add that exact version.",
+                "Could not open World: it requires {} @ {}, which is not installed. Open that exact version’s .worldpack file to add it.",
                 pack.id, pack.version
             ),
         }
@@ -690,7 +648,7 @@ impl WorldMachineHome {
             .p_4()
             .rounded_md()
             .border_1()
-            .rounded_lg()
+            .rounded_md()
             .border_color(ui::color(tokens::ACCENT))
             .bg(ui::color(tokens::ACCENT_SOFT))
             .flex()
@@ -785,7 +743,7 @@ impl WorldMachineHome {
             .id("pack-install-review")
             .w_full()
             .p_5()
-            .rounded_lg()
+            .rounded_md()
             .border_1()
             .border_color(ui::color(tokens::BORDER))
             .bg(ui::color(tokens::SURFACE))
@@ -802,7 +760,7 @@ impl WorldMachineHome {
                         div()
                             .size(px(64.0))
                             .flex_shrink_0()
-                            .rounded_lg()
+                            .rounded_md()
                             .overflow_hidden()
                             .child(ui::cover(preview.title(), &identity).size_full()),
                     )

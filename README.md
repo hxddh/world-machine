@@ -1,21 +1,21 @@
 # World Machine
 
-Persistent worlds that remember and evolve. A World grows a day at a time: each day you sit down with it, a morning brings a letter, a choice, something looked after and a find, and you let the day pass when you are ready.
+Persistent worlds that remember and evolve. A World grows a day at a time: each day you sit down with it, a morning brings a letter, a choice, something looked after and a find, and you let the days pass, up to three, when you are ready.
 
-> **World Machine 1.0 for macOS.** No account, no telemetry; your Worlds are files on your Mac and nothing is uploaded. Two optional features can reach a model if you switch them on — see [privacy](docs/PRIVACY.md). Builds are not yet notarized, so the first launch asks once; see [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md) for what makes that go away.
+> **World Machine 2.0 for macOS and Windows.** No account, no telemetry; your Worlds are files on your computer and nothing is uploaded. Two optional features can reach a model if you switch them on — see [privacy](docs/PRIVACY.md). Builds are not yet notarized or signed, so the first launch asks once; see [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md) for what makes that go away, and the [changelog](CHANGELOG.md) for what 2.0 was not tried on.
 
 ## Try it in three steps
 
-1. **Download** the `.dmg` from the [Releases page](https://github.com/hxddh/world-machine/releases), open it, and drag World Machine onto Applications. macOS 14 or newer, Apple Silicon or Intel. Until the app is notarized, the first launch asks once; [docs/INSTALL.md](docs/INSTALL.md) shows the one step.
+1. **Download** the `.dmg` from the [Releases page](https://github.com/hxddh/world-machine/releases), open it, and drag World Machine onto Applications. macOS 14 or newer, Apple Silicon or Intel. On Windows, take the installer or the `.zip`. [docs/INSTALL.md](docs/INSTALL.md) shows the one step the first launch asks for.
 2. **Choose New World** on the title screen. Your harbour's first session is six days, then Goodnight.
-3. **Come back tomorrow.** Each sitting brings one new day and its morning. Nothing moves while you are away, and with **Play freely** on in Settings the next day comes as soon as you want it.
+3. **Come back tomorrow.** Each sitting brings a new morning and up to three days. Nothing moves while you are away, and with **Play freely** on in Settings the next day comes as soon as you want it.
 
 <!-- screenshot: docs/screenshots/home.png (captured on a real Mac; the CI runner cannot rasterize text) -->
 
 ## What is inside
 
 - **Tiny Society** (start here): a small harbour town that lives a day at a time. Its people work, fall out, marry, grow old and remember; you answer what they ask, build and paint with your own hands, keep the Book of what they found, and watch the pier and the lamp on the point go up, then three years of works after them. Talking needs no AI: people answer from what they know of the harbour.
-- **Pocket Universe**: three smaller places (Ares, a Mars colony; Maple Street in 1987; Icebridge, a penguin town on the ice) built on the same machine. It ships in the build and is not yet presented as part of 1.0.
+- **Pocket Universe**: three smaller places (Ares, a Mars colony; Maple Street in 1987; Icebridge, a penguin town on the ice) built on the same machine. It ships in the build and is not offered under New World.
 - Every World is a `.world` document in your library. Open, rename, export, and import them; history is replayed from events, never re-run through an AI.
 
 ## Documentation

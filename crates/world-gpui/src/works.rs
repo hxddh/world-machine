@@ -111,7 +111,7 @@ impl Art {
 
 /// What something on the scene is drawn as, when it is not its Pack's own
 /// drawing: a drawing from the library, or the app's plain drawing of its
-/// shape (the harbour's).
+/// shape (the plain ones).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Drawn {
     Art(Art),
@@ -368,6 +368,7 @@ pub fn paint_art(
         k: Kit::of(palette.setting),
         seed: palette.seed,
         sway,
+        homely: homely(art.family(), palette.setting),
     };
     (art.def().draw)(&mut pen);
 }
@@ -507,6 +508,15 @@ pub struct Pen<'a> {
     pub seed: u32,
     /// How far it moves in the wind, -1 to 1.
     pub sway: f32,
+    /// Built by hand of slate, timber and glass, so its roofs lie in
+    /// courses and its windows have bars ([`homely`]).
+    homely: bool,
+}
+
+/// Whether a drawing of `family` is built by hand where it stands.
+fn homely(family: Family, setting: Setting) -> bool {
+    let (own, there) = (Family::Harbour, Setting::Harbour);
+    setting == there && (family == own || family == Family::Any)
 }
 
 impl Pen<'_> {
@@ -594,6 +604,145 @@ impl Pen<'_> {
     /// A gable: a triangle from `u0` to `u1` on `v0`, peaking at `apex`.
     pub fn gable(&mut self, u0: f32, u1: f32, v0: f32, apex: f32, colour: Hsla) {
         self.poly(&[(u0, v0), ((u0 + u1) / 2.0, apex), (u1, v0)], colour);
+        self.tiles(u0, (u0 + u1) / 2.0, (u0 + u1) / 2.0, u1, v0, apex, colour);
+    }
+
+    /// The courses of a roof already painted, its eave on `v0` from `u0` to
+    /// `u1` and its ridge on `apex` from `ridge0` to `ridge1`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn tiles(
+        &mut self,
+        u0: f32,
+        ridge0: f32,
+        ridge1: f32,
+        u1: f32,
+        v0: f32,
+        apex: f32,
+        colour: Hsla,
+    ) {
+        if !self.homely {
+            return;
+        }
+        let corners = [
+            self.at(u0, v0),
+            self.at(ridge0, apex),
+            self.at(ridge1, apex),
+            self.at(u1, v0),
+        ];
+        crate::art::courses(self.b, corners, colour, self.seed);
+    }
+
+    /// A front door: panels, a knob, a step before it.
+    pub fn door(&mut self, u0: f32, u1: f32, v1: f32, colour: Hsla) {
+        self.rr(u0, 0.0, u1, v1, 0.01, colour);
+        let ((x0, y0), (x1, y1)) = (self.at(u0, v1), self.at(u1, 0.0));
+        crate::art::door_leaf(self.b, (x0, y0, x1 - x0, y1 - y0), colour);
+    }
+
+    /// A shop's window: glass over a panelled riser, in a frame, its top
+    /// lights divided. What is on show is painted over it.
+    pub fn shopfront(&mut self, u0: f32, v0: f32, u1: f32, v1: f32, frame: Hsla) {
+        let (du, dv) = (0.014, 0.014 * self.w / self.h);
+        self.rect(u0 - du, 0.05, u1 + du, v1 + dv, frame);
+        let panels = ((u1 - u0) / 0.14).round().max(2.0);
+        for panel in 0..panels as usize {
+            let wide = (u1 - u0) / panels;
+            let from = u0 + wide * panel as f32;
+            self.rect(
+                from + wide * 0.1,
+                0.05 + dv,
+                from + wide * 0.9,
+                v0 - dv * 2.0,
+                shade(frame, -0.1),
+            );
+        }
+        self.rect(u0, v0, u1, v1, self.glass);
+        self.rect(
+            u0 - du * 2.0,
+            v0 - dv * 1.4,
+            u1 + du * 2.0,
+            v0,
+            shade(frame, 0.12),
+        );
+        let light = v1 - (v1 - v0) * 0.22;
+        self.line((u0, light), (u1, light), 0.008, frame);
+        for bar in 1..panels as usize {
+            let u = u0 + (u1 - u0) * bar as f32 / panels;
+            self.line((u, light), (u, v1), 0.008, frame);
+        }
+    }
+
+    /// A striped awning from `u0` to `u1`, hung at `v1` and reaching down
+    /// to `v0`, its hem scalloped and its shade on the wall under it.
+    pub fn awning(&mut self, u0: f32, u1: f32, v1: f32, v0: f32, inks: [Hsla; 2]) {
+        let stripes = ((u1 - u0) / 0.085).round().max(4.0) as usize;
+        let wide = (u1 - u0) / stripes as f32;
+        let hem = 0.35 * wide * self.w / self.h;
+        self.rect(
+            u0 + 0.01,
+            v0 - hem * 2.2,
+            u1 - 0.01,
+            v0,
+            gpui::black().opacity(0.14),
+        );
+        for stripe in 0..stripes {
+            let from = u0 + wide * stripe as f32;
+            let ink = inks[stripe % 2];
+            // It leans out: a little wider at its hem.
+            let lean = |u: f32| (u - (u0 + u1) / 2.0) * 0.05;
+            let (a, b) = (from, from + wide);
+            self.poly(
+                &[(a, v1), (b, v1), (b + lean(b), v0), (a + lean(a), v0)],
+                ink,
+            );
+            let middle = (a + b) / 2.0;
+            self.ell(
+                middle + lean(middle),
+                v0,
+                wide * 0.52,
+                hem,
+                shade(ink, -0.05),
+            );
+        }
+        self.rect(
+            u0 - 0.005,
+            v1 - 0.008,
+            u1 + 0.005,
+            v1 + 0.008,
+            shade(inks[0], -0.15),
+        );
+    }
+
+    /// Dressed stones up the corner of a wall at `u`, turned toward
+    /// `side`, from `v0` to `v1`.
+    pub fn quoins(&mut self, u: f32, side: f32, v0: f32, v1: f32, colour: Hsla) {
+        let rows = 9;
+        let tall = (v1 - v0) / rows as f32;
+        for row in 0..rows {
+            let reach = if row % 2 == 0 { 0.055 } else { 0.035 };
+            let v = v0 + tall * row as f32;
+            self.rect(
+                u,
+                v + tall * 0.08,
+                u + side * reach,
+                v + tall * 0.92,
+                colour,
+            );
+        }
+    }
+
+    /// The course of stone a wall stands on.
+    pub fn plinth(&mut self, u0: f32, u1: f32, v1: f32, wall: Hsla) {
+        let ((x0, y0), (x1, y1)) = (self.at(u0, v1), self.at(u1, 0.0));
+        crate::art::plinth(self.b, x0, y1, x1 - x0, y1 - y0, wall);
+    }
+
+    /// Clapboards or stone courses: `rows` faint lines across a wall.
+    pub fn boards(&mut self, u0: f32, u1: f32, v0: f32, v1: f32, rows: usize, wall: Hsla) {
+        for row in 1..rows {
+            let v = v0 + (v1 - v0) * row as f32 / rows as f32;
+            self.line((u0, v), (u1, v), 0.005, shade(wall, -0.07));
+        }
     }
 
     /// A soft dark where it meets the ground, `ru` widths across: blurred,
@@ -617,6 +766,10 @@ impl Pen<'_> {
         );
         let glass = self.glass;
         self.rect(u0, v0, u1, v1, glass);
+        if self.homely {
+            let ((x0, y0), (x1, y1)) = (self.at(u0, v1), self.at(u1, v0));
+            crate::art::glazing(self.b, (x0, y0, x1 - x0, y1 - y0), glass, frame);
+        }
     }
 
     /// A round window.
@@ -655,6 +808,54 @@ impl Pen<'_> {
         self.gable(u0 - eave, u1 + eave, v0, apex, colour);
         let under = shade(self.wall, -0.2);
         self.rect(u0, v0, u1, v0 - 0.02, under);
+    }
+
+    /// A street lantern standing on (`u`, `v`), `half` wide each way at its
+    /// eaves and `high` tall: glass that widens upward in an iron frame, a
+    /// hipped cap, a finial.
+    pub fn lantern(&mut self, u: f32, v: f32, half: f32, high: f32, iron: Hsla) {
+        let (low, eave) = (v + high * 0.08, v + high * 0.68);
+        let glass = self.glass;
+        self.rect(u - half * 0.6, v, u + half * 0.6, low, iron);
+        self.poly(
+            &[
+                (u - half * 0.55, low),
+                (u + half * 0.55, low),
+                (u + half * 0.88, eave),
+                (u - half * 0.88, eave),
+            ],
+            glass,
+        );
+        for (foot, head) in [(-0.55, -0.88), (0.0, 0.0), (0.55, 0.88)] {
+            self.line(
+                (u + half * foot, low),
+                (u + half * head, eave),
+                half * 0.11,
+                iron,
+            );
+        }
+        self.poly(
+            &[
+                (u - half * 1.08, eave),
+                (u + half * 1.08, eave),
+                (u + half * 0.3, v + high * 0.9),
+                (u - half * 0.3, v + high * 0.9),
+            ],
+            iron,
+        );
+        self.line(
+            (u - half * 0.95, eave + high * 0.03),
+            (u + half * 0.95, eave + high * 0.03),
+            half * 0.1,
+            shade(iron, 0.22),
+        );
+        self.rect(
+            u - half * 0.12,
+            v + high * 0.88,
+            u + half * 0.12,
+            v + high,
+            iron,
+        );
     }
 
     /// A small bright pixel of light, for a lamp or a beacon.
@@ -715,6 +916,21 @@ impl Pen<'_> {
         self.circ(u - r * 0.35, v - rv * 0.1, r * 0.7, shade(leaf, -0.08));
         self.circ(u + r * 0.35, v, r * 0.72, leaf);
         self.circ(u, v + rv * 0.4, r * 0.75, shade(leaf, 0.08));
+        // Clumps catching the light, and hollows between them.
+        for (du, dv, size, tone) in [
+            (-0.42, 0.18, 0.26, 0.1),
+            (0.12, 0.72, 0.28, 0.17),
+            (0.5, 0.2, 0.24, 0.1),
+            (-0.1, 0.1, 0.24, -0.02),
+            (0.24, -0.22, 0.2, -0.09),
+            (-0.5, -0.32, 0.18, -0.15),
+        ] {
+            // Without an edge of their own: light on leaves, not balls.
+            let (cx, cy) = self.at(u + r * du, v + rv * dv);
+            let reach = r * size * self.w;
+            self.b
+                .soft(cx, cy, reach, reach, reach * 0.5, shade(leaf, tone));
+        }
     }
 }
 

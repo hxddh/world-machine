@@ -14,7 +14,7 @@
 //!   freely" takes in the full app. The World is told only that a sitting
 //!   began, never when, and opens on the next morning's card. No
 //!   wall-clock time is written into the World.
-//! - **The wishlist card.** The second sitting's one day is the demo's
+//! - **The wishlist card.** The second sitting's first day is the demo's
 //!   [`last_day`]: letting it pass shows the closing card instead (the
 //!   town at dusk, a recap of what the player did there from the World's
 //!   own record, a resident's goodbye, a postcard to keep, and "Wishlist …
@@ -144,11 +144,11 @@ pub fn pacing() -> &'static Pacing {
     })
 }
 
-/// The last day of the demo: the second sitting's one day, after the
+/// The last day of the demo: the second sitting's first day, after the
 /// first sitting's days from day 1. Letting it pass shows the wishlist
 /// card.
 pub fn last_day() -> u32 {
-    world_observer::FIRST_SITTING_DAYS + world_observer::SITTING_DAYS
+    world_observer::FIRST_SITTING_DAYS + 1
 }
 
 /// The day a World is on, counted the way the World counts it: day 1 until
@@ -489,7 +489,7 @@ mod tests {
         assert_eq!(gate(PACK_ID, Some(last), false), Gate::Open);
     }
 
-    /// The demo is the first session and the next sitting's one day: the
+    /// The demo is the first session and the next sitting's first day: the
     /// first sitting's days all pass (day 1 to the morning after its
     /// last), and the day the second sitting opens on is the last.
     #[test]
@@ -508,8 +508,11 @@ mod tests {
         assert_eq!(day, 1 + FIRST_SITTING_DAYS);
         // "Sleep now": the second sitting, at once, on the same day.
         let second = ledger.sleep_now(today);
-        assert_eq!((second.number, second.left), (2, 1));
-        assert_eq!(day, last_day(), "its one day is the last");
+        assert_eq!(
+            (second.number, second.left),
+            (2, world_observer::SITTING_DAYS)
+        );
+        assert_eq!(day, last_day(), "its first day is the last");
         assert_eq!(gate(PACK_ID, Some(day), true), Gate::Ending);
     }
 

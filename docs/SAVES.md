@@ -25,7 +25,7 @@ Both sentences are in the app's Chinese and Japanese catalogs. Home lists a refu
 
 A file that fails to load for any other reason (cut short, damaged, emptied or zeroed by a crash or a sync) can be put back to its last good save. An empty or zeroed file is damaged, never a preview's. Home offers **Restore the last good save** when the `.bak` beside it, or else the day backup, reads as a 1.0 World file. The damaged file is kept beside it as `<name>.world.damaged` (`world_library::restore_backup`).
 
-Two backups are kept beside each World file:
+These backups are kept beside each World file (and one more when an older release's World is first saved by a newer Pack, below):
 
 - `<name>.world.bak`: the save before the last, replaced by every save.
 - `<name>.world.day.bak`: the file as it stood before the first save of a day (once it is 20 hours old it is replaced), kept only if it reads whole. A save that goes wrong twice in a row cannot reach it.
@@ -34,8 +34,8 @@ After a save the folder is synced too, so the rename survives a power cut on Lin
 
 ## The rules, for anyone changing a Pack or the format
 
-1. **Bump the Pack version whenever an Action, a System or a payload changes.** That covers anything that changes what an Action records, what replaying recorded events comes to, or what a payload means. Tiny Society and Pocket Universe are `1.0.0` at 1.0.
-2. **A Pack keeps opening every release's saves.** A bumped Pack must still open the versions it shipped. It can keep replaying them exactly, or register the earlier version beside the new one: `WorldRegistry` keeps every registered version of a Pack for exact restoration. Today each Pack opens only its own `1.0.0`, so the first bump after 1.0 has to add that path. The release-saves test below fails the moment it does not.
+1. **Bump the Pack version whenever an Action, a System or a payload changes.** That covers anything that changes what an Action records, what replaying recorded events comes to, or what a payload means. Tiny Society and Pocket Universe were `1.0.0` at 1.0.
+2. **A Pack keeps opening every release's saves.** A bumped Pack takes over the saves of the versions before it. It names them (`WorldRegistration::with_upgrades_from`), and opening one keeps every Event as it was recorded, over the seed it was recorded over, and appends one Event, `world_upgraded`, that says from which version and to which. Tiny Society is `2.0.0` from 2.0 and takes over `1.0.0` (`worlds/tiny-society/src/upgrade.rs`); Pocket Universe is still `1.0.0`. A World only looked at is not written. Before the first change is saved over an older file, the file is kept beside it for good as `<name>.world.<version>.bak`, which the earlier release still opens; the World itself it refuses as newer. A rule only the new version has can ask which version a World began under (`upgrade::began_in`).
 3. **Bump `WORLD_FILE_SCHEMA`** when a file holds something an older app would misread or lose. **Bump the archive versions** when the archive's encoding changes. An older app then refuses the file as newer instead of misreading it.
 4. **Add one save per Pack per release, from 1.0 on, and never rewrite one.** Each Pack's `tests/releases.rs` takes the harness with one line (`world_pack_testkit::release_saves!`, see `crates/world-pack-testkit/src/release.rs`), and a release adds its save on its own tree with one command:
 

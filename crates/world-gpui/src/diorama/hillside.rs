@@ -789,6 +789,7 @@ pub(super) fn paint_street(canvas: &mut Canvas, frame: &Frame, (from, to): (f32,
         y += deep;
         course += 1;
     }
+    paint_commons(canvas, frame, (from, to), k, seed);
     paint_greens(canvas, frame, (from, to), k, seed);
     // The upper street stands a few steps over the lower one: a low wall
     // with stairs let into it.
@@ -796,7 +797,7 @@ pub(super) fn paint_street(canvas: &mut Canvas, frame: &Frame, (from, to): (f32,
     if line < top + high {
         return;
     }
-    let bay = frame.view_w.max(1.0) * 0.21;
+    let bay = stair_bay(frame);
     let face = mix(art::shade(stone, -0.16), art::hex(0x7d7678), 0.3);
     art::rect(canvas, from, line, to - from, high, 0.0, face);
     blocks(canvas, (from, to), (line, high), 3, face, seed, k);
@@ -819,11 +820,7 @@ pub(super) fn paint_street(canvas: &mut Canvas, frame: &Frame, (from, to): (f32,
         (art::hex(0x2d283c).opacity(0.0), 1.0),
     );
     for number in (from / bay).floor() as i32 - 1..=(to / bay).ceil() as i32 {
-        let r = roll(seed, number, 2400);
-        let (x, wide) = (
-            (number as f32 + 0.2 + 0.5 * r(1)) * bay,
-            frame.figure_h * 1.5,
-        );
+        let (x, wide) = (stairs_at(frame, seed, number), frame.figure_h * 1.5);
         for step in 0..4 {
             let share = step as f32 / 4.0;
             let y = line + high * share;
@@ -847,6 +844,133 @@ pub(super) fn paint_street(canvas: &mut Canvas, frame: &Frame, (from, to): (f32,
                 0.0,
                 art::shade(stone, -0.3),
             );
+        }
+    }
+}
+
+/// How far apart the stairs between the two streets are.
+fn stair_bay(frame: &Frame) -> f32 {
+    frame.view_w.max(1.0) * 0.21
+}
+
+/// Where the middle of one flight of them is.
+fn stairs_at(frame: &Frame, seed: u32, number: i32) -> f32 {
+    (number as f32 + 0.2 + 0.5 * roll(seed, number, 2400)(1)) * stair_bay(frame)
+}
+
+/// The town's commons: the middle of the upper street is grass, a lawn
+/// between each flight of stairs and the next with a kerb round it, so the
+/// paths run where people walk and no stretch of the street is bare stone.
+/// It lies flat under everything that stands there, a house's garden or a
+/// green for a maypole alike.
+fn paint_commons(canvas: &mut Canvas, frame: &Frame, (from, to): (f32, f32), k: f32, seed: u32) {
+    let (p, stone) = (frame.figure_h, stone(frame));
+    let (top, bottom) = (foot(frame) + p * 0.42, frame.height * 0.562 - p * 0.2);
+    let deep = bottom - top;
+    if deep < p * 0.35 {
+        return;
+    }
+    let bay = stair_bay(frame);
+    let snow = matches!(frame.cover, Some(GroundCover::Snow));
+    let grass = if snow {
+        mix(stone, art::hex(0xf2f6fa), 0.75)
+    } else {
+        mix(seasoned(frame, art::hex(0x7f9a5c), 0.75), stone, 0.1)
+    };
+    for number in (from / bay).floor() as i32 - 2..=(to / bay).ceil() as i32 + 1 {
+        let r = roll(seed, number, 2300);
+        let path = p * 0.62;
+        let left = stairs_at(frame, seed, number) + path;
+        let right = stairs_at(frame, seed, number + 1) - path;
+        let wide = right - left;
+        if wide < p * 1.4 || right < from - p || left > to + p {
+            continue;
+        }
+        let round = (deep * 0.46).min(wide * 0.3);
+        // Its kerb, a shade under it and light along the top.
+        canvas.rect(
+            left - 3.0 * k,
+            top - 1.5 * k,
+            wide + 6.0 * k,
+            deep + 6.0 * k,
+            round,
+            art::shade(stone, -0.3).opacity(0.75),
+        );
+        canvas.rect(
+            left - 3.0 * k,
+            top - 3.0 * k,
+            wide + 6.0 * k,
+            deep + 6.0 * k,
+            round,
+            art::shade(stone, 0.13),
+        );
+        canvas.rect(left, top, wide, deep, round, art::shade(grass, -0.1));
+        canvas.rect(
+            left + 1.5 * k,
+            top + 2.5 * k,
+            wide - 3.0 * k,
+            deep - 3.0 * k,
+            round,
+            grass,
+        );
+        // The light lying over it in long soft swathes.
+        for n in 0..4 {
+            let along = left + wide * (0.18 + 0.64 * r(10 + n));
+            let down = top + deep * (0.28 + 0.46 * r(20 + n));
+            let reach = (wide * 0.16).min(p * 1.1);
+            canvas.soft(
+                along,
+                down,
+                reach,
+                deep * 0.13,
+                deep * 0.1,
+                if n % 2 == 0 {
+                    mix(grass, art::hex(0xf0e6a0), 0.35).opacity(0.5)
+                } else {
+                    art::shade(grass, -0.16).opacity(0.45)
+                },
+            );
+        }
+        if snow {
+            continue;
+        }
+        // Blades here and there, and daisies in drifts.
+        let blades = (wide / (p * 0.13)) as i32;
+        for n in 0..blades {
+            let (u, v) = (r(100 + n * 3), r(101 + n * 3));
+            // Clear of the rounded corners.
+            let x = left + round * 0.7 + (wide - round * 1.4) * u;
+            let y = top + deep * (0.14 + 0.76 * v);
+            let tall = p * (0.045 + 0.035 * r(102 + n * 3));
+            let ink = if n % 3 == 0 {
+                mix(grass, art::hex(0xf0e6a0), 0.35)
+            } else {
+                art::shade(grass, -0.24)
+            };
+            let mut tuft = Shape::new();
+            for lean in [-0.45_f32, 0.0, 0.45] {
+                tuft.move_to(x + lean * tall * 0.4, y)
+                    .line_to(x + lean * tall * 1.5, y - tall * (1.0 - lean.abs() * 0.4));
+            }
+            canvas.stroke(&tuft, 1.1 * k, ink.opacity(0.75));
+        }
+        if matches!(frame.cover, Some(GroundCover::Frost)) {
+            continue;
+        }
+        for drift in 0..3 {
+            let at = left + wide * (0.15 + 0.7 * r(400 + drift));
+            let down = top + deep * (0.25 + 0.55 * r(410 + drift));
+            let flower = [0xf6f0e2, 0xf0d27a, 0xe9b8b0][(r(420 + drift) * 3.0) as usize % 3];
+            for n in 0..7 {
+                let (u, v) = (r(430 + drift * 20 + n) - 0.5, r(440 + drift * 20 + n) - 0.5);
+                art::circle(
+                    canvas,
+                    at + u * p * 1.1,
+                    down + v * deep * 0.3,
+                    (1.2 + 0.9 * r(450 + n)) * k,
+                    art::hex(flower).opacity(0.9),
+                );
+            }
         }
     }
 }

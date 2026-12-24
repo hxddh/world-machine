@@ -14,6 +14,7 @@ use gpui::{
     div, prelude::*, px, size, App, AppContext, Bounds, ClipboardItem, Context, IntoElement,
     Render, Styled, Window, WindowBounds, WindowOptions,
 };
+use world_gpui::typeface::Typeset;
 use world_gpui::ui;
 use world_machine_desktop::app_settings::{self, AppSettings, CrashReports};
 use world_machine_desktop::crash_reports::{self, CrashReport, Sending};
@@ -182,6 +183,7 @@ impl Render for CrashView {
                 }
             })
             .size_full()
+            .in_text()
             .overflow_y_scroll()
             .bg(ui::color(tokens::WINDOW))
             .text_color(ui::color(tokens::TEXT))

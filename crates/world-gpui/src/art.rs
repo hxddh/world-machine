@@ -979,6 +979,188 @@ pub fn first_window(x: f32, base: f32, w: f32, h: f32, palette: &Palette) -> (f3
     (cx - window_w / 2.0, top, window_w, window_h)
 }
 
+/// Whether a pane is alight.
+fn alight(glass: Hsla) -> bool {
+    glass.l > 0.6 && glass.s > 0.6
+}
+
+/// A pane with what a hand puts on one: the sky caught across it by day,
+/// a glazing bar down it and one across, and a sill under it.
+pub(crate) fn glazing(
+    window: &mut dyn Brush,
+    (x, y, w, h): (f32, f32, f32, f32),
+    glass: Hsla,
+    frame: Hsla,
+) {
+    if w < 5.0 || h < 5.0 {
+        return;
+    }
+    if !alight(glass) {
+        polygon(
+            window,
+            &[
+                (x + w * 0.08, y + h * 0.62),
+                (x + w * 0.52, y),
+                (x + w * 0.82, y),
+                (x + w * 0.08, y + h * 0.98),
+            ],
+            gpui::white().opacity(0.16),
+        );
+        rect(window, x, y, w, h * 0.1, 0.0, shade(glass, -0.3));
+    }
+    let bar = (w.min(h) * 0.07).clamp(0.8, 2.4);
+    // A wide pane is several lights side by side.
+    let lights = (w / h * 1.4).round().clamp(2.0, 5.0) as usize;
+    for light in 1..lights {
+        let at = x + w * light as f32 / lights as f32;
+        rect(window, at - bar / 2.0, y, bar, h, 0.0, frame);
+    }
+    rect(window, x, y + h * 0.42, w, bar, 0.0, frame);
+    let (sill, over) = ((h * 0.09).clamp(1.2, 3.5), w * 0.07 + 1.0);
+    rect(
+        window,
+        x - over,
+        y + h,
+        w + over * 2.0,
+        sill,
+        0.0,
+        shade(frame, 0.06),
+    );
+    rect(
+        window,
+        x - over,
+        y + h + sill,
+        w + over * 2.0,
+        sill * 0.5,
+        0.0,
+        gpui::black().opacity(0.16),
+    );
+}
+
+/// The courses of a roof between its eave and its ridge, given by its
+/// corners from the eave's left round: each row a shade darker at its
+/// lower edge, a few slates of another tone, light along the ridge.
+pub(crate) fn courses(window: &mut dyn Brush, corners: [(f32, f32); 4], colour: Hsla, seed: u32) {
+    let [(l0, eave), (l1, ridge), (r1, _), (r0, _)] = corners;
+    let (tall, wide) = (eave - ridge, r0 - l0);
+    if tall < 9.0 || wide < 18.0 || colour.a < 0.9 {
+        return;
+    }
+    let rows = (tall / (wide * 0.055).clamp(4.0, 11.0)).round().max(2.0) as usize;
+    let edge = |up: f32, inset: f32| {
+        let (left, right) = (l0 + (l1 - l0) * up, r0 + (r1 - r0) * up);
+        let inset = inset.min((right - left) * 0.2);
+        (left + inset, right - inset, eave - tall * up)
+    };
+    let row = tall / rows as f32;
+    let mut turn = seed | 1;
+    for at in 0..rows {
+        let t = at as f32 / rows as f32;
+        let (left, right, y) = edge(t, 1.0);
+        if at > 0 {
+            line(
+                window,
+                (left, y),
+                (right, y),
+                (row * 0.13).max(0.7),
+                shade(colour, -0.13),
+            );
+        }
+        // The odd slate, laid later or weathered more.
+        let (inner_left, inner_right, _) = edge(t + 1.0 / rows as f32, 2.0);
+        let room = inner_right - inner_left;
+        for _ in 0..2 {
+            turn = turn.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            let along = (turn >> 16) as f32 % 997.0 / 997.0;
+            let slate = row * 1.5;
+            if room > slate * 2.5 {
+                let tone = if turn & 0x2_0000 == 0 { 0.07 } else { -0.07 };
+                rect(
+                    window,
+                    inner_left + along * (room - slate),
+                    y - row * 0.94,
+                    slate,
+                    row * 0.86,
+                    0.5,
+                    shade(colour, tone),
+                );
+            }
+        }
+    }
+    // The gutter along the eave, and light on the ridge.
+    let (left, right, y) = edge(0.0, 0.0);
+    rect(
+        window,
+        left,
+        y - row * 0.2,
+        right - left,
+        row * 0.2,
+        0.0,
+        shade(colour, -0.22),
+    );
+    if r1 - l1 > 2.0 {
+        rect(
+            window,
+            l1,
+            ridge,
+            r1 - l1,
+            row * 0.24,
+            0.0,
+            shade(colour, 0.12),
+        );
+    }
+}
+
+/// What a front door is made of: panels, a knob, and a step before it.
+pub(crate) fn door_leaf(window: &mut dyn Brush, (x, y, w, h): (f32, f32, f32, f32), ink: Hsla) {
+    if w < 7.0 {
+        return;
+    }
+    for (from, tall) in [(0.14, 0.3), (0.52, 0.36)] {
+        for side in [0.16, 0.56] {
+            rect(
+                window,
+                x + w * side,
+                y + h * from,
+                w * 0.28,
+                h * tall,
+                0.8,
+                shade(ink, -0.12),
+            );
+        }
+    }
+    circle(
+        window,
+        x + w * 0.86,
+        y + h * 0.54,
+        (w * 0.06).max(0.8),
+        hex(0xd8b45c),
+    );
+    rect(
+        window,
+        x - w * 0.14,
+        y + h * 0.965,
+        w * 1.28,
+        h * 0.05,
+        0.0,
+        hex(0xb9ae9c),
+    );
+}
+
+/// The foot of a wall: a course of stone it stands on.
+pub(crate) fn plinth(window: &mut dyn Brush, x: f32, base: f32, w: f32, tall: f32, wall: Hsla) {
+    rect(window, x, base - tall, w, tall, 0.0, shade(wall, -0.14));
+    rect(
+        window,
+        x,
+        base - tall,
+        w,
+        (tall * 0.2).max(0.6),
+        0.0,
+        shade(wall, 0.08),
+    );
+}
+
 fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palette: &Palette) {
     let house = House::of(palette);
     let (storeys, hipped, pitch, chimney_side) =
@@ -1040,6 +1222,7 @@ fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palett
         2.0,
         palette.wall,
     );
+    plinth(window, left, base, body_w, h * 0.045, palette.wall);
     // The chimney, behind the roof's slope at one end.
     let chimney_x = body_x + chimney_side * body_w * 0.24;
     rect(
@@ -1051,7 +1234,25 @@ fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palett
         1.0,
         shade(palette.roof, -0.2),
     );
+    rect(
+        window,
+        chimney_x - w * 0.062,
+        top + roof_h * 0.1,
+        w * 0.124,
+        roof_h * 0.1,
+        1.0,
+        shade(palette.roof, -0.3),
+    );
     let eave = w * 0.035;
+    let (ridge_left, ridge_right, ridge_y) = if hipped {
+        (
+            body_x - body_w * 0.2,
+            body_x + body_w * 0.2,
+            top + roof_h * 0.12,
+        )
+    } else {
+        (body_x, body_x, top)
+    };
     if hipped {
         polygon(
             window,
@@ -1074,6 +1275,17 @@ fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palett
             palette.roof,
         );
     }
+    courses(
+        window,
+        [
+            (left - eave, wall_top + 2.0),
+            (ridge_left, ridge_y),
+            (ridge_right, ridge_y),
+            (right + eave, wall_top + 2.0),
+        ],
+        palette.roof,
+        house.door,
+    );
     // The eave's shadow on the wall.
     rect(
         window,
@@ -1119,7 +1331,19 @@ fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palett
                 );
             }
         }
-        rect(window, wx, *wy, window_w, window_h, 2.0, palette.glass);
+        let frame = shade(palette.wall, 0.22);
+        let edge = w * 0.011;
+        rect(
+            window,
+            wx - edge,
+            wy - edge,
+            window_w + edge * 2.0,
+            window_h + edge * 2.0,
+            2.0,
+            frame,
+        );
+        rect(window, wx, *wy, window_w, window_h, 1.0, palette.glass);
+        glazing(window, (wx, *wy, window_w, window_h), palette.glass, frame);
         if dressing == 1 {
             rect(
                 window,
@@ -1148,6 +1372,11 @@ fn paint_house(window: &mut dyn Brush, x: f32, base: f32, w: f32, h: f32, palett
         w * 0.14,
         door_h,
         w * 0.03,
+        door_ink,
+    );
+    door_leaf(
+        window,
+        (door_x - w * 0.07, base - door_h, w * 0.14, door_h),
         door_ink,
     );
     if annex == 3 {
@@ -1290,6 +1519,23 @@ pub fn paint_building(
                 2.0,
                 palette.roof,
             );
+            plinth(
+                window,
+                left + w * 0.06,
+                base,
+                w * 0.88,
+                h * 0.045,
+                palette.wall,
+            );
+            rect(
+                window,
+                left + w * 0.02,
+                top + h * 0.12,
+                w * 0.96,
+                h * 0.03,
+                2.0,
+                shade(palette.roof, 0.12),
+            );
             // A striped awning over the window.
             let stripes = 7;
             let awning_top = wall_top + h * 0.12;
@@ -1323,6 +1569,12 @@ pub fn paint_building(
                 2.0,
                 palette.glass,
             );
+            glazing(
+                window,
+                (left + w * 0.14, awning_top + h * 0.22, w * 0.46, h * 0.3),
+                palette.glass,
+                shade(palette.trim, 0.3),
+            );
             rect(
                 window,
                 left + w * 0.68,
@@ -1330,6 +1582,11 @@ pub fn paint_building(
                 w * 0.16,
                 h * 0.34,
                 2.0,
+                palette.trim,
+            );
+            door_leaf(
+                window,
+                (left + w * 0.68, base - h * 0.34, w * 0.16, h * 0.34),
                 palette.trim,
             );
         }

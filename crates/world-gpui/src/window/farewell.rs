@@ -4,8 +4,9 @@
 //! no chapter's end, no pointers. The host writes it (the demo's ending);
 //! the window only shows it.
 
-use super::world_window::{likeness_of, portrait, scene_paper};
+use super::world_window::{likeness_of, portrait};
 use super::ProjectionView;
+use crate::carrier::Carrier;
 use crate::ui::{self, ButtonKind};
 use gpui::{
     div, px, Context, Div, InteractiveElement, ParentElement, Role, StatefulInteractiveElement,
@@ -155,11 +156,7 @@ impl ProjectionView {
             .w(px(520.0))
             .max_w_full()
             .p_6()
-            .rounded_2xl()
-            .bg(scene_paper())
-            .border_1()
-            .border_color(ui::color(tokens::BORDER))
-            .shadow_lg()
+            .letter()
             .flex()
             .flex_col()
             .gap_3()

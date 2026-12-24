@@ -17,6 +17,7 @@ use gpui::{
     PathPromptOptions, Render, SharedString, Styled, Window, WindowBounds, WindowOptions,
 };
 use std::path::Path;
+use world_gpui::typeface::Typeset;
 use world_gpui::ui;
 use world_machine_desktop::ambience;
 use world_machine_desktop::app_settings::{
@@ -616,7 +617,7 @@ fn source_tile(
         .flex_1()
         .min_w(px(0.0))
         .p_3()
-        .rounded_lg()
+        .rounded_md()
         .cursor_pointer()
         .border_1()
         .border_color(ui::color(if selected {
@@ -664,7 +665,7 @@ fn group() -> gpui::Div {
     div()
         .w_full()
         .p_4()
-        .rounded_lg()
+        .rounded_md()
         .border_1()
         .border_color(ui::color(tokens::BORDER))
         .bg(ui::color(tokens::SURFACE))
@@ -752,6 +753,7 @@ impl Render for SettingsView {
             .overflow_y_scroll()
             .track_scroll(&self.scroll)
             .size_full()
+            .in_text()
             .p_6()
             .flex()
             .flex_col()
@@ -1056,7 +1058,7 @@ impl SettingsView {
                     .gap_3()
                     .child(row(
                         "Play freely",
-                        "Goodnight offers Sleep now, and the next day comes at once. Off, each day you come back brings one new day.",
+                        "Goodnight offers Sleep now, and the next day comes at once. Off, each day you come back brings up to three new days.",
                     ))
                     .child(
                         switch("play-freely-switch", freely_on)
@@ -1114,7 +1116,7 @@ impl SettingsView {
                     .gap_3()
                     .child(row(
                         "For World makers",
-                        "The drawer shows each World's inner workings: its records and counters.",
+                        "The notebook shows each World's inner workings: its records and counters.",
                     ))
                     .child(
                         switch("developer-switch", developer_on)

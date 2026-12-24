@@ -7,6 +7,7 @@
 use super::world_window::name_tag;
 use super::*;
 use crate::art;
+use crate::carrier::{Carrier, BINDING};
 use crate::design::{Sketch, Tool};
 use crate::diorama::{self, Camera, Stage};
 use crate::mark::{self, Wear, PALETTE, PALETTE_NAMES, SIDE, SLOTS};
@@ -150,9 +151,9 @@ impl ProjectionView {
     pub(crate) fn has_mark_card(&self, id: SelectionId) -> bool {
         self.controller.is_some()
             && self.retelling.is_none()
-            && self
-                .item_of(id)
-                .is_some_and(|item| mark::designable(item) || mark::nameable(item))
+            && self.item_of(id).is_some_and(|item| {
+                mark::designable(item) || mark::nameable(item) || item.alterable.is_some()
+            })
     }
 
     /// Opens something's card, if it has one.
@@ -583,11 +584,8 @@ impl ProjectionView {
             .aria_label(ui::t("A plot"))
             .w(px(width))
             .p_4()
-            .rounded_xl()
-            .bg(super::world_window::scene_paper())
-            .shadow_lg()
-            .border_1()
-            .border_color(color(tokens::BORDER))
+            .pl(px(16.0 + BINDING))
+            .notebook()
             .flex()
             .flex_col()
             .gap_3()
@@ -685,11 +683,8 @@ impl ProjectionView {
             .aria_label(item.label.clone())
             .w(px(WIDTH))
             .p_4()
-            .rounded_xl()
-            .bg(color(tokens::SURFACE))
-            .shadow_lg()
-            .border_1()
-            .border_color(color(tokens::BORDER))
+            .pl(px(16.0 + BINDING))
+            .notebook()
             .flex()
             .flex_col()
             .gap_3()
@@ -719,6 +714,7 @@ impl ProjectionView {
                     )),
             )
             .child(actions)
+            .children(self.alter_block(item, cx))
             .children(naming.map(|input| self.naming_block(id, input, cx)))
             .child(
                 div()
@@ -728,7 +724,7 @@ impl ProjectionView {
                     .text_color(color(tokens::TEXT_SECONDARY))
                     .cursor_pointer()
                     .hover(|style| style.text_color(color(tokens::ACCENT_TEXT)))
-                    .child(ui::t("More in the drawer"))
+                    .child(ui::t("More in the notebook"))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.close_marking(cx);
                         this.selected = Some(id);
@@ -753,6 +749,71 @@ impl ProjectionView {
                     cx.reduce_motion(),
                 )),
         )
+    }
+
+    /// What can be changed about it: which way it faces, its paint, and
+    /// building on.
+    fn alter_block(&self, item: &CanvasItem, cx: &mut Context<Self>) -> Option<Div> {
+        let alterable = item.alterable.as_ref()?;
+        let now = item
+            .altered
+            .and_then(|altered| altered.paint)
+            .or(item.variant.map(|variant| variant.colour));
+        let turn = alterable.turn.clone();
+        let mut row = div().flex().flex_wrap().gap_2().child(
+            ui::button("alter-turn", "Turn round", ButtonKind::Secondary)
+                .debug_selector(|| "alter-turn".into())
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.invoke_command(turn.clone(), cx);
+                })),
+        );
+        if let Some((command, cost)) = &alterable.extend {
+            let command = command.clone();
+            row = row.child(
+                ui::button(
+                    "alter-extend",
+                    crate::i18n::fill("Build on · {cost}", &[("cost", cost)]),
+                    ButtonKind::Secondary,
+                )
+                .debug_selector(|| "alter-extend".into())
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.invoke_command(command.clone(), cx);
+                })),
+            );
+        }
+        let mut pots = ui::region("alter-paints", Role::Group, "Paint")
+            .flex()
+            .flex_wrap()
+            .gap(px(6.0));
+        for (at, (colour, command)) in alterable.paints.iter().enumerate() {
+            let command = command.clone();
+            let on = now == Some(*colour);
+            pots = pots.child(
+                ui::named(
+                    div().id(SharedString::from(format!("alter-paint-{at}"))),
+                    crate::i18n::fill("Paint {number}", &[("number", &(at + 1).to_string())]),
+                )
+                .debug_selector(move || format!("alter-paint-{at}"))
+                .role(Role::Button)
+                .size(px(26.0))
+                .rounded_full()
+                .bg(rgb_colour(*colour))
+                .border_2()
+                .border_color(color(if on {
+                    tokens::ACCENT
+                } else {
+                    tokens::BORDER_STRONG
+                }))
+                .cursor_pointer()
+                .hover(|style| style.border_color(color(tokens::ACCENT)))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if !on {
+                        this.invoke_command(command.clone(), cx);
+                    }
+                })),
+            );
+        }
+        Some(div().flex().flex_col().gap_3().child(row).child(pots))
     }
 
     /// The name field, with whatever names are proposed as chips to pick.
@@ -1055,11 +1116,7 @@ impl ProjectionView {
             .aria_label(ui::t(designing.wear.title()))
             .w(px(layout.w))
             .p(px(PAD))
-            .rounded_xl()
-            .bg(color(tokens::SURFACE))
-            .shadow_lg()
-            .border_1()
-            .border_color(color(tokens::BORDER))
+            .notebook()
             .flex()
             .flex_col()
             .gap_3()
@@ -1580,7 +1637,7 @@ pub(crate) fn offer_tile(
         .aria_selected(chosen)
         .w(px(OFFER_W))
         .p_1()
-        .rounded_lg()
+        .rounded_md()
         .border_1()
         .border_color(if chosen {
             color(tokens::ACCENT)
@@ -1845,7 +1902,7 @@ mod tests {
                 "Design…",
                 "Name…",
                 "Name",
-                "More in the drawer",
+                "More in the notebook",
                 "Names proposed",
                 "Enter to name it · Esc to leave it",
                 "Type a name, or pick one · Enter to name it",
@@ -1879,7 +1936,7 @@ mod window_tests {
     use super::*;
     use gpui::VisualTestContext;
     use std::cell::RefCell;
-    use world_projection::{CanvasItemKind, Designable, Naming, Plot, Wears};
+    use world_projection::{Alterable, Altered, CanvasItemKind, Designable, Naming, Plot, Wears};
 
     /// A World that keeps what it was asked, and never changes.
     struct Recording(ProjectionSnapshot, Rc<RefCell<Vec<ProjectionIntent>>>);
@@ -1927,6 +1984,18 @@ mod window_tests {
             naming: Some(Naming {
                 command: "boat.name".into(),
                 proposals: vec!["Lark".into(), "小海燕".into()],
+            }),
+            altered: Some(Altered {
+                paint: Some([10, 20, 30]),
+                ..Altered::default()
+            }),
+            alterable: Some(Alterable {
+                turn: "boat.turn".into(),
+                paints: vec![
+                    ([10, 20, 30], "boat.paint=0".into()),
+                    ([200, 80, 60], "boat.paint=1".into()),
+                ],
+                extend: Some(("boat.extend".into(), "60 coins".into())),
             }),
             ..Default::default()
         });
@@ -2161,5 +2230,39 @@ mod window_tests {
                 assert!(!view.looking.photographing);
             })
             .unwrap();
+    }
+
+    /// What the player made can be turned round, painted and built on to
+    /// from its card, each a whole command of its Pack's; the paint it
+    /// already wears asks nothing.
+    #[gpui::test]
+    fn a_thing_is_turned_painted_and_built_on_from_its_card(cx: &mut gpui::TestAppContext) {
+        let (window, cx, sent) = open(cx);
+        window
+            .update(cx, |view, _, cx| {
+                view.open_mark_card(id(2), cx);
+            })
+            .unwrap();
+        cx.run_until_parked();
+        for name in [
+            "alter-turn",
+            "alter-paint-0",
+            "alter-paint-1",
+            "alter-extend",
+        ] {
+            // Springing in: looked for once it has settled.
+            cx.executor()
+                .advance_clock(std::time::Duration::from_secs(1));
+            cx.run_until_parked();
+            let bounds = cx
+                .debug_bounds(name)
+                .unwrap_or_else(|| panic!("no {name} on the card"));
+            cx.simulate_click(bounds.center(), gpui::Modifiers::none());
+            cx.run_until_parked();
+        }
+        assert_eq!(
+            sent_commands(&sent),
+            ["boat.turn", "boat.paint=1", "boat.extend"]
+        );
     }
 }

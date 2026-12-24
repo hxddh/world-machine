@@ -6,9 +6,10 @@
 //! step away. The in-window app menu opens from its top right on either
 //! page.
 
-#[allow(unused_imports)]
 use super::*;
 use shell::{MenuItem, MenuPlace, TitleChoice};
+#[allow(unused_imports)]
+use world_gpui::typeface::Typeset;
 
 /// Which page Home shows.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -306,7 +307,7 @@ impl WorldMachineHome {
                 .w_full()
                 .px_4()
                 .py_2()
-                .rounded_lg()
+                .rounded_md()
                 .border_2()
                 .cursor_pointer()
                 .flex()
@@ -387,7 +388,7 @@ impl WorldMachineHome {
                             .flex_shrink_0()
                             .px_6()
                             .py_3()
-                            .rounded_xl()
+                            .rounded_md()
                             .bg(gpui::hsla(0.62, 0.35, 0.12, 0.55))
                             .flex()
                             .flex_col()
@@ -468,6 +469,7 @@ impl Render for WorldMachineHome {
             )
             .relative()
             .size_full()
+            .in_text()
             .child(page)
             .children(self.status_overlay(cx))
             .child(

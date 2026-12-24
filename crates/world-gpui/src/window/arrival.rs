@@ -1063,7 +1063,7 @@ mod tests {
         let cx = &mut VisualTestContext::from_window(window.into(), cx);
         cx.simulate_resize(gpui::size(gpui::px(1100.0), gpui::px(800.0)));
         cx.run_until_parked();
-        let (width, height) = (1100.0, 800.0 - super::super::world_window::CHROME);
+        let (width, height) = (1100.0, 800.0);
         let stage = crate::diorama::stage(&snapshot, width, height);
         let pan = view
             .read_with(cx, |view, _| view.looking.pan)
@@ -1342,8 +1342,8 @@ mod tests {
     /// under the bar), with the camera at rest (v0.30 S1c): day 1 opens on
     /// whoever welcomes the player, with as many residents round them as
     /// any view of them at rest has (at least three) and the focal building
-    /// whole; and zoomed out from there to the overview, v0.28's bar of
-    /// four residents and three whole buildings, nothing cut. The camera
+    /// whole; and zoomed out from there to the overview, four residents
+    /// and two whole buildings, nothing cut. The camera
     /// does its part (`busiest_view`, `opening_view`); the rest is the
     /// day-1 composition (A1). Measured where the window puts the camera.
     #[gpui::test]
@@ -1351,7 +1351,7 @@ mod tests {
         use gpui::VisualTestContext;
         crate::scene::pin_hour(Some(12));
         let snapshot = first_day();
-        let (width, height) = (1100.0, 900.0 - super::super::world_window::CHROME);
+        let (width, height) = (1100.0, 900.0);
         let stage = crate::diorama::stage(&snapshot, width, height);
         let welcomer = super::super::world_window::voices_now(&snapshot)[0].speaker;
         let index = snapshot
@@ -1409,12 +1409,15 @@ mod tests {
             residents >= 3.min(out),
             "{residents} residents on the first screen of {out} out"
         );
-        // Out to the overview from there, v0.28's bar: the focal cluster,
-        // four residents and three whole buildings, nothing cut.
+        // Out to the overview from there: the focal cluster, four
+        // residents and two whole buildings, nothing cut. (v0.28 asked for
+        // three: the scene has had the bar's height too since 2.0, so the
+        // same window shows a little less of the street's length, and a
+        // hillside of houses stands behind it where there was bare field.)
         let overview = opening_view(&stage, centre, || best_view(&stage, centre));
         let (residents, buildings) = first_screen(&stage, overview);
         assert!(
-            residents >= 4 && buildings >= 3,
+            residents >= 4 && buildings >= 2,
             "the overview: {residents} residents and {buildings} buildings"
         );
         assert_eq!(cut_at_the_edges(&stage, overview), 0, "nothing cut");

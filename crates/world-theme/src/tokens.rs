@@ -34,48 +34,49 @@ impl Token {
     }
 }
 
-/// The window behind everything.
-pub const WINDOW: Token = Token::new(0xf6f5f1, 0x1b1b1d);
+/// The window behind everything: the interface is paper and ink, warm in
+/// both appearances, so it belongs to the picture it lies on.
+pub const WINDOW: Token = Token::new(0xf4ecdc, 0x1d1916);
 /// A card or panel raised above the window.
-pub const SURFACE: Token = Token::new(0xffffff, 0x242427);
+pub const SURFACE: Token = Token::new(0xfcf7ec, 0x2a2420);
 /// A card under the pointer.
-pub const SURFACE_HOVER: Token = Token::new(0xfaf9f6, 0x2b2b2f);
+pub const SURFACE_HOVER: Token = Token::new(0xf7f0e1, 0x332c26);
 /// Side panels, set a step back from the reading column.
-pub const SIDEBAR: Token = Token::new(0xefede8, 0x202023);
+pub const SIDEBAR: Token = Token::new(0xefe5d3, 0x231e1a);
 /// A row under the pointer on the window or sidebar.
-pub const ROW_HOVER: Token = Token::new(0xe7e5df, 0x2c2c30);
+pub const ROW_HOVER: Token = Token::new(0xebe0ca, 0x38302a);
 /// The row that is currently selected.
-pub const ROW_SELECTED: Token = Token::new(0xe2e8f4, 0x2a3346);
+pub const ROW_SELECTED: Token = Token::new(0xf1e1c3, 0x43382a);
 
 /// Hairlines between regions and around cards.
-pub const BORDER: Token = Token::new(0xe4e1da, 0x333337);
+pub const BORDER: Token = Token::new(0xe2d6bf, 0x40372f);
 /// Borders that have to be seen, such as an unselected control.
-pub const BORDER_STRONG: Token = Token::new(0xd0ccc3, 0x46464b);
+pub const BORDER_STRONG: Token = Token::new(0xc8b796, 0x5f5346);
 
 /// Body text and headings.
-pub const TEXT: Token = Token::new(0x1d1c1a, 0xedece8);
+pub const TEXT: Token = Token::new(0x2e251d, 0xf2e9d9);
 /// Supporting text under a heading.
-pub const TEXT_SECONDARY: Token = Token::new(0x5c5952, 0xb2b0aa);
+pub const TEXT_SECONDARY: Token = Token::new(0x5c4f40, 0xc6b9a4);
 /// Labels, timestamps, and anything that should recede.
-pub const TEXT_TERTIARY: Token = Token::new(0x6d6a61, 0x95938c);
+pub const TEXT_TERTIARY: Token = Token::new(0x695b4a, 0xa89b87);
 
 /// The one colour that means "you can act here".
-pub const ACCENT: Token = Token::new(0x3a5796, 0x7f9ddc);
-pub const ACCENT_HOVER: Token = Token::new(0x2f4a84, 0x93aee6);
+pub const ACCENT: Token = Token::new(0x2f5e68, 0x8fc3c4);
+pub const ACCENT_HOVER: Token = Token::new(0x254e57, 0xa8d4d3);
 /// Text drawn on a filled accent control.
-pub const ON_ACCENT: Token = Token::new(0xffffff, 0x0f1420);
+pub const ON_ACCENT: Token = Token::new(0xfdf8ee, 0x14201f);
 /// A tinted background for accent-bordered panels.
-pub const ACCENT_SOFT: Token = Token::new(0xeef2fa, 0x232c40);
+pub const ACCENT_SOFT: Token = Token::new(0xe6ecdf, 0x24332f);
 /// Accent-coloured text on the window or a card.
-pub const ACCENT_TEXT: Token = Token::new(0x34508c, 0x9db4e8);
+pub const ACCENT_TEXT: Token = Token::new(0x2b5862, 0x9fd0cf);
 
-pub const SUCCESS: Token = Token::new(0x3d7550, 0x7fc195);
-pub const WARNING: Token = Token::new(0x8f5c0e, 0xe0ad5c);
-pub const DANGER: Token = Token::new(0xa93f3a, 0xe58a84);
+pub const SUCCESS: Token = Token::new(0x43693f, 0x9cc48a);
+pub const WARNING: Token = Token::new(0x865210, 0xe3b066);
+pub const DANGER: Token = Token::new(0x9e3a2c, 0xec9a86);
 /// Tinted grounds for a panel that carries one of the tones above.
-pub const SUCCESS_SOFT: Token = Token::new(0xeef5ef, 0x1f2b22);
-pub const WARNING_SOFT: Token = Token::new(0xfbf4e6, 0x2e2718);
-pub const DANGER_SOFT: Token = Token::new(0xfbefee, 0x33201f);
+pub const SUCCESS_SOFT: Token = Token::new(0xedf0dc, 0x26301f);
+pub const WARNING_SOFT: Token = Token::new(0xf8ead0, 0x36291a);
+pub const DANGER_SOFT: Token = Token::new(0xf8e4d8, 0x3a231d);
 
 /// The ground a World's scene is drawn on: a soft sky fading into land.
 pub const SCENE_TOP: Token = Token::new(0xeef1f4, 0x1f2328);

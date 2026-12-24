@@ -7,7 +7,7 @@ use super::*;
 impl ProjectionView {
     pub(crate) fn stage_size(&self, window: &Window) -> (f32, f32) {
         let size = window.viewport_size();
-        (f32::from(size.width), f32::from(size.height) - CHROME)
+        (f32::from(size.width), f32::from(size.height))
     }
 
     /// Start the clock that keeps a living World moving while its window is
@@ -194,6 +194,12 @@ impl ProjectionView {
         } else {
             self.open_drawer();
         }
+        cx.notify();
+    }
+
+    /// Opens the slip of what else there is to do, or puts it away.
+    pub(crate) fn toggle_more(&mut self, cx: &mut Context<Self>) {
+        self.looking.more = !self.looking.more;
         cx.notify();
     }
 
@@ -632,7 +638,9 @@ impl ProjectionView {
                 }
             }
             "escape" => {
-                if self.looking.hands.is_some() {
+                if self.looking.more {
+                    self.toggle_more(cx);
+                } else if self.looking.hands.is_some() {
                     self.looking.hands = None;
                     cx.notify();
                 } else if self.looking.asking.is_some() {

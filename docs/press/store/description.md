@@ -50,23 +50,23 @@ The harbour is a diorama of cut paper and gouache, lit by your Mac's own clock: 
 
 ## What the clock does, and who drew it (v0.29)
 
-Two lines for the long description, after its opening, in each language. Checked against the code again for v1.1: each visit (a new day on the player's calendar) passes one World day, six on the very first, and time away adds nothing more; the demo is the first sitting, a second morning and a closing card. The Chinese and Japanese were rewritten from the English to match it in v1.1. **The Chinese and Japanese were written by a model and still need a native reader before the page is public.**
+Two lines for the long description, after its opening, in each language. Checked against the code again for v2.0: each visit (a new day on the player's calendar) passes up to three World days, six on the very first, and time away adds nothing more; the demo is the first sitting, a second morning and a closing card. The Chinese and Japanese were rewritten from the English to match it in v1.1, and the days a visit in v2.0. **The Chinese and Japanese were written by a model and still need a native reader before the page is public.**
 
 **English**
 
-- **The town keeps its own time.** Each visit is one day: a morning with a letter, today's choice, something looked after and a find, then your day, then goodnight. Miss a day and nothing is lost; the town waits for you.
+- **The town keeps its own time.** Each visit opens on a morning, with a letter, today's choice, something looked after and a find. Then up to three days, each ended when you say, and goodnight. Miss a day and nothing is lost; the town waits for you.
 - **Every drawing is made by the game's own code.** No image files and no AI-generated art: the town, its people, its sky and its key art are drawn by World Machine itself.
 - **The demo** is about half an hour: the whole first sitting, six days to goodnight, then the next morning at once, so you see what a return brings. It ends at dusk on day 7, and your town carries over to the full game.
 
 **简体中文**（需母语者审读）
 
-- **小镇有自己的时间。** 每来一次就是一天：清晨有一封信、今天的选择、有人帮你照看的东西和一件新发现，接着是你的一天，最后道晚安。错过一天也什么都不会少，小镇会等你。光线跟着你自己的时钟走，傍晚来看，它正是黄昏。
+- **小镇有自己的时间。** 每来一次，先是清晨：一封信、今天的选择、有人帮你照看的东西和一件新发现；接着最多三天，每天何时过去由你决定，最后道晚安。错过一天也什么都不会少，小镇会等你。光线跟着你自己的时钟走，傍晚来看，它正是黄昏。
 - **每一幅画都由游戏自己的代码画成。** 没有图片素材，也没有 AI 生成的美术：小镇、镇上的人、天空和宣传图，全都由 World Machine 自己画出来。
 - **试玩版** 约半小时：完整的第一次相聚，六天，直到道晚安；随后马上迎来第二天的清晨，让你看看回来时会看到什么。它在第 7 天的黄昏结束，你的小镇可以带进完整版接着玩。
 
 **日本語**（ネイティブの確認が必要）
 
-- **町には町の時間があります。** 訪れるたびに一日。朝には手紙と今日の選択、誰かが見ていてくれたものと小さな見つけものがあって、それからあなたの一日、最後におやすみ。一日来られなくても何もなくなりません。町はあなたを待っています。光はあなたの時計に合わせて移ろうので、夕方に訪れると町も夕暮れです。
+- **町には町の時間があります。** 訪れるたびに、まず朝。手紙と今日の選択、誰かが見ていてくれたものと小さな見つけものがあります。それから三日まで、一日の終わりはあなたが決めて、最後におやすみ。一日来られなくても何もなくなりません。町はあなたを待っています。光はあなたの時計に合わせて移ろうので、夕方に訪れると町も夕暮れです。
 - **絵はすべて、ゲーム自身のコードが描いています。** 画像素材も AI 生成のアートもありません。町も住人も空もキーアートも、World Machine 自身が描いたものです。
 - **体験版** は 30 分ほど。最初のひとときの 6 日間をおやすみまで遊んだら、すぐに次の朝が来て、戻ってきたときに何が待っているかがわかります。7 日目の夕暮れで終わり、町は製品版にそのまま引き継げます。
 
@@ -81,9 +81,9 @@ Two lines for the long description, after its opening, in each language. Checked
 | Everything at human scale, where it belongs | `the_bibles_ladder_holds`, `water_works_stand_on_the_water_line` |
 | What you build stays, in its own corner | the named clusters (`days::town`), scaffolding on its own site from the first answer |
 | Eight neighbours | Tiny Society's core residents (KNOWN_ISSUES: "Tiny Society's eight") |
-| Grows a day at a time | one day a visit, three on the first (KNOWN_ISSUES, "One day a visit") |
+| Grows a day at a time | up to three days a visit, six on the first (KNOWN_ISSUES, "Up to three days a sitting") |
 | Shows you what happened | the return film |
-| A day passes when you let it; one day a visit | the `PassesTime` command role; `sitting_at` in `crates/world-observer/src/sitting.rs` |
+| A day passes when you let it; up to three a visit | the `PassesTime` command role; `sitting_at` in `crates/world-observer/src/sitting.rs` |
 | Every drawing is the game's own code | `world-gpui` (scene), its `key_art` example, `scripts/render_app_icon.py` (icon); no image files in the source but test goldens |
 | A 20–30 minute demo that ends at dusk and carries over | `apps/world-machine-desktop/demo/pacing.json`, `tests/demo_walk.rs`; `demo::FAREWELL_HOUR` |
 

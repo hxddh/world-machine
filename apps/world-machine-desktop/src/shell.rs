@@ -212,7 +212,6 @@ pub enum MenuItem {
     About,
     MyWorlds,
     ImportWorld,
-    InstallPack,
     SaveAs,
     ReloadWorld,
     CopyWorldCode,
@@ -232,7 +231,6 @@ impl MenuItem {
             Self::About => "About World Machine…",
             Self::MyWorlds => "My Worlds",
             Self::ImportWorld => "Import World…",
-            Self::InstallPack => "Install World Pack…",
             Self::SaveAs => "Save As…",
             Self::ReloadWorld => "Reload from Disk",
             Self::CopyWorldCode => "Copy World Code",
@@ -251,7 +249,6 @@ impl MenuItem {
             Self::About => "app-menu-about",
             Self::MyWorlds => "app-menu-my-worlds",
             Self::ImportWorld => "app-menu-import-world",
-            Self::InstallPack => "app-menu-install-pack",
             Self::SaveAs => "app-menu-save-as",
             Self::ReloadWorld => "app-menu-reload-world",
             Self::CopyWorldCode => "app-menu-copy-world-code",
@@ -268,7 +265,7 @@ impl MenuItem {
     pub fn group(self) -> MenuGroup {
         match self {
             Self::Settings | Self::About => MenuGroup::App,
-            Self::MyWorlds | Self::ImportWorld | Self::InstallPack => MenuGroup::Library,
+            Self::MyWorlds | Self::ImportWorld => MenuGroup::Library,
             Self::SaveAs | Self::ReloadWorld => MenuGroup::World,
             Self::CopyWorldCode
             | Self::SaveWorldCode
@@ -345,7 +342,7 @@ pub fn app_menu(place: MenuPlace) -> Vec<MenuItem> {
             MenuItem::SaveWorldCode,
         ]),
         MenuPlace::Home { has_world } => {
-            items.extend([MenuItem::ImportWorld, MenuItem::InstallPack]);
+            items.push(MenuItem::ImportWorld);
             if has_world {
                 items.push(MenuItem::SaveAs);
             }
@@ -415,16 +412,16 @@ pub fn key_store_line(os: Os) -> &'static str {
 
 /// The short in-app Help page: how a World is played, a line each.
 pub const HELP_LINES: &[&str] = &[
-    "Each day you come back, your World lives one more day. It is saved as you play.",
+    "Each day you come back, your World can live up to three more days. It is saved as you play.",
     "A morning card opens each day: a letter, a find, and what was looked after overnight.",
     "Today's choice is a card at the bottom. Up and down choose an answer; Enter takes it.",
     "Click someone to talk. Type anything, or pick one of the three things to ask under their answer.",
     "A name at the top, such as Find Sofia, is a favour someone asked of you: click it to go to them.",
     "+ at the top makes something with your own hands: pick it, then click where it should stand. Take back undoes the latest.",
-    "When you are done for the day, let the day pass. After the first session's days, Goodnight ends the sitting until tomorrow.",
+    "When you are done for the day, let the day pass. After the last of today's days, Goodnight ends the sitting until tomorrow.",
     "Play freely, in Settings, lets the next day begin as soon as you want it.",
     "Look closer with + and − at the left, or the scroll wheel.",
-    "The drawer: story, letters, keepsakes and the book (⌘I)",
+    "The notebook: story, letters, keepsakes and the book (⌘I)",
     "Esc puts away what is open. The menu at the top right has My Worlds, Settings and Help.",
 ];
 

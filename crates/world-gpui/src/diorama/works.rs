@@ -26,6 +26,8 @@ pub(super) struct BuildingPaint {
     pub(super) flip: bool,
     /// A low wall run on to the neighbour on the left, and on the right.
     pub(super) joins: (bool, bool),
+    /// The player built on to it: a lean-to at its side.
+    pub(super) extended: bool,
 }
 
 impl BuildingPaint {
@@ -162,6 +164,13 @@ pub(super) struct RidgeGoal {
     pub(super) parts: u32,
 }
 
+/// Which way round something stands: as the town set it, or turned by the
+/// player.
+pub(super) fn flipped(item: &CanvasItem) -> bool {
+    item.variant.is_some_and(|variant| variant.flip)
+        != item.altered.is_some_and(|altered| altered.turned)
+}
+
 /// The colours something is painted in: its own, with the colour the town
 /// chose for it when it was built on a plot.
 pub(super) fn painted_as(
@@ -172,8 +181,11 @@ pub(super) fn painted_as(
 ) -> Palette {
     let mut palette =
         Palette::of_in(&item.id.stable_key(), lit, setting).drawn_as(item.art.as_deref());
-    if let Some(variant) = item.variant {
-        let [r, g, b] = variant.colour;
+    let paint = item
+        .altered
+        .and_then(|altered| altered.paint)
+        .or(item.variant.map(|variant| variant.colour));
+    if let Some([r, g, b]) = paint {
         palette.roof = art::hex(u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b));
     }
     if setting.climbs_a_hill() {
@@ -454,6 +466,9 @@ pub(super) fn sprite_and_glass(
             [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]
         },
     };
+    if building.extended {
+        paint_lean_to(&mut mirrored, building, lit);
+    }
     // The tower on the point stands on the plinth of rocks painted under it (ground's
     // footings): its drawing's own flat foot, a dark slab at the waterline,
     // is left out.
@@ -610,6 +625,73 @@ pub(super) fn sprite_and_glass(
         },
         glass,
     )
+}
+
+/// The lean-to of a building the player built on to: a low room against its
+/// side under a roof falling away from it, with a window and a tub of
+/// flowers at its foot. Painted behind the building, in its own paints.
+fn paint_lean_to(brush: &mut dyn crate::brush::Brush, building: &BuildingPaint, lit: bool) {
+    use crate::brush::Shape;
+    let (w, h) = (building.w, building.h);
+    let (from, to) = (building.x + w * 0.26, building.x + w * 0.66);
+    let base = building.base;
+    let (high, low) = (base - h * 0.46, base - h * 0.3);
+    let palette = &building.palette;
+    let wall = art::shade(palette.wall, -0.05);
+    brush.fill(
+        &Shape::polygon(&[(from, high), (to, low), (to, base), (from, base)]),
+        wall,
+    );
+    let eave = w * 0.03;
+    brush.fill(
+        &Shape::polygon(&[
+            (from, high - h * 0.07),
+            (to + eave, low - h * 0.05),
+            (to + eave, low + h * 0.015),
+            (from, high),
+        ]),
+        palette.roof,
+    );
+    let (wide, tall) = (w * 0.09, h * 0.12);
+    let (x, y) = (building.x + w * 0.545 - wide / 2.0, base - h * 0.24);
+    let glass = if lit {
+        art::hex(
+            u32::from(LAMPLIGHT.0) << 16 | u32::from(LAMPLIGHT.1) << 8 | u32::from(LAMPLIGHT.2),
+        )
+    } else {
+        art::hex(0x5f7f92)
+    };
+    brush.rect(
+        x - 1.5,
+        y - 1.5,
+        wide + 3.0,
+        tall + 3.0,
+        1.0,
+        art::hex(0xf2eadb),
+    );
+    brush.rect(x, y, wide, tall, 0.5, glass);
+    brush.rect(x + wide / 2.0 - 0.5, y, 1.0, tall, 0.0, art::hex(0xf2eadb));
+    // The tub, and what grows in it.
+    let (tub, deep) = (w * 0.1, h * 0.05);
+    let at = building.x + w * 0.6;
+    for (dx, colour) in [(-0.3, 0x6d8f58), (0.05, 0x7fa166), (0.35, 0x6d8f58)] {
+        brush.fill(
+            &Shape::ellipse(at + dx * tub, base - deep * 1.35, tub * 0.32, deep * 0.7),
+            art::hex(colour),
+        );
+    }
+    brush.fill(
+        &Shape::ellipse(at + tub * 0.08, base - deep * 1.8, tub * 0.12, deep * 0.24),
+        art::hex(0xd77a6a),
+    );
+    brush.rect(
+        at - tub / 2.0,
+        base - deep,
+        tub,
+        deep,
+        1.0,
+        art::hex(0x8a5e3c),
+    );
 }
 
 /// The light on a thing once it is painted, as on a building: warmer on

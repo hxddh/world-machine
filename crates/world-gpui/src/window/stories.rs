@@ -802,12 +802,11 @@ impl ProjectionView {
             crate::postcard::moment_file_stem(&self.snapshot.title, &moment.title, moment.day);
         let bounds = window.bounds();
         let viewport = window.viewport_size();
-        // The window's own title bar, and the World's bar under it.
-        let bars = (f32::from(bounds.size.height) - f32::from(viewport.height)).max(0.0)
-            + super::world_window::CHROME;
+        // The window's own title bar.
+        let bars = (f32::from(bounds.size.height) - f32::from(viewport.height)).max(0.0);
         let (width, height) = (
             f32::from(viewport.width),
-            (f32::from(viewport.height) - super::world_window::CHROME).max(1.0),
+            f32::from(viewport.height).max(1.0),
         );
         let layout = strip_layout(width, height);
         let region = gpui::Bounds::new(

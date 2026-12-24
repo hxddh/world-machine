@@ -269,7 +269,7 @@ pub const SHORTCUTS: &[(&str, &str)] = &[
     ("Space", "Turn the card over"),
     ("← →", "Look along the place"),
     ("+ −", "Look closer or further"),
-    ("⌘I", "Open the drawer"),
+    ("⌘I", "Open the notebook"),
     ("H", "Make something"),
     ("P", "Take a photo"),
     ("C", "Make a postcard"),

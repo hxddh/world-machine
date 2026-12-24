@@ -70,6 +70,7 @@ impl ProjectionView {
             || self.card_command().is_some()
             || self.looking.hands.is_some()
             || self.looking.drawer
+            || self.looking.more
             || self.looking.asking.is_some()
             || self.looking.photographing
             || self.reading.page.is_some()

@@ -200,19 +200,22 @@ fn icons_show_their_names_when_the_pointer_rests_on_them(cx: &mut gpui::TestAppC
     let cx = &mut VisualTestContext::from_window(window.into(), cx);
     cx.simulate_resize(gpui::size(px(1100.0), px(800.0)));
     cx.run_until_parked();
-    for name in [
-        "Make something (H)",
-        "Show as a strip along the edge of the screen (⌥⌘S)",
-        "The drawer: story, letters, keepsakes and the book (⌘I)",
-        "Zoom in (+)",
-        "Zoom out (−)",
-        "Previous card (↑)",
-        "Next card (↓)",
+    // A handle goes by its id, a plain icon by its name; what is under
+    // More says itself in words.
+    for (handle, name) in [
+        (Some("hands-handle"), "Make something (H)"),
+        (
+            Some("drawer-handle"),
+            "The notebook: story, letters, keepsakes and the book (⌘I)",
+        ),
+        (Some("more-handle"), "More"),
+        (None, "Previous card (↑)"),
+        (None, "Next card (↓)"),
     ] {
         // As this computer's keyboard has its shortcuts.
         let name = &crate::ui::keys_here(name);
         let bounds = cx
-            .debug_bounds(named(name))
+            .debug_bounds(handle.unwrap_or_else(|| named(name)))
             .unwrap_or_else(|| panic!("{name} is drawn"));
         cx.simulate_mouse_move(bounds.center(), None, Modifiers::none());
         cx.run_until_parked();
@@ -283,7 +286,7 @@ fn a_gauge_shows_its_number() {
         reading: "11,485".into(),
         tone: world_projection::Tone::Good,
     };
-    let (role, node) = accessible(&hud_gauge(&gauge, 0.4, None));
+    let (role, node) = accessible(&tag_line(&gauge, None));
     assert_eq!(role, Some(Role::Meter));
     assert_eq!(node.label(), Some("Money in town: 11,485"));
 }
@@ -295,13 +298,13 @@ fn every_icon_name_is_translated() {
         for name in [
             "Make something (H)",
             "Show as a strip along the edge of the screen (⌥⌘S)",
-            "The drawer: story, letters, keepsakes and the book (⌘I)",
+            "The notebook: story, letters, keepsakes and the book (⌘I)",
             "Zoom",
             "Zoom in (+)",
             "Zoom out (−)",
             "Previous card (↑)",
             "Next card (↓)",
-            "Close the drawer",
+            "Close the notebook",
             "Close",
             "Close the strip",
             "Put the letter away",
@@ -359,12 +362,18 @@ fn deed(id: &str, verb: &str) -> ProjectionCommand {
 /// a tooltip to a screen reader.
 #[test]
 fn icon_controls_and_their_tips_have_roles() {
-    let (role, node) = accessible(&zoom_button("zoom-in", "+", "Zoom in (+)", false));
+    let (role, node) = accessible(&handle(
+        "zoom-in",
+        crate::carrier::Mark::Closer,
+        None,
+        "Zoom in (+)",
+        false,
+    ));
     assert_eq!(role, Some(Role::Button));
     assert_eq!(node.label(), Some("Zoom in (+)"));
-    let (role, node) = accessible(&ui::named(div().id("x"), "Close the drawer"));
+    let (role, node) = accessible(&ui::named(div().id("x"), "Close the notebook"));
     assert_eq!(role, None, "naming adds no role of its own");
-    assert_eq!(node.label(), Some("Close the drawer"));
+    assert_eq!(node.label(), Some("Close the notebook"));
     let tip = gpui::div()
         .id("tip")
         .role(Role::Tooltip)
@@ -377,7 +386,7 @@ fn icon_controls_and_their_tips_have_roles() {
 #[test]
 fn a_pointer_is_a_status_with_a_way_to_dismiss_it() {
     for pointer in Pointer::ORDER {
-        for caret in [Caret::Up, Caret::Down, Caret::Left] {
+        for caret in [Caret::Up, Caret::Down] {
             let (role, node) = accessible(&pointer_hint(pointer, caret, |_, _, _| {}));
             assert_eq!(role, Some(Role::Status));
             assert_eq!(
@@ -624,7 +633,7 @@ fn no_card_or_bubble_covers_its_own_speaker_and_every_card_fits() {
     let snapshot = day_1082();
     let mut seen = 0;
     for (width, window_h) in [(1100.0_f32, 900.0_f32), (1440.0, 900.0)] {
-        let height = window_h - CHROME;
+        let height = window_h;
         let stage = diorama::stage_at(&snapshot, width, height, diorama::Clock::at(12));
         let lives = diorama::living(
             &stage,
@@ -835,25 +844,15 @@ fn a_page_of_speech_never_stops_in_the_middle_of_a_sentence() {
 }
 
 /// The v0.25 bar for speech: a bubble never covers the interface (the
-/// gauges and handles, the zoom control, the card) nor another bubble,
+/// almanac tag, the handles, the card) nor another bubble,
 /// and stays on the stage, wherever its speaker stands: beside the
-/// zoom control, under the handles, over the card, at either edge.
+/// tag, under the handles, over the card, at either edge.
 #[test]
 fn speech_bubbles_never_cover_the_interface_or_each_other() {
     let (width, height) = (1100.0, 760.0);
     let interface = [
-        Area {
-            x: 0.0,
-            y: 0.0,
-            w: width,
-            h: HUD_ROOM,
-        },
-        Area {
-            x: 16.0,
-            y: zoom_top(height),
-            w: ZOOM_SIZE.0,
-            h: ZOOM_SIZE.1,
-        },
+        hud_areas(width)[0],
+        hud_areas(width)[1],
         Area {
             x: 270.0,
             y: height - CARD_MARGIN - CARD_ROOM,
@@ -905,9 +904,9 @@ fn speech_bubbles_never_cover_the_interface_or_each_other() {
     // A speaker anywhere along the stage: by the zoom control, at
     // either edge, just over the card, under the handles.
     for head in [
-        (70.0, zoom_top(height) + 90.0),
-        (60.0, zoom_top(height) + 20.0),
-        (8.0, 220.0),
+        (70.0, TAG_ROOM.1 + h + 30.0),
+        (60.0, 330.0),
+        (8.0, 330.0),
         (width - 8.0, 400.0),
         (550.0, height - CARD_MARGIN - CARD_ROOM - 4.0),
         (700.0, HUD_ROOM + h + 30.0),

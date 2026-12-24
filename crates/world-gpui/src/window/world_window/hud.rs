@@ -1,8 +1,10 @@
-//! What floats over the scene: the gentle pointers, the zoom control,
-//! the gauges and handles over the sky, the player's hands, the card,
-//! and a chapter's ending.
+//! What floats over the scene: the gentle pointers, the almanac tag and
+//! the handles over the sky, the player's hands, the card, and a
+//! chapter's ending.
 
 use super::*;
+use crate::carrier::{Carrier, Mark, BINDING};
+use crate::typeface::Typeset;
 use gpui::rems;
 
 impl ProjectionView {
@@ -111,55 +113,14 @@ impl ProjectionView {
         ui::spring_in(hint, format!("pointer-{}", pointer.key()), still).into_any_element()
     }
 
-    /// The zoom control: closer, and back out, beside the wheel and a
-    /// pinch.
-    pub(super) fn render_zoom(&self, cx: &mut Context<Self>) -> Stateful<Div> {
-        let closest = self.view_zoom() >= ZOOM_MOST - 0.01;
-        let least = 1.0 / self.snapshot.canvas.width.unwrap_or(1.0).max(1.0);
-        let whole = self.view_zoom() <= least + 0.01;
-        div()
-            .id("zoom")
-            .role(Role::Group)
-            .aria_label(ui::t("Zoom"))
-            // A click on the zoom is never a click on the ground under it
-            // (it once placed the free bench).
-            .occlude()
-            .flex()
-            .flex_col()
-            .items_center()
-            .gap_1()
-            .p_1()
-            .rounded_full()
-            .bg(scene_paper().opacity(0.86))
-            .shadow_sm()
-            .child(
-                zoom_button("zoom-in", "+", "Zoom in (+)", closest)
-                    .aria_keyshortcuts("+")
-                    .on_click(
-                        cx.listener(|this, _, window, cx| {
-                            this.zoom_by(ZOOM_STEP, None, window, cx)
-                        }),
-                    ),
-            )
-            .child(
-                zoom_button("zoom-out", "−", "Zoom out (−)", whole)
-                    .aria_keyshortcuts("-")
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.zoom_by(1.0 / ZOOM_STEP, None, window, cx)
-                    })),
-            )
-    }
-
-    /// Over the sky: the stakes on the left, and on the right the moment
-    /// and the drawer's handle.
-    pub(super) fn render_hud(
-        &self,
-        pointing: Option<(Pointer, f32)>,
-        cx: &mut Context<Self>,
-    ) -> Div {
+    /// The World's almanac tag, at the top left: what it is called, the
+    /// day and the part of it, whatever its window has to say of the days
+    /// to come, and how its states stand.
+    fn render_tag(&self) -> Div {
         let previewing = self.card_command();
-        let mut gauges = div().flex().flex_wrap().gap_2();
-        for gauge in &self.snapshot.gauges {
+        let beginning = is_beginning(&self.snapshot);
+        let mut lines = div().flex().flex_col().gap(px(3.0));
+        for gauge in self.snapshot.gauges.iter().filter(|_| !beginning) {
             let by = previewing.and_then(|command| {
                 command
                     .moves
@@ -167,125 +128,240 @@ impl ProjectionView {
                     .find(|step| step.gauge == gauge.id)
                     .map(|step| step.by)
             });
-            // A gauge a turn moved slides from where it stood.
-            let before = self
-                .before_turn
-                .as_ref()
-                .and_then(|before| before.gauges.iter().find(|old| old.id == gauge.id))
-                .map(|old| old.value);
-            let settle = (since(self.looking.turn_at) / GAUGE_SECONDS).clamp(0.0, 1.0);
-            let shown = match before {
-                Some(old) => old + (gauge.value - old) * (settle * settle * (3.0 - 2.0 * settle)),
-                None => gauge.value,
-            };
-            gauges = gauges.child(hud_gauge(gauge, shown, by));
+            lines = lines.child(tag_line(gauge, by));
         }
-        let mut right = div().flex().items_center().gap_2();
-        if self.snapshot.world_time > 0 {
+        let when = (self.snapshot.world_time > 0).then(|| {
             // Named for the part of the day the sky shows.
             let dark = matches!(scene::daylight_now(), scene::Daylight::Night);
-            right = right.child(pill().font_weight(FontWeight::SEMIBOLD).child(
-                crate::i18n::now_label(
-                    &self.snapshot,
-                    dark,
-                    self.looking.sitting.goodnight || self.looking.sitting.asleep.is_some(),
-                ),
+            let now = crate::i18n::now_label(
+                &self.snapshot,
+                dark,
+                self.looking.sitting.goodnight || self.looking.sitting.asleep.is_some(),
+            );
+            match self
+                .snapshot
+                .calendar
+                .as_ref()
+                .and_then(|calendar| calendar.season.clone())
+            {
+                Some(season) => format!("{season} · {now}"),
+                None => now,
+            }
+        });
+        let name = self.plate.name.clone();
+        let name = name.unwrap_or_else(|| self.snapshot.title.clone());
+        div()
+            .debug_selector(|| "almanac-tag".into())
+            .max_w(rems(15.0))
+            .min_w(rems(11.0))
+            .px_4()
+            .py_3()
+            .rounded(px(4.0))
+            .bg(scene_paper().opacity(0.95))
+            .shadow_md()
+            .flex()
+            .flex_col()
+            .child(
+                div()
+                    .text_lg()
+                    .titled()
+                    .line_height(gpui::relative(1.2))
+                    .text_color(color(tokens::TEXT))
+                    .child(crate::wrap::text(name)),
+            )
+            .children(when.map(|when| {
+                div()
+                    .text_sm()
+                    .text_color(color(tokens::TEXT_SECONDARY))
+                    .child(when)
+            }))
+            .children(self.plate.line.clone().map(|line| {
+                div()
+                    .text_xs()
+                    .text_color(color(tokens::TEXT_SECONDARY))
+                    .child(crate::wrap::text(line))
+            }))
+            .when(!self.snapshot.gauges.is_empty() && !beginning, |tag| {
+                tag.child(
+                    div()
+                        .mt_2()
+                        .pt_2()
+                        .border_t_1()
+                        .border_color(color(tokens::BORDER_STRONG).opacity(0.6))
+                        .child(lines),
+                )
+            })
+    }
+
+    /// The slip under More: the pictures to keep of the World, looking
+    /// closer, and what the window itself can do.
+    fn render_more(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        let mut slip = div()
+            .id("more-slip")
+            .debug_selector(|| "more-slip".into())
+            .role(Role::Menu)
+            .aria_label(ui::t("More"))
+            .occlude()
+            .w(rems(15.0))
+            .p_2()
+            .rounded(px(6.0))
+            .bg(color(tokens::SURFACE))
+            .shadow_lg()
+            .flex()
+            .flex_col();
+        let away = |this: &mut Self| this.looking.more = false;
+        let playing = !is_beginning(&self.snapshot) && self.retelling.is_none();
+        if playing && self.controller.is_some() && !self.sitting_covers() {
+            slip = slip
+                .child(
+                    more_row("photo-handle", Mark::Photo, "Photo", Some("P")).on_click(
+                        cx.listener(move |this, _, window, cx| {
+                            away(this);
+                            this.take_photo(window, cx)
+                        }),
+                    ),
+                )
+                .child(
+                    more_row("postcard-handle", Mark::Postcard, "Postcard", Some("C")).on_click(
+                        cx.listener(move |this, _, window, cx| {
+                            away(this);
+                            this.take_postcard(window, cx)
+                        }),
+                    ),
+                );
+            if let Some(show) = self.strip.clone() {
+                slip = slip.child(
+                    more_row("strip-handle", Mark::Strip, "Show as a strip", Some("⌥⌘S"))
+                        .aria_keyshortcuts("Alt+Meta+S")
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            away(this);
+                            pointers::used(Pointer::Strip);
+                            show(window, cx);
+                            cx.notify();
+                        })),
+                );
+            }
+            slip = slip
+                .child(rule())
+                // Looking closer leaves the slip open, to look closer yet.
+                .child(
+                    more_row("zoom-in", Mark::Closer, "Closer", Some("+")).on_click(
+                        cx.listener(|this, _, window, cx| {
+                            this.zoom_by(ZOOM_STEP, None, window, cx)
+                        }),
+                    ),
+                )
+                .child(
+                    more_row("zoom-out", Mark::Farther, "Farther", Some("−")).on_click(
+                        cx.listener(|this, _, window, cx| {
+                            this.zoom_by(1.0 / ZOOM_STEP, None, window, cx)
+                        }),
+                    ),
+                );
+        }
+        if let Some(open) = self.plate.share.clone() {
+            slip = slip.when(playing, |slip| slip.child(rule())).child(
+                more_row("share-handle", Mark::Share, "Share…", None).on_click(cx.listener(
+                    move |this, _, window, cx| {
+                        away(this);
+                        open(window, cx);
+                        cx.notify();
+                    },
+                )),
+            );
+        }
+        if let Some(open) = self.plate.menu.clone() {
+            slip = slip.child(more_row("world-menu", Mark::Menu, "Menu…", None).on_click(
+                cx.listener(move |this, _, window, cx| {
+                    away(this);
+                    open(window, cx);
+                    cx.notify();
+                }),
             ));
         }
+        slip
+    }
+
+    /// Whether More has anything under it.
+    fn has_more(&self) -> bool {
+        self.plate.menu.is_some()
+            || self.controller.is_some()
+                && self.retelling.is_none()
+                && !is_beginning(&self.snapshot)
+    }
+
+    /// More, with its slip hanging from it when it is open: there
+    /// whatever else is on screen, as the window's own menu is under it.
+    pub(super) fn render_more_handle(
+        &self,
+        hint: Option<gpui::AnyElement>,
+        cx: &mut Context<Self>,
+    ) -> Option<Div> {
+        if !self.has_more() {
+            return None;
+        }
+        let open = self.looking.more;
+        let under = if open {
+            Some(self.render_more(cx).into_any_element())
+        } else {
+            hint
+        };
+        Some(
+            div()
+                .relative()
+                .child(
+                    handle("more-handle", Mark::More, None, "More", open)
+                        .aria_expanded(open)
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            cx.stop_propagation();
+                            this.toggle_more(cx)
+                        })),
+                )
+                .children(
+                    under.map(|under| div().absolute().top(rems(2.6)).right_0().child(under)),
+                ),
+        )
+    }
+
+    /// Over the sky: the almanac tag at the left, and at the right the
+    /// player's hands, the notebook and whatever else there is.
+    pub(super) fn render_hud(
+        &self,
+        pointing: Option<(Pointer, f32)>,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let mut right = div().flex().items_start().gap_2();
         // A pointer at one of these handles hangs just under it.
-        let hint_under = |handle: Stateful<Div>, pointers: &[Pointer], cx: &mut Context<Self>| {
-            let hint = pointing
+        let hint = |pointers: &[Pointer], cx: &mut Context<Self>| {
+            pointing
                 .filter(|(pointer, _)| pointers.contains(pointer))
-                .map(|(pointer, age)| self.pointer_hint(pointer, age, Caret::Up, cx));
+                .map(|(pointer, age)| self.pointer_hint(pointer, age, Caret::Up, cx))
+        };
+        let hint_under = |handle: Stateful<Div>, hint: Option<gpui::AnyElement>| {
             div()
                 .relative()
                 .child(handle)
-                .when_some(hint, |anchor, hint| {
-                    anchor.child(div().absolute().top(px(40.0)).right_0().child(hint))
-                })
+                .children(hint.map(|hint| div().absolute().top(rems(2.6)).right_0().child(hint)))
         };
-        // The player's own hands: build, plant, give, invite.
         let has_deeds = self.has_deeds();
-        if has_deeds {
-            let open = self.looking.hands.is_some();
-            let handle = ui::named(pill().id("hands-handle"), "Make something (H)")
-                .role(Role::Button)
-                .aria_keyshortcuts("h")
-                .aria_expanded(open)
-                .cursor_pointer()
-                .when(open, |pill| pill.bg(color(tokens::ACCENT)))
-                // Open, the + is drawn in the surface colour: a surface
-                // under the pointer would hide it.
-                .when(!open, |pill| {
-                    pill.hover(|style| style.bg(color(tokens::SURFACE)))
-                })
-                .child(plus_glyph(open).size(rems(1.0)))
-                .on_click(cx.listener(|this, _, _, cx| this.toggle_hands(cx)));
-            right = right.child(hint_under(handle, &[Pointer::Hands], cx));
-        }
-        if let (true, Some((_, title))) = (has_deeds, self.undo_command()) {
+        // One thing more at most beside the three: something just made, to
+        // take back, or else whoever a favour is for, found in one click
+        // (their card opens, with its words to say, and the camera goes to
+        // them).
+        let undo = self.undo_command().filter(|_| has_deeds);
+        if let Some((_, title)) = &undo {
             right = right.child(
-                pill()
-                    .id("undo-handle")
-                    .role(Role::Button)
+                handle("undo-handle", Mark::Undo, None, "Undo", false)
                     .aria_label(ui::t(format!("{title} (⌘Z)")))
-                    .cursor_pointer()
-                    .hover(|style| style.bg(color(tokens::SURFACE)))
-                    .child(format!("↶ {}", ui::t(title.clone())))
+                    .child(ui::t(title.clone()))
                     .on_click(cx.listener(|this, _, _, cx| this.undo(cx))),
             );
         }
-        if self.controller.is_some() && self.retelling.is_none() && !is_beginning(&self.snapshot) {
-            right = right.child(
-                pill()
-                    .id("photo-handle")
-                    .debug_selector(|| "photo-handle".into())
-                    .role(Role::Button)
-                    .aria_label(ui::t("Save a photo of the scene (P)"))
-                    .cursor_pointer()
-                    .hover(|style| style.bg(color(tokens::SURFACE)))
-                    .child(ui::t("Photo"))
-                    .on_click(cx.listener(|this, _, window, cx| this.take_photo(window, cx))),
-            );
-            right = right.child(
-                pill()
-                    .id("postcard-handle")
-                    .debug_selector(|| "postcard-handle".into())
-                    .role(Role::Button)
-                    .aria_label(ui::t(
-                        "Save a postcard of the moment picked in History, or of now (C)",
-                    ))
-                    .cursor_pointer()
-                    .hover(|style| style.bg(color(tokens::SURFACE)))
-                    .child(ui::t("Postcard"))
-                    .on_click(cx.listener(|this, _, window, cx| this.take_postcard(window, cx))),
-            );
-        }
-        if let Some(show) = self.strip.clone().filter(|_| {
-            self.controller.is_some() && self.retelling.is_none() && !is_beginning(&self.snapshot)
-        }) {
-            let handle = ui::named(
-                pill().id("strip-handle"),
-                "Show as a strip along the edge of the screen (⌥⌘S)",
-            )
-            .role(Role::Button)
-            .aria_keyshortcuts("Alt+Meta+S")
-            .cursor_pointer()
-            .hover(|style| style.bg(color(tokens::SURFACE)))
-            .child(strip_glyph().w(rems(1.125)).h(rems(1.0)))
-            .on_click(move |_, window, cx| {
-                pointers::used(Pointer::Strip);
-                show(window, cx);
-            });
-            right = right.child(hint_under(handle, &[Pointer::Strip], cx));
-        }
-        // A favour open: who it is for, found in one click (their card
-        // opens, with its words to say, and the camera goes to them).
         if let Some(favour) = self
             .snapshot
             .favour
             .as_ref()
-            .filter(|favour| !favour.done)
+            .filter(|favour| !favour.done && undo.is_none())
             .filter(|_| self.controller.is_some() && self.retelling.is_none() && !self.asleep())
         {
             let whom = favour.whom;
@@ -293,21 +369,9 @@ impl ProjectionView {
                 .map(|name| first_name(&name))
                 .unwrap_or_default();
             right = right.child(
-                pill()
-                    .id("favour-handle")
-                    .role(Role::Button)
-                    .aria_label(favour.note.clone())
-                    // What the favour is, for whoever wonders what "Find
-                    // Sofia" asks of them.
-                    .tooltip(ui::tip(favour.note.clone()))
-                    .tooltip_show_delay(ui::TIP_DELAY)
-                    .debug_selector(|| "favour-handle".into())
-                    .cursor_pointer()
-                    .hover(|style| style.bg(color(tokens::SURFACE)))
-                    .flex()
-                    .items_center()
-                    .gap_1()
-                    .child(div().size(px(8.0)).rounded_full().bg(color(tokens::ACCENT)))
+                // Its tip is what the favour is, for whoever wonders what
+                // "Find Sofia" asks of them.
+                handle_told("favour-handle", Mark::Find, favour.note.clone())
                     .child(crate::i18n::find_whom(&name))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         cx.stop_propagation();
@@ -315,18 +379,37 @@ impl ProjectionView {
                     })),
             );
         }
-        let handle = ui::named(
-            pill().id("drawer-handle"),
-            "The drawer: story, letters, keepsakes and the book (⌘I)",
+        // The player's own hands: build, plant, give, invite.
+        if has_deeds {
+            let open = self.looking.hands.is_some();
+            let hands = handle(
+                "hands-handle",
+                Mark::Make,
+                Some("Make"),
+                "Make something (H)",
+                open,
+            )
+            .aria_keyshortcuts("h")
+            .aria_expanded(open)
+            .on_click(cx.listener(|this, _, _, cx| this.toggle_hands(cx)));
+            right = right.child(hint_under(hands, hint(&[Pointer::Hands], cx)));
+        }
+        let notebook = handle(
+            "drawer-handle",
+            Mark::Notebook,
+            Some("Notebook"),
+            "The notebook: story, letters, keepsakes and the book (⌘I)",
+            false,
         )
-        .role(Role::Button)
         .aria_keyshortcuts("Meta+I")
         .aria_expanded(self.looking.drawer)
-        .cursor_pointer()
-        .hover(|style| style.bg(color(tokens::SURFACE)))
-        .child(drawer_glyph().size(rems(1.0)))
         .on_click(cx.listener(|this, _, _, cx| this.toggle_drawer(cx)));
-        right = right.child(hint_under(handle, &[Pointer::Drawer, Pointer::Letters], cx));
+        right = right.child(hint_under(
+            notebook,
+            hint(&[Pointer::Drawer, Pointer::Letters], cx),
+        ));
+        let more = hint(&[Pointer::Zoom, Pointer::Strip], cx);
+        right = right.children(self.render_more_handle(more, cx));
         div()
             .absolute()
             .top_0()
@@ -337,14 +420,17 @@ impl ProjectionView {
             .items_start()
             .justify_between()
             .gap_4()
-            // The gauges keep to their row; a handle added on the right
-            // (a chip to take something back) wraps the handles, never
-            // the gauges into a column.
-            // At large text the handles take a row of their own under the
-            // gauges rather than a narrow column beside them.
-            .flex_wrap()
-            .child(gauges.flex_shrink_0())
-            .child(right.flex_1().min_w(rems(16.0)).flex_wrap().justify_end())
+            .child(self.render_tag().flex_shrink_0())
+            // At large text in a narrow window the handles wrap at the
+            // right, never over the tag.
+            .child(right.flex_1().min_w(px(0.0)).flex_wrap().justify_end())
+    }
+
+    /// The corner of a window whose scene something else covers (the
+    /// morning's letter, a farewell): More alone.
+    pub(super) fn render_corner(&self, cx: &mut Context<Self>) -> Option<Div> {
+        self.render_more_handle(None, cx)
+            .map(|more| div().absolute().top_0().right_0().p_4().child(more))
     }
 
     /// What the player's hands can make or do with `verb`, each thing
@@ -564,7 +650,8 @@ impl ProjectionView {
             _ => {}
         }
         let columns = if wide { 3.0 } else { 2.0 };
-        let width = columns * super::marking::OFFER_W + (columns - 1.0) * 8.0 + 32.0 + 6.0;
+        let width =
+            columns * super::marking::OFFER_W + (columns - 1.0) * 8.0 + 32.0 + 6.0 + BINDING;
         Some(
             div()
                 .absolute()
@@ -582,10 +669,8 @@ impl ProjectionView {
                         // bench built at once, half off screen).
                         .occlude()
                         .p_4()
-                        .rounded_xl()
-                        .bg(scene_paper())
-                        .border_1()
-                        .border_color(color(tokens::BORDER))
+                        .pl(px(16.0 + BINDING))
+                        .notebook()
                         .flex()
                         .flex_col()
                         .gap_3()
@@ -664,12 +749,18 @@ impl ProjectionView {
             );
         }
         // A question's card says what is asked; a lone choice says itself.
-        text = text.child(div().text_base().font_weight(FontWeight::SEMIBOLD).child(
-            crate::wrap::text(match &question {
-                Some(question) => question.prompt.clone(),
-                None => command.title.clone(),
-            }),
-        ));
+        text = text.child(
+            div()
+                .text_lg()
+                .titled()
+                .line_height(gpui::relative(1.3))
+                .child(crate::wrap::text(match &question {
+                    Some(question) => question.prompt.clone(),
+                    // The button says what the day's own card does.
+                    None if arrival::passes_day(command) => "Whenever you're ready".into(),
+                    None => command.title.clone(),
+                })),
+        );
         if self.looking.card_back {
             if !command.detail.is_empty() {
                 text = text.child(ui::detail(command.detail.clone()));
@@ -811,6 +902,13 @@ impl ProjectionView {
             Some(question) => question.prompt.clone(),
             None => command.title.clone(),
         };
+        // Nothing else to turn to and nobody asking: one line holds it all.
+        let alone = count == 1 && question.is_none() && names.is_empty();
+        let (top, beside) = if alone {
+            (None, Some(actions))
+        } else {
+            (Some(actions), None)
+        };
         let card = div()
             .id("turn-card")
             .role(Role::Group)
@@ -819,38 +917,41 @@ impl ProjectionView {
             } else {
                 format!("{}: {prompt}", names.join(" & "))
             })
-            .px_4()
-            .py_3()
-            .rounded_2xl()
-            .bg(scene_paper())
-            .shadow_lg()
-            // The day's question is weighted: a heavier edge in the accent.
-            .when(weighty, |card| {
-                card.border_2().border_color(color(tokens::ACCENT))
-            })
-            .when(!weighty, |card| {
-                card.border_1().border_color(color(tokens::BORDER))
-            })
+            .px_6()
+            .py_5()
+            .letter()
+            // The day's question comes sealed.
+            .when(weighty, |card| card.sealed())
             .flex()
             .flex_col()
             .gap_2()
+            .when(!alone, |card| {
+                card.child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .gap_3()
+                        .child(div().min_w(px(0.0)).child(ui::caption(names_line)))
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_3()
+                                .child(dots)
+                                .children(top),
+                        ),
+                )
+            })
             .child(
                 div()
                     .flex()
                     .items_center()
-                    .justify_between()
                     .gap_3()
-                    .child(div().min_w(px(0.0)).child(ui::caption(names_line)))
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap_3()
-                            .child(dots)
-                            .child(actions),
-                    ),
+                    .child(face)
+                    .child(text)
+                    .children(beside),
             )
-            .child(div().flex().items_center().gap_3().child(face).child(text))
             .when(question.is_some(), |card| card.child(replies));
         Some(div().child(ui::spring_in(
             card,
@@ -867,11 +968,7 @@ impl ProjectionView {
         let number = chapter.number;
         let card = div()
             .p_6()
-            .rounded_2xl()
-            .bg(scene_paper())
-            .shadow_lg()
-            .border_1()
-            .border_color(color(tokens::BORDER))
+            .letter()
             .flex()
             .flex_col()
             .items_center()
@@ -880,12 +977,7 @@ impl ProjectionView {
                 "Chapter {number} ends",
                 &[("number", &number.to_string())],
             )))
-            .child(
-                div()
-                    .text_2xl()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(chapter.title.clone()),
-            )
+            .child(div().text_2xl().titled().child(chapter.title.clone()))
             .child(
                 div()
                     .text_center()

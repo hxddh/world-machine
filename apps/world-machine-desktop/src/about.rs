@@ -11,6 +11,7 @@ use gpui::{
     IntoElement, KeyBinding, Menu, MenuItem, Render, Styled, SystemMenuType, Window, WindowBounds,
     WindowOptions,
 };
+use world_gpui::typeface::Typeset;
 use world_gpui::ui;
 use world_theme::tokens;
 
@@ -44,7 +45,6 @@ actions!(
         ToggleFullScreen,
         // File menu, handled by Home wherever it is.
         ImportWorld,
-        InstallPack,
         RefreshLibrary,
         ShowMyWorlds,
         OpenWorldCode,
@@ -54,6 +54,8 @@ actions!(
         SaveWorldAs,
         ReloadWorld,
         ShowAsStrip,
+        ShowShare,
+        ShowAppMenu,
         CopyWorldCode,
         SaveWorldCode,
         InviteGuest,
@@ -164,7 +166,6 @@ pub fn set_menus(cx: &mut App) {
         ]),
         Menu::new("File").items([
             MenuItem::action("Import World…", ImportWorld),
-            MenuItem::action("Install World Pack…", InstallPack),
             MenuItem::separator(),
             MenuItem::action("Open World Code…", OpenWorldCode),
             MenuItem::action("Paste World Code", PasteWorldCode),
@@ -228,10 +229,6 @@ pub fn install_home_actions(home: &Entity<WorldMachineHome>, cx: &mut App) {
     let import = home.clone();
     cx.on_action(move |_: &ImportWorld, cx| {
         import.update(cx, |home, cx| home.import_world(cx));
-    });
-    let install = home.clone();
-    cx.on_action(move |_: &InstallPack, cx| {
-        install.update(cx, |home, cx| home.install_pack(cx));
     });
     let open_code = home.clone();
     cx.on_action(move |_: &OpenWorldCode, cx| {
@@ -368,6 +365,7 @@ impl Render for AboutView {
                 }
             })
             .size_full()
+            .in_text()
             .bg(ui::color(tokens::WARNING_SOFT))
             .text_color(ui::color(tokens::TEXT))
             .flex()
@@ -539,6 +537,7 @@ impl Render for HelpView {
                 }
             })
             .size_full()
+            .in_text()
             .overflow_y_scroll()
             .bg(ui::color(tokens::WINDOW))
             .text_color(ui::color(tokens::TEXT))

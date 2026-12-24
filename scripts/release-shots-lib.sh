@@ -231,7 +231,7 @@ click_world() { # click_world <x> <y> [seconds after]
 # Where the sitting's card has its button, in the World window: the
 # morning's "Begin the day" or Goodnight's "Goodnight", the one primary
 # button on the paper hanging from the top of the place (520 px wide at
-# most, centred in the 1100 px window, below the 52 px title bar). Found
+# most, centred in the 1100 px window). Found
 # as the block of the accent colour (world-theme's ACCENT) that survives
 # eroding by 24 x 6 px, so text drawn in or near it never counts; prints
 # its centre, or nothing when no such card is up.
@@ -242,8 +242,8 @@ sitting_button() {
     [ -n "$w" ] || return 1
     # The light appearance's accent by day, and under the lamp a card is
     # read by at night (world-theme's `lamplit`); the dark appearance's.
-    accent='#3a5796' lamp='#344b75'
-    [ "${APPEARANCE:-light}" = dark ] && accent='#7f9ddc' lamp='#7f9ddc'
+    accent='#2f5e68' lamp='#2a5151'
+    [ "${APPEARANCE:-light}" = dark ] && accent='#8fc3c4' lamp='#8fc3c4'
     timeout 10 xwd -id "$w" -silent > "$WORK/button.xwd" || return 1
     box=$(convert "$WORK/button.xwd" -alpha off -crop 520x460+290+100 +repage \
         -fuzz 1% -fill '#010203' -opaque "$accent" -opaque "$lamp" -fuzz 0 \
@@ -483,9 +483,9 @@ scenario_find() {
     begin_day
     sleep 2
     shot before
-    # The favour's Find chip, the last control but the menu in the bar.
+    # The favour's Find handle, left of Make.
     local from; from=$(camera_bound)
-    click_world "${FIND_X:-990}" 84 0
+    click_world "${FIND_X:-800}" 34 0
     after_move landing "$from"
     [ "$(camera_bound)" != "$from" ] || sitting_failed "Find did not move the camera"
     sleep 1.5

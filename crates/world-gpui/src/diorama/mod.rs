@@ -543,7 +543,7 @@ pub fn frame(
                 h,
                 shape,
                 palette: painted_as(item, lit, setting, &scenery),
-                flip: item.variant.is_some_and(|variant| variant.flip),
+                flip: works::flipped(item),
                 // A low wall runs on only to a neighbour that stands there
                 // to meet it, never into the open (v0.29 round 3's grey
                 // slab beside the net store).
@@ -564,6 +564,7 @@ pub fn frame(
                         variant.join_right && meets(1.0),
                     )
                 }),
+                extended: item.altered.is_some_and(|altered| altered.extended),
                 glow: glow_of(item),
                 drawing,
                 squash: (1.0, 1.0),
@@ -589,7 +590,8 @@ pub fn frame(
                 .float(spot.w)
                 .add(item.art.as_deref())
                 .add(snapshot.drawing_of(item).map(|drawing| drawing.id.clone()))
-                .add(item.variant.is_some_and(|variant| variant.flip));
+                .add(works::flipped(item))
+                .add(item.altered.and_then(|altered| altered.paint));
         }
         key.finish()
     };
@@ -630,7 +632,7 @@ pub fn frame(
                 glow: glow_of(item),
                 drawing,
                 grow: 1.0,
-                flip: item.variant.is_some_and(|variant| variant.flip),
+                flip: works::flipped(item),
                 muted: false,
             }
         })

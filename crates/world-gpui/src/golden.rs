@@ -463,8 +463,9 @@ fn the_postcard_matches_its_golden_picture() {
 /// little arrow, and the accent edge that sets it apart from a card.
 #[test]
 fn the_pointers_and_the_zoom_control_match_their_golden_picture() {
+    use crate::carrier::Mark;
     use crate::pointers::Pointer;
-    use crate::window::{pointer_hint, zoom_button, Caret};
+    use crate::window::{handle, pointer_hint, Caret};
     let snapshot = town();
     let (width, height) = (720.0, 420.0);
     let frame = diorama_frame(&snapshot, width, height, Daylight::Day, 13.0);
@@ -496,10 +497,16 @@ fn the_pointers_and_the_zoom_control_match_their_golden_picture() {
                             .p_1()
                             .rounded_full()
                             .bg(gpui::white())
-                            .child(zoom_button("zoom-in", "+", "Zoom in (+)", false))
-                            .child(zoom_button("zoom-out", "−", "Zoom out (−)", true)),
+                            .child(handle("zoom-in", Mark::Closer, None, "Zoom in (+)", false))
+                            .child(handle(
+                                "zoom-out",
+                                Mark::Farther,
+                                None,
+                                "Zoom out (−)",
+                                false,
+                            )),
                     )
-                    .child(pointer_hint(Pointer::Zoom, Caret::Left, |_, _, _| {})),
+                    .child(pointer_hint(Pointer::Zoom, Caret::Up, |_, _, _| {})),
             )
             .into_any_element()
     });
@@ -1671,19 +1678,34 @@ fn living_stage_matches(name: &str, hour: u32) {
 
 /// The World window as a player sees it at rest, at each hour of
 /// `WORLD_GPUI_ONLY` (all the day's by default), whole, into the folder
-/// `WORLD_GPUI_PICTURES` names: for looking at, not for checking.
+/// `WORLD_GPUI_PICTURES` names: for looking at, not for checking. With
+/// `WORLD_GPUI_EXTENDED` set, with every house and shop built on to.
 #[test]
 #[ignore = "paints pictures to look at"]
 fn window_pictures() {
     let folder = std::env::var("WORLD_GPUI_PICTURES").expect("a folder");
     let only = std::env::var("WORLD_GPUI_ONLY").unwrap_or_default();
     diorama::stage_view::set_sharp_in_place(true);
+    let mut snapshot = lived_town();
+    if std::env::var_os("WORLD_GPUI_EXTENDED").is_some() {
+        for item in &mut snapshot.canvas.items {
+            if matches!(
+                item.shape,
+                Some(world_projection::MarkShape::House | world_projection::MarkShape::Shop)
+            ) {
+                item.altered = Some(world_projection::Altered {
+                    extended: true,
+                    ..Default::default()
+                });
+            }
+        }
+    }
     for (name, hour) in [("dawn", 6), ("noon", 13), ("dusk", 19), ("night", 23)] {
         if !only.is_empty() && !only.split(',').any(|wanted| wanted == name) {
             continue;
         }
         crate::scene::pin_hour(Some(hour));
-        world_window(&lived_town(), (1280.0, 800.0), false)
+        world_window(&snapshot, (1280.0, 800.0), false)
             .save(format!("{folder}/window-{name}.png"))
             .expect("saved");
     }

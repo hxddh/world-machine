@@ -492,7 +492,12 @@ pub fn bake_key(frame: &Frame) -> u64 {
             .add(building.palette.seed)
             .add(building.palette.art.is_some())
             .add(building.drawing.as_ref().map(|d| d.id.clone()))
-            .add((building.flip, building.joins, building.inside.len()));
+            .add((
+                building.flip,
+                building.joins,
+                building.extended,
+                building.inside.len(),
+            ));
     }
     key.add(frame.things_key);
     for mark in frame.marks.iter().filter(|mark| mark.grow >= 1.0) {

@@ -1,4 +1,6 @@
-# Install World Machine 1.0 on macOS
+# Install World Machine 2.0
+
+On a Mac, below; on Windows, [further down](#on-windows).
 
 Requirements: a Mac with Apple Silicon or Intel running macOS 14 or newer. Nothing else is needed, and nothing is typed.
 
@@ -15,6 +17,16 @@ World Machine is not yet notarized by Apple, so the first launch adds one step, 
 - Open World Machine again. From now on it opens normally.
 
 On macOS 14 you can instead Control-click the app and choose **Open**. The `Read Me First.txt` next to the app in the download repeats these steps. Releases whose notes say "notarized by Apple" skip this section entirely.
+
+## On Windows
+
+Requirements: a 64-bit PC with Windows 10 (1809) or newer. The Windows build has been made and checked by machine only; nobody has yet reported playing it on a real PC.
+
+1. Download `World-Machine-…-Windows-x64-Setup.exe` from the [Releases page](https://github.com/hxddh/world-machine/releases) and open it. The `.zip` holds the same app with nothing to install.
+2. It is not signed, so Windows may say it protected your PC. Click **More info**, then **Run anyway**.
+3. Open World Machine from the Start menu.
+
+Your Worlds are in `%APPDATA%\World Machine\Worlds`, and stay when you update or uninstall. To update, run the new installer.
 
 ## The free demo
 

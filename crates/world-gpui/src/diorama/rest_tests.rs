@@ -4,9 +4,6 @@
 use super::*;
 use std::collections::BTreeSet;
 
-/// The window's bar of gauges over the stage (`world_window::CHROME`).
-const CHROME: f32 = 52.0;
-
 /// Every scene fixture (`tests/fixtures`), by file name: the places of
 /// both Packs from their first day to three years on.
 pub(crate) fn every_fixture() -> Vec<(String, ProjectionSnapshot)> {
@@ -48,7 +45,7 @@ fn people_at_rest_stand_about_80_px() {
     let mut seen = 0;
     for (name, snapshot) in every_fixture() {
         for window_h in (700..=1600).step_by(100) {
-            let height = window_h as f32 - CHROME;
+            let height = window_h as f32;
             for hour in [12, 19] {
                 let stage = stage_at(&snapshot, 1100.0, height, Clock::at(hour));
                 let rest = Camera::rest_zoom(&stage);
@@ -128,7 +125,7 @@ fn people_at_rest_stand_about_80_px() {
 fn the_camera_at_rest_frames_the_roofline_over_the_quay() {
     for (name, snapshot) in every_fixture() {
         for window_h in [700, 848, 1000, 1600] {
-            let height = window_h as f32 - CHROME;
+            let height = window_h as f32;
             let stage = stage_at(&snapshot, 1100.0, height, Clock::at(12));
             let camera = Camera::rest(&stage, stage.width / 2.0);
             let (_, line) = camera.at(&stage, 0.0, stage.feet);
@@ -627,7 +624,7 @@ fn rest_and_every_fixture() -> Vec<(String, ProjectionSnapshot)> {
 /// Each window's frame at rest along a place, its camera centred one
 /// window after another, at `hour` in a window `window_h` high.
 fn frames_at_rest(snapshot: &ProjectionSnapshot, hour: u8, window_h: f32) -> Vec<(f32, Frame)> {
-    let stage = stage_at(snapshot, 1100.0, window_h - CHROME, Clock::at(hour));
+    let stage = stage_at(snapshot, 1100.0, window_h, Clock::at(hour));
     let daylight = crate::scene::daylight_at(u32::from(hour));
     let living = living(&stage, snapshot, 3.0, daylight, &BTreeSet::new(), None);
     let seen = stage.view_w / Camera::rest_zoom(&stage);
@@ -759,7 +756,7 @@ fn nobody_off_screen_costs_the_roofs() {
     let mut tried = 0;
     for (name, snapshot) in rest_and_every_fixture() {
         for window_h in [700.0, 760.0, 848.0] {
-            let stage = stage_at(&snapshot, 1100.0, window_h - CHROME, Clock::at(12));
+            let stage = stage_at(&snapshot, 1100.0, window_h, Clock::at(12));
             let zoom = Camera::rest_zoom(&stage);
             let seen = stage.height / zoom;
             let roofs = stage.street - stage.building_h * row_aged(0.60, stage.grown).1;

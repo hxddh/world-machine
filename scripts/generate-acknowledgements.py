@@ -34,7 +34,7 @@ HEADER = """\
 # One crate a line: name, version, licence (as the crate declares it, SPDX),
 # and where its source is. Every crate in Cargo.lock is listed, for every
 # platform and feature.
-# Fonts: none are bundled; the app draws with the system's own fonts.
+# Fonts: World Text and World Story are made from Alegreya, Alegreya Sans, LXGW WenKai and Klee One, under the SIL Open Font License 1.1, below.
 # Sounds: none are bundled; every sound is synthesised by world-sound.
 # Pictures: the app's art is World Machine's own (Apache-2.0).
 """

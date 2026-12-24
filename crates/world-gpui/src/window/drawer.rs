@@ -11,7 +11,9 @@ use super::world_window::{
 };
 use super::*;
 use crate::art;
+use crate::carrier::{Carrier, BINDING};
 use crate::postcard::{INK, INK_SOFT, PAPER};
+use crate::typeface::Typeset;
 use gpui::{canvas, Hsla, Role, Stateful};
 use world_projection::{BookEntry, Goal, MarkShape};
 
@@ -1059,7 +1061,7 @@ impl ProjectionView {
             .id("drawer-leaves")
             .debug_selector(|| "drawer-leaves".into())
             .role(Role::TabList)
-            .aria_label(ui::t("The drawer"))
+            .aria_label(ui::t("The notebook"))
             .px_4()
             .flex()
             .gap_4()
@@ -1106,8 +1108,8 @@ impl ProjectionView {
                     .gap(px(2.0))
                     .child(
                         div()
-                            .text_lg()
-                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_xl()
+                            .titled()
                             .text_color(ink(INK))
                             .child(self.snapshot.title.clone()),
                     )
@@ -1119,7 +1121,7 @@ impl ProjectionView {
             .child(arrow_button(
                 "drawer-close",
                 "×",
-                "Close the drawer",
+                "Close the notebook",
                 cx.listener(|this, _, _, cx| this.toggle_drawer(cx)),
             ));
         let parts = match leaf {
@@ -1164,16 +1166,16 @@ impl ProjectionView {
         div()
             .id("world-drawer")
             .role(Role::Complementary)
-            .aria_label(ui::t("The drawer"))
+            .aria_label(ui::t("The notebook"))
             .absolute()
             .top_0()
             .right_0()
             .bottom_0()
             .w(px(DRAWER_WIDTH))
+            .pl(px(BINDING))
+            .notebook()
+            .rounded(px(0.0))
             .bg(ink(PAPER))
-            .border_l_1()
-            .border_color(ink(RULE))
-            .shadow_lg()
             .flex()
             .flex_col()
             .on_click(|_, _, cx| cx.stop_propagation())
