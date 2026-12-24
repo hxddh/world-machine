@@ -141,6 +141,7 @@ Each overview screen is composed from front to back:
 A screen at rest keeps 1–3 of these: the framing strip, the focal cluster whole (its building whole in the frame), and a mid-ground cluster where there is room.
 
 **People:**
+- People are drawn on one jointed rig (`crates/world-gpui/src/rig.rs`, 2.0): about five heads tall, an ink edge round each shape, cloth a shade quieter than its Pack's colour, the side away from the light in shade. A Pack draws only what is someone's own (hair, hat, beard, apron) over `person_base`. In 2.0 the eight main residents are to be redrawn by an illustrator.
 - People gather in twos and threes, facing each other, on the spine, porches and benches.
 - Never more than three people stand in a row at rest (four on the overview).
 - At rest, people stand at three or four depths, and are turned every way a body turns: to the camera, three-quarter, in profile and from behind. Most pairs are not both facing the camera.

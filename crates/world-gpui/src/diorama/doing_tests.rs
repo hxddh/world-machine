@@ -227,40 +227,14 @@ fn sitters_feet_on_the_seat() {
         assert!((ratio * person.height - seat).abs() < 1.0);
         xs.push(person.x);
         // Drawn on it: the shoes on the ground, the hips on the plank.
-        let drawing = person.drawing.as_ref().expect("a drawing");
-        let on = super::people::seated(drawing, ratio, false);
-        let drop = world_projection::drop_of(Stance::Sitting);
-        let bottoms = on
-            .parts
-            .iter()
-            .filter(|part| part.shows_in(Stance::Sitting))
-            .filter_map(|part| match &part.shape {
-                world_projection::DrawShape::Rect { y, .. } => Some(*y - drop),
-                _ => None,
-            })
-            .collect::<Vec<_>>();
-        let lowest = bottoms.iter().copied().fold(f32::MAX, f32::min);
+        let (hips, soles) = crate::rig::seated_at(&person.figure, ratio);
         assert!(
-            lowest.abs() < 0.01,
-            "the shoes on the ground, not at {lowest}"
+            soles.iter().all(|sole| sole.abs() < 0.01),
+            "both shoes on the ground, not at {soles:?}"
         );
-        // Both legs: two shoes on the ground, one behind the other.
-        let shoes = bottoms.iter().filter(|bottom| bottom.abs() < 0.01).count();
-        assert!(shoes >= 2, "{shoes} shoe on the ground");
-        let hips = on
-            .parts
-            .iter()
-            .filter(|part| part.stances == [Stance::Sitting])
-            .filter_map(|part| match &part.shape {
-                world_projection::DrawShape::Rect { y, h, .. } if *y + *h > 0.36 + ratio - 0.2 => {
-                    Some(*y - drop)
-                }
-                _ => None,
-            })
-            .fold(f32::MIN, f32::max);
         assert!(
-            (hips - ratio).abs() < 0.05,
-            "hips at {hips}, the seat at {ratio}"
+            (hips - ratio).abs() < 0.03,
+            "sat at {hips}, the seat at {ratio}"
         );
     }
     xs.sort_by(f32::total_cmp);

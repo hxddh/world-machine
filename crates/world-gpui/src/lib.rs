@@ -22,6 +22,7 @@ pub mod painter;
 pub mod panels;
 pub mod pointers;
 pub mod postcard;
+pub mod rig;
 pub mod scene;
 pub mod setting;
 pub mod strip;

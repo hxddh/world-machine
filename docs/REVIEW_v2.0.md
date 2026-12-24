@@ -1,6 +1,6 @@
 # World Machine 2.0: a proposal, from a review of v1.1.0
 
-Reviewed on 2026-12-24 at `f238a50`. **Status: agreed as one release; under way.** The owner asked for a full review of the latest version and what the next major version must be for the product to reach the top of its genre, its look and interface above all, and then decided that it is not to be split into several versions. Of the four decisions at the end the first is made; the others are still the owner's.
+Reviewed on 2026-12-24 at `f238a50`. **Status: agreed as one release; under way.** The owner asked for a full review of the latest version and what the next major version must be for the product to reach the top of its genre, its look and interface above all, and then decided that it is not to be split into several versions. Of the four decisions at the end the first is made, and the owner accepted the new harbour scene's direction from real-window captures on 2026-12-24 (its people were still the old figures); the other decisions are still the owner's.
 
 **Verdict.** The engine is good enough. The picture, the people and the choices are not. 2.0 should be a new stage, a new interface and fewer, better words on the kernel there is.
 

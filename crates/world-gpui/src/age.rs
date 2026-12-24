@@ -265,6 +265,13 @@ pub fn paint_person(
     mood: Mood,
     pose: Pose,
 ) {
+    let act = crate::rig::Act {
+        detail: height >= crate::diorama::turn::READS_FROM,
+        ..crate::rig::Act::new(stance, mood, pose)
+    };
+    if crate::rig::paint(window, (x, y), height, figure, drawing, &act) {
+        return;
+    }
     paint_aged(
         window, x, y, height, figure, drawing, stance, mood, pose, true,
     );

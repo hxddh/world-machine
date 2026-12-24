@@ -2965,26 +2965,41 @@ pub(super) fn paint_person_body(
         (Stance::Dancing, beat) => dance(beat.unwrap_or(0), person.pose, person.height),
         (stance, _) => (stance, person.pose),
     };
-    let on_bench = person
+    let act = crate::rig::Act {
+        stance,
+        mood: person.mood,
+        pose,
+        turn: person.turn,
+        seat: person.seat,
+        posture: person.posture,
+        beat: person.beat,
+        holding: person.carrying.is_some(),
+        detail: person.detail,
+    };
+    if crate::rig::paint(
+        &mut tinted,
+        (x, y),
+        person.height,
+        &person.figure,
+        person.drawing.as_ref(),
+        &act,
+    ) {
+        if stance == Stance::Carrying {
+            paint_load(&mut tinted, frame.setting, person, (x, y));
+        }
+        if let Some(baby) = &person.carrying {
+            let grown = person.height / person.figure.age.height().max(0.1);
+            crate::rig::paint_held(&mut tinted, (x, y), grown, pose, baby, &person.figure);
+        }
+        return;
+    }
+    // A bird, or a drawing the rig does not take: as its Pack drew it.
+    let perched = person
         .seat
         .zip(person.drawing.as_ref())
         .filter(|_| stance == Stance::Sitting)
-        .map(|(seat, drawing)| seated(drawing, seat, person.figure.bird));
-    // Arms folded, or hands on hips: their own arms, put another way.
-    let postured = person
-        .posture
-        .filter(|_| person.pose.stride.is_none() && !person.figure.bird)
-        .zip(person.drawing.as_ref())
-        .and_then(|(posture, drawing)| postured(drawing, posture));
-    let stance = if postured.is_some() {
-        Stance::Standing
-    } else {
-        stance
-    };
-    let chosen = postured
-        .as_ref()
-        .or(on_bench.as_ref())
-        .or(person.drawing.as_ref());
+        .map(|(seat, drawing)| perched(drawing, seat));
+    let chosen = perched.as_ref().or(person.drawing.as_ref());
     // Big enough to read: the detail, and turned as they stand (v0.30 S1c).
     let shaped = chosen
         .filter(|_| person.detail || person.turn != Turn::Front)
@@ -3007,9 +3022,6 @@ pub(super) fn paint_person_body(
         person.mood,
         pose,
     );
-    if hammering && !person.figure.bird {
-        paint_hammer(&mut tinted, person, (x, y));
-    }
     if stance == Stance::Carrying && !person.figure.bird {
         paint_load(&mut tinted, frame.setting, person, (x, y));
     }
@@ -3028,218 +3040,23 @@ pub(super) fn paint_person_body(
     }
 }
 
-/// `drawing` holding itself as `posture` has it, from its own parts: its
-/// standing self with the arms it works with (the parts it shows working
-/// and not standing) put another way: folded across the chest, or bent
-/// with the hands on the hips. None for a posture that is no
-/// rearrangement, or a drawing with no arms of its own to work with.
-pub(super) fn postured(drawing: &Drawing, posture: super::staging::Posture) -> Option<Drawing> {
-    use super::staging::Posture;
+/// `drawing` perched on a seat `seat` of their height up: all of it
+/// lifted there. (People sit on the rig's own joints: `crate::rig`.)
+fn perched(drawing: &Drawing, seat: f32) -> Drawing {
     use world_projection::DrawShape;
-    if !matches!(posture, Posture::ArmsFolded | Posture::HandsOnHips) {
-        return None;
-    }
-    let arms = drawing
-        .parts
-        .iter()
-        .filter(|part| part.shows_in(Stance::Working) && !part.shows_in(Stance::Standing))
-        .cloned()
-        .collect::<Vec<_>>();
-    if arms.is_empty() {
-        return None;
-    }
+    let lift = (seat - crate::rig::OWN_SEAT).max(0.0);
     let mut out = drawing.clone();
-    // Standing, but without the arms it stands with.
-    out.parts
-        .retain(|part| part.shows_in(Stance::Standing) && part.shows_in(Stance::Working));
-    let every = |mut part: world_projection::DrawPart| {
-        part.stances = Vec::new();
-        part.swing = 0.0;
-        part
-    };
-    for part in arms {
-        match (posture, &part.shape) {
-            // From the shoulder across the chest to the other side.
-            (Posture::ArmsFolded, DrawShape::Line { from, width, .. }) => {
-                let mut arm = part.clone();
-                arm.shape = DrawShape::Line {
-                    from: *from,
-                    to: (-from.0 * 0.62, from.1 - 0.075),
-                    width: *width,
-                };
-                out.parts.push(every(arm));
-            }
-            // The hands tucked away at the far elbow.
-            (Posture::ArmsFolded, DrawShape::Ellipse { x, y, rx, ry }) => {
-                let mut hand = part.clone();
-                hand.shape = DrawShape::Ellipse {
-                    x: -x * 2.1,
-                    y: y + 0.08,
-                    rx: *rx * 0.8,
-                    ry: *ry,
-                };
-                out.parts.push(every(hand));
-            }
-            // Out to the elbow, and back in to the hip.
-            (Posture::HandsOnHips, DrawShape::Line { from, width, .. }) => {
-                let elbow = (from.0 * 1.55, from.1 - 0.13);
-                let hip = (from.0 * 1.04, from.1 - 0.24);
-                for (a, b) in [(*from, elbow), (elbow, hip)] {
-                    let mut arm = part.clone();
-                    arm.shape = DrawShape::Line {
-                        from: a,
-                        to: b,
-                        width: *width,
-                    };
-                    out.parts.push(every(arm));
-                }
-            }
-            (Posture::HandsOnHips, DrawShape::Ellipse { x, y, rx, ry }) => {
-                let mut hand = part.clone();
-                hand.shape = DrawShape::Ellipse {
-                    x: x.signum() * (x.abs() * 2.9).min(0.4),
-                    y: y - 0.085,
-                    rx: *rx,
-                    ry: *ry,
-                };
-                out.parts.push(every(hand));
-            }
-            _ => {}
-        }
-    }
-    Some(out)
-}
-
-/// A hammer in a worker's hand at their front, on its `beat` of a swing:
-/// raised, coming down, struck, back up.
-fn paint_hammer(brush: &mut dyn Brush, person: &PersonPaint, (x, y): (f32, f32)) {
-    let h = person.height;
-    let f = if person.pose.facing < 0.0 { -1.0 } else { 1.0 };
-    let hand = (x + f * h * 0.16, y - h * 0.47 - person.pose.bob);
-    // From up and back over the shoulder to down at the work.
-    let angle: f32 = match person.beat.unwrap_or(0) {
-        0 => 1.35,
-        1 => 0.7,
-        2 => -0.25,
-        _ => 0.7,
-    };
-    let reach = h * 0.3;
-    let (dx, dy) = (angle.cos() * reach * f, -angle.sin() * reach);
-    let head = (hand.0 + dx, hand.1 + dy);
-    art::line(brush, hand, head, (h * 0.045).max(1.2), art::hex(0x8a6446));
-    // The head, square across the end of the handle.
-    let (nx, ny) = (-dy / reach, dx / reach);
-    let half = h * 0.07;
-    art::line(
-        brush,
-        (head.0 - nx * half, head.1 - ny * half),
-        (head.0 + nx * half, head.1 + ny * half),
-        (h * 0.075).max(2.0),
-        art::hex(0x4a4f56),
-    );
-    // A spark of the strike.
-    if person.beat == Some(2) {
-        art::circle(
-            brush,
-            head.0 + f * h * 0.04,
-            head.1 + h * 0.05,
-            h * 0.03,
-            art::hex(0xf4e2b0),
-        );
-    }
-}
-
-/// Where a sitter's hips are in a drawing's sitting stance, as a share of
-/// their height above their feet: the seat of their own a sitter brings
-/// (`setting::paint_seat`) is this high.
-const OWN_SEAT: f32 = 0.2;
-
-/// How high a drawing's knees are when it sits, before it is drawn lower
-/// (`world_projection::drop_of`), and the top of its shoes.
-const KNEE: f32 = 0.36;
-
-/// How far behind the near leg a sitter's far leg shows, in widths.
-const FAR_LEG: f32 = 0.11;
-const SHOE_TOP: f32 = 0.16;
-
-/// `drawing` sitting on a seat `seat` of their height up: everything above
-/// the knee lifted onto it, the shins reaching down to the ground and the
-/// shoes left on it, so nothing floats (the art bible's §5). A bird is
-/// perched, all of it lifted.
-pub(super) fn seated(drawing: &Drawing, seat: f32, bird: bool) -> Drawing {
-    use world_projection::DrawShape;
-    let lift = (seat - OWN_SEAT).max(0.0);
-    let reach = (KNEE - SHOE_TOP + lift) / (KNEE - SHOE_TOP);
-    let mut out = drawing.clone();
-    // The far leg, a little behind the near one and a shade darker, so
-    // both show: the drawing sits in profile with one.
-    if !bird {
-        let legs = out
-            .parts
-            .iter()
-            .position(|part| part.stances == [Stance::Sitting])
-            .unwrap_or(out.parts.len());
-        let far = out
-            .parts
-            .iter()
-            .filter(|part| part.stances == [Stance::Sitting])
-            .map(|part| {
-                let mut part = part.clone();
-                part.tone -= 0.18;
-                match &mut part.shape {
-                    DrawShape::Rect { x, .. } | DrawShape::Ellipse { x, .. } => *x -= FAR_LEG,
-                    DrawShape::Polygon { points } => {
-                        for point in points.iter_mut() {
-                            point.0 -= FAR_LEG;
-                        }
-                    }
-                    DrawShape::Line { from, to, .. } => {
-                        from.0 -= FAR_LEG;
-                        to.0 -= FAR_LEG;
-                    }
-                }
-                part
-            })
-            .collect::<Vec<_>>();
-        out.parts.splice(legs..legs, far);
-    }
     for part in &mut out.parts {
-        let ys = match &part.shape {
-            DrawShape::Rect { y, h, .. } => vec![*y, y + h],
-            DrawShape::Ellipse { y, ry, .. } => vec![y - ry, y + ry],
-            DrawShape::Polygon { points } => points.iter().map(|(_, y)| *y).collect(),
-            DrawShape::Line { from, to, .. } => vec![from.1, to.1],
-        };
-        let top = ys.iter().copied().fold(f32::MIN, f32::max);
-        let legs = !bird && part.stances == [Stance::Sitting] && top <= KNEE;
-        let map = |y: f32| -> f32 {
-            match (legs, top <= SHOE_TOP) {
-                (true, true) => y,
-                (true, false) => {
-                    SHOE_TOP + (y - SHOE_TOP).max(0.0) * reach + (y - SHOE_TOP).min(0.0)
-                }
-                (false, _) => y + lift,
-            }
-        };
         match &mut part.shape {
-            DrawShape::Rect { y, h, .. } => {
-                let (bottom, top) = (map(*y), map(*y + *h));
-                *y = bottom;
-                *h = top - bottom;
-            }
-            DrawShape::Ellipse { y, ry, .. } => {
-                let (bottom, top) = (map(*y - *ry), map(*y + *ry));
-                *y = (bottom + top) / 2.0;
-                *ry = (top - bottom) / 2.0;
-            }
+            DrawShape::Rect { y, .. } | DrawShape::Ellipse { y, .. } => *y += lift,
             DrawShape::Polygon { points } => {
                 for point in points.iter_mut() {
-                    point.1 = map(point.1);
+                    point.1 += lift;
                 }
             }
             DrawShape::Line { from, to, .. } => {
-                from.1 = map(from.1);
-                to.1 = map(to.1);
+                from.1 += lift;
+                to.1 += lift;
             }
         }
     }

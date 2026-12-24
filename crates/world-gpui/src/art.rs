@@ -424,7 +424,7 @@ fn paint_bird(window: &mut dyn Brush, x: f32, y: f32, u: f32, figure: &Figure, p
 }
 
 /// What someone carries, held at (`x`, `y`).
-fn paint_carry(window: &mut dyn Brush, x: f32, y: f32, u: f32, carry: Carry) {
+pub(crate) fn paint_carry(window: &mut dyn Brush, x: f32, y: f32, u: f32, carry: Carry) {
     match carry {
         Carry::Tool => {
             rect(
