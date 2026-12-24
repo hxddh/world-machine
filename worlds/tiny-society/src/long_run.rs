@@ -426,7 +426,7 @@ fn three_years_of_lives() {
     let mut seen = BTreeSet::new();
     let mut fresh = vec![0_usize; DAYS / 30 + 1];
     for event in world.events() {
-        let mut keys = vec![event.kind.clone()];
+        let mut keys = vec![event.kind.to_string()];
         for key in ["storylet", "festival", "beat", "bond", "activity"] {
             if let Some(world_core::Value::Text(text)) = event.payload.get(key) {
                 keys.push(format!("{key}:{text}"));

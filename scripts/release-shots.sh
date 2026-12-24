@@ -101,7 +101,10 @@ if [ -e "/tmp/.X11-unix/X${DISPLAY_NUMBER#:}" ] || [ -e "/tmp/.X${DISPLAY_NUMBER
     echo "release-shots: the display $DISPLAY_NUMBER is in use; set SHOTS_DISPLAY to a free one" >&2
     exit 2
 fi
-Xvfb "$DISPLAY_NUMBER" -screen 0 1400x1000x24 >/dev/null 2>&1 &
+# Without -noreset the server resets when its last client leaves: a query
+# (xwininfo) that comes and goes as the app starts then has the app's own
+# connection refused, about one launch in a hundred.
+Xvfb "$DISPLAY_NUMBER" -noreset -screen 0 1400x1000x24 >/dev/null 2>&1 &
 XVFB=$!
 APP=""
 cleanup() {

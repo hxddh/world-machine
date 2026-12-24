@@ -91,7 +91,7 @@ impl HistoryIndex {
         match self.by_kind.get_mut(event.kind.as_str()) {
             Some(events) => events.push(event.id),
             None => {
-                self.by_kind.insert(event.kind.clone(), vec![event.id]);
+                self.by_kind.insert(event.kind.to_string(), vec![event.id]);
             }
         }
         let Touched {
@@ -172,7 +172,7 @@ impl HistoryIndex {
                             record
                                 .relation
                                 .properties
-                                .insert(key.clone(), value.clone());
+                                .insert(key.to_string(), value.clone());
                             relations.push(*relation);
                         }
                     }
@@ -184,7 +184,7 @@ impl HistoryIndex {
                     }
                     if let Some(record) = self.relations.get_mut(relation) {
                         if record.active {
-                            record.relation.properties.remove(key);
+                            record.relation.properties.remove(key.as_str());
                             relations.push(*relation);
                         }
                     }

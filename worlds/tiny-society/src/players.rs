@@ -160,7 +160,7 @@ fn legend_share(world: &World) -> (usize, usize) {
                 let kind = line
                     .event
                     .and_then(|id| world.event(id))
-                    .map_or_else(String::new, |event| event.kind.clone());
+                    .map_or_else(String::new, |event| event.kind.to_string());
                 let counts = kinds.entry(kind).or_default();
                 counts.0 += 1;
                 counts.1 += usize::from(line.cause.is_some());

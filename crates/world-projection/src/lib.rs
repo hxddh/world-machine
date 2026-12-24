@@ -2747,7 +2747,7 @@ mod tests {
                 actor: Some(EntityId::new(1)),
                 targets: vec![],
                 caused_by: vec![],
-                payload: BTreeMap::new(),
+                payload: world_core::Payload::new(),
                 changes: vec![],
             }],
         )
@@ -2825,10 +2825,10 @@ mod tests {
                 actor: None,
                 targets: vec![EntityId::new(1)],
                 caused_by: vec![],
-                payload: BTreeMap::from([
-                    ("change".into(), Value::Text("fallback detail".into())),
+                payload: world_core::Payload::from([
+                    ("change", Value::Text("fallback detail".into())),
                     (
-                        "summary".into(),
+                        "summary",
                         Value::Text("A durable direction was chosen.".into()),
                     ),
                 ]),
@@ -2863,7 +2863,7 @@ mod tests {
                 actor: None,
                 targets: vec![EntityId::new(1)],
                 caused_by: vec![],
-                payload: BTreeMap::new(),
+                payload: world_core::Payload::new(),
                 changes: vec![StateChange::SetComponent {
                     entity: EntityId::new(1),
                     key: "status".into(),
@@ -2913,7 +2913,7 @@ mod tests {
                     actor: None,
                     targets: vec![EntityId::new(1)],
                     caused_by: vec![],
-                    payload: BTreeMap::new(),
+                    payload: world_core::Payload::new(),
                     changes: vec![StateChange::SetComponent {
                         entity: EntityId::new(1),
                         key: "status".into(),
@@ -2927,7 +2927,7 @@ mod tests {
                     actor: None,
                     targets: vec![EntityId::new(2)],
                     caused_by: vec![],
-                    payload: BTreeMap::new(),
+                    payload: world_core::Payload::new(),
                     changes: vec![StateChange::SetComponent {
                         entity: EntityId::new(2),
                         key: "status".into(),
@@ -2941,7 +2941,7 @@ mod tests {
                     actor: None,
                     targets: vec![EntityId::new(1)],
                     caused_by: vec![EventId::new(1)],
-                    payload: BTreeMap::new(),
+                    payload: world_core::Payload::new(),
                     changes: vec![StateChange::SetComponent {
                         entity: EntityId::new(1),
                         key: "name".into(),
@@ -2992,7 +2992,7 @@ mod tests {
                 actor: None,
                 targets: vec![],
                 caused_by: vec![],
-                payload: BTreeMap::from([("subject".into(), Value::Entity(EntityId::new(1)))]),
+                payload: world_core::Payload::from([("subject", Value::Entity(EntityId::new(1)))]),
                 changes: vec![StateChange::SetComponent {
                     entity: EntityId::new(1),
                     key: "name".into(),
@@ -3067,7 +3067,7 @@ mod tests {
             actor: Some(entity),
             targets: vec![],
             caused_by: vec![],
-            payload: BTreeMap::new(),
+            payload: world_core::Payload::new(),
             changes: vec![StateChange::SetComponent {
                 entity,
                 key: "cash".into(),

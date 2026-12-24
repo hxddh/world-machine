@@ -57,7 +57,7 @@ impl Moves {
         self.values.insert((entity, key.to_string()), next);
         self.changes.push(StateChange::SetComponent {
             entity,
-            key: key.to_string(),
+            key: key.into(),
             value: next.into(),
         });
     }
@@ -85,7 +85,7 @@ impl Moves {
     pub(crate) fn set(&mut self, entity: EntityId, key: &str, value: impl Into<Value>) {
         self.changes.push(StateChange::SetComponent {
             entity,
-            key: key.to_string(),
+            key: key.into(),
             value: value.into(),
         });
     }
@@ -97,7 +97,7 @@ impl Moves {
         {
             self.changes.push(StateChange::RemoveComponent {
                 entity,
-                key: key.to_string(),
+                key: key.into(),
             });
         }
     }

@@ -482,7 +482,7 @@ fn letting_down_change(
     }
     vec![StateChange::SetComponent {
         entity: deck.story,
-        key: key("letdown", storylet.id),
+        key: key("letdown", storylet.id).into(),
         value: (state.world_time() as i64).into(),
     }]
 }
@@ -783,7 +783,7 @@ fn applied(state: &WorldState, deck: &Deck, effects: &[Effect]) -> Vec<StateChan
                 values.insert((*entity, key.to_string()), next);
                 changes.push(StateChange::SetComponent {
                     entity: *entity,
-                    key: key.to_string(),
+                    key: (*key).into(),
                     value: next.into(),
                 });
             }
@@ -804,7 +804,7 @@ fn applied(state: &WorldState, deck: &Deck, effects: &[Effect]) -> Vec<StateChan
                 values.insert((*entity, key.to_string()), next);
                 changes.push(StateChange::SetComponent {
                     entity: *entity,
-                    key: key.to_string(),
+                    key: (*key).into(),
                     value: next.into(),
                 });
             }
@@ -812,13 +812,13 @@ fn applied(state: &WorldState, deck: &Deck, effects: &[Effect]) -> Vec<StateChan
                 values.insert((*entity, key.to_string()), *to);
                 changes.push(StateChange::SetComponent {
                     entity: *entity,
-                    key: key.to_string(),
+                    key: (*key).into(),
                     value: (*to).into(),
                 });
             }
             Effect::Set { entity, key, text } => changes.push(StateChange::SetComponent {
                 entity: *entity,
-                key: key.to_string(),
+                key: (*key).into(),
                 value: (*text).into(),
             }),
             Effect::Unset { entity, key } => {
@@ -828,20 +828,20 @@ fn applied(state: &WorldState, deck: &Deck, effects: &[Effect]) -> Vec<StateChan
                 {
                     changes.push(StateChange::RemoveComponent {
                         entity: *entity,
-                        key: key.to_string(),
+                        key: (*key).into(),
                     });
                 }
             }
             Effect::Mark(mark) => changes.push(StateChange::SetComponent {
                 entity: deck.story,
-                key: key("mark", mark),
+                key: key("mark", mark).into(),
                 value: (period_index(state, deck) as i64).into(),
             }),
             Effect::Unmark(mark) => {
                 if integer(state, deck.story, &key("mark", mark)).is_some() {
                     changes.push(StateChange::RemoveComponent {
                         entity: deck.story,
-                        key: key("mark", mark),
+                        key: key("mark", mark).into(),
                     });
                 }
             }
@@ -924,7 +924,7 @@ fn applied(state: &WorldState, deck: &Deck, effects: &[Effect]) -> Vec<StateChan
                 values.insert((deck.story, key.clone()), next);
                 changes.push(StateChange::SetComponent {
                     entity: deck.story,
-                    key,
+                    key: key.into(),
                     value: next.into(),
                 });
             }
@@ -952,11 +952,11 @@ fn closing(state: &WorldState, deck: &Deck, storylet: &Storylet) -> Vec<StateCha
     vec![
         StateChange::RemoveComponent {
             entity: deck.story,
-            key: key("open", storylet.id),
+            key: key("open", storylet.id).into(),
         },
         StateChange::SetComponent {
             entity: deck.story,
-            key: key("last", storylet.id),
+            key: key("last", storylet.id).into(),
             value: (state.world_time() as i64).into(),
         },
     ]
@@ -968,7 +968,7 @@ fn grudge(state: &WorldState, deck: &Deck, person: EntityId) -> StateChange {
     let grudges = integer(state, deck.story, &key("grudge", &who)).unwrap_or(0);
     StateChange::SetComponent {
         entity: deck.story,
-        key: key("grudge", &who),
+        key: key("grudge", &who).into(),
         value: (grudges + 1).into(),
     }
 }
@@ -1081,13 +1081,13 @@ impl Action for Arises {
         draft.payload.insert("want".into(), storylet.want.into());
         draft.changes.push(StateChange::SetComponent {
             entity: deck.story,
-            key: key("open", storylet.id),
+            key: key("open", storylet.id).into(),
             value: (state.world_time() as i64).into(),
         });
         let times = times_raised(state, &deck, storylet.id) + 1;
         draft.changes.push(StateChange::SetComponent {
             entity: deck.story,
-            key: key("count", storylet.id),
+            key: key("count", storylet.id).into(),
             value: times.into(),
         });
         draft.payload.insert("times".into(), times.into());
@@ -1099,7 +1099,7 @@ impl Action for Arises {
         let skip = recent.len().saturating_sub(MOST_A_YEAR);
         draft.changes.push(StateChange::SetComponent {
             entity: deck.story,
-            key: key("recent", storylet.id),
+            key: key("recent", storylet.id).into(),
             value: Value::List(
                 recent
                     .into_iter()
@@ -1160,7 +1160,7 @@ impl Action for Chosen {
         draft.changes.extend(closing(state, &deck, storylet));
         draft.changes.push(StateChange::SetComponent {
             entity: deck.story,
-            key: key("outcome", storylet.id),
+            key: key("outcome", storylet.id).into(),
             value: choice.id.into(),
         });
         if choice.refuses {
@@ -1170,7 +1170,7 @@ impl Action for Chosen {
         } else if integer(state, deck.story, &key("letdown", storylet.id)).is_some() {
             draft.changes.push(StateChange::RemoveComponent {
                 entity: deck.story,
-                key: key("letdown", storylet.id),
+                key: key("letdown", storylet.id).into(),
             });
         }
         if storylet.want && choice.refuses {
@@ -1180,12 +1180,12 @@ impl Action for Chosen {
             let granted = integer(state, deck.story, &key("granted", &who)).unwrap_or(0);
             draft.changes.push(StateChange::SetComponent {
                 entity: deck.story,
-                key: key("granted", &who),
+                key: key("granted", &who).into(),
                 value: (granted + 1).into(),
             });
             draft.changes.push(StateChange::SetComponent {
                 entity: deck.story,
-                key: key("thanked", &who),
+                key: key("thanked", &who).into(),
                 value: (state.world_time() as i64).into(),
             });
         }
@@ -1220,7 +1220,7 @@ impl Action for Lapsed {
         draft.changes.extend(closing(state, &deck, storylet));
         draft.changes.push(StateChange::SetComponent {
             entity: deck.story,
-            key: key("outcome", storylet.id),
+            key: key("outcome", storylet.id).into(),
             value: "lapse".into(),
         });
         draft
@@ -1267,7 +1267,7 @@ impl Action for Marks {
         draft.payload.insert("mark".into(), mark.into());
         draft.changes.push(StateChange::SetComponent {
             entity: deck.story,
-            key: key("mark", mark),
+            key: key("mark", mark).into(),
             value: (now as i64).into(),
         });
         Ok(draft)
@@ -1331,21 +1331,21 @@ impl Action for TakesUp {
         draft.changes.extend([
             StateChange::RemoveComponent {
                 entity: deck.story,
-                key: key("letdown", storylet.id),
+                key: key("letdown", storylet.id).into(),
             },
             StateChange::SetComponent {
                 entity: deck.story,
-                key: key("last", storylet.id),
+                key: key("last", storylet.id).into(),
                 value: (state.world_time() as i64).into(),
             },
             StateChange::SetComponent {
                 entity: deck.story,
-                key: key("outcome", storylet.id),
+                key: key("outcome", storylet.id).into(),
                 value: TAKEN_UP.into(),
             },
             StateChange::SetComponent {
                 entity: deck.story,
-                key: key("taken", storylet.id),
+                key: key("taken", storylet.id).into(),
                 value: (times_taken_up(state, &deck, storylet.id) + 1).into(),
             },
             // It is part of both their lives: what the helper took on,
@@ -2151,7 +2151,7 @@ mod tests {
         world
             .events()
             .iter()
-            .map(|event| event.kind.clone())
+            .map(|event| event.kind.to_string())
             .collect()
     }
 

@@ -358,7 +358,8 @@ impl WorldDocument {
             written_by: Some(writing_app().to_string()),
         };
         let before = file_json(&summary, metadata, &archive_before)?;
-        deflated.cover(history.written_text());
+        let (from, text) = history.written_text();
+        deflated.cover(text, from)?;
 
         let mut file = Vec::with_capacity(deflated.deflated_len() + before.len() / 4 + 64);
         file.extend_from_slice(&GZIP_HEADER);
@@ -649,6 +650,9 @@ fn deflate(data: &[u8], flush: flate2::FlushCompress) -> Result<Vec<u8>, Documen
 #[derive(Debug, Default)]
 pub struct DeflatedHistory {
     pieces: Vec<Piece>,
+    /// How many of the pieces, the first ones, are never joined with
+    /// others again: large enough to pack as well as they ever would.
+    settled: usize,
     /// How much of the history's text the pieces hold.
     covered: usize,
     /// The larger parts of the file before its events, as last written
@@ -677,16 +681,22 @@ struct Piece {
 /// How many small pieces are kept before they are joined.
 const SMALL_PIECES: usize = 24;
 
+/// How much text a joined piece holds before it is left as it is: many
+/// times what deflate looks back on (32 KiB), so joining it with more would
+/// save next to nothing.
+const SETTLED_TEXT: usize = 256 * 1024;
+
 impl DeflatedHistory {
     /// The history's text, `text`, deflated whole.
     pub fn of(text: &[u8]) -> Result<Self, DocumentError> {
         let mut deflated = Self::default();
         deflated.push(text, 0)?;
+        deflated.settled = deflated.pieces.len();
         Ok(deflated)
     }
 
-    fn push(&mut self, text: &[u8], start: usize) -> Result<(), DocumentError> {
-        let data = &text[start..];
+    /// Adds a piece of the history's text that begins at the byte `start`.
+    fn push(&mut self, data: &[u8], start: usize) -> Result<(), DocumentError> {
         if data.is_empty() {
             return Ok(());
         }
@@ -700,30 +710,35 @@ impl DeflatedHistory {
             deflated: deflate(data, flate2::FlushCompress::Full)?,
             crc,
         });
-        self.covered = text.len();
+        self.covered = start + data.len();
         Ok(())
     }
 
-    /// Deflates the text the history wrote since the pieces were made.
-    fn cover(&mut self, text: &[u8]) {
-        if text.len() < self.covered {
-            // The history went back past what was deflated: start again.
-            *self = Self::default();
-        }
-        if self.push(text, self.covered).is_err() {
-            *self = Self::default();
-            let _ = self.push(text, 0);
-        }
-        // Many small pieces pack worse than one: join all after the first.
-        if self.pieces.len() > SMALL_PIECES {
-            let start = self.pieces[1].start;
-            self.pieces.truncate(1);
-            self.covered = start;
-            if self.push(text, start).is_err() {
-                *self = Self::default();
-                let _ = self.push(text, 0);
+    /// Deflates the text the history wrote since the pieces were made:
+    /// `text` is the history's from the byte `from` on, which must be no
+    /// later than [`Self::settled_text`].
+    fn cover(&mut self, text: &[u8], from: usize) -> Result<(), DocumentError> {
+        // The history may have gone back past what was deflated.
+        self.go_back_to(from + text.len());
+        self.push(&text[self.covered - from..], self.covered)?;
+        // Many small pieces pack worse than one: join all not settled.
+        if self.pieces.len() > self.settled + SMALL_PIECES {
+            let start = self.settled_text();
+            self.go_back_to(start);
+            self.push(&text[start - from..], start)?;
+            if text.len() - (start - from) >= SETTLED_TEXT {
+                self.settled = self.pieces.len();
             }
         }
+        Ok(())
+    }
+
+    /// How much of the history's text is deflated for good: it is not
+    /// asked for again, so the history may let go of it.
+    pub fn settled_text(&self) -> usize {
+        self.pieces[..self.settled]
+            .last()
+            .map_or(0, |piece| piece.start + piece.len)
     }
 
     /// Forgets what was deflated past `len` bytes of the text, as when the
@@ -740,6 +755,7 @@ impl DeflatedHistory {
             .pieces
             .last()
             .map_or(0, |piece| piece.start + piece.len);
+        self.settled = self.settled.min(self.pieces.len());
     }
 
     /// How many bytes the pieces take.
@@ -1264,7 +1280,7 @@ mod tests {
         let mut deflated = DeflatedHistory::default();
         for id in 1..=200 {
             let mark = history.mark();
-            let text_len = history.written_text().len();
+            let text_len = history.written_bytes();
             history.push(&[event(id)]);
             document.archive.events.push(event(id));
             document.archive.world_time = id * 8;
@@ -1320,6 +1336,62 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// A World lives for years: its writer keeps only the text it has yet
+    /// to pack for good, and the file still reads as the whole World.
+    #[test]
+    fn a_long_history_lets_go_of_the_text_it_has_packed() {
+        use world_persistence::{ArchivedEvent, ArchivedValue};
+        let event = |id: u64| ArchivedEvent {
+            id,
+            kind: "lived".into(),
+            world_time: id,
+            actor: Some(1),
+            targets: Vec::new(),
+            caused_by: Vec::new(),
+            payload: std::iter::once((
+                "said".to_string(),
+                ArchivedValue::Text(format!("day {id}, {}", id * 7919 % 10_007).repeat(8)),
+            ))
+            .collect(),
+            changes: Vec::new(),
+        };
+        let mut document = WorldDocument::new(lived_archive()).with_display_title("Long lived");
+        document.archive.events.clear();
+        let mut history = CompactHistory::default();
+        let mut deflated = DeflatedHistory::default();
+        let mut most = 0;
+        for id in 1..=9_000 {
+            history.push(&[event(id)]);
+            document.archive.events.push(event(id));
+            document.archive.world_time = id;
+            if id % 10 != 0 {
+                continue;
+            }
+            let file = WorldDocument::file_from_deflated_history(
+                &document.metadata,
+                document.archive.head(),
+                &history,
+                &mut deflated,
+                None,
+            )
+            .unwrap();
+            history.forget_text(deflated.settled_text());
+            most = most.max(history.written_text().1.len());
+            if id % 3_000 == 0 {
+                assert_eq!(WorldDocument::from_bytes(&file).unwrap(), document);
+                let whole = document.to_bytes().unwrap();
+                assert!(
+                    file.len() < whole.len() * 5 / 4,
+                    "{} {}",
+                    file.len(),
+                    whole.len()
+                );
+            }
+        }
+        assert!(history.written_bytes() > 4 * SETTLED_TEXT);
+        assert!(most < 2 * SETTLED_TEXT, "{most} bytes of text held");
     }
 
     #[test]

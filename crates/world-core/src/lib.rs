@@ -7,6 +7,8 @@ mod entity;
 mod event;
 mod history;
 mod id;
+mod name;
+mod payload;
 mod relation;
 mod schedule;
 mod state;
@@ -26,6 +28,8 @@ pub use id::{
     check_id_blocks, EntityId, EventId, IdBlock, IdError, RelationId, ScheduleId,
     RESERVED_ENTITY_IDS,
 };
+pub use name::Name;
+pub use payload::Payload;
 pub use relation::Relation;
 pub use schedule::{ScheduledAction, Scheduler};
 pub use state::{WorldState, WorldStateError};

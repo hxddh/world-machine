@@ -101,7 +101,7 @@ fn kit(_: &WorldState) -> Kit {
         enjoy: |_, who, effect| {
             vec![StateChange::SetComponent {
                 entity: who,
-                key: format!("enjoyed.{}", effect.id()),
+                key: format!("enjoyed.{}", effect.id()).into(),
                 value: true.into(),
             }]
         },

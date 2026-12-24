@@ -527,7 +527,7 @@ pub fn legend(teller: &impl Teller, subject: SelectionId) -> Option<Legend> {
             continue;
         }
         let sort = (
-            event.kind.clone(),
+            event.kind.to_string(),
             crate::text(event, "bond")
                 .or(crate::text(event, "kind"))
                 .unwrap_or_default()

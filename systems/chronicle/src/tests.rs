@@ -1,5 +1,4 @@
 use super::*;
-use std::collections::BTreeMap;
 use world_core::{Entity, WorldState};
 
 const ANA: EntityId = EntityId::new(1);
@@ -122,11 +121,7 @@ fn world(drafts: Vec<Draft>) -> Toy {
             actor: draft.actor,
             targets: draft.targets,
             caused_by: draft.caused_by.into_iter().map(EventId::new).collect(),
-            payload: draft
-                .payload
-                .into_iter()
-                .map(|(key, value)| (key.to_string(), value))
-                .collect::<BTreeMap<_, _>>(),
+            payload: draft.payload.into_iter().collect(),
             changes: draft.changes,
         })
         .collect::<Vec<_>>();

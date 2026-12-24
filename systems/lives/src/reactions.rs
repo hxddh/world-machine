@@ -607,7 +607,7 @@ pub fn react_to(
         .actor(who)
         .caused_by(deed)
         .arg("who", Value::Entity(who))
-        .arg("deed", event.kind.clone())
+        .arg("deed", event.kind.to_string())
         .arg("thing", name(state, *thing))
         .arg("place", Value::Entity(*place));
     let first = !happened(world, "reacted") && keepsakes(world).is_empty();

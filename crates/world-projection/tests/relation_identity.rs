@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use world_core::{
     Entity, EntityId, Event, EventId, Relation, RelationId, StateChange, World, WorldState,
 };
@@ -12,7 +11,7 @@ fn event(id: u64, changes: Vec<StateChange>) -> Event {
         actor: None,
         targets: Vec::new(),
         caused_by: Vec::new(),
-        payload: BTreeMap::new(),
+        payload: world_core::Payload::new(),
         changes,
     }
 }

@@ -549,7 +549,7 @@ pub(crate) fn briefing_from(
                 let told_as = if lives::is_news(event) {
                     title.clone()
                 } else {
-                    event.kind.clone()
+                    event.kind.to_string()
                 };
                 if !told.insert(told_as) {
                     continue;

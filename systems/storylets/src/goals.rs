@@ -44,7 +44,7 @@ pub fn one_further(state: &WorldState, deck: &Deck, goal: &str) -> StateChange {
     let parts = spec.map_or(1, |spec| spec.parts);
     StateChange::SetComponent {
         entity: deck.story,
-        key: key("goal", goal),
+        key: key("goal", goal).into(),
         value: advanced(state, deck, current, parts).into(),
     }
 }
@@ -139,7 +139,7 @@ fn finishing(world: &World, deck: &Deck) -> BTreeMap<&'static str, (EventId, u64
                 if *entity != deck.story {
                     continue;
                 }
-                if let Some(goal) = parts.get(key) {
+                if let Some(goal) = parts.get(key.as_str()) {
                     if *done >= goal.parts {
                         read.when
                             .entry(goal.id)

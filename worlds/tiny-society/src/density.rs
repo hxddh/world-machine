@@ -790,7 +790,7 @@ fn measure_a_year() {
         let mut asked = std::collections::BTreeMap::<String, usize>::new();
         let mut kinds = std::collections::BTreeMap::<String, usize>::new();
         for event in world.events() {
-            *kinds.entry(event.kind.clone()).or_default() += 1;
+            *kinds.entry(event.kind.to_string()).or_default() += 1;
             if event.kind == "situation_arose" {
                 if let Some(world_core::Value::Text(id)) = event.payload.get("storylet") {
                     *asked.entry(id.clone()).or_default() += 1;

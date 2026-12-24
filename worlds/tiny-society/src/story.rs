@@ -2793,7 +2793,7 @@ impl world_core::Action for LendsAHand {
             },
             world_core::StateChange::SetComponent {
                 entity: STORY,
-                key: format!("story.mark.{LENT_MARK}"),
+                key: format!("story.mark.{LENT_MARK}").into(),
                 value: now.into(),
             },
         ];

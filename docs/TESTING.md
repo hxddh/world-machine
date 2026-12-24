@@ -144,6 +144,27 @@ Nothing the app holds was found growing: the painted pictures stay bounded
 (150 to 300 in the atlas), and the frame logs the soak turns on are
 written line by line to their files, never kept.
 
+2.0 lets up to three days pass at a sitting, so the same two hours live
+about 770 days where 1.1 lived 488, and record that much more history. Its
+first two-hour soak (`0c0ed5e`) failed two bounds, narrowly: 60.3 MB an
+hour, and one two-second window of 61.7 ms a frame. Per World day it held
+less than 1.1 did (about 0.16 MB against 0.17). No bound was changed:
+
+- **History takes less.** Sampling every allocation of a three-year World
+  opened and played for 20 days, it held 82 MB, most of it the history: a
+  tree map (some 600 bytes) for each event's one or two values, a copy of
+  every key, and the whole of the file's text kept by its writer so as to
+  pack it again. Events now hold their values side by side, names are
+  shared (`world_core::Name`), and the writer lets go of what it has packed
+  for good. The same World holds 46 MB.
+- **The frame log no longer waits for the disk.** A stalled window (one
+  frame of 736 ms among eleven ordinary ones) fell inside the part of the
+  frame that is timed, half a per cent of the thread's time, in which the
+  app wrote its line of the frame log to disk. The log is now written by a
+  thread of its own, and a frame over 30 ms says on a line of its own
+  (`slow frame: …` in `app.log`) whether the window's thread was running,
+  waiting for a processor or asleep.
+
 ## The release shots (`.github/workflows/release-shots.yml`)
 
 `scripts/release-shots.sh` plays the first ten minutes and the key moments

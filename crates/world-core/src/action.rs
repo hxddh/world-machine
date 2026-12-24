@@ -1,4 +1,4 @@
-use crate::{EntityId, EventId, StateChange, Value, WorldState};
+use crate::{EntityId, EventId, Payload, StateChange, Value, WorldState};
 use std::collections::{BTreeMap, HashMap};
 use std::error::Error;
 use std::fmt;
@@ -43,7 +43,7 @@ pub struct EventDraft {
     pub actor: Option<EntityId>,
     pub targets: Vec<EntityId>,
     pub caused_by: Vec<EventId>,
-    pub payload: BTreeMap<String, Value>,
+    pub payload: Payload,
     pub changes: Vec<StateChange>,
 }
 
@@ -54,7 +54,7 @@ impl EventDraft {
             actor: None,
             targets: Vec::new(),
             caused_by: Vec::new(),
-            payload: BTreeMap::new(),
+            payload: Payload::new(),
             changes: Vec::new(),
         }
     }

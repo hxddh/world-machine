@@ -54,7 +54,7 @@ where
     }
 
     fn handles(&self, event: &Event) -> bool {
-        self.subscriptions.contains(&event.kind)
+        self.subscriptions.contains(event.kind.as_str())
     }
 
     fn react(&self, state: &WorldState, event: &Event) -> Vec<ActionRequest> {
@@ -97,7 +97,7 @@ where
     }
 
     fn handles(&self, event: &Event) -> bool {
-        self.subscriptions.contains(&event.kind)
+        self.subscriptions.contains(event.kind.as_str())
     }
 
     fn react(&self, state: &WorldState, event: &Event) -> Vec<ActionRequest> {

@@ -165,16 +165,16 @@ impl WorldState {
                     .ok_or(WorldStateError::EntityNotFound(*entity))?;
                 let before = Arc::make_mut(target)
                     .components
-                    .insert(key.clone(), value.clone());
-                undo.push(Undo::Component(*entity, key.clone(), before));
+                    .insert(key.to_string(), value.clone());
+                undo.push(Undo::Component(*entity, key.to_string(), before));
             }
             StateChange::RemoveComponent { entity, key } => {
                 let target = self
                     .entities
                     .get_mut(entity)
                     .ok_or(WorldStateError::EntityNotFound(*entity))?;
-                let before = Arc::make_mut(target).components.remove(key);
-                undo.push(Undo::Component(*entity, key.clone(), before));
+                let before = Arc::make_mut(target).components.remove(key.as_str());
+                undo.push(Undo::Component(*entity, key.to_string(), before));
             }
             StateChange::RemoveRelation(id) => {
                 let relation = self
@@ -192,16 +192,16 @@ impl WorldState {
                     .relations
                     .get_mut(relation)
                     .ok_or(WorldStateError::RelationNotFound(*relation))?;
-                let before = target.properties.insert(key.clone(), value.clone());
-                undo.push(Undo::Property(*relation, key.clone(), before));
+                let before = target.properties.insert(key.to_string(), value.clone());
+                undo.push(Undo::Property(*relation, key.to_string(), before));
             }
             StateChange::RemoveRelationProperty { relation, key } => {
                 let target = self
                     .relations
                     .get_mut(relation)
                     .ok_or(WorldStateError::RelationNotFound(*relation))?;
-                let before = target.properties.remove(key);
-                undo.push(Undo::Property(*relation, key.clone(), before));
+                let before = target.properties.remove(key.as_str());
+                undo.push(Undo::Property(*relation, key.to_string(), before));
             }
             StateChange::CreateEntity(entity) => {
                 self.apply_change(change)?;
@@ -275,14 +275,14 @@ impl WorldState {
                     .ok_or(WorldStateError::EntityNotFound(*entity))?;
                 Arc::make_mut(target)
                     .components
-                    .insert(key.clone(), value.clone());
+                    .insert(key.to_string(), value.clone());
             }
             StateChange::RemoveComponent { entity, key } => {
                 let target = self
                     .entities
                     .get_mut(entity)
                     .ok_or(WorldStateError::EntityNotFound(*entity))?;
-                Arc::make_mut(target).components.remove(key);
+                Arc::make_mut(target).components.remove(key.as_str());
             }
             StateChange::CreateRelation(relation) => {
                 if self.relations.contains_key(&relation.id) {
@@ -310,14 +310,14 @@ impl WorldState {
                     .relations
                     .get_mut(relation)
                     .ok_or(WorldStateError::RelationNotFound(*relation))?;
-                target.properties.insert(key.clone(), value.clone());
+                target.properties.insert(key.to_string(), value.clone());
             }
             StateChange::RemoveRelationProperty { relation, key } => {
                 let target = self
                     .relations
                     .get_mut(relation)
                     .ok_or(WorldStateError::RelationNotFound(*relation))?;
-                target.properties.remove(key);
+                target.properties.remove(key.as_str());
             }
         }
         Ok(())

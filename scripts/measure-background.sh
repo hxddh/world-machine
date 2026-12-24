@@ -36,7 +36,7 @@ trap cleanup EXIT
 
 # A display of its own, whichever number is free (another harness, such as
 # the release screenshots, may be using one at the same time).
-Xvfb -displayfd 3 -screen 0 1400x1000x24 -nolisten tcp 3>"$WORK/display" >/dev/null 2>&1 &
+Xvfb -displayfd 3 -noreset -screen 0 1400x1000x24 -nolisten tcp 3>"$WORK/display" >/dev/null 2>&1 &
 XVFB=$!
 for _ in $(seq 100); do [ -s "$WORK/display" ] && break; sleep 0.1; done
 export DISPLAY=":$(tr -d '[:space:]' < "$WORK/display")"
