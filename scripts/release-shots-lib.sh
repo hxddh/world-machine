@@ -497,7 +497,7 @@ scenario_find() {
 # A new sitting after time away: a harbour played eleven days (its first
 # sitting), then 72 hours away (`pretend_away` backdates the observer's
 # ledger). It opens on the morning card, once; "Begin the day", then the
-# sitting's one World day played to its Goodnight, and the World asleep.
+# sitting's three World days played to its Goodnight, and the World asleep.
 # Time away moves nothing: no return film. Opened again the same day, it
 # opens asleep, with no morning.
 scenario_return() {
@@ -509,7 +509,7 @@ scenario_return() {
     begin_day morning
     sleep 2
     shot day
-    play_to_goodnight 1 12 card
+    play_to_goodnight 3 40 card
     [ "$(ledger sittings)" = 2 ] || sitting_failed "sitting $(ledger sittings), not the second"
     stop_app
     measure
@@ -520,7 +520,7 @@ scenario_return() {
     shot reopened
     [ -z "$(sitting_button)" ] || sitting_failed "a card over the World opened again the same day"
     key Return 2
-    [ "$(ledger days)" = 1 ] || sitting_failed "a day passed in a spent sitting"
+    [ "$(ledger days)" = 3 ] || sitting_failed "a day passed in a spent sitting"
     stop_app
     measure
 }

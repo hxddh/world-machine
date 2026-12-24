@@ -77,12 +77,13 @@ impl<E: Styled + Sized> Typeset for E {}
 #[cfg(test)]
 mod tests {
     use super::*;
+    use skrifa::{string::StringId, MetadataProvider};
 
     fn covers(file: &[u8], text: &str) -> Vec<char> {
-        let face = ttf_parser::Face::parse(file, 0).expect("a font");
+        let face = skrifa::FontRef::new(file).expect("a font").charmap();
         text.chars()
             .filter(|c| !c.is_whitespace() && !c.is_control() && *c != '\u{2060}')
-            .filter(|c| face.glyph_index(*c).is_none())
+            .filter(|c| face.map(*c).is_none())
             .collect()
     }
 
@@ -138,12 +139,12 @@ mod tests {
         let names: Vec<String> = FILES
             .iter()
             .map(|file| {
-                let face = ttf_parser::Face::parse(file, 0).unwrap();
-                face.names()
-                    .into_iter()
-                    .filter(|name| name.name_id == ttf_parser::name_id::TYPOGRAPHIC_FAMILY)
-                    .find_map(|name| name.to_string())
-                    .unwrap()
+                let face = skrifa::FontRef::new(file).unwrap();
+                let name = face
+                    .localized_strings(StringId::TYPOGRAPHIC_FAMILY_NAME)
+                    .next()
+                    .map(|name| name.to_string());
+                name.expect("a family name")
             })
             .collect();
         for language in Language::ALL {

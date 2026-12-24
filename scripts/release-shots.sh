@@ -38,7 +38,7 @@
 #             to move;
 #   return    a harbour played eleven days, then 72 hours away (its ledger
 #             backdated): the new sitting opens on the morning card, then
-#             the day, played to Goodnight after its one World day, and
+#             the day, played to Goodnight after its three World days, and
 #             asleep; opened again the same day (`return-again`) it is
 #             asleep, with no morning and no day to pass. Time away moves
 #             nothing, and there is no return film;
