@@ -390,7 +390,7 @@ mod tests {
             .world()
             .events()
             .iter()
-            .map(|event| event.kind.clone())
+            .map(|event| event.kind.to_string())
             .collect()
     }
 

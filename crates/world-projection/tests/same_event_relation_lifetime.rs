@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use world_core::{
     Entity, EntityId, Event, EventId, Relation, RelationId, StateChange, Value, World, WorldState,
 };
@@ -38,7 +37,7 @@ fn same_event_relation_recreation_updates_lifetime_once_in_order() {
         actor: None,
         targets: Vec::new(),
         caused_by: Vec::new(),
-        payload: BTreeMap::new(),
+        payload: world_core::Payload::new(),
         changes: vec![
             StateChange::RemoveRelation(relation),
             StateChange::CreateRelation(Relation::new(relation, "knows", middle, right)),
@@ -56,7 +55,7 @@ fn same_event_relation_recreation_updates_lifetime_once_in_order() {
         actor: None,
         targets: Vec::new(),
         caused_by: Vec::new(),
-        payload: BTreeMap::new(),
+        payload: world_core::Payload::new(),
         changes: vec![StateChange::SetRelationProperty {
             relation,
             key: "strength".into(),

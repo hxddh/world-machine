@@ -16,8 +16,12 @@ use crate::{
 #[derive(Clone, Debug, Default)]
 pub struct CompactHistory {
     keys: Keys<'static>,
-    /// The events written so far, separated by commas, without brackets.
+    /// The events written so far, separated by commas, without brackets,
+    /// from the byte `forgotten` on.
     written: Vec<u8>,
+    /// How much of the text's start is no longer held (see
+    /// [`Self::forget_text`]).
+    forgotten: usize,
     events: usize,
     /// The id and world time of the last event written.
     last: Option<(u64, u64)>,
@@ -60,6 +64,7 @@ impl CompactHistory {
         Self {
             keys: Keys::listed(keys),
             written: text.as_bytes().to_vec(),
+            forgotten: 0,
             events,
             last,
         }
@@ -79,9 +84,23 @@ impl CompactHistory {
         self.last
     }
 
-    /// How much the written history holds, in bytes.
+    /// How long the written history is, in bytes, whether or not all of it
+    /// is still held.
     pub fn written_bytes(&self) -> usize {
-        self.written.len()
+        self.forgotten + self.written.len()
+    }
+
+    /// Lets go of the text before the byte `end`, once whoever packs it
+    /// has it for good: a World lives for years, and its writer needs only
+    /// what it has yet to pack. What is written goes on from there; only
+    /// [`Self::to_compact_json`] can no longer be asked for, nor
+    /// [`Self::rewind`] to before `end`.
+    pub fn forget_text(&mut self, end: usize) {
+        let past = end.saturating_sub(self.forgotten).min(self.written.len());
+        if past > 0 {
+            self.written = self.written.split_off(past);
+            self.forgotten += past;
+        }
     }
 
     /// Writes the events that came after those written.
@@ -100,7 +119,7 @@ impl CompactHistory {
         let text = serde_json::to_vec(&run).expect("an archive's events write as JSON");
         // Without the brackets of the list they were written as.
         let inner = &text[1..text.len() - 1];
-        if !self.written.is_empty() {
+        if self.events > 0 {
             self.written.push(b',');
         }
         self.written.extend_from_slice(inner);
@@ -113,16 +132,21 @@ impl CompactHistory {
     pub fn mark(&self) -> HistoryMark {
         HistoryMark {
             keys: self.keys.names().len(),
-            written: self.written.len(),
+            written: self.written_bytes(),
             events: self.events,
             last: self.last,
         }
     }
 
-    /// Forgets everything written since `mark`.
+    /// Forgets everything written since `mark`, which must not lie in text
+    /// already let go of.
     pub fn rewind(&mut self, mark: HistoryMark) {
+        assert!(
+            mark.written >= self.forgotten,
+            "a history cannot go back into text it has let go of"
+        );
         self.keys.truncate(mark.keys);
-        self.written.truncate(mark.written);
+        self.written.truncate(mark.written - self.forgotten);
         self.events = mark.events;
         self.last = mark.last;
     }
@@ -138,6 +162,10 @@ impl CompactHistory {
         checkpoint: Option<&ArchivedCheckpoint>,
         extra: &serde_json::Map<String, serde_json::Value>,
     ) -> Result<Vec<u8>, PersistenceError> {
+        assert_eq!(
+            self.forgotten, 0,
+            "a history that let go of its text cannot be written whole"
+        );
         let (mut json, rest) = self.around_events(head, checkpoint, extra)?;
         json.reserve(self.written.len() + rest.len());
         json.extend_from_slice(&self.written);
@@ -145,9 +173,10 @@ impl CompactHistory {
         Ok(json)
     }
 
-    /// The events as written: their JSON between the brackets of the list.
-    pub fn written_text(&self) -> &[u8] {
-        &self.written
+    /// The events as written, their JSON between the brackets of the list:
+    /// where the text still held begins, and that text.
+    pub fn written_text(&self) -> (usize, &[u8]) {
+        (self.forgotten, &self.written)
     }
 
     /// [`Self::to_compact_json`] without the events' text: what comes

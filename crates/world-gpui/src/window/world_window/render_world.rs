@@ -399,10 +399,10 @@ impl ProjectionView {
             .child({
                 // The scene: the living stage, its looks baked off this
                 // thread as the camera needs them, everyone in depth.
-                let started = Instant::now();
+                let clock = FrameClock::start();
                 let scene =
                     diorama::stage_view::living_scene(frame.clone(), &self.snapshot, window);
-                let planned = started.elapsed();
+                let planned = clock.stop();
                 scene.child(
                     canvas(|_, _, _| (), move |_, _, _, _| frame_log(planned))
                         .absolute()

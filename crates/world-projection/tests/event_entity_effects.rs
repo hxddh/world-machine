@@ -39,7 +39,7 @@ fn recorded_event(id: u64, kind: &str, change: StateChange) -> Event {
         actor: None,
         targets: Vec::new(),
         caused_by: Vec::new(),
-        payload: BTreeMap::new(),
+        payload: world_core::Payload::new(),
         changes: vec![change],
     }
 }

@@ -619,7 +619,7 @@ impl world_core::Action for Happened {
         draft.actor = Some(self.1);
         draft.targets = self.3.clone();
         for (key, value) in &self.2 {
-            draft.payload.insert(key.to_string(), value.clone());
+            draft.payload.insert((*key).into(), value.clone());
         }
         Ok(draft)
     }
@@ -694,11 +694,10 @@ fn a_judges_verdict_decides_only_the_doubtful_and_is_recorded() {
         world.execute(&actions, &request).unwrap();
         world.events().last().unwrap().payload.clone()
     };
-    let text =
-        |payload: &std::collections::BTreeMap<String, Value>, key: &str| match payload.get(key) {
-            Some(Value::Text(text)) => Some(text.clone()),
-            _ => None,
-        };
+    let text = |payload: &world_core::Payload, key: &str| match payload.get(key) {
+        Some(Value::Text(text)) => Some(text.clone()),
+        _ => None,
+    };
     let doubtful = "My cousin Pemberton sends his love.";
     let reply =
         |line: &str| format!(r#"{{"meaning":"greet","about":"none","reply":"{line}","cites":[]}}"#);

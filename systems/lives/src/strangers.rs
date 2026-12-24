@@ -197,7 +197,7 @@ impl Action for Forgets {
             .into_iter()
             .map(|key| StateChange::RemoveComponent {
                 entity: cast.notes,
-                key,
+                key: key.into(),
             })
             .collect();
         Ok(draft)

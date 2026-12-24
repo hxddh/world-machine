@@ -804,12 +804,16 @@ impl From<&Event> for ArchivedEvent {
     fn from(event: &Event) -> Self {
         Self {
             id: event.id.0,
-            kind: event.kind.clone(),
+            kind: event.kind.to_string(),
             world_time: event.world_time,
             actor: event.actor.map(|id| id.0),
             targets: event.targets.iter().map(|id| id.0).collect(),
             caused_by: event.caused_by.iter().map(|id| id.0).collect(),
-            payload: convert_map(&event.payload, |value| ArchivedValue::from(value)),
+            payload: event
+                .payload
+                .iter()
+                .map(|(name, value)| (name.to_string(), value.into()))
+                .collect(),
             changes: event
                 .changes
                 .iter()
@@ -823,12 +827,16 @@ impl From<&ArchivedEvent> for Event {
     fn from(event: &ArchivedEvent) -> Self {
         Self {
             id: EventId::new(event.id),
-            kind: event.kind.clone(),
+            kind: event.kind.as_str().into(),
             world_time: event.world_time,
             actor: event.actor.map(EntityId::new),
             targets: event.targets.iter().copied().map(EntityId::new).collect(),
             caused_by: event.caused_by.iter().copied().map(EventId::new).collect(),
-            payload: convert_map(&event.payload, |value| Value::from(value)),
+            payload: event
+                .payload
+                .iter()
+                .map(|(name, value)| (name.as_str(), value.into()))
+                .collect(),
             changes: event.changes.iter().map(StateChange::from).collect(),
         }
     }
@@ -836,16 +844,26 @@ impl From<&ArchivedEvent> for Event {
 
 impl From<ArchivedEvent> for Event {
     fn from(event: ArchivedEvent) -> Self {
-        Self {
+        let mut event = Self {
             id: EventId::new(event.id),
-            kind: event.kind,
+            kind: event.kind.into(),
             world_time: event.world_time,
             actor: event.actor.map(EntityId::new),
             targets: event.targets.into_iter().map(EntityId::new).collect(),
             caused_by: event.caused_by.into_iter().map(EventId::new).collect(),
-            payload: values_into(event.payload),
+            payload: event
+                .payload
+                .into_iter()
+                .map(|(name, value)| (name, value.into()))
+                .collect(),
             changes: event.changes.into_iter().map(StateChange::from).collect(),
-        }
+        };
+        // Kept for as long as the World is open: only the room it needs,
+        // where the file's reader left some to grow in.
+        event.targets.shrink_to_fit();
+        event.caused_by.shrink_to_fit();
+        event.changes.shrink_to_fit();
+        event
     }
 }
 
@@ -900,12 +918,12 @@ impl From<ArchivedStateChange> for StateChange {
             }
             ArchivedStateChange::SetComponent { entity, key, value } => Self::SetComponent {
                 entity: EntityId::new(entity),
-                key,
+                key: key.into(),
                 value: Value::from(value),
             },
             ArchivedStateChange::RemoveComponent { entity, key } => Self::RemoveComponent {
                 entity: EntityId::new(entity),
-                key,
+                key: key.into(),
             },
             ArchivedStateChange::CreateRelation { relation } => Self::CreateRelation(Relation {
                 id: RelationId::new(relation.id),
@@ -923,13 +941,13 @@ impl From<ArchivedStateChange> for StateChange {
                 value,
             } => Self::SetRelationProperty {
                 relation: RelationId::new(relation),
-                key,
+                key: key.into(),
                 value: Value::from(value),
             },
             ArchivedStateChange::RemoveRelationProperty { relation, key } => {
                 Self::RemoveRelationProperty {
                     relation: RelationId::new(relation),
-                    key,
+                    key: key.into(),
                 }
             }
         }
@@ -994,12 +1012,12 @@ impl From<&StateChange> for ArchivedStateChange {
             StateChange::RemoveEntity(entity) => Self::RemoveEntity { entity: entity.0 },
             StateChange::SetComponent { entity, key, value } => Self::SetComponent {
                 entity: entity.0,
-                key: key.clone(),
+                key: key.to_string(),
                 value: ArchivedValue::from(value),
             },
             StateChange::RemoveComponent { entity, key } => Self::RemoveComponent {
                 entity: entity.0,
-                key: key.clone(),
+                key: key.to_string(),
             },
             StateChange::CreateRelation(relation) => Self::CreateRelation {
                 relation: ArchivedRelation::from(relation),
@@ -1013,12 +1031,12 @@ impl From<&StateChange> for ArchivedStateChange {
                 value,
             } => Self::SetRelationProperty {
                 relation: relation.0,
-                key: key.clone(),
+                key: key.to_string(),
                 value: ArchivedValue::from(value),
             },
             StateChange::RemoveRelationProperty { relation, key } => Self::RemoveRelationProperty {
                 relation: relation.0,
-                key: key.clone(),
+                key: key.to_string(),
             },
         }
     }
@@ -1035,12 +1053,12 @@ impl From<&ArchivedStateChange> for StateChange {
             }
             ArchivedStateChange::SetComponent { entity, key, value } => Self::SetComponent {
                 entity: EntityId::new(*entity),
-                key: key.clone(),
+                key: key.as_str().into(),
                 value: Value::from(value),
             },
             ArchivedStateChange::RemoveComponent { entity, key } => Self::RemoveComponent {
                 entity: EntityId::new(*entity),
-                key: key.clone(),
+                key: key.as_str().into(),
             },
             ArchivedStateChange::CreateRelation { relation } => {
                 Self::CreateRelation(Relation::from(relation))
@@ -1054,13 +1072,13 @@ impl From<&ArchivedStateChange> for StateChange {
                 value,
             } => Self::SetRelationProperty {
                 relation: RelationId::new(*relation),
-                key: key.clone(),
+                key: key.as_str().into(),
                 value: Value::from(value),
             },
             ArchivedStateChange::RemoveRelationProperty { relation, key } => {
                 Self::RemoveRelationProperty {
                     relation: RelationId::new(*relation),
-                    key: key.clone(),
+                    key: key.as_str().into(),
                 }
             }
         }
@@ -1491,7 +1509,7 @@ mod tests {
             actor: id.is_multiple_of(2).then(|| EntityId::new(1)),
             targets: vec![EntityId::new(1)],
             caused_by: (id > 1).then(|| EventId::new(id - 1)).into_iter().collect(),
-            payload,
+            payload: payload.into(),
             changes,
         }
     }
@@ -1651,14 +1669,14 @@ mod tests {
                 },
                 StateChange::SetComponent {
                     entity: EntityId::new(1),
-                    key: format!("seen.{round}"),
+                    key: format!("seen.{round}").into(),
                     value: true.into(),
                 },
             ]);
             if round.is_multiple_of(2) {
                 changes.push(StateChange::RemoveComponent {
                     entity: EntityId::new(1),
-                    key: format!("seen.{}", round.saturating_sub(2)),
+                    key: format!("seen.{}", round.saturating_sub(2)).into(),
                 });
             }
             if round >= 2 {
@@ -2114,7 +2132,7 @@ mod tests {
                     };
                     StateChange::SetComponent {
                         entity: EntityId::new(id),
-                        key,
+                        key: key.into(),
                         value,
                     }
                 }
@@ -2124,7 +2142,7 @@ mod tests {
                     };
                     StateChange::RemoveComponent {
                         entity: EntityId::new(id),
-                        key,
+                        key: key.into(),
                     }
                 }
                 4 => {
@@ -2160,7 +2178,7 @@ mod tests {
                     };
                     StateChange::SetRelationProperty {
                         relation: RelationId::new(id),
-                        key,
+                        key: key.into(),
                         value,
                     }
                 }
@@ -2170,7 +2188,7 @@ mod tests {
                     };
                     StateChange::RemoveRelationProperty {
                         relation: RelationId::new(id),
-                        key,
+                        key: key.into(),
                     }
                 }
             };

@@ -318,7 +318,7 @@ impl Action for Put {
             .iter()
             .map(|(entity, key, value)| StateChange::SetComponent {
                 entity: *entity,
-                key: key.to_string(),
+                key: (*key).into(),
                 value: value.clone(),
             })
             .collect();
@@ -879,7 +879,7 @@ fn fond_couple() -> (WorldState, ActionRegistry, EntityId, EntityId) {
         });
         changes.push(StateChange::SetComponent {
             entity: x,
-            key: opinion_key(y),
+            key: opinion_key(y).into(),
             value: 90.into(),
         });
     }

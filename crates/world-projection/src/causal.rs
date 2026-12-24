@@ -103,7 +103,7 @@ fn visit(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::BTreeMap;
+
     use world_core::{Entity, EntityId, Event, WorldState};
 
     #[test]
@@ -123,7 +123,7 @@ mod tests {
                 actor: Some(EntityId::new(1)),
                 targets: vec![],
                 caused_by: vec![],
-                payload: BTreeMap::new(),
+                payload: world_core::Payload::new(),
                 changes: vec![],
             },
             Event {
@@ -133,7 +133,7 @@ mod tests {
                 actor: Some(EntityId::new(1)),
                 targets: vec![],
                 caused_by: vec![EventId::new(1)],
-                payload: BTreeMap::new(),
+                payload: world_core::Payload::new(),
                 changes: vec![],
             },
             Event {
@@ -143,7 +143,7 @@ mod tests {
                 actor: Some(EntityId::new(1)),
                 targets: vec![],
                 caused_by: vec![EventId::new(2)],
-                payload: BTreeMap::new(),
+                payload: world_core::Payload::new(),
                 changes: vec![],
             },
         ];
@@ -179,7 +179,7 @@ mod tests {
                 } else {
                     vec![]
                 },
-                payload: BTreeMap::new(),
+                payload: world_core::Payload::new(),
                 changes: vec![],
             })
             .collect::<Vec<_>>();

@@ -37,7 +37,8 @@ use crate::LibraryError;
 
 /// A World's history as its file writes it, kept by its writer.
 pub(crate) struct Composer {
-    /// Every event saved, as the file writes them.
+    /// Every event saved, as the file writes them: of their text, only what
+    /// is not yet deflated for good.
     history: CompactHistory,
     /// The same, deflated as the file packs them, piece by piece.
     deflated: DeflatedHistory,
@@ -52,7 +53,7 @@ impl Composer {
     /// A writer's history from `history`, the events the file holds,
     /// deflated whole on a thread of its own from now.
     pub(crate) fn new(history: CompactHistory) -> Self {
-        let text = history.written_text().to_vec();
+        let text = history.written_text().1.to_vec();
         let deflating = std::thread::Builder::new()
             .name("world-machine-deflate".into())
             .spawn(move || DeflatedHistory::of(&text).ok())
@@ -97,7 +98,9 @@ impl Composer {
             head.checkpoint.as_ref(),
         );
         std::mem::swap(&mut head.metadata.display_drawings, &mut self.drawings);
-        Ok(file?)
+        let file = file?;
+        self.history.forget_text(self.deflated.settled_text());
+        Ok(file)
     }
 }
 

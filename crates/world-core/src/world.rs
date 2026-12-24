@@ -384,9 +384,15 @@ impl World {
             draft.caused_by.extend(self.cause_in_force);
         }
 
+        // What is recorded is kept for as long as the World lives, so it
+        // takes only the room it needs.
+        draft.payload.settle();
+        draft.targets.shrink_to_fit();
+        draft.caused_by.shrink_to_fit();
+        draft.changes.shrink_to_fit();
         let event = Event {
             id: EventId::new(self.next_event_id),
-            kind: draft.kind,
+            kind: draft.kind.into(),
             world_time: self.world_time(),
             actor: draft.actor,
             targets: draft.targets,

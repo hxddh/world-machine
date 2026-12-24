@@ -198,7 +198,7 @@ impl Action for Bonds {
         for (x, y) in [(a, b), (b, a)] {
             draft.changes.push(StateChange::SetComponent {
                 entity: x,
-                key: bond_key(y),
+                key: bond_key(y).into(),
                 value: now.into(),
             });
         }

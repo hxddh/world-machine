@@ -704,16 +704,10 @@ pub(super) fn size_of(w: f32, h: f32) -> gpui::Size<Pixels> {
 /// unfinished frame shown at a high moment, the rough painting on a
 /// subject after a camera move, and a frame of another World.
 pub(super) fn log_frame(window: &Window, wash: f32, frame: &Frame) {
-    use std::io::Write;
     thread_local! {
-        static LOG: std::cell::RefCell<Option<(std::fs::File, std::time::Instant)>> =
-            std::cell::RefCell::new(
-                std::env::var_os("WORLD_GPUI_FRAME_LOG")
-                    .and_then(|path| {
-                        std::fs::OpenOptions::new().create(true).append(true).open(path).ok()
-                    })
-                    .map(|file| (file, std::time::Instant::now())),
-            );
+        static LOG: std::cell::RefCell<Option<FrameLog>> = std::cell::RefCell::new(
+            std::env::var_os("WORLD_GPUI_FRAME_LOG").and_then(|path| FrameLog::to(path.as_ref())),
+        );
     }
     // Who and what stand wholly inside the window, unless the place is
     // folded into a postcard (-1 then).
@@ -752,11 +746,10 @@ pub(super) fn log_frame(window: &Window, wash: f32, frame: &Frame) {
     // how much of it showed (anywhere, and on the subject) are always 0.
     let (rough_any, rough_subject) = (0.0_f32, 0.0_f32);
     LOG.with(|log| {
-        if let Some((file, began)) = log.borrow_mut().as_mut() {
-            let _ = writeln!(
-                file,
+        if let Some(log) = log.borrow().as_ref() {
+            log.write(format!(
                 "{} {} {} {:.2} {} {} {} {:.0} {:.0} {} {:x} {} {:x} {:.0}",
-                began.elapsed().as_millis(),
+                log.began.elapsed().as_millis(),
                 window_id(window),
                 unpainted(window),
                 wash,
@@ -770,9 +763,46 @@ pub(super) fn log_frame(window: &Window, wash: f32, frame: &Frame) {
                 frame.setting.key(),
                 world_tag(frame) & 0xffff_ffff,
                 frame.view_w * frame.height,
-            );
+            ));
         }
     });
+}
+
+/// The frame log's file, written by a thread of its own: a write waits for
+/// the disk when it is busy (a World's file being synced to it), and what
+/// measures the frames must not hold them.
+struct FrameLog {
+    lines: std::sync::mpsc::Sender<String>,
+    began: std::time::Instant,
+}
+
+impl FrameLog {
+    fn to(path: &std::path::Path) -> Option<Self> {
+        use std::io::Write;
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)
+            .ok()?;
+        let (lines, written) = std::sync::mpsc::channel::<String>();
+        std::thread::Builder::new()
+            .name("world-machine-frame-log".into())
+            .spawn(move || {
+                for line in written {
+                    let _ = file.write_all(line.as_bytes());
+                }
+            })
+            .ok()?;
+        Some(Self {
+            lines,
+            began: std::time::Instant::now(),
+        })
+    }
+
+    fn write(&self, mut line: String) {
+        line.push('\n');
+        let _ = self.lines.send(line);
+    }
 }
 
 /// Whether the scene in `window` has been painted: every still layer has

@@ -99,12 +99,12 @@ impl Action for Opens {
         }
         draft.changes.push(StateChange::SetComponent {
             entity: cast.notes,
-            key: open_key(key),
+            key: open_key(key).into(),
             value: Value::Map(map),
         });
         draft.changes.push(StateChange::SetComponent {
             entity: cast.notes,
-            key: format!("lives.kind.{}", candidate.kind.id()),
+            key: format!("lives.kind.{}", candidate.kind.id()).into(),
             value: (period(state, &cast) as i64).into(),
         });
         draft.changes.extend(moves.changes);

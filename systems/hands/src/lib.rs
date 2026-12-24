@@ -699,7 +699,7 @@ impl Action for Does {
         let done = integer(state, kit.notes, &done_key(now)).unwrap_or(0);
         changes.push(StateChange::SetComponent {
             entity: kit.notes,
-            key: done_key(now),
+            key: done_key(now).into(),
             value: (done + 1).into(),
         });
         // Only this period's count is ever read: the counts of periods
@@ -713,7 +713,7 @@ impl Action for Does {
                     .filter(|(key, _)| **key != done_key(now))
                     .map(|(key, _)| StateChange::RemoveComponent {
                         entity: kit.notes,
-                        key: key.clone(),
+                        key: key.as_str().into(),
                     }),
             );
         }
@@ -963,7 +963,7 @@ impl Action for Undoes {
         let done = integer(state, kit.notes, &done_key(now)).unwrap_or(0);
         changes.push(StateChange::SetComponent {
             entity: kit.notes,
-            key: done_key(now),
+            key: done_key(now).into(),
             value: (done - 1).max(0).into(),
         });
         changes.push(StateChange::RemoveComponent {

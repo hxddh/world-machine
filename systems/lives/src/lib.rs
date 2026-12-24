@@ -932,7 +932,7 @@ fn bounded(state: &WorldState, entity: EntityId, key: String, by: i64, min: i64)
         .clamp(min, 100);
     StateChange::SetComponent {
         entity,
-        key,
+        key: key.into(),
         value: next.into(),
     }
 }

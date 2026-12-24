@@ -21,6 +21,7 @@ mod bubbles;
 mod camera;
 mod controls;
 mod dock;
+mod frame_log;
 mod hud;
 mod quiet;
 mod render_world;
@@ -85,6 +86,7 @@ const TOAST_TOP: f32 = 64.0;
 #[cfg(test)]
 pub(crate) use super::glide::CAMERA_SECONDS;
 use super::glide::{Bound, Glide};
+use frame_log::{frame_log, FrameClock};
 /// How many of today's exchanges with someone their card shows.
 const CONVERSATION_SHOWN: usize = 3;
 /// How long something new takes to rise.
@@ -683,41 +685,6 @@ fn beat_box(
         |(x0, y0, x1, y1), (x, y, w, h)| (x0.min(*x), y0.min(*y), x1.max(x + w), y1.max(y + h)),
     );
     (!boxes.is_empty()).then_some((x0, y0, x1 - x0, y1 - y0))
-}
-
-/// With `WORLD_MACHINE_FRAME_LOG` set, how long the scene takes on the
-/// window's thread (working out its still layers and drawing everything):
-/// every two seconds, the mean and the longest frame, and how long was
-/// spent painting still layers (off this thread, unless painting is
-/// synchronous). Measuring only.
-fn frame_log(took: Duration) {
-    use std::cell::RefCell;
-    thread_local! {
-        static LOG: RefCell<(Option<Instant>, u32, Duration, Duration)> =
-            const { RefCell::new((None, 0, Duration::ZERO, Duration::ZERO)) };
-    }
-    if std::env::var_os("WORLD_MACHINE_FRAME_LOG").is_none() {
-        return;
-    }
-    LOG.with(|log| {
-        let mut log = log.borrow_mut();
-        let since = *log.0.get_or_insert_with(Instant::now);
-        log.1 += 1;
-        log.2 += took;
-        log.3 = log.3.max(took);
-        if since.elapsed() > Duration::from_secs(2) {
-            let (painted, paints) = crate::painter::painting_time();
-            eprintln!(
-                "frame: {} frames, mean {:.2} ms, longest {:.2} ms; still layers: {} painted in {:.1} ms",
-                log.1,
-                log.2.as_secs_f64() * 1000.0 / log.1.max(1) as f64,
-                log.3.as_secs_f64() * 1000.0,
-                paints,
-                painted.as_secs_f64() * 1000.0,
-            );
-            *log = (Some(Instant::now()), 0, Duration::ZERO, Duration::ZERO);
-        }
-    });
 }
 
 /// How someone looks: the figure the app draws for them, their Pack's own

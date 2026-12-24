@@ -352,7 +352,7 @@ impl Action for Nears {
         notes_exist(state, &almanac, &mut changes);
         changes.push(StateChange::SetComponent {
             entity: almanac.notes,
-            key: neared_key(festival.id),
+            key: neared_key(festival.id).into(),
             value: occurrence.into(),
         });
         let speaker = speaker(state, &almanac, festival);
@@ -413,7 +413,7 @@ impl Action for Holds {
         notes_exist(state, &almanac, &mut changes);
         changes.push(StateChange::SetComponent {
             entity: almanac.notes,
-            key: held_key(festival.id),
+            key: held_key(festival.id).into(),
             value: now.into(),
         });
 
@@ -472,12 +472,12 @@ impl Action for Holds {
         );
         changes.push(StateChange::SetComponent {
             entity: almanac.notes,
-            key: turnout_key(festival.id),
+            key: turnout_key(festival.id).into(),
             value: (turnout.index() as i64).into(),
         });
         changes.push(StateChange::SetComponent {
             entity: almanac.notes,
-            key: people_key(festival.id),
+            key: people_key(festival.id).into(),
             value: people.into(),
         });
 

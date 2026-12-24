@@ -16,12 +16,12 @@ impl From<&Event> for ObservedEvent {
     fn from(event: &Event) -> Self {
         Self {
             id: event.id,
-            kind: event.kind.clone(),
+            kind: event.kind.to_string(),
             world_time: event.world_time,
             actor: event.actor,
             targets: event.targets.clone(),
             caused_by: event.caused_by.clone(),
-            payload: event.payload.clone(),
+            payload: (&event.payload).into(),
         }
     }
 }

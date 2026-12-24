@@ -127,7 +127,7 @@ pub(crate) fn return_facts(world: &World, since: usize) -> Vec<(EventId, Narrati
                 event.id,
                 NarrationFacts {
                     seed: seed.clone(),
-                    event_kind: event.kind.clone(),
+                    event_kind: event.kind.to_string(),
                     table_summary: summary,
                 },
             ))
