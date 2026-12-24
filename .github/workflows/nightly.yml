@@ -47,7 +47,6 @@ env:
   #   write_sheets                           both Packs: drawing sheets (WORLD_MACHINE_SHEET)
   #   write_contact_sheets                   world-gpui: contact sheets (WORLD_GPUI_CONTACT_SHEET)
   #   composition_pictures                   world-gpui: pictures to look at (WORLD_GPUI_PICTURES)
-  #   window_pictures                        world-gpui: pictures to look at (WORLD_GPUI_PICTURES)
   #   sketch_the_panels_and_the_ages         world-gpui: pictures to look at (WORLD_GPUI_SKETCH)
   #   write_sounds                           world-sound: audio to listen to (WORLD_MACHINE_SOUNDS)
   #   write_untranslated                     world-builtins: a list for translators
@@ -71,7 +70,6 @@ env:
     --skip write_sheets
     --skip write_contact_sheets
     --skip composition_pictures
-    --skip window_pictures
     --skip sketch_the_panels_and_the_ages
     --skip write_sounds
     --skip write_untranslated

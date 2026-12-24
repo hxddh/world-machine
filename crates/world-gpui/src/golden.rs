@@ -1678,12 +1678,17 @@ fn living_stage_matches(name: &str, hour: u32) {
 
 /// The World window as a player sees it at rest, at each hour of
 /// `WORLD_GPUI_ONLY` (all the day's by default), whole, into the folder
-/// `WORLD_GPUI_PICTURES` names: for looking at, not for checking. With
+/// `WORLD_GPUI_PICTURES` names (or a temporary one, as in the nightly,
+/// which sees that each hour paints): for looking at, not checking. With
 /// `WORLD_GPUI_EXTENDED` set, with every house and shop built on to.
 #[test]
 #[ignore = "paints pictures to look at"]
 fn window_pictures() {
-    let folder = std::env::var("WORLD_GPUI_PICTURES").expect("a folder");
+    let folder = std::env::var("WORLD_GPUI_PICTURES").unwrap_or_else(|_| {
+        let folder = std::env::temp_dir().join("world-gpui-window-pictures");
+        std::fs::create_dir_all(&folder).expect("a folder");
+        folder.display().to_string()
+    });
     let only = std::env::var("WORLD_GPUI_ONLY").unwrap_or_default();
     diorama::stage_view::set_sharp_in_place(true);
     let mut snapshot = lived_town();
