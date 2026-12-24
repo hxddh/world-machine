@@ -758,46 +758,6 @@ pub fn living(
     living_staged(stage, snapshot, seconds, daylight, pinned, before, None)
 }
 
-/// Tall, thin things standing in the water in front of the shore (a tide
-/// board, a lamp on the point), and how far either side of each nobody
-/// stands: right behind one, they would be sliced by it.
-pub(super) fn posts(stage: &Stage, items: &[CanvasItem]) -> Vec<(f32, f32)> {
-    posts_at(&stage.things, items, stage.front, stage.figure_h)
-}
-
-/// [`posts`] among `things`, the water's edge at `front`.
-pub(super) fn posts_at(
-    things: &[Spot],
-    items: &[CanvasItem],
-    front: f32,
-    figure_h: f32,
-) -> Vec<(f32, f32)> {
-    things
-        .iter()
-        .filter(|spot| spot.y >= front - 1.0)
-        .filter_map(|spot| {
-            let shape = items[spot.index].shape.unwrap_or(MarkShape::Parcel);
-            let tall = matches!(
-                shape,
-                MarkShape::Signpost | MarkShape::Lamp | MarkShape::Lantern | MarkShape::Flag
-            );
-            tall.then_some((spot.x, spot.w * 0.3 + figure_h * 0.25))
-        })
-        .collect()
-}
-
-/// Where someone who would stand at `x` stands: a step to the side of any
-/// post ([`posts`]) they would stand right behind.
-pub(super) fn beside_posts(posts: &[(f32, f32)], x: f32) -> f32 {
-    posts.iter().fold(x, |x, (post, reach)| {
-        if (x - post).abs() < *reach {
-            post + reach * if x < *post { -1.0 } else { 1.0 }
-        } else {
-            x
-        }
-    })
-}
-
 /// [`living`], with a scene playing: whoever the scene stages
 /// (`staged`, see [`super::staging`]) stands, walks and faces as it
 /// has them, and everyone else keeps their day. The stage is the one the
@@ -819,8 +779,8 @@ pub fn living_staged(
     // door), so a walk toward or past one stops beside it.
     let footprints = footprints(stage, snapshot);
     let clear = |from: f32, to: f32, y: f32| kept_out(&footprints, from, to, y, figure_h * 0.2);
-    let posts = posts(stage, items);
-    let beside_posts = |x: f32| beside_posts(&posts, x);
+    let posts = super::apart::posts(stage, items);
+    let beside_posts = |x: f32| super::apart::beside_posts(&posts, x);
     // Walking from `from` to `to`, `since` seconds of `length` in: planted
     // steps, a lean into the walk, a coat that swings as they start and
     // stop.
@@ -2069,7 +2029,6 @@ pub(super) fn at_their_stops(
         .map(|spot| (spot.x, spot.w))
         .collect::<Vec<_>>();
     let reach = stage.view_w * 0.4;
-    let mut errands_end = Vec::<(f32, f32)>::new();
     for spot in stage.people.clone() {
         if stage.routes.contains_key(&spot.index) {
             continue;
@@ -2145,21 +2104,6 @@ pub(super) fn at_their_stops(
         } else {
             None
         };
-        // Two errands to the same thing never stand one behind the other
-        // there: the later steps back toward home, a stride at a time.
-        if let Some(errand) = what.errand.as_mut() {
-            let back = (home - errand.to).signum();
-            for _ in 0..4 {
-                let crowded = errands_end.iter().any(|(x, y): &(f32, f32)| {
-                    (x - errand.to).abs() < figure_h * 0.45 && (y - spot.y).abs() < figure_h * 0.6
-                });
-                if !crowded {
-                    break;
-                }
-                errand.to += back * figure_h * 0.5;
-            }
-            errands_end.push((errand.to, spot.y));
-        }
     }
 }
 
@@ -2754,8 +2698,9 @@ pub(super) fn paint_thing_live(
         _ => {}
     }
     let mut tinted = Tint::new(window, light);
+    let mut hand = crate::hand::Hand::new(&mut tinted, frame.boil(), frame.setting.inks());
     let mut under = Under {
-        inner: &mut tinted,
+        inner: &mut hand,
         most: if lit { 1.0 } else { walls_most(frame) },
     };
     // Over the screen's accent budget: quieted toward the place's own
@@ -3453,95 +3398,5 @@ pub(super) fn in_depth(people: &mut [Spot], figure_h: f32, feet: f32, blocked: &
         }
         group += 1;
         start = end;
-    }
-}
-
-/// Nobody stands right behind someone else, hidden by them (v0.30 S1c: at
-/// rest two at one spot, a step apart in depth, read as one body): whoever
-/// stands further back of two closer than half a body across and a little
-/// over half a person in depth steps aside to the nearest spot clear of
-/// everyone at their depth, of what stands on the line (`blocked`, behind
-/// its line) and of the doors of what stands in front (`fronted`). Those
-/// `fixed` (at what they use: a bench, a ring, a stall) stay, and count
-/// first.
-pub(super) fn unstack(
-    people: &mut [Spot],
-    (figure_h, feet, width, reach): (f32, f32, f32, i32),
-    blocked: &[(f32, f32)],
-    fronted: &[(f32, f32)],
-    fixed: &dyn Fn(usize) -> bool,
-) {
-    // Hidden: closer across than half a body. Where they step to: a
-    // shoulder's room from everyone if there is any, else half a body.
-    let (across, roomy, deep) = (figure_h * 0.45, figure_h * 0.6, figure_h * 0.6);
-    let room = figure_h * 0.25;
-    let mut order = (0..people.len()).collect::<Vec<_>>();
-    // The fixed first, then the nearest: they keep their spots.
-    order.sort_by(|a, b| {
-        fixed(people[*b].index)
-            .cmp(&fixed(people[*a].index))
-            .then(people[*b].y.total_cmp(&people[*a].y))
-            .then(people[*a].index.cmp(&people[*b].index))
-    });
-    let mut placed: Vec<usize> = Vec::new();
-    for at in order {
-        let spot = people[at];
-        let hidden = |x: f32| {
-            placed.iter().any(|other| {
-                let other = &people[*other];
-                (other.x - x).abs() < across && (other.y - spot.y).abs() < deep
-            })
-        };
-        if !fixed(spot.index) && hidden(spot.x) {
-            // Where they step to, they hide nobody either.
-            let clear = |x: f32, apart: f32| {
-                people.iter().enumerate().all(|(other, them)| {
-                    other == at || (them.x - x).abs() >= apart || (them.y - spot.y).abs() >= deep
-                })
-            };
-            let open = |x: f32, apart: f32| {
-                let off = |(l, r): &(f32, f32)| x + room <= *l || x - room >= *r;
-                x > room
-                    && x < width - room
-                    && clear(x, apart)
-                    && (spot.y > feet + figure_h * 0.3 || blocked.iter().all(off))
-                    && fronted.iter().all(off)
-            };
-            let step_to = |apart: f32| {
-                (1..=reach)
-                    .flat_map(|step| [step, -step])
-                    .map(|step| spot.x + step as f32 * figure_h * 0.1)
-                    .find(|x| open(*x, apart))
-            };
-            if let Some(x) = step_to(roomy).or_else(|| step_to(across)) {
-                people[at].x = x;
-            } else {
-                // No room along: a step nearer, in front of what stands on
-                // the feet, where nobody is hidden either.
-                let y = feet + figure_h * 0.45;
-                let free = |x: f32| {
-                    let off = |(l, r): &(f32, f32)| x + room <= *l || x - room >= *r;
-                    x > room
-                        && x < width - room
-                        && fronted.iter().all(off)
-                        && people.iter().enumerate().all(|(other, them)| {
-                            other == at
-                                || (them.x - x).abs() >= across
-                                || (them.y - y).abs() >= deep
-                        })
-                };
-                if let Some(x) = (0..=reach)
-                    .flat_map(|step| [step, -step])
-                    .map(|step| spot.x + step as f32 * figure_h * 0.1)
-                    .find(|x| free(*x))
-                {
-                    let moved = &mut people[at];
-                    moved.x = x;
-                    moved.y = y;
-                    moved.scale = 1.0 + (y - feet) / figure_h * 0.35;
-                }
-            }
-        }
-        placed.push(at);
     }
 }

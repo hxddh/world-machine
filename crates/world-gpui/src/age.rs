@@ -608,6 +608,9 @@ pub fn paint_bust(
         paint_baby_face(window, (x, y, w, h), figure);
         return;
     }
+    if crate::rig::paint_bust(window, (x, y, w, h), figure, drawing, stance, mood) {
+        return;
+    }
     let build = figure.age.proportions(false);
     // A grown person would be drawn `grown` tall with their feet at
     // `feet`, below the frame; someone else is drawn at the height that

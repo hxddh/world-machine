@@ -1205,7 +1205,7 @@ pub(super) fn lay_out(
     // Each group at a depth of its own, so groups side by side read as
     // standing about, not along one line (v0.30 S1c).
     super::people::in_depth(&mut people, ground.0, ground.1, &blocked);
-    super::people::unstack(
+    super::apart::unstack(
         &mut people,
         (ground.0, ground.1, ground.2, 12),
         &blocked,
@@ -1251,7 +1251,7 @@ pub(super) fn lay_out(
     // And once more with everyone where their stops have them: companions
     // stepping in beside each other change places with whoever stood there.
     let doing = stage.doing.clone();
-    super::people::unstack(
+    super::apart::unstack(
         &mut stage.people,
         (ground.0, ground.1, ground.2, 30),
         &blocked,
@@ -1269,6 +1269,8 @@ pub(super) fn lay_out(
     super::people::in_a_ring(&mut stage, snapshot, &hub_of, speaker, &fronted);
     // And nobody on or in a thing.
     super::people::off_props(&mut stage, snapshot, &blocked, &fronted);
+    super::apart::off_posts(&mut stage, snapshot, &fronted);
+    super::apart::errands_clear(&mut stage, snapshot);
     // Where everyone stands once all have arrived: this layout's own, or,
     // while some are still on their way, the hour's settled one's.
     let settled = Clock::at(clock.hour);

@@ -524,6 +524,61 @@ pub(crate) fn paint_carry(window: &mut dyn Brush, x: f32, y: f32, u: f32, carry:
     }
 }
 
+/// A small working boat, seen from the side: a sheer that rises to the bow,
+/// planks, a white rail, a wheelhouse with a red roof, and a mast. `sway`
+/// (-1 to 1) tips it on the swell.
+fn paint_boat(window: &mut dyn Brush, (x, base): (f32, f32), w: f32, palette: &Palette, sway: f32) {
+    let mut tipped = crate::brush::Xform::turned(window, (x, base), sway * 0.03);
+    let brush: &mut dyn Brush = &mut tipped;
+    let h = w * 0.55;
+    let (hull, wood) = (hex(0x9c3b2e), hex(0x6b4a33));
+    let edge = (w * 0.012).max(0.5);
+    let at = |along: f32, up: f32| (x + w * along, base - h * up);
+    // The mast and its stay, behind the house.
+    line(brush, at(-0.2, 0.3), at(-0.2, 1.12), w * 0.022, wood);
+    line(
+        brush,
+        at(-0.2, 1.08),
+        at(0.46, 0.52),
+        edge * 0.7,
+        shade(wood, -0.2),
+    );
+    // The wheelhouse, its window and roof.
+    let (cream, roof) = (hex(0xf3e9d8), hex(0xb2503c));
+    let boxed = |brush: &mut dyn Brush, left: f32, top: f32, wide: f32, tall: f32, ink: Hsla| {
+        let (a, b) = at(left, top);
+        rect(brush, a, b, w * wide, h * tall, w * 0.01, ink);
+    };
+    boxed(brush, -0.11, 0.84, 0.3, 0.5, shade(cream, -0.42));
+    boxed(brush, -0.1, 0.82, 0.28, 0.48, cream);
+    boxed(brush, 0.1, 0.82, 0.08, 0.48, shade(cream, -0.13));
+    boxed(brush, -0.05, 0.74, 0.12, 0.17, shade(palette.glass, -0.2));
+    boxed(brush, -0.04, 0.72, 0.1, 0.13, palette.glass);
+    boxed(brush, -0.14, 0.92, 0.36, 0.1, roof);
+    // The hull: its sheer, its planks and the shade at its foot.
+    let mut body = Shape::new();
+    let (stern, bow) = (at(-0.48, 0.42), at(0.52, 0.56));
+    let (sag, heel, fore) = (at(0.0, 0.3), at(-0.36, 0.0), at(0.34, 0.0));
+    body.move_to(stern.0, stern.1)
+        .curve_to(bow.0, bow.1, sag.0, sag.1)
+        .curve_to(fore.0, fore.1, at(0.46, 0.1).0, at(0.46, 0.1).1)
+        .line_to(heel.0, heel.1)
+        .curve_to(stern.0, stern.1, at(-0.47, 0.08).0, at(-0.47, 0.08).1)
+        .close();
+    brush.stroke(&body, edge * 2.0, shade(hull, -0.5));
+    brush.fill(&body, hull);
+    for (up, dip, ink) in [(0.3, 0.2, -0.2), (0.17, 0.09, -0.28)] {
+        let mut plank = Shape::new();
+        let (a, b, c) = (at(-0.44, up), at(0.45, up + 0.07), at(0.0, dip));
+        plank.move_to(a.0, a.1).curve_to(b.0, b.1, c.0, c.1);
+        brush.stroke(&plank, edge * 0.8, shade(hull, ink));
+    }
+    let mut rail = Shape::new();
+    rail.move_to(stern.0, stern.1)
+        .curve_to(bow.0, bow.1, sag.0, sag.1);
+    brush.stroke(&rail, w * 0.03, hex(0xefe4d0));
+}
+
 /// A head-and-shoulders portrait of someone inside `bounds`, for a card or
 /// a return beat: the same person as on the scene.
 pub fn paint_portrait(window: &mut dyn Brush, bounds: Bounds<gpui::Pixels>, figure: &Figure) {
@@ -1532,55 +1587,7 @@ pub fn paint_thing(
                 );
             }
         }
-        MarkShape::Boat => {
-            let h = w * 0.55;
-            let tilt = sway * h * 0.05;
-            let hull = hex(0x9c3b2e);
-            polygon(
-                window,
-                &[
-                    (x - w * 0.5, base - h * 0.36 - tilt),
-                    (x + w * 0.5, base - h * 0.36 + tilt),
-                    (x + w * 0.36, base),
-                    (x - w * 0.36, base),
-                ],
-                hull,
-            );
-            rect(
-                window,
-                x - w * 0.46,
-                base - h * 0.42,
-                w * 0.92,
-                h * 0.07,
-                1.0,
-                gpui::white(),
-            );
-            rect(
-                window,
-                x - w * 0.12,
-                base - h * 0.72,
-                w * 0.3,
-                h * 0.32,
-                3.0,
-                hex(0xf3efe6),
-            );
-            rect(
-                window,
-                x - w * 0.06,
-                base - h * 0.65,
-                w * 0.14,
-                h * 0.12,
-                2.0,
-                palette.glass,
-            );
-            line(
-                window,
-                (x - w * 0.2, base - h * 0.4),
-                (x - w * 0.2, base - h * 1.2),
-                2.0,
-                hex(0x6b4a33),
-            );
-        }
+        MarkShape::Boat => paint_boat(window, (x, base), w, palette, sway),
         MarkShape::Parcel => {
             let h = w * 0.6;
             rect(window, x - w / 2.0, base - h, w, h, 3.0, hex(0xc79a5b));

@@ -1722,9 +1722,13 @@ pub(super) fn bake_thing(
     } else {
         contact_shadow(&mut canvas, frame.hour, x, base, w * 0.9);
     }
-    let mut tinted = Tint::new(&mut canvas, tint);
+    // By the same hand as the buildings: its outline drawn, its far side in
+    // shade, its paper its own.
+    let mut own = Canvas::new(canvas.width(), canvas.height(), scale, (left, top))?;
+    let mut tinted = Tint::new(&mut own, tint);
+    let mut hand = crate::hand::Hand::new(&mut tinted, frame.boil(), frame.setting.inks());
     let mut under = Under {
-        inner: &mut tinted,
+        inner: &mut hand,
         most: if lit { 1.0 } else { walls_most(frame) },
     };
     let mut muted = Mute {
@@ -1756,6 +1760,8 @@ pub(super) fn bake_thing(
         ),
         None => art::paint_thing(&mut facing, x, base, w, thing.shape, &thing.palette, 0.0),
     }
+    super::works::finish_thing(&mut own, frame, thing, scale);
+    canvas.draw(&own.pixmap, left, top, sk::BlendMode::SourceOver);
     if lit {
         light_lamp_glass(&mut canvas, frame, scale);
     }

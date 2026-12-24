@@ -1477,16 +1477,8 @@ fn the_whole_town_is_a_postcard_that_fills_the_window() {
             town * 100.0
         );
         let image = draw(width, height, move || painted(frame.clone()));
-        let paper = image::Rgba([0xf2, 0xee, 0xe6, 0xff]);
-        let near = |a: &image::Rgba<u8>, b: &image::Rgba<u8>| {
-            a.0.iter().zip(b.0).all(|(x, y)| x.abs_diff(y) <= 3)
-        };
-        let bare = image.pixels().filter(|pixel| near(pixel, &paper)).count();
-        if bare * 1000 >= image.pixels().len() {
-            let _ =
-                image.save(std::env::temp_dir().join(format!("world-gpui-postcard-{hour}.png")));
-        }
-        assert!(bare * 1000 < image.pixels().len(), "{bare} bare pixels");
+        let bare = image.pixels().filter(|pixel| pixel.0[3] < 255).count();
+        assert_eq!(bare, 0, "{bare} pixels nobody painted");
         let band = image.height() * 15 / 100;
         let sky = image
             .enumerate_pixels()
@@ -1650,7 +1642,7 @@ fn world_window(
 }
 
 /// The first Pack's town after three years of play.
-fn lived_town() -> ProjectionSnapshot {
+pub(crate) fn lived_town() -> ProjectionSnapshot {
     crate::diorama::tests::harbour_1082()
 }
 

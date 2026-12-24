@@ -875,7 +875,11 @@ fn paint_greens(canvas: &mut Canvas, frame: &Frame, (from, to): (f32, f32), k: f
             let r = roll(seed, number, 2200 + row);
             let x = (number as f32 + 0.25 + 0.5 * r(1)) * bay;
             let half = p * 0.5;
-            if r(2) < 0.22 || !clear(x, base, half) {
+            if !clear(x, base, half) {
+                continue;
+            }
+            if r(2) < 0.3 {
+                paint_stores(canvas, frame, (x, base, p), &r);
                 continue;
             }
             // A bed cut into the stones: its kerb, its earth, its plants.
@@ -940,6 +944,127 @@ fn paint_greens(canvas: &mut Canvas, frame: &Frame, (from, to): (f32, f32), k: f
                 }
             }
         }
+    }
+}
+
+/// What a working day leaves about the street: a stack of crates, a
+/// barrel or two, a coil of rope.
+fn paint_stores(
+    canvas: &mut Canvas,
+    frame: &Frame,
+    (x, base, p): (f32, f32, f32),
+    r: &dyn Fn(i32) -> f32,
+) {
+    let wood = [0xa97c50, 0x94683f, 0xb58a5c].map(art::hex);
+    let shade = art::hex(0x2d283c);
+    canvas.soft(
+        x + p * 0.1,
+        base,
+        p * 0.5,
+        p * 0.07,
+        p * 0.05,
+        shade.opacity(0.26),
+    );
+    let boxed = |canvas: &mut Canvas, left: f32, foot: f32, w: f32, h: f32, tone: Hsla| {
+        art::rect(
+            canvas,
+            left,
+            foot - h,
+            w,
+            h,
+            p * 0.012,
+            art::shade(tone, -0.42),
+        );
+        let e = p * 0.014;
+        for board in 0..3 {
+            let deep = (h - e * 4.0) / 3.0;
+            art::rect(
+                canvas,
+                left + e,
+                foot - h + e + (deep + e) * board as f32,
+                w - e * 2.0,
+                deep,
+                0.0,
+                art::shade(tone, 0.06 - 0.07 * board as f32),
+            );
+        }
+        for post in [left + e, left + w - p * 0.05 - e] {
+            art::rect(
+                canvas,
+                post,
+                foot - h + e,
+                p * 0.05,
+                h - e * 2.0,
+                0.0,
+                art::shade(tone, -0.12),
+            );
+        }
+        // Its far side in shade.
+        art::rect(
+            canvas,
+            left + w * 0.72,
+            foot - h,
+            w * 0.28,
+            h,
+            0.0,
+            shade.opacity(0.13),
+        );
+    };
+    let barrel = |canvas: &mut Canvas, at: f32, h: f32, tone: Hsla| {
+        let (w, top) = (h * 0.36, base - h);
+        let mut body = Shape::new();
+        body.move_to(at - w * 0.8, top)
+            .line_to(at + w * 0.8, top)
+            .curve_to(at + w * 0.8, base, at + w * 1.35, base - h * 0.5)
+            .line_to(at - w * 0.8, base)
+            .curve_to(at - w * 0.8, top, at - w * 1.35, base - h * 0.5)
+            .close();
+        canvas.fill(&body, tone);
+        canvas.stroke(&body, p * 0.018, art::shade(tone, -0.45));
+        for hoop in [0.24, 0.72] {
+            let half = w * 0.98;
+            art::rect(
+                canvas,
+                at - half,
+                top + h * hoop,
+                half * 2.0,
+                h * 0.07,
+                0.0,
+                art::hex(0x4a4a50),
+            );
+        }
+        art::ellipse(canvas, at, top, w * 0.8, h * 0.06, art::shade(tone, -0.25));
+        art::rect(
+            canvas,
+            at + w * 0.35,
+            top + h * 0.04,
+            w * 0.6,
+            h * 0.92,
+            w * 0.3,
+            shade.opacity(0.13),
+        );
+    };
+    let pick = |n: i32| wood[(r(n) * 3.0) as usize % 3];
+    if r(61) < 0.55 {
+        let (w, h) = (p * 0.4, p * 0.26);
+        boxed(canvas, x - w, base, w, h, pick(62));
+        boxed(canvas, x + p * 0.02, base, w * 0.86, h * 0.86, pick(63));
+        if r(64) < 0.7 {
+            boxed(canvas, x - w * 0.62, base - h, w * 0.8, h * 0.9, pick(65));
+        }
+    } else {
+        barrel(canvas, x - p * 0.16, p * 0.44, pick(66));
+        barrel(canvas, x + p * 0.18, p * 0.4, pick(67));
+    }
+    if matches!(frame.cover, Some(GroundCover::Snow)) {
+        canvas.soft(
+            x,
+            base,
+            p * 0.45,
+            p * 0.04,
+            p * 0.03,
+            art::hex(0xf2f6fa).opacity(0.7),
+        );
     }
 }
 

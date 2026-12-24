@@ -612,6 +612,60 @@ pub(super) fn sprite_and_glass(
     )
 }
 
+/// The light on a thing once it is painted, as on a building: warmer on
+/// the sun's side, in shade on the other and at its foot, an ink line
+/// under it, and its own paper. Lit glass is left as bright as it is.
+pub(super) fn finish_thing(canvas: &mut Canvas, frame: &Frame, thing: &ThingPaint, scale: f32) {
+    let (w, tall) = (
+        thing.w,
+        thing
+            .drawing
+            .as_ref()
+            .map_or(thing.w * 0.6, |drawing| thing.w / drawing.aspect.max(0.05)),
+    );
+    let lit = matches!(frame.daylight, Daylight::Dusk | Daylight::Night);
+    let glass = lit.then(|| painter::find_colour(&canvas.pixmap, LAMPLIGHT, (14, 26, 34)));
+    let (across, high) = sun_at(frame.hour);
+    let day = sun_out(frame.weather) && high > 0.0 && frame.daylight != Daylight::Night;
+    let side = if across < 0.0 { -1.0 } else { 1.0 };
+    let strength = if day { 0.1 + 0.14 * across.abs() } else { 0.06 };
+    let (from, to) = (
+        canvas.device(thing.x - w * 0.5, 0.0).0,
+        canvas.device(thing.x + w * 0.5, 0.0).0,
+    );
+    let (foot, base) = (
+        canvas.device(0.0, thing.base - tall * 0.4).1,
+        canvas.device(0.0, thing.base).1,
+    );
+    painter::light_and_shade(
+        &mut canvas.pixmap,
+        (from, to),
+        side,
+        strength,
+        [1.0, 0.945, 0.84],
+        [0.16, 0.19, 0.29],
+        (foot, base),
+        0.16,
+        [1.0; 3],
+        glass.as_deref(),
+    );
+    painter::ground_line(
+        &mut canvas.pixmap,
+        (scale * 1.2).round().max(1.0) as usize,
+        0.32,
+    );
+    if day && matches!(frame.daylight, Daylight::Dawn | Daylight::Dusk) {
+        painter::rim(
+            &mut canvas.pixmap,
+            side,
+            (scale * 1.4).round().max(1.0) as i32,
+            [1.0, 0.76, 0.48],
+            0.45,
+        );
+    }
+    painter::grain(canvas, (0, 0), 0.05, 0.03);
+}
+
 /// Turns the pixels `mask` picks (by how much it picks them) to `rgb`,
 /// keeping their coverage.
 fn recolour(pixmap: &mut sk::Pixmap, mask: &[f32], rgb: [f32; 3]) {

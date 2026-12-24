@@ -1255,20 +1255,36 @@ impl<'a> Blocking<'a> {
             return;
         };
         let me = self.taken.remove(mine);
-        let room = |x: f32| {
+        let room = |x: f32, y: f32| {
             [1.0, -1.0]
                 .iter()
-                .any(|side| self.clear_at(x + side * reach, py, w / 2.0, false, None, false))
+                .any(|side| self.clear_at(x + side * reach, y, w / 2.0, false, None, false))
         };
-        let spot = (0..=30)
-            .flat_map(|n| [n, -n])
-            .map(|n| px + n as f32 * fig * 0.2)
-            .find(|x| room(*x) && self.clear_at(*x, py, fig * 0.21, true, None, false))
-            .unwrap_or(px);
+        // Back from the water's edge: from the step nearest it, first a line
+        // further back.
+        let lines = if py > self.stage.front - fig * 0.52 {
+            vec![self.stage.feet + fig * 0.3, self.stage.feet, py]
+        } else {
+            vec![py]
+        };
+        let (spot, line) = lines
+            .iter()
+            .find_map(|y| {
+                (0..=30)
+                    .flat_map(|n| [n, -n])
+                    .map(|n| px + n as f32 * fig * 0.2)
+                    .find(|x| room(*x, *y) && self.clear_at(*x, *y, fig * 0.21, true, None, false))
+                    .map(|x| (x, *y))
+            })
+            .unwrap_or((px, py));
         let leg = &mut self.parts[at].legs[0];
-        leg.from.0 = spot;
-        leg.to.0 = spot;
-        self.taken.push(Taken { x: spot, ..me });
+        leg.from = (spot, line);
+        leg.to = (spot, line);
+        self.taken.push(Taken {
+            x: spot,
+            y: line,
+            ..me
+        });
     }
 
     /// In a storm, everyone of the town out in its view hurries home out

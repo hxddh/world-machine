@@ -265,6 +265,57 @@ pub fn paint(
     true
 }
 
+/// Someone's head and shoulders in a frame at (`x`, `y`), `w` by `h`, the
+/// same person as in the scene: their head as big in it whatever their
+/// age. False if they are not the rig's to draw.
+pub fn paint_bust(
+    window: &mut dyn Brush,
+    (x, y, w, h): (f32, f32, f32, f32),
+    figure: &Figure,
+    drawing: Option<&Drawing>,
+    stance: Stance,
+    mood: Mood,
+) -> bool {
+    if !takes(figure, drawing) {
+        return false;
+    }
+    let act = Act {
+        detail: true,
+        ..Act::new(stance, mood, Pose::default())
+    };
+    let mut person = Person::of(figure, &act, 0.0);
+    // Cut off at the chest there is no room for a cane.
+    person.cane = None;
+    // Nor for a hand held out: their arms hang, whatever they are doing.
+    for arm in &mut person.arms {
+        let side = if arm.shoulder.0 < person.neck.0 {
+            -1.0
+        } else {
+            1.0
+        };
+        arm.elbow = (arm.shoulder.0 + side * 0.12, arm.shoulder.1 - 1.4);
+        arm.hand = (arm.shoulder.0 + side * 0.1, arm.shoulder.1 - 2.7);
+        arm.over = false;
+        arm.hidden = true;
+    }
+    let radius = DRAWN_RADIUS * HEAD * person.build.head;
+    let u = h * 0.25 / radius;
+    let (cx, cy) = (x + w / 2.0, y + h * 0.47);
+    let mut units = Xform {
+        inner: window,
+        m: [
+            u,
+            0.0,
+            0.0,
+            u,
+            cx - person.head.0 * u,
+            cy + person.head.1 * u,
+        ],
+    };
+    person.paint(&mut units, figure, drawing.unwrap_or(plain()), &act);
+    true
+}
+
 /// An arm, from the shoulder to the hand.
 #[derive(Clone, Copy, Debug)]
 struct Arm {
@@ -1317,5 +1368,48 @@ mod tests {
             }
         }
         canvas.pixmap.save_png(path).expect("a sheet");
+    }
+
+    /// Portraits of every age and look, to look at: `BUST_SHEET` names the
+    /// picture.
+    #[test]
+    #[ignore = "paints a picture to look at"]
+    fn write_the_bust_sheet() {
+        let Ok(path) = std::env::var("BUST_SHEET") else {
+            return;
+        };
+        let (cell, scale) = (76.0_f32, 2.0_f32);
+        let mut sheet =
+            crate::painter::Canvas::new(1216, 608, scale, (0.0, 0.0)).expect("a canvas");
+        art::rect(&mut sheet, 0.0, 0.0, 999.0, 999.0, 0.0, art::hex(0xf4f1ea));
+        for n in 0..32 {
+            let age = [Age::Adult, Age::Child, Age::Elder, Age::Teen][n / 8];
+            let figure = Figure {
+                age,
+                ..Figure::of(&format!("who{n}"), None)
+            };
+            let drawing = world_projection::person("p", n as u32, shared());
+            let at = (cell * (n % 8) as f32, cell * (n / 8) as f32);
+            let mut one =
+                crate::painter::Canvas::new(136, 136, scale, (at.0, at.1)).expect("a canvas");
+            art::paint_likeness(
+                &mut one,
+                gpui::Bounds::new(
+                    gpui::point(gpui::px(at.0), gpui::px(at.1)),
+                    gpui::size(gpui::px(68.0), gpui::px(68.0)),
+                ),
+                &figure,
+                (n % 8 != 7).then_some(&drawing),
+                Mood::Content,
+                n % 2 == 0,
+            );
+            sheet.draw(
+                &one.pixmap,
+                at.0 + 4.0,
+                at.1 + 4.0,
+                tiny_skia::BlendMode::SourceOver,
+            );
+        }
+        sheet.pixmap.save_png(path).expect("saved");
     }
 }

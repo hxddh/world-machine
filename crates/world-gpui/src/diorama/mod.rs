@@ -23,6 +23,7 @@
 //! painted in place, and what a window asks of how its scene is painted),
 //! and the living stage.
 
+mod apart;
 mod ground;
 mod hillside;
 mod interface;
@@ -173,7 +174,7 @@ impl Frame {
         }
         let share = dusk_share(hour);
         let plain = light_at(12.0, self.weather);
-        let rose = [0.80, 0.69, 0.76];
+        let rose = [0.80, 0.685, 0.69];
         [0, 1, 2].map(|c| lit[c] + (rose[c] * plain[c] - lit[c]) * share)
     }
 
@@ -181,7 +182,7 @@ impl Frame {
     fn glaze(&self) -> ([f32; 3], f32) {
         let (gold, strength) = dusk_glaze(self.hour, self.look.as_ref().and_then(|look| look.key));
         if hillside::has(self) {
-            ([1.0, 0.56, 0.38], strength * 0.36)
+            ([1.0, 0.56, 0.32], strength * 0.4)
         } else {
             (gold, strength)
         }
