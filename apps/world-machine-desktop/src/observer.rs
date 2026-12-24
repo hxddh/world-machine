@@ -724,7 +724,10 @@ mod tests {
         // Opened again the same day, it goes on with the second sitting.
         let again = sit_on(&mut session, &registry, &library, 500).unwrap();
         assert!(!again.sitting.new && !again.morning);
-        assert_eq!((again.sitting.number, again.sitting.left), (2, 1));
+        assert_eq!(
+            (again.sitting.number, again.sitting.left),
+            (2, SITTING_DAYS)
+        );
         let _ = fs::remove_dir_all(root);
     }
 
