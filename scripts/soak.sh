@@ -68,7 +68,10 @@ if [ -e "/tmp/.X11-unix/X${DISPLAY_NUMBER#:}" ] || [ -e "/tmp/.X${DISPLAY_NUMBER
     echo "soak: the display $DISPLAY_NUMBER is in use; set SOAK_DISPLAY to a free one" >&2
     exit 2
 fi
-Xvfb "$DISPLAY_NUMBER" -screen 0 1400x1000x24 >/dev/null 2>&1 &
+# Without -noreset the server resets when its last client leaves: a query
+# (xwininfo) that comes and goes as the app starts then has the app's own
+# connection refused, about one launch in a hundred.
+Xvfb "$DISPLAY_NUMBER" -noreset -screen 0 1400x1000x24 >/dev/null 2>&1 &
 XVFB=$!
 APP=""
 SAMPLER=""
@@ -117,7 +120,12 @@ DEADLINE=$((STARTED + MINUTES * 60))
 ) &
 SAMPLER=$!
 
-enter_from_title 60 || { echo "soak: no World window"; exit 1; }
+enter_from_title 60 || {
+    echo "soak: no World window; the app said:"
+    tail -n 40 "$STATE/app.log"
+    cp "$STATE/app.log" "$OUT_DIR/app.log"
+    exit 1
+}
 focus
 sleep 8
 shot opened
