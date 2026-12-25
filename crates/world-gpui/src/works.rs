@@ -985,6 +985,28 @@ pub fn outline(art: Art, side: u32) -> Vec<bool> {
     cells
 }
 
+/// Where a drawing meets the ground: how far left and right of its middle
+/// its lowest part reaches, in its box's widths. Measured once for each.
+pub fn foot_of(art: Art) -> Option<(f32, f32)> {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    type Feet = Mutex<HashMap<&'static str, Option<(f32, f32)>>>;
+    static FEET: OnceLock<Feet> = OnceLock::new();
+    const SIDE: usize = 40;
+    let mut feet = FEET
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    *feet.entry(art.key()).or_insert_with(|| {
+        let cells = outline(art, SIDE as u32);
+        let last = cells.chunks(SIDE).next_back()?;
+        let from = last.iter().position(|filled| *filled)?;
+        let to = last.iter().rposition(|filled| *filled)? + 1;
+        let share = |cell: usize| cell as f32 / SIDE as f32 - 0.5;
+        Some((share(from), share(to)))
+    })
+}
+
 /// Every drawing in `arts`, each in its own setting's paints, in a grid
 /// `columns` wide of `cell`-pixel cells on paper: for looking over the
 /// library, and for the goldens.

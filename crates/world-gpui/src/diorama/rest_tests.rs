@@ -248,7 +248,7 @@ fn the_look_at_rest_by_nine_is_the_night() {
         let stage = stage_at(&snapshot, 1100.0, 796.0, Clock::at(21));
         let camera = Camera::rest(&stage, stage.width / 2.0);
         let looks = |hour: f32| {
-            super::stage_view::wants(1, (stage.width, stage.view_w), camera, None, hour)
+            super::stage_view::wants(1, (stage.width, stage.view_w), camera, (None, None), hour)
                 .into_iter()
                 .filter(|want| want.shown)
                 .map(|want| want.light)

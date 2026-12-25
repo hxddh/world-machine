@@ -11,9 +11,19 @@ pub(super) const TILE: u32 = 256;
 /// Tiles are painted this many of their own pixels larger each side, so
 /// where they meet the display blends real neighbours.
 pub(super) const LAND_PAD: u32 = 1;
-/// The sky is soft all over, so it is painted at half the display's
+/// The sky is soft all over, so it is painted at a third of the display's
 /// resolution.
 pub(super) const SKY_RES: f32 = 0.3;
+
+/// The same for `frame`'s sky: by night nearly all of the display's, for
+/// the stars and the edge of the moon.
+pub(super) fn sky_res(frame: &Frame) -> f32 {
+    if frame.daylight == Daylight::Night && sun_out(frame.weather) {
+        0.9
+    } else {
+        SKY_RES
+    }
+}
 /// How much the far hills move with the camera along a panorama.
 pub(super) const HILLS: f32 = 0.3;
 /// Everything the still layers look like besides where things are: the
@@ -147,7 +157,7 @@ pub(super) fn versions(frame: &Frame, width: f32, height: f32, dpr: f32) -> [(St
             Still::Sky,
             Version {
                 key: sky.finish(),
-                scale: (dpr * SKY_RES).max(0.5),
+                scale: (dpr * sky_res(frame)).max(0.5),
                 boil: 0,
             },
         ),
@@ -611,6 +621,15 @@ pub(super) fn rows_of(frame: &Frame) -> Option<Vec<(Frame, (f32, f32))>> {
                     let water = frame.front - 1.0;
                     part.buildings.retain(|building| building.base < water);
                     part.things.retain(|thing| thing.base < water);
+                    // Nor its front, once it has slid behind that row: only
+                    // the tops of what stands there, and people's heads,
+                    // would show over its hedge.
+                    part.quay_hidden = frame.camera.fold > 0.5;
+                    if part.quay_hidden {
+                        let front = (frame.quay_top() + frame.feet) / 2.0;
+                        part.things.retain(|thing| thing.base < front);
+                        part.people.clear();
+                    }
                 }
                 // Too small to read on a postcard: the stakes and the bonds.
                 part.plots.clear();
@@ -625,6 +644,61 @@ pub(super) fn rows_of(frame: &Frame) -> Option<Vec<(Frame, (f32, f32))>> {
             })
             .collect(),
     )
+}
+
+/// Whether every still layer [`paint`] would lay for `frame` is painted;
+/// what is not is asked for off the window's thread.
+fn at_hand(frame: &Frame, bounds: Bounds<Pixels>, window: &mut Window) -> bool {
+    let (width, height) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
+    if width < 2.0 || height < 2.0 {
+        return true;
+    }
+    painter::begin_frame(false);
+    let dpr = window.scale_factor().max(0.5);
+    let rows = rows_of(frame).unwrap_or_else(|| vec![(frame.clone(), (0.0, width))]);
+    let mut all = true;
+    for (row, (part, _)) in rows.into_iter().enumerate() {
+        let part = std::sync::Arc::new(part);
+        for (layer, version) in versions(&part, width, height, dpr) {
+            if row > 0 && ALL[..2].contains(&layer) {
+                continue;
+            }
+            for piece in pieces(&part, layer, version, width, height, dpr, 0) {
+                painter::want(window, piece.key, painter::synchronous(), piece.job);
+                all &= painter::ready(piece.key).is_some();
+            }
+        }
+    }
+    all
+}
+
+/// The colours of `frame`'s sky and land alone, for while its town is
+/// still being painted.
+fn paint_ground_colours(frame: &Frame, bounds: Bounds<Pixels>, window: &mut Window) {
+    let (top, bottom) = sky_colours(frame);
+    let sky = Bounds::new(
+        bounds.origin,
+        size(bounds.size.width, bounds.size.height * HORIZON),
+    );
+    let land = Bounds::new(
+        bounds.origin + point(px(0.0), bounds.size.height * HORIZON),
+        size(bounds.size.width, bounds.size.height * (1.0 - HORIZON)),
+    );
+    let ground = under_sky(&frame.scenery, art::hex(frame.scenery.near), 0.8);
+    let dim = |ink: Hsla| mix(ink, art::hex(0x3a2a24), 0.3);
+    for (area, from, to) in [
+        (sky, top, bottom),
+        (land, dim(mix(bottom, ground, 0.4)), dim(ground)),
+    ] {
+        window.paint_quad(gpui::fill(
+            area,
+            gpui::linear_gradient(
+                180.0,
+                gpui::linear_color_stop(from, 0.0),
+                gpui::linear_color_stop(to, 1.0),
+            ),
+        ));
+    }
 }
 
 /// Paints a frame into `bounds` all at once, painting whatever still layer
@@ -1134,7 +1208,15 @@ pub fn cover_in(
                 &Glows::new(),
                 1.0,
             );
-            paint(&frame, bounds, window);
+            if at_hand(&frame, bounds, window) {
+                paint(&frame, bounds, window);
+            } else {
+                // The first paint of a town takes seconds on a slow
+                // machine: the window opens on its sky and its ground, not
+                // black, and the town comes when it is painted.
+                paint_ground_colours(&frame, bounds, window);
+                window.request_animation_frame();
+            }
         },
     )
 }
