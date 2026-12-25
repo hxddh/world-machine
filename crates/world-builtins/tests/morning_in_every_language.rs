@@ -118,8 +118,7 @@ fn a_colony_morning_reads_whole_in_chinese_and_japanese() {
 
 /// A harbour's first month of mornings, played as a player plays it: each
 /// day they answer what they are asked, every third day make something,
-/// and the day passes. Every letter (a good share of them about what the
-/// player did), everything looked after in the season's way, and every
+/// and the day passes. Every letter, everything looked after in the season's way, and every
 /// find of the book reads whole in Chinese and in Japanese.
 #[test]
 fn a_month_of_harbour_mornings_reads_whole_in_chinese_and_japanese() {
@@ -158,25 +157,22 @@ fn a_month_of_harbour_mornings_reads_whole_in_chinese_and_japanese() {
         mornings.extend(branch.projection_snapshot().morning);
     }
     assert!(mornings.len() >= 34, "{} mornings", mornings.len());
-    let citing = mornings
+    let letters = mornings
         .iter()
-        .filter_map(|morning| morning.letter.as_ref())
-        .filter(|letter| letter.note.contains(" you "))
+        .filter(|morning| morning.letter.is_some())
         .count();
-    assert!(citing >= 5, "{citing} letters about the player");
+    assert!(letters >= 2, "{letters} letters");
     let wrong = untranslated(&mornings, &world_builtins::ZH_HANS, &world_builtins::JA);
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// Every line a morning, a letter or a use of something the player made is
+/// Every line a morning or a use of something the player made is
 /// told in, as the Systems write it, is in both languages' catalogs:
 /// whole, or a sentence at a time, as lines are shown.
 #[test]
-fn every_line_of_mornings_letters_and_uses_is_in_both_catalogs() {
+fn every_line_of_mornings_and_uses_is_in_both_catalogs() {
     let lines = ritual::lines()
         .into_iter()
-        .chain(lives::letter_leads().into_iter().map(str::to_string))
-        .chain(lives::about_you_lines().into_iter().map(str::to_string))
         .chain(hands::told_lines().into_iter().map(str::to_string))
         .collect::<Vec<_>>();
     let sentences = |line: &str| {
@@ -191,7 +187,7 @@ fn every_line_of_mornings_letters_and_uses_is_in_both_catalogs() {
         sentences.push(line[start..].to_string());
         sentences
     };
-    assert!(lines.len() > 150, "{}", lines.len());
+    assert!(lines.len() > 130, "{}", lines.len());
     for (language, catalogs) in [("zh", world_builtins::ZH_HANS), ("ja", world_builtins::JA)] {
         let keys = catalogs
             .iter()

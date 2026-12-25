@@ -158,7 +158,6 @@ Belly-slid down the big slope with {name}!	{name}と大きな坂をおなかで�
 Best night ever!	最高の夜！
 Best spot is the water tower.	いちばんの場所は給水塔だよ。
 Best week I can remember.	覚えてる限りで最高の一週間。
-Best, {name}.	{name}より、心をこめて。
 Better than last year!	去年よりいいね！
 Better there, I think.	そこのほうがいいと思うな。
 Biology exam next week.	来週、生物の試験。
@@ -1579,7 +1578,6 @@ Your turn · Future	あなたの番 · 未来
 Your turn · Hold or reach	あなたの番 · とどまるか、手を伸ばすか
 Your turn · Relationship	あなたの番 · 関係
 Your turn · World direction	あなたの番 · ワールドの行方
-Yours, {name}.	{name}より。
 a hand-drawn map of the street	手描きの通りの地図
 a lumpy scarf in the street's colours	通りの色で編んだ、ちょっとでこぼこのマフラー
 a mixtape labelled in silver marker	銀のペンでラベルを書いたミックステープ
@@ -8165,9 +8163,7 @@ They let {row} go at last.	ふたりはようやく{row}のことを水に流し
 Time mended it.	時が解決してくれた。
 They stopped making time for each other.	ふたりはお互いのために時間を作らなくなった。
 {a} and {b} kept finding each other's company.	{a}と{b}は、いつの間にか一緒にいることが増えた。
-Not much news, only this: {told}.	たいした知らせはないよ。これくらい：{told}。
 Life goes on here: {told}.	こっちはいつもどおり：{told}。
-All quiet this week. Only that {told}.	今週は静かだったよ。あったのは、{told}ことくらい。
 {told} again	また、{told}
 {told} once more	もう一度、{told}
 # v0.22 lives: births, growing up, growing old, and remembering, in each place. Whole sentences with named slots.
@@ -9876,3 +9872,27 @@ who saw the seal first	誰が先にアザラシを見つけたか
 the music night	音楽の夜
 telescope	望遠鏡
 You	あなた
+# Letters (letters.rs)
+{a} and {b} are speaking again. Mostly about you, and how you made them.	{a}と{b}がまた口をきいています。話題はだいたい、仲直りさせたあなたのこと。
+You were right to stay out of it, I think. {a} and {b} are being so polite to each other that nobody can bear it.	口を出さなくて正解だったと思う。{a}と{b}はお互いていねいすぎて、見ているほうがつらい。
+Nobody stepped in, so {a} and {b} have divided the table between them. I eat in the middle.	誰も止めなかったので、{a}と{b}は食卓を二つに分けました。わたしは真ん中で食べています。
+{a} has had five lessons now and corrected the teacher in two of them.	{a}の習いごとは五回目。そのうち二回は先生のほうが直されていた。
+{a} has stopped asking to be taught and started watching over shoulders instead. It may come to the same thing.	{a}は教えてと頼むのをやめて、人の肩ごしにのぞくようになりました。結局は同じことかもしれません。
+{a} slept through the whole day off you gave out, and asked if it could be counted again.	あなたがくれた休みの日、{a}は丸一日寝て過ごし、もう一度数え直せないかと聞いてきました。
+The work got done. {a} fell asleep standing up, and we moved round them quietly.	仕事は終わった。{a}は立ったまま寝てしまって、みんなそっとよけて歩いた。
+{a} came to supper because you asked, stayed late, and left with the good spoon. We take it as a promise.	あなたが誘ったので{a}が夕食に来て、遅くまでいて、いいスプーンを持って帰りました。また来るという約束だと思っています。
+We are still finding bits of your party. This morning it was half a cake, behind the tools.	あのパーティーの名残が、まだ出てくる。今朝は工具の裏からケーキが半分。
+No party, then. {a} had already made the hats, so we wore them to wash up.	パーティーはなしになりましたが、{a}がもう帽子を作っていたので、かぶってお皿を洗いました。
+{a} did ask. {a} walked into a door on the way back, smiling.	{a}はちゃんと言いました。帰り道、にこにこしたまま扉にぶつかっていました。
+{a} is waiting, as you advised. {a} has cleaned everything twice, and started on my things.	{a}は言われたとおり待っている。何もかも二度みがいて、今度は私の物に手をつけた。
+{a} has unpacked. The bag is being used for onions, so I think it is settled.	{a}は荷物をほどきました。かばんは玉ねぎ入れになったので、もう決まりでしょう。
+{a} waited to hear about those lessons and then made up some of their own. We have two new holes in the wall.	{a}は習いごとの返事を待っていたけれど、そのうち自己流で始めた。壁に穴が二つ増えた。
+{a} still eats alone. I have started leaving a second cup out, and yesterday it was used.	{a}はまだ一人で食べています。カップを一つ余分に出しておくようにしたら、昨日は使ってありました。
+{who} has been here a week and has already moved every chair. It is better, which nobody will say.	{who}は来て一週間で、椅子を全部動かした。前よりいい。誰も口には出さないけれど。
+{baby} has one tooth and no patience. We have all been bitten, and we are all delighted.	{baby}は歯が一本、がまんはゼロ。みんな一度はかまれて、みんな大喜びです。
+What you began is finished. We stood round it for a while, and then somebody leaned on it, and now it is ours.	あなたが始めたものが、できあがりました。しばらく囲んで眺めて、誰かが寄りかかって、それでもう、みんなのものです。
+I found the list we made this time last year. Four things done, two forgotten, and one I now deny writing.	去年の今ごろ書いた一覧が出てきた。済んだのが四つ、忘れたのが二つ、書いた覚えはないと言い張りたいのが一つ。
+{who} is grown up and has asked for a key. We have no locks, so I am making one.	{who}が大人になって、鍵がほしいと言いました。ここには錠がないので、いま作っているところです。
+I walked round the thing you made four times, looking for the join. Either there isn't one, or you hide them better than I do.	あなたが作ったもののまわりを四周して、継ぎ目を探した。ないのか、それとも私より隠すのがうまいのか。
+Somebody said the place looked different and couldn't say how. I knew. I let them guess until supper.	どこか変わったね、と誰かが言うのに、どこかは言えませんでした。わたしは知っていたけれど、夕食まで当てさせておきました。
+What you planted has come up. It is as tall as my thumb and has been given two names already.	あなたが植えたものが芽を出した。まだ私の親指ほどなのに、もう名前が二つついている。

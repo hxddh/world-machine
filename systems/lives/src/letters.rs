@@ -88,36 +88,14 @@ pub fn room_for_keepsake(world: &World, cast: &Cast) -> bool {
     events[from..].iter().filter_map(keepsake_of_event).count() < KEEPSAKES_A_WEEK - 1
 }
 
-/// Whether something new came the player's way since the last period's
-/// round of lives ended: something to keep, or someone met for the first
-/// time. What the player did after that round, and what this round
-/// brought, both count; kept `strict`ly, only what this period has brought
-/// counts, and someone already spoken to is not met anew.
-pub(crate) fn something_new_lately(world: &World, cast: &Cast, strict: bool) -> bool {
-    let since = world.world_time().saturating_sub(cast.period);
+/// Whether this period has already brought the player something new:
+/// something to keep, a letter, or someone met for the first time.
+/// Whatever came after the last round (the rest of that day, and what the
+/// player did before this one) was that day's news.
+pub(crate) fn something_new_lately(world: &World) -> bool {
     let events = world.events();
-    let today = events.partition_point(|event| event.world_time <= since);
-    // The last period's round ends with its last life lived, situation
-    // put, warmth shared, or quiet-day meeting or letter.
-    let round_ended = events[..today]
-        .iter()
-        .rposition(|event| {
-            matches!(
-                event.kind.as_str(),
-                "lived" | "situation_came_up" | "warmed" | "greeted"
-            ) || event.payload.get("letter") == Some(&Value::Bool(true))
-                || event.payload.get("first") == Some(&Value::Bool(true))
-        })
-        .map_or(0, |index| index + 1);
-    // Kept strictly, only what this period itself has brought so far
-    // counts: whatever else came after the last round (the rest of that
-    // day, and what the player did before this one) was that day's news.
-    let round_ended = if strict {
-        events.partition_point(|event| event.world_time < world.world_time())
-    } else {
-        round_ended
-    };
-    let (before, lately) = events.split_at(round_ended);
+    let (before, lately) =
+        events.split_at(events.partition_point(|event| event.world_time < world.world_time()));
     let kept = |event: &Event| {
         event.kind == "keepsake_left"
             || event.kind == "letter_written"
@@ -152,47 +130,31 @@ pub(crate) fn something_new_lately(world: &World, cast: &Cast, strict: bool) -> 
         .filter(meets)
         .filter_map(|event| event.actor)
         .collect::<BTreeSet<_>>();
-    // Kept strictly, someone the player has already spoken to is not met
-    // for the first time when they ask something.
-    if strict {
-        known.extend(
-            before
-                .iter()
-                .filter(|event| event.kind == "spoken")
-                .filter_map(|event| event.targets.first().copied()),
-        );
-    }
+    // Someone the player has already spoken to is not met for the first
+    // time when they ask something.
+    known.extend(
+        before
+            .iter()
+            .filter(|event| event.kind == "spoken")
+            .filter_map(|event| event.targets.first().copied()),
+    );
     newly.iter().any(|person| !known.contains(person))
 }
 
 /// No day passes with nothing new: on a day that brought the player
 /// nothing to keep and nobody new, someone they have not met comes over
-/// to say hello, or, once they know everyone (or while they are away),
-/// someone writes to them. At most one a day; a World not yet begun is
-/// left alone.
-pub fn daily(
-    world: &mut World,
-    actions: &ActionRegistry,
-    cast: &Cast,
-    away: bool,
-) -> Result<Option<EventId>, WorldError> {
-    daily_with(world, actions, cast, away, &QuietDays::default())
-}
-
-/// A quiet day as [`daily`] keeps it, within a Pack's own limits: with a
-/// most letters a week, the other quiet days bring a small first instead
-/// (see [`QuietDays`]).
-pub fn daily_with(
+/// to say hello; or, now and then, someone who has something to tell
+/// writes; or else there is a small first (see [`QuietDays`]). While the
+/// player is away only letters come. A World not yet begun is left alone.
+pub(crate) fn daily(
     world: &mut World,
     actions: &ActionRegistry,
     cast: &Cast,
     away: bool,
     quiet: &QuietDays,
-) -> Result<Option<EventId>, WorldError> {
-    if !happened(world, "greeted")
-        || something_new_lately(world, cast, quiet.letters_a_week.is_some())
-    {
-        return Ok(None);
+) -> Option<EventId> {
+    if !happened(world, "greeted") || something_new_lately(world) {
+        return None;
     }
     let met = met(world);
     let state = world.state();
@@ -210,45 +172,33 @@ pub fn daily_with(
         if strangers::crossed(world, *stranger) {
             request = request.arg("known", "crossed paths");
         }
-        return Ok(world.execute(actions, &request).ok().map(|event| event.id));
+        return world.execute(actions, &request).ok().map(|event| event.id);
     }
-    if let Some(most) = quiet.letters_a_week {
-        return quiet::quiet_day(world, actions, cast, away, quiet, most, &people);
+    if let Some(letter) = next_letter(world, cast) {
+        if let Ok(event) = world.execute(actions, &letter) {
+            return Some(event.id);
+        }
     }
-    let now = period(state, cast);
-    // Whoever has written least, the fondest first: everyone writes once
-    // before anyone writes twice.
-    let Some(writer) = people.iter().copied().max_by_key(|person| {
-        (
-            -integer(state, *person, WROTE).unwrap_or(0),
-            regard(state, *person),
-            mix(&[person.0, now, 53]),
-        )
-    }) else {
-        return Ok(None);
-    };
-    let first = first_name(state, writer);
-    let words = [
-        ("name", first.clone()),
-        ("settlement", cast.settlement.to_string()),
-        ("gathering", name(state, cast.gathering)),
-        ("unit", cast.unit.to_string()),
-    ];
-    let seed = mix(&[writer.0, now, 59]);
-    let opening = pick(&LETTER_OPENINGS, seed).copied().unwrap_or_default();
-    let closing = pick(&LETTER_CLOSINGS, seed >> 8)
-        .map(|line| fill_owned(line, &words))
-        .unwrap_or_default();
-    let news = said_today(world, writer)
-        .map(|line| format!(" {line}"))
-        .unwrap_or_default();
-    let note = format!("{opening}{news} {closing}");
-    let request = ActionRequest::new("lives_leaves_keepsake")
-        .actor(writer)
-        .arg("who", Value::Entity(writer))
-        .arg("why", note)
-        .arg("letter", "yes");
-    Ok(world.execute(actions, &request).ok().map(|event| event.id))
+    if away {
+        return None;
+    }
+    quiet::quiet_day(world, actions, cast, quiet, &people)
+}
+
+/// On the player's return: something to keep from whoever thinks best of
+/// them, or, when the week has no room for one, a letter, if someone has
+/// something to tell.
+pub fn welcome_back(
+    world: &mut World,
+    actions: &ActionRegistry,
+    cast: &Cast,
+    why: &str,
+) -> Result<Option<EventId>, WorldError> {
+    if let Some(id) = leave_keepsake(world, actions, cast, why)? {
+        return Ok(Some(id));
+    }
+    Ok(next_letter(world, cast)
+        .and_then(|request| world.execute(actions, &request).ok().map(|event| event.id)))
 }
 
 /// Something the player was given to keep: who gave it, what it is, what

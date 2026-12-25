@@ -72,20 +72,6 @@ pub fn remembered(world: &World, cast: &Cast, year: u64) -> Option<(EntityId, St
     )
 }
 
-/// What `writer` could recall in a letter, from every event.
-pub fn memory(world: &World, cast: &Cast, writer: EntityId) -> Option<String> {
-    quiet::memory(
-        world,
-        cast,
-        writer,
-        world
-            .events()
-            .iter()
-            .filter(|event| quiet::MEMORABLE.contains(&event.kind.as_str())),
-    )
-    .map(|(told, _)| told)
-}
-
 /// What the index-backed answers give, and what reading every event
 /// gives, for the same World: they must be equal.
 pub fn compare(world: &World, cast: &Cast) -> Result<(), String> {
@@ -123,19 +109,6 @@ pub fn compare(world: &World, cast: &Cast) -> Result<(), String> {
         check(
             "a year ago",
             super::remembered(world, cast, year) == remembered(world, cast, year),
-        )?;
-    }
-    for writer in (cast.people)(world) {
-        check(
-            "a memory to recall",
-            quiet::memory(
-                world,
-                cast,
-                writer,
-                world.events_of_kind(&quiet::MEMORABLE).into_iter(),
-            )
-            .map(|(told, _)| told)
-                == memory(world, cast, writer),
         )?;
     }
     Ok(())

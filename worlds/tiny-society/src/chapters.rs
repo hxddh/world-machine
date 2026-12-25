@@ -1,51 +1,36 @@
-//! How a chapter of the harbour's life is told when it closes, past what
-//! the storyteller and people's news give it (1.0 P4): what the player made
-//! in it, and, when the chapter's own story is short, as late chapters'
-//! are once the harbour's first stories are told, the rest of what it
-//! held: the year's days kept, what the player found and was written,
-//! one of its everyday days, the season, and how many called the harbour
-//! home. A chapter past the twelfth reads as full as the first.
+//! How a chapter of the harbour's life is told when it closes: two to four
+//! sentences on what weighed most in it. A turn in the harbour's story
+//! comes before a small matter, what the player decided and what came of
+//! it before the year's days; what was built and who came or left lie
+//! between. Each is told in words written for it (`data/chapters.tsv`), in
+//! the order it happened, and never in a way an earlier chapter told it. What
+//! has no such words is left out: a chapter is not a list.
 //!
 //! All of it is read from the record, so the chapter is told the same way
 //! whenever it is read again.
 
 use world_core::{Event, Value, World};
 
-/// The fewest sentences a chapter is told in, when it held that much.
-pub(crate) const FULL: usize = 5;
+/// The most of the harbour's story a chapter tells.
+const MOST: usize = 3;
+/// The fewest sentences a chapter is told in.
+pub(crate) const FEWEST: usize = 2;
 
-/// What the player found for the book this chapter: one thing, or two.
-const FOUND_ONE: &str = "You found {a} for your book.";
-const FOUND_TWO: &str = "You found {a} and {b} for your book.";
-/// Who wrote to the player this chapter: one, or two.
-const WROTE_ONE: &str = "{a} wrote to you.";
-const WROTE_TWO: &str = "{a} and {b} wrote to you.";
-/// How many people lived in the harbour as the chapter closed.
-const HOME_TO: &str = "The harbour was home to {n} people by the end of it.";
+/// What kind of thing a chapter tells. Of the year's days and of what the
+/// player began, one at most.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Of {
+    Story,
+    Festival,
+    Made,
+}
 
-/// The season as a chapter remembers it: spring, summer, autumn, winter.
-const SEASON_LINES: [[&str; 3]; 4] = [
-    [
-        "Spring came in with blossom on every path.",
-        "The days drew out, and the boats went out early.",
-        "There was washing on every line and lambs on the hill.",
-    ],
-    [
-        "The evenings were long and warm.",
-        "Summer brought visitors off every ferry.",
-        "Everyone ate outside when they could.",
-    ],
-    [
-        "The leaves turned, and the nights drew in.",
-        "There were apples to pick and nets to mend.",
-        "The first gales came in off the sea.",
-    ],
-    [
-        "The frost came, and the lamps were lit early.",
-        "The harbour kept close to its fires.",
-        "There was snow on the rooftops and smoke from every chimney.",
-    ],
-];
+struct Moment {
+    of: Of,
+    weight: u8,
+    at: usize,
+    text: String,
+}
 
 fn text<'a>(event: &'a Event, key: &str) -> Option<&'a str> {
     match event.payload.get(key) {
@@ -54,103 +39,99 @@ fn text<'a>(event: &'a Event, key: &str) -> Option<&'a str> {
     }
 }
 
-fn fill(line: &str, words: &[(&str, &str)]) -> String {
-    words.iter().fold(line.to_string(), |line, (slot, word)| {
-        line.replace(&format!("{{{slot}}}"), word)
-    })
-}
-
-/// One or two of `items` in a line: `one` or `two`.
-fn one_or_two(items: &[String], one: &str, two: &str) -> Option<String> {
-    match items {
-        [] => None,
-        [a] => Some(fill(one, &[("a", a)])),
-        [a, b, ..] => Some(fill(two, &[("a", a), ("b", b)])),
+/// What a moment is worth telling in, and as what.
+fn weigh(event: &Event, major: bool) -> (Of, u8) {
+    match event.kind.as_str() {
+        "festival_held" => (Of::Festival, 2),
+        _ if major => (Of::Story, 5),
+        "plot_finished" | "drawn_here" | "born" | "retired" | "situation_answered"
+        | "situation_lapsed" => (Of::Story, 3),
+        _ => (Of::Story, 4),
     }
 }
 
-/// Adds to a chapter's `summary` what the player made in it, and, while it
-/// is told in fewer than [`FULL`] sentences, the rest of what it held:
-/// `lived` is the chapter's events, from `started`.
-pub(crate) fn fill_out(world: &World, started: u64, lived: &[&Event], summary: &mut Vec<String>) {
+/// How the chapter that `lived` is the record of is told.
+pub(crate) fn told(world: &World, lived: &[&Event]) -> String {
     let state = world.state();
-    let made = lived
-        .iter()
-        .rev()
-        .filter(|event| {
-            matches!(
-                event.kind.as_str(),
-                "built_by_hand" | "decorated_by_hand" | "planted_by_hand"
-            )
-        })
-        .filter_map(|event| text(event, "told"))
-        .map(|told| format!("{told}."))
+    let before = storylets::chapters_ended(world)
+        .into_iter()
+        .map(|chapter| chapter.summary)
         .collect::<Vec<_>>();
-    // What the player made is always part of how it is told.
-    summary.extend(made.first().cloned());
-    // One of the year's days kept in it, the latest, unless the chapter
-    // before told it already.
-    let before = storylets::chapters_shown(world)
-        .last()
-        .map(|chapter| chapter.summary.clone())
-        .unwrap_or_default();
-    let festivals = lived
-        .iter()
-        .rev()
-        .filter(|event| event.kind == "festival_held")
-        .filter_map(|event| calendar::told(event))
-        .map(|told| format!("{told}."))
-        .find(|told| !before.contains(told.as_str()));
-    let finds = lived
-        .iter()
-        .filter(|event| event.kind == ritual::FOUND)
-        .filter_map(|event| text(event, "find"))
-        .map(str::to_string)
-        .collect::<Vec<_>>();
-    let mut writers = Vec::new();
-    for event in lived.iter().filter(|event| event.kind == "letter_written") {
-        let name = event.actor.map(|who| lives::first_name(state, who));
-        if let Some(name) = name.filter(|name| !writers.contains(name)) {
-            writers.push(name);
+    let used = |line: &str| before.iter().any(|summary| summary.contains(line));
+    // The first thing the player ever makes is part of the harbour's story.
+    let made_before = lived.first().is_some_and(|first| {
+        world
+            .events_of_kind(&["built_by_hand"])
+            .first()
+            .is_some_and(|made| made.id < first.id)
+    });
+    let mut moments = Vec::<Moment>::new();
+    for (at, event) in lived.iter().enumerate() {
+        let fresh = crate::written::told(state, event)
+            .into_iter()
+            .find(|line| !used(line.mark) && !moments.iter().any(|m| m.text.contains(line.mark)));
+        if let Some(line) = fresh {
+            let (of, weight) = weigh(event, line.major);
+            moments.push(Moment {
+                of,
+                weight,
+                at,
+                text: line.text,
+            });
+        } else if event.kind == "built_by_hand" {
+            // What the player made is told plainly, when little else was.
+            if let Some(told) = text(event, "told").map(|told| format!("{told}.")) {
+                let first = !made_before && !moments.iter().any(|m| m.of == Of::Made);
+                moments.push(Moment {
+                    of: Of::Made,
+                    weight: if first { 5 } else { 1 },
+                    at,
+                    text: told,
+                });
+            }
         }
     }
-    let days = lived
-        .iter()
-        .filter(|event| event.kind == "lived")
-        .filter_map(|event| text(event, "told"))
-        .collect::<Vec<_>>();
-    let turn = lives::mix(&[started, 239]) as usize;
-    let everyday = (!days.is_empty()).then(|| format!("{}.", days[turn % days.len()]));
-    let season = crate::finds::season(state).unwrap_or(0).min(3);
-    let season = SEASON_LINES[season][turn % 3].to_string();
-    let home = fill(
-        HOME_TO,
-        &[("n", &crate::story::people(world).len().to_string())],
-    );
-    let more = festivals
+    // The weightiest, and of those the latest.
+    moments.sort_by_key(|moment| std::cmp::Reverse((moment.weight, moment.at)));
+    let mut chosen = Vec::<Moment>::new();
+    for moment in moments {
+        let room = match moment.of {
+            Of::Story => chosen.len() < MOST,
+            Of::Festival => chosen.len() <= MOST && !chosen.iter().any(|m| m.of == moment.of),
+            Of::Made => {
+                (moment.weight > 1 || chosen.len() < FEWEST)
+                    && !chosen.iter().any(|m| m.of == moment.of)
+            }
+        };
+        if room {
+            chosen.push(moment);
+        }
+    }
+    chosen.sort_by_key(|moment| moment.at);
+    let mut lines = chosen
         .into_iter()
-        .chain(one_or_two(&finds, FOUND_ONE, FOUND_TWO))
-        .chain(one_or_two(&writers, WROTE_ONE, WROTE_TWO))
-        .chain(everyday)
-        .chain([season])
-        .chain(made.get(1).cloned())
-        .chain([home]);
-    for line in more {
-        if summary.len() >= FULL {
+        .map(|moment| moment.text)
+        .collect::<Vec<_>>();
+    // A chapter in which little happened opens on the season it happened in.
+    let season = crate::story::season_name(world);
+    let vignettes = &crate::written::chapter_lines()[format!("season,{season}").as_str()];
+    let from = lived.first().map_or(0, |event| event.world_time);
+    let turn = lives::mix(&[from, 239]) as usize % vignettes.len();
+    let mut weather = (0..vignettes.len())
+        .map(|step| vignettes[(turn + step) % vignettes.len()].text)
+        .collect::<Vec<_>>();
+    // Whichever was told longest ago, if all have been.
+    weather.sort_by_key(|line| {
+        before
+            .iter()
+            .rposition(|summary| summary.contains(line))
+            .map_or(0, |at| at + 1)
+    });
+    for line in weather {
+        if lines.len() >= FEWEST {
             break;
         }
-        if !summary.contains(&line) {
-            summary.push(line);
-        }
+        lines.insert(0, line.to_string());
     }
-}
-
-/// Every line a chapter is filled out with, slots and all, for the
-/// catalogs.
-#[cfg(test)]
-pub(crate) fn lines() -> Vec<&'static str> {
-    [FOUND_ONE, FOUND_TWO, WROTE_ONE, WROTE_TWO, HOME_TO]
-        .into_iter()
-        .chain(SEASON_LINES.iter().flatten().copied())
-        .collect()
+    lines.join(" ")
 }

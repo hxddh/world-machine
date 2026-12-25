@@ -127,7 +127,7 @@ fn people_get_ready_and_each_day_comes_once_a_year() {
             "A rich harvest",
             "Summer Fair is 3 days away.",
             "A grand Summer Fair, as good as last year",
-            "A rich harvest, as good as last year",
+            "A rich harvest again",
         ]
     );
     // It can't be held twice, or on another day.

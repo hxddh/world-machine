@@ -1,12 +1,10 @@
 //! How what is told of people is retold: never the same kind of story of
-//! the same person more than [`MOST_TOLD_A_YEAR`] times in a year, and,
-//! where the record shows the player brought something about, saying so.
+//! the same person more than [`MOST_TOLD_A_YEAR`] times in a year.
 //!
-//! Both are read from the record alone and decide nothing: the Events are
+//! It is read from the record alone and decides nothing: the Events are
 //! kept as they were, and only what is told of them changes.
 
 use super::*;
-use std::collections::VecDeque;
 
 /// The most times in a year the same kind of story is told of the same
 /// person.
@@ -100,10 +98,6 @@ impl Days {
 /// lived.
 pub(crate) const TOLD_NTH: &str = "told_nth";
 
-/// How far back along what caused something a letter looks for what the
-/// player did.
-const CAUSE_STEPS: usize = 6;
-
 /// A year, in world time: the Pack's calendar year when it keeps one, else
 /// 365 periods.
 pub fn year_length(cast: &Cast) -> u64 {
@@ -167,141 +161,4 @@ pub fn told_enough(world: &World, event: &Event, year: u64) -> bool {
         }
     }
     false
-}
-
-/// The hands' deeds: something the player made, put up, planted, moved,
-/// named, gave or asked someone out to.
-pub(crate) const DEEDS: [&str; 7] = [
-    "built_by_hand",
-    "decorated_by_hand",
-    "planted_by_hand",
-    "moved_by_hand",
-    "named",
-    "gift_given",
-    "invited_out",
-];
-
-/// A favour the player did someone who asked one.
-pub(crate) const FAVOUR_DONE: &str = "favour_done";
-
-/// How a letter tells of a favour the player did: for someone else, and
-/// for its writer.
-pub(crate) const DID_A_FAVOUR: &str = "you did {name} a favour";
-pub(crate) const DID_ME_A_FAVOUR: &str = "you did me a favour";
-
-/// What the player did, as a letter cites it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Act {
-    /// Something done by hand, as it was told, lowered to sit inside a
-    /// sentence: "you built a bench by the mill".
-    Deed(String),
-    /// An answer, in the words it was offered in: "Make peace".
-    Said(String),
-}
-
-/// What the player did, if `event` is a thing they did.
-pub(crate) fn act_of(state: &WorldState, event: &Event) -> Option<Act> {
-    if event.kind == FAVOUR_DONE {
-        let asker = first_name(state, event.actor?);
-        return Some(Act::Deed(fill(DID_A_FAVOUR, &[("name", &asker)])));
-    }
-    if DEEDS.contains(&event.kind.as_str()) {
-        let told = match event.payload.get("told") {
-            Some(Value::Text(told)) => told,
-            _ => return None,
-        };
-        let rest = told.strip_prefix("You ")?;
-        return Some(Act::Deed(format!("you {rest}")));
-    }
-    if event.kind == "situation_answered" {
-        let text = |key: &str| match event.payload.get(key) {
-            Some(Value::Text(text)) => Some(text.as_str()),
-            _ => None,
-        };
-        if let Some(offered) = text("offered") {
-            return (!offered.contains('{')).then(|| Act::Said(offered.to_string()));
-        }
-        let label = answer_label(text("kind")?, text("answer")?)?;
-        let a = event.actor.map(|a| name(state, a)).unwrap_or_default();
-        let b = event
-            .targets
-            .iter()
-            .find(|b| Some(**b) != event.actor)
-            .map(|b| name(state, *b))
-            .unwrap_or_default();
-        let label = fill(label, &[("a", &a), ("b", &b)]);
-        return (!label.contains('{')).then_some(Act::Said(label));
-    }
-    None
-}
-
-/// What the player did that brought `event` about, and the Event they did
-/// it in: `event` itself when it is the player's answer, else the nearest
-/// of what caused it, and of what caused that, a few steps back. Only
-/// what the record names as a cause is ever cited.
-pub fn player_act(world: &World, event: &Event) -> Option<(EventId, Act)> {
-    let state = world.state();
-    if let Some(act) = (event.kind == "situation_answered")
-        .then(|| act_of(state, event))
-        .flatten()
-    {
-        return Some((event.id, act));
-    }
-    let mut seen = BTreeSet::from([event.id]);
-    let mut queue = event
-        .caused_by
-        .iter()
-        .map(|id| (*id, 1))
-        .collect::<VecDeque<_>>();
-    while let Some((id, steps)) = queue.pop_front() {
-        if !seen.insert(id) {
-            continue;
-        }
-        let Some(cause) = world.event(id) else {
-            continue;
-        };
-        if let Some(act) = act_of(state, cause) {
-            return Some((cause.id, act));
-        }
-        if steps < CAUSE_STEPS {
-            queue.extend(cause.caused_by.iter().map(|id| (*id, steps + 1)));
-        }
-    }
-    None
-}
-
-/// Whether `told` already tells `act`: a deed by its doing ("the bench
-/// you built" tells "you built a bench by the mill"), an answer by its
-/// words. A line that only speaks to the player ("Ann told you something")
-/// tells nothing of what they did.
-pub fn tells(told: &str, act: &Act) -> bool {
-    let told = told.to_lowercase();
-    match act {
-        Act::Deed(deed) => deed
-            .split_whitespace()
-            .nth(1)
-            .is_some_and(|did| told.contains(&format!("you {}", did.to_lowercase()))),
-        Act::Said(words) => told.contains(&words.to_lowercase()),
-    }
-}
-
-/// How a letter says what the player did brought its news about.
-const CITE_DEED: [&str; 2] = ["All because {act}.", "And to think it started when {act}."];
-const CITE_SAID: [&str; 2] = [
-    "All because you said “{words}”.",
-    "And to think it started when you said “{words}”.",
-];
-
-/// The sentence a letter cites `act` in, one of two ways by `seed`.
-pub fn cited(act: &Act, seed: u64) -> String {
-    match act {
-        Act::Deed(act) => fill(
-            pick(&CITE_DEED, seed).copied().unwrap_or_default(),
-            &[("act", act)],
-        ),
-        Act::Said(words) => fill(
-            pick(&CITE_SAID, seed).copied().unwrap_or_default(),
-            &[("words", words)],
-        ),
-    }
 }

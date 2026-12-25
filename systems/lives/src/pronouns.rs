@@ -93,32 +93,6 @@ impl Pronouns {
         ];
         std::array::from_fn(|at| (names[at], words[at].to_string()))
     }
-
-    /// `line`, told of its writer, with the writer's own pronouns read as
-    /// "I", "me" and "my": "Greta kept to herself" in Greta's letter, once
-    /// her name is "I", is "I kept to myself".
-    pub(crate) fn as_mine(self, line: &str) -> String {
-        let mut line = line.to_string();
-        for (from, to) in [
-            (format!(" {} own", self.their()), " my own".to_string()),
-            (format!(" {} time", self.their()), " my time".to_string()),
-            (
-                format!(" {} distance", self.their()),
-                " my distance".to_string(),
-            ),
-            (format!(" of {} ", self.their()), " of my ".to_string()),
-            (format!(" {}", self.themselves()), " myself".to_string()),
-            (format!(" {}'d ", self.they()), " I'd ".to_string()),
-            (
-                format!(" {} {} ", self.they(), self.were()),
-                " I was ".to_string(),
-            ),
-            (format!(" told {} ", self.them()), " told me ".to_string()),
-        ] {
-            line = line.replace(&from, &to);
-        }
-        line
-    }
 }
 
 /// Someone's pronouns: their own, if they carry them, else as the Pack
@@ -154,30 +128,6 @@ mod tests {
         assert_eq!(
             words(Pronouns::They),
             ["they", "them", "their", "themselves", "were"]
-        );
-    }
-
-    #[test]
-    fn a_writer_reads_their_own_pronouns_as_i() {
-        assert_eq!(
-            Pronouns::She.as_mine("I kept to herself"),
-            "I kept to myself"
-        );
-        assert_eq!(
-            Pronouns::He.as_mine("I took his time, and Leo and I started walking out together"),
-            "I took my time, and Leo and I started walking out together"
-        );
-        assert_eq!(
-            Pronouns::They.as_mine("I confided they were sweet on Leo"),
-            "I confided I was sweet on Leo"
-        );
-        assert_eq!(
-            Pronouns::He.as_mine("I told you a secret, and you told him to share it"),
-            "I told you a secret, and you told me to share it"
-        );
-        assert_eq!(
-            Pronouns::She.as_mine("I told you something she'd never told anyone"),
-            "I told you something I'd never told anyone"
         );
     }
 }

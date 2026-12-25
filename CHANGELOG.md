@@ -15,6 +15,11 @@ What you decide has weight, and what comes back to you is written, not assembled
 
 Played for 400 days by a script that always says yes, one that always says the last thing offered, and one that never answers, the harbour ends with 19, 17 and 7 works, 131, 1,163 and 61 in the fund, and 0, 27 and 113 days of low spirits. In 2.0 the panel read the same for all three.
 
+**What you read**
+
+- **Letters.** Over three hundred, each written for one thing that happened or one answer of yours, by the person it happened to. A letter goes out once, at least a week after the last, and nobody writes when they have nothing to tell. They quote no buttons, and none is a list of who fell out with whom.
+- **Chapters.** Two to four sentences about what mattered, told in order, each written for its event. Chapters no longer list relationships, and a way of telling something does not come round again in a later chapter.
+
 **What is no longer here**
 
 - **A World opens only in the version that made it.** 2.1 does not open Worlds from 2.0 or earlier. It says so and never touches their files, and the release that made one still opens it. A World Pack you installed yourself has to be opened again.

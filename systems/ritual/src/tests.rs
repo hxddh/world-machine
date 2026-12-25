@@ -101,6 +101,10 @@ fn cast() -> Cast {
         kin: None,
         kind: lives::never,
         pronouns: lives::they_all,
+        letters: Some(lives::LetterBook {
+            letters,
+            about: lives::about,
+        }),
     }
 }
 
@@ -266,11 +270,26 @@ fn a_worlds_first_day_has_no_morning_and_every_later_day_one() {
     assert!(world.execute(&actions, &wrong).is_err());
 }
 
+/// One letter, about what the player plants.
+fn letters() -> &'static std::collections::BTreeMap<&'static str, lives::Written> {
+    static LETTERS: std::sync::OnceLock<std::collections::BTreeMap<&'static str, lives::Written>> =
+        std::sync::OnceLock::new();
+    LETTERS.get_or_init(|| {
+        let letter = lives::Written {
+            from: EntityId::new(1),
+            after: 1,
+            parting: false,
+            text: "The herbs are up, and so is the cat.",
+        };
+        [("planted_by_hand", letter)].into()
+    })
+}
+
 #[test]
 fn a_morning_brings_a_letter_a_question_a_tending_and_a_find_all_from_it() {
     let (mut world, actions) = world(FINDS);
     let rite = rite(FINDS);
-    // Days lived first, so there is news to write and a deed to tend.
+    // Days lived first, so there is a deed to write of and to tend.
     for _ in 0..12 {
         pass(&mut world, &actions);
     }
