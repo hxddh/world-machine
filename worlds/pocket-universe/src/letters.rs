@@ -31,6 +31,9 @@ const LETTERS: &[(&str, EntityId, u64, &str)] = &[
     ("plot_finished", SLOT_B, 4, "What you began is finished. We stood round it for a while, and then somebody leaned on it, and now it is ours."),
     ("year_turned", SLOT_E, 3, "I found the list we made this time last year. Four things done, two forgotten, and one I now deny writing."),
     ("came_of_age", SLOT_B, 4, "{who} is grown up and has asked for a key. We have no locks, so I am making one."),
+    ("built_by_hand", SLOT_E, 3, "I walked round the thing you made four times, looking for the join. Either there isn't one, or you hide them better than I do."),
+    ("decorated_by_hand", SLOT_B, 3, "Somebody said the place looked different and couldn't say how. I knew. I let them guess until supper."),
+    ("planted_by_hand", SLOT_E, 6, "What you planted has come up. It is as tall as my thumb and has been given two names already."),
 ];
 
 fn letters() -> &'static BTreeMap<&'static str, Written> {

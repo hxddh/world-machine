@@ -337,7 +337,11 @@ fn next_first(
                 .arg("said", corner.said),
         )
     };
+    // In a place's first kind days nobody brings up its storms.
     let subject = || {
+        if (cast.kind)(state) {
+            return None;
+        }
         order.iter().copied().find_map(|who| {
             let spoken = spoken_of(state, who);
             let (at, subject) = quiet

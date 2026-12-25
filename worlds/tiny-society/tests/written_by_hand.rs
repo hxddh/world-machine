@@ -178,10 +178,8 @@ fn bulletin(sentence: &str) -> bool {
     .iter()
     .any(|bulletin| {
         sentence
-            .trim_end_matches(['.', '!'])
-            .split(", ")
-            .next()
-            .is_some_and(|start| start.ends_with(bulletin))
+            .split(['.', '!', '?', ',', ':'])
+            .any(|clause| clause.ends_with(bulletin))
     })
 }
 
