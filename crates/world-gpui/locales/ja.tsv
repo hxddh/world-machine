@@ -845,8 +845,8 @@ The day is done. Look around, talk and build as long as you like.	今日の用�
 Play freely	自由に遊ぶ
 Goodnight offers Sleep now, and the next day comes at once. Off, each day you come back brings up to three new days.	おやすみのときに「もう眠る」を選べて、次の日がすぐに来ます。オフのときは、戻ってきた日ごとに三日まで進められます。
 This World was saved by a newer World Machine. Update to open it.	この世界は新しいバージョンの World Machine で保存されています。開くにはアップデートしてください。
-This World is from a preview version and can't be opened.	この世界はプレビュー版のもので、開けません。
-This World code is from a preview version and can't be opened	この世界コードはプレビュー版のもので、開けません
+This World is from an earlier version and can't be opened.	この世界は以前のバージョンのもので、開けません。
+This World code is from an earlier version and can't be opened	この世界コードは以前のバージョンのもので、開けません
 Restore the last good save	最後の正常なセーブに戻す
 Restored {title} from its last good save. The damaged file is kept beside it.	{title}を最後の正常なセーブから戻しました。壊れたファイルはそのそばに残してあります。
 Could not restore {title}: {error}	{title}を戻せませんでした：{error}

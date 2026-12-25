@@ -14,9 +14,9 @@
 //! what is pending and the season a visitor walks into, not every day it
 //! has lived. Its archive is written in the compact encoding.
 //!
-//! `wm3:` is World Machine 1.0's. A `wm1:` or `wm2:` code was a v0.x
-//! preview's, and is refused with a plain sentence, as a World file of
-//! theirs is (the 1.0 save contract, docs/SAVES.md).
+//! `wm3:` is World Machine 1.0's. A `wm1:` or `wm2:` code was an earlier
+//! version's, and is refused with a plain sentence, as a World file of
+//! theirs is (the save contract, docs/SAVES.md).
 //!
 //! Whitespace anywhere in a code is ignored, so a code that a chat window
 //! wrapped over several lines still opens. A code that is cut short or
@@ -60,7 +60,7 @@ use crate::{required_archive, DurableWorldSession};
 /// What every World code starts with; the digit is the code's format.
 pub const WORLD_CODE_PREFIX: &str = "wm3:";
 /// The code format this World Machine reads and writes: 1.0's. The ones
-/// before it were the v0.x previews'.
+/// before it were earlier versions'.
 const FORMAT: u32 = 3;
 /// The file a World code is saved in.
 pub const WORLD_CODE_SUFFIX: &str = ".worldcode";
@@ -89,8 +89,8 @@ pub enum WorldCodeError {
     TooSlow,
     /// A World code from a newer World Machine.
     NewerFormat(String),
-    /// A World code from a v0.x preview.
-    PreviewFormat,
+    /// A World code from an earlier version.
+    OlderFormat,
     /// Cut short, changed, or otherwise not whole.
     Damaged,
     /// The code's World needs a Pack that is not installed, or cannot be
@@ -122,9 +122,9 @@ impl fmt::Display for WorldCodeError {
                 f,
                 "This World code ({prefix}) was made by a newer World Machine"
             ),
-            Self::PreviewFormat => write!(
+            Self::OlderFormat => write!(
                 f,
-                "This World code is from a preview version and can't be opened"
+                "This World code is from an earlier version and can't be opened"
             ),
             Self::Damaged => write!(
                 f,
@@ -252,7 +252,7 @@ pub fn decode_world_code(text: &str) -> Result<WorldDocument, WorldCodeError> {
     }
     let json = std::str::from_utf8(&json).map_err(|_| WorldCodeError::Damaged)?;
     let mut document = WorldDocument::from_json(json).map_err(|error| match error.age() {
-        world_persistence::FormatAge::Preview => WorldCodeError::PreviewFormat,
+        world_persistence::FormatAge::Older => WorldCodeError::OlderFormat,
         world_persistence::FormatAge::Newer => {
             WorldCodeError::NewerFormat(WORLD_CODE_PREFIX.into())
         }
@@ -398,7 +398,7 @@ fn world_code_format(code: &str) -> Option<u32> {
 fn other_format(code: &str) -> WorldCodeError {
     match world_code_format(code) {
         Some(version) if version > FORMAT => WorldCodeError::NewerFormat(format!("wm{version}:")),
-        Some(version) if version >= 1 => WorldCodeError::PreviewFormat,
+        Some(version) if version >= 1 => WorldCodeError::OlderFormat,
         _ => WorldCodeError::NotACode,
     }
 }
@@ -836,17 +836,17 @@ mod tests {
         ));
     }
 
-    /// The 1.0 save contract, on codes: a preview's code (`wm1:`, `wm2:`)
+    /// The save contract, on codes: a preview's code (`wm1:`, `wm2:`)
     /// is refused plainly, as is a 1.0 code whose World a preview or a
     /// newer World Machine wrote.
     #[test]
     fn preview_codes_are_refused_plainly() {
         for old in ["wm1:abc.00000000", "wm2:abc.00000000"] {
             let error = decode_world_code(old).unwrap_err();
-            assert!(matches!(error, WorldCodeError::PreviewFormat), "{error:?}");
+            assert!(matches!(error, WorldCodeError::OlderFormat), "{error:?}");
             assert_eq!(
                 error.to_string(),
-                "This World code is from a preview version and can't be opened"
+                "This World code is from an earlier version and can't be opened"
             );
             assert!(looks_like_world_code(old));
         }
@@ -859,7 +859,7 @@ mod tests {
         let preview = json.replace(&version, "\"format_version\":2");
         assert!(matches!(
             decode_world_code(&code_of(preview.as_bytes())),
-            Err(WorldCodeError::PreviewFormat)
+            Err(WorldCodeError::OlderFormat)
         ));
         let newer = json.replace(&version, "\"format_version\":9");
         assert!(matches!(

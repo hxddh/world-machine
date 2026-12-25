@@ -12,8 +12,8 @@ use world_core::{
 pub const WORLD_ARCHIVE_FORMAT: &str = "world-machine";
 /// The archive version of World Machine 1.0: an archive in memory, and in
 /// the tagged encoding a Pack process is handed. World Machine 1.0 starts
-/// its own save format: versions 1 and 2 were the v0.x previews', and an
-/// archive of either is refused ([`PersistenceError::PreviewVersion`]), as
+/// its own save format: versions 1 and 2 were earlier versions', and an
+/// archive of either is refused ([`PersistenceError::OlderVersion`]), as
 /// is one newer than this World Machine knows
 /// ([`PersistenceError::NewerVersion`]). See docs/SAVES.md.
 pub const WORLD_ARCHIVE_VERSION: u32 = 3;
@@ -26,8 +26,8 @@ pub const WORLD_ARCHIVE_COMPACT_VERSION: u32 = 4;
 /// How an archive's `format_version` stands to this World Machine's.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FormatAge {
-    /// Written by a v0.x preview (versions below 1.0's), never opened.
-    Preview,
+    /// Written by an earlier version (versions below 1.0's), never opened.
+    Older,
     /// This World Machine's own, in either encoding.
     Current,
     /// Written by a newer World Machine, never opened.
@@ -38,7 +38,7 @@ impl FormatAge {
     /// The age of an archive that says `format_version`.
     pub fn of(format_version: u64) -> Self {
         if format_version < u64::from(WORLD_ARCHIVE_VERSION) {
-            Self::Preview
+            Self::Older
         } else if format_version <= u64::from(WORLD_ARCHIVE_COMPACT_VERSION) {
             Self::Current
         } else {
@@ -50,7 +50,7 @@ impl FormatAge {
     fn refusal(self, format_version: u64) -> Option<PersistenceError> {
         let version = u32::try_from(format_version).unwrap_or(u32::MAX);
         match self {
-            Self::Preview => Some(PersistenceError::PreviewVersion(version)),
+            Self::Older => Some(PersistenceError::OlderVersion(version)),
             Self::Current => None,
             Self::Newer => Some(PersistenceError::NewerVersion(version)),
         }
@@ -391,8 +391,8 @@ impl WorldArchive {
 pub const NEWER_SAVE_MESSAGE: &str =
     "This World was saved by a newer World Machine. Update to open it.";
 
-/// What the player is told of a World a v0.x preview saved.
-pub const PREVIEW_SAVE_MESSAGE: &str = "This World is from a preview version and can't be opened.";
+/// What the player is told of a World an earlier version saved.
+pub const OLDER_SAVE_MESSAGE: &str = "This World is from an earlier version and can't be opened.";
 
 /// Where a World is restored from: its first event, or a checkpoint.
 enum Start {
@@ -420,9 +420,9 @@ pub enum PersistenceError {
     Compact(String),
     UnsupportedFormat(String),
     UnsupportedVersion(u32),
-    /// An archive a v0.x preview wrote: World Machine 1.0 starts its own
+    /// An archive an earlier version wrote: World Machine 1.0 starts its own
     /// save format, and opens none of theirs.
-    PreviewVersion(u32),
+    OlderVersion(u32),
     /// An archive a newer World Machine wrote.
     NewerVersion(u32),
     InvalidPack,
@@ -444,7 +444,7 @@ impl fmt::Display for PersistenceError {
             Self::UnsupportedVersion(version) => {
                 write!(f, "unsupported world archive version: {version}")
             }
-            Self::PreviewVersion(_) => f.write_str(PREVIEW_SAVE_MESSAGE),
+            Self::OlderVersion(_) => f.write_str(OLDER_SAVE_MESSAGE),
             Self::NewerVersion(_) => f.write_str(NEWER_SAVE_MESSAGE),
             Self::InvalidPack => write!(f, "world archive pack id and version must be non-empty"),
             Self::PackMismatch { expected, found } => write!(
@@ -465,7 +465,7 @@ impl Error for PersistenceError {
             Self::Compact(_)
             | Self::UnsupportedFormat(_)
             | Self::UnsupportedVersion(_)
-            | Self::PreviewVersion(_)
+            | Self::OlderVersion(_)
             | Self::NewerVersion(_)
             | Self::InvalidPack
             | Self::PackMismatch { .. } => None,
@@ -1374,7 +1374,7 @@ mod tests {
         ));
     }
 
-    /// The 1.0 save contract: an archive of a v0.x preview's version (1 or
+    /// The save contract: an archive of an earlier version's version (1 or
     /// 2) or of a newer World Machine's is refused, in either encoding, by
     /// its version alone, and says so in the player's words.
     #[test]
@@ -1382,8 +1382,8 @@ mod tests {
         let world = World::new(baseline());
         let archive =
             WorldArchive::capture(WorldPackRef::new("test.counter", "1"), &world).unwrap();
-        assert_eq!(FormatAge::of(1), FormatAge::Preview);
-        assert_eq!(FormatAge::of(2), FormatAge::Preview);
+        assert_eq!(FormatAge::of(1), FormatAge::Older);
+        assert_eq!(FormatAge::of(2), FormatAge::Older);
         assert_eq!(
             FormatAge::of(u64::from(WORLD_ARCHIVE_VERSION)),
             FormatAge::Current
@@ -1405,10 +1405,10 @@ mod tests {
                 let old = json.replace(written, &format!("\"format_version\":{preview}"));
                 let error = WorldArchive::from_json(&old).unwrap_err();
                 assert!(
-                    matches!(error, PersistenceError::PreviewVersion(version) if version == preview),
+                    matches!(error, PersistenceError::OlderVersion(version) if version == preview),
                     "{error:?}"
                 );
-                assert_eq!(error.to_string(), PREVIEW_SAVE_MESSAGE);
+                assert_eq!(error.to_string(), OLDER_SAVE_MESSAGE);
             }
             let newer = json.replace(written, "\"format_version\":5");
             let error = WorldArchive::from_json(&newer).unwrap_err();
@@ -1423,7 +1423,7 @@ mod tests {
         let unreadable = r#"{"format":"world-machine","format_version":2,"pack":{"id":"p","version":"0.13.0"},"world_time":0,"events":[["?"]]}"#;
         assert!(matches!(
             WorldArchive::from_json(unreadable),
-            Err(PersistenceError::PreviewVersion(2))
+            Err(PersistenceError::OlderVersion(2))
         ));
     }
 

@@ -11,7 +11,7 @@ use std::io::{Read, Write};
 use std::sync::OnceLock;
 use world_persistence::{
     ArchiveHead, ArchivedCheckpoint, CheckpointFit, CompactHistory, FormatAge, PersistenceError,
-    WorldArchive, WorldPackRef, NEWER_SAVE_MESSAGE, PREVIEW_SAVE_MESSAGE,
+    WorldArchive, WorldPackRef, NEWER_SAVE_MESSAGE, OLDER_SAVE_MESSAGE,
 };
 
 pub const DOCUMENT_METADATA_FIELD: &str = "document";
@@ -31,10 +31,10 @@ const GZIP_MAGIC: [u8; 2] = [0x1f, 0x8b];
 /// summary beside the app that wrote it.
 ///
 /// It goes up whenever a newer app writes something an older one would
-/// misread or lose. The 1.0 save contract (docs/SAVES.md): a file of a
+/// misread or lose. The save contract (docs/SAVES.md): a file of a
 /// newer schema than this app's is refused whole, never opened in part;
 /// one of an older schema than 1.0's, or with no summary at all, was
-/// written by a v0.x preview and is refused too.
+/// written by an earlier version and is refused too.
 ///
 /// - 2: World Machine 1.0, its own save format (with the sitting ledger
 ///   the file carries). 0 and 1 were the previews'.
@@ -81,18 +81,18 @@ impl FileWriter {
     /// a newer one's.
     pub fn age(&self) -> FormatAge {
         match self.schema.cmp(&WORLD_FILE_SCHEMA) {
-            std::cmp::Ordering::Less => FormatAge::Preview,
+            std::cmp::Ordering::Less => FormatAge::Older,
             std::cmp::Ordering::Equal => FormatAge::Current,
             std::cmp::Ordering::Greater => FormatAge::Newer,
         }
     }
 
-    /// Refuses a file this World Machine may not open: one a v0.x preview
+    /// Refuses a file this World Machine may not open: one an earlier version
     /// or a newer World Machine wrote.
     pub fn check(&self) -> Result<(), DocumentError> {
         match self.age() {
             FormatAge::Current => Ok(()),
-            FormatAge::Preview => Err(DocumentError::PreviewFile),
+            FormatAge::Older => Err(DocumentError::OlderFile),
             FormatAge::Newer => Err(DocumentError::NewerFile),
         }
     }
@@ -480,9 +480,9 @@ impl WorldDocument {
         plain.then(|| &file[HEADER..file.len() - TRAILER])
     }
 
-    /// Reads a World file, under the 1.0 save contract: a file a v0.x
-    /// preview or a newer World Machine wrote is refused whole
-    /// ([`DocumentError::PreviewFile`], [`DocumentError::NewerFile`]), and
+    /// Reads a World file, under the save contract: a file an earlier
+    /// version or a newer World Machine wrote is refused whole
+    /// ([`DocumentError::OlderFile`], [`DocumentError::NewerFile`]), and
     /// nothing of it is read past its summary.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, DocumentError> {
         let json = unpacked(bytes)?;
@@ -510,7 +510,7 @@ impl WorldDocument {
     /// What a list of Worlds shows of the World in a file, read from the
     /// summary at its start without unpacking its history. Every World
     /// file 1.0 writes begins with one; `None` for a file without, which
-    /// is no 1.0 World file (a v0.x preview's, or none at all). The
+    /// is no 1.0 World file (an earlier version's, or none at all). The
     /// summary is handed back whoever wrote the file: [`FileWriter::check`]
     /// says whether it may be opened.
     pub fn summary_from_bytes(bytes: &[u8]) -> Result<Option<DocumentSummary>, DocumentError> {
@@ -542,7 +542,7 @@ impl WorldDocument {
 
     /// Who wrote a World file, read from the summary at its start without
     /// unpacking its history. A file with no summary, or none that says,
-    /// was written by a v0.x preview: schema 0.
+    /// was written by an earlier version: schema 0.
     pub fn writer_from_bytes(bytes: &[u8]) -> Result<FileWriter, DocumentError> {
         Ok(Self::summary_from_bytes(bytes)?
             .map(|summary| summary.writer)
@@ -586,12 +586,12 @@ impl WorldDocument {
 }
 
 /// Refuses a World file's JSON that 1.0 may not open: one with no summary
-/// (a v0.x preview's), or whose summary says a preview or a newer World
+/// (an earlier version's), or whose summary says a preview or a newer World
 /// Machine wrote it.
 fn check_file(json: &[u8]) -> Result<(), DocumentError> {
     match summary_prefix(json) {
         Prefix::Whole(summary) => (*summary)?.writer.check(),
-        Prefix::None if looks_like_json(json) => Err(DocumentError::PreviewFile),
+        Prefix::None if looks_like_json(json) => Err(DocumentError::OlderFile),
         // Not JSON at all: a damaged file, not a preview's.
         Prefix::None => Err(DocumentError::InvalidRoot),
         // A summary that never ends: not a whole World file.
@@ -969,20 +969,20 @@ pub enum DocumentError {
     InvalidRoot,
     Io(std::io::Error),
     TooLarge,
-    /// A World file a v0.x preview wrote: 1.0 starts its own save format.
-    PreviewFile,
+    /// A World file an earlier version wrote: 1.0 starts its own save format.
+    OlderFile,
     /// A World file a newer World Machine wrote.
     NewerFile,
 }
 
 impl DocumentError {
-    /// Whether the 1.0 save contract refused it, and why: a preview's save
+    /// Whether the save contract refused it, and why: a preview's save
     /// or a newer World Machine's, however it was found out (the file's
     /// summary, or its archive's version). `Current` for any other error.
     pub fn age(&self) -> FormatAge {
         match self {
-            Self::PreviewFile | Self::Persistence(PersistenceError::PreviewVersion(_)) => {
-                FormatAge::Preview
+            Self::OlderFile | Self::Persistence(PersistenceError::OlderVersion(_)) => {
+                FormatAge::Older
             }
             Self::NewerFile | Self::Persistence(PersistenceError::NewerVersion(_)) => {
                 FormatAge::Newer
@@ -1000,7 +1000,7 @@ impl fmt::Display for DocumentError {
             Self::InvalidRoot => f.write_str(DAMAGED_FILE_MESSAGE),
             Self::Io(error) => write!(f, "unreadable World document: {error}"),
             Self::TooLarge => write!(f, "World document is too large to open"),
-            Self::PreviewFile => f.write_str(PREVIEW_SAVE_MESSAGE),
+            Self::OlderFile => f.write_str(OLDER_SAVE_MESSAGE),
             Self::NewerFile => f.write_str(NEWER_SAVE_MESSAGE),
         }
     }
@@ -1012,7 +1012,7 @@ impl Error for DocumentError {
             Self::Persistence(error) => Some(error),
             Self::Json(error) => Some(error),
             Self::Io(error) => Some(error),
-            Self::InvalidRoot | Self::TooLarge | Self::PreviewFile | Self::NewerFile => None,
+            Self::InvalidRoot | Self::TooLarge | Self::OlderFile | Self::NewerFile => None,
         }
     }
 }
@@ -1413,7 +1413,7 @@ mod tests {
         assert!(WorldDocument::deflated_json(&file[..12]).is_none());
     }
 
-    /// The 1.0 save contract, on a World file: one a v0.x preview wrote
+    /// The save contract, on a World file: one an earlier version wrote
     /// (no summary, as before v0.25; or the previews' schema, as v0.25 to
     /// v0.30 wrote) or a newer World Machine wrote is refused whole, in
     /// the player's words, and a cut file is refused.
@@ -1444,17 +1444,17 @@ mod tests {
         let refused = |text: &str| WorldDocument::from_bytes(&gzipped(text.as_bytes()).unwrap());
         // A preview's: before files said (no summary), or schema 1.
         let bare = refused(&json_of(&document)).unwrap_err();
-        assert!(matches!(bare, DocumentError::PreviewFile), "{bare:?}");
-        assert_eq!(bare.to_string(), PREVIEW_SAVE_MESSAGE);
-        assert_eq!(bare.age(), FormatAge::Preview);
+        assert!(matches!(bare, DocumentError::OlderFile), "{bare:?}");
+        assert_eq!(bare.to_string(), OLDER_SAVE_MESSAGE);
+        assert_eq!(bare.age(), FormatAge::Older);
         let preview = refused(&text.replace(&schema, "\"schema\":1")).unwrap_err();
-        assert!(matches!(preview, DocumentError::PreviewFile), "{preview:?}");
+        assert!(matches!(preview, DocumentError::OlderFile), "{preview:?}");
         let unsaid = refused(&text.replace(&format!(",{schema}"), "")).unwrap_err();
-        assert!(matches!(unsaid, DocumentError::PreviewFile), "{unsaid:?}");
+        assert!(matches!(unsaid, DocumentError::OlderFile), "{unsaid:?}");
         // Not gzipped, as before v0.20: no 1.0 World file.
         assert!(matches!(
             WorldDocument::from_bytes(&document.to_compact_json().unwrap()),
-            Err(DocumentError::PreviewFile)
+            Err(DocumentError::OlderFile)
         ));
         // A newer World Machine's.
         let newer = refused(&text.replace(&schema, "\"schema\":3")).unwrap_err();

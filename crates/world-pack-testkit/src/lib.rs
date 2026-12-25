@@ -14,7 +14,6 @@ pub mod invariants;
 pub mod lexicon;
 pub mod players;
 pub mod red_team;
-pub mod release;
 pub mod replay;
 pub mod seams;
 pub mod town;

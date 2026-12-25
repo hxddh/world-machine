@@ -845,8 +845,8 @@ The day is done. Look around, talk and build as long as you like.	这一天的�
 Play freely	自由游玩
 Goodnight offers Sleep now, and the next day comes at once. Off, each day you come back brings up to three new days.	道晚安时可以选择“现在就睡”，下一天马上就来。关闭时，你每天回来，最多可以再过三天。
 This World was saved by a newer World Machine. Update to open it.	这个世界由更新版本的 World Machine 保存。请更新后再打开。
-This World is from a preview version and can't be opened.	这个世界来自预览版本，无法打开。
-This World code is from a preview version and can't be opened	这个世界代码来自预览版本，无法打开
+This World is from an earlier version and can't be opened.	这个世界来自较早的版本，无法打开。
+This World code is from an earlier version and can't be opened	这个世界代码来自较早的版本，无法打开
 Restore the last good save	恢复上一次完好的存档
 Restored {title} from its last good save. The damaged file is kept beside it.	已从上一次完好的存档恢复 {title}。损坏的文件保留在旁边。
 Could not restore {title}: {error}	无法恢复 {title}：{error}

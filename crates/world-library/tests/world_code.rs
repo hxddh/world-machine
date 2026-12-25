@@ -236,7 +236,7 @@ fn a_guest_comes_from_another_worlds_listing() {
 }
 
 /// A preview's code (`wm1:` or `wm2:`, as v0.x wrote them) for a real
-/// World is refused plainly and opens nothing (the 1.0 save contract).
+/// World is refused plainly and opens nothing (the save contract).
 #[test]
 fn a_preview_code_is_refused_plainly() {
     let (root, registry, _library, session) = played_world("old-code");
@@ -250,10 +250,10 @@ fn a_preview_code_is_refused_plainly() {
         let error = WorldVisit::open_code(&old, &registry)
             .err()
             .expect("a preview's code must not open");
-        assert!(matches!(error, WorldCodeError::PreviewFormat), "{error:?}");
+        assert!(matches!(error, WorldCodeError::OlderFormat), "{error:?}");
         assert_eq!(
             error.to_string(),
-            "This World code is from a preview version and can't be opened"
+            "This World code is from an earlier version and can't be opened"
         );
     }
     fs::remove_dir_all(root).unwrap();

@@ -249,7 +249,6 @@ mod tests {
             checkpoint: None,
             session: Box::new(MockSession { count }),
             own_title: Default::default(),
-            upgraded_from: None,
             opened_from: Default::default(),
         }
     }

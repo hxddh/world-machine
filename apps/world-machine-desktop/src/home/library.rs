@@ -198,7 +198,7 @@ impl WorldMachineHome {
             .find(|document| document.id == document_id);
         if let Some(document) = summary {
             if self.registry.descriptor_for(&document.pack).is_none() {
-                // The 1.0 save contract: a World a newer Pack saved is
+                // The save contract: a World a newer Pack saved is
                 // refused as a newer World Machine's, not as a Pack to find.
                 let refused = self
                     .registry
@@ -209,7 +209,7 @@ impl WorldMachineHome {
                             &document.pack.version,
                         ) {
                             world_library::FormatAge::Newer => Some(LibraryError::NewerSave),
-                            world_library::FormatAge::Preview => Some(LibraryError::PreviewSave),
+                            world_library::FormatAge::Older => Some(LibraryError::OlderSave),
                             world_library::FormatAge::Current => None,
                         }
                     });
@@ -812,7 +812,7 @@ pub(crate) fn removal_result_message(title: &str) -> String {
 
 pub(crate) const UNREADABLE_DOCUMENT_NAME_LIMIT: usize = 3;
 
-/// The files the 1.0 save contract refused (a preview's, or a newer World
+/// The files the save contract refused (a preview's, or a newer World
 /// Machine's), each said with its own reason, up to the limit; and how many
 /// more there are.
 pub(crate) fn refused_documents(

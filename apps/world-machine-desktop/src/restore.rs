@@ -4,7 +4,7 @@
 //! reads as a World file first. The damaged file is kept beside it, never
 //! deleted.
 //!
-//! A World the 1.0 save contract refuses (a preview's, or a newer World
+//! A World the save contract refuses (a preview's, or a newer World
 //! Machine's) is not offered it: its backup is no better, and a newer
 //! World's answer is to update, never to go back. Nor is a World open in
 //! another window.

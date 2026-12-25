@@ -450,11 +450,11 @@ fn unreadable_files_are_named_without_crowding_out_the_worlds() {
 fn refused_files_are_said_with_their_reasons_not_as_damaged() {
     let file = |name: &str, age| UnreadableWorldFile {
         file_name: name.into(),
-        reason: "This World is from a preview version and can't be opened.".into(),
+        reason: "This World is from an earlier version and can't be opened.".into(),
         age,
         restorable: false,
     };
-    let preview = world_library::FormatAge::Preview;
+    let preview = world_library::FormatAge::Older;
     let current = world_library::FormatAge::Current;
 
     let only_refused = [file("old.world", preview)];

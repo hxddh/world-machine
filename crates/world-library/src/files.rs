@@ -16,9 +16,9 @@ pub(crate) struct ReadFile {
     pub(crate) history: Option<CompactHistory>,
 }
 
-/// Reads a World file under the 1.0 save contract: one a v0.x preview or
+/// Reads a World file under the save contract: one an earlier version or
 /// a newer World Machine wrote is refused whole
-/// ([`LibraryError::PreviewSave`], [`LibraryError::NewerSave`]), before
+/// ([`LibraryError::OlderSave`], [`LibraryError::NewerSave`]), before
 /// any World is opened from it.
 pub(crate) fn read_file(path: &Path) -> Result<ReadFile, LibraryError> {
     let bytes = fs::read(path)?;
