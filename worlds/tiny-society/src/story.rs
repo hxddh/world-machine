@@ -2415,7 +2415,9 @@ fn own_works() -> Vec<Spec> {
             want: false,
             requires,
             lasts: 3,
-            rests: 6,
+            // Its two parts more than a week apart, so nobody hears of it
+            // three times in one.
+            rests: 8,
             weight: 4,
             eases: vec![up("spirits")],
             timely: false,
