@@ -174,8 +174,7 @@ pub enum Effect {
     },
     /// Build one more part of a goal.
     Advance(&'static str),
-    /// Remember that something happened, for later storylets to follow
-    /// from ([`Condition::Marked`]).
+    /// Remember that something happened ([`Condition::Marked`]).
     Mark(&'static str),
     /// Forget a mark.
     Unmark(&'static str),

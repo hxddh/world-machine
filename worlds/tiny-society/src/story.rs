@@ -155,17 +155,7 @@ pub(crate) fn mood(by: i64) -> Effect {
 }
 
 fn has(who: EntityId, amount: i64) -> Condition {
-    Condition::AtLeast(who, CASH, amount + held_back(who))
-}
-
-/// What someone keeps back whatever the player says: the harbour, its
-/// boat's wages.
-fn held_back(who: EntityId) -> i64 {
-    if who == HARBOR {
-        crate::keep::HELD_BACK
-    } else {
-        0
-    }
+    Condition::AtLeast(who, CASH, amount + crate::keep::held_back(who))
 }
 
 fn said(
@@ -367,6 +357,12 @@ fn together(paid: &Answer, turn: usize) -> Answer {
     }
 }
 
+/// Whether an answer can only be given with money in hand.
+fn costs_money(answer: &Answer) -> bool {
+    let money = |c: &Condition| matches!(c, Condition::AtLeast(_, key, _) if *key == CASH);
+    answer.requires.iter().any(money)
+}
+
 fn spec(
     id: &'static str,
     shape: Shape,
@@ -391,24 +387,17 @@ fn spec(
     let unanswered = i64::from(want);
     // Every question has at least two answers that change something and
     // cost nothing, so being short of money never leaves only one.
-    let free_and_changing =
-        answers
-            .iter()
-            .filter(|answer| {
-                !answer.requires.iter().any(
-                    |condition| matches!(condition, Condition::AtLeast(_, key, _) if *key == CASH),
-                ) && !outcome(&answer.said, refused(answer.refuses))
+    let free_and_changing = answers
+        .iter()
+        .filter(|answer| {
+            !costs_money(answer)
+                && !outcome(&answer.said, refused(answer.refuses))
                     .effects
                     .is_empty()
-            })
-            .count();
+        })
+        .count();
     if free_and_changing < 2 {
-        let paid = answers.iter().position(|answer| {
-            answer
-                .requires
-                .iter()
-                .any(|condition| matches!(condition, Condition::AtLeast(_, key, _) if *key == CASH))
-        });
+        let paid = answers.iter().position(|answer| costs_money(answer));
         if let Some(paid) = paid {
             let turn = text_hash(id) as usize;
             let together = together(&answers[paid], turn);
@@ -419,10 +408,7 @@ fn spec(
     }
     // Paying for a part is paying for its materials: people still build it.
     for answer in &mut answers {
-        let paid = answer
-            .requires
-            .iter()
-            .any(|condition| matches!(condition, Condition::AtLeast(_, key, _) if *key == CASH));
+        let paid = costs_money(answer);
         let builds = answer
             .said
             .effects
@@ -477,14 +463,13 @@ fn spec(
                 outcome: outcome(said, 0),
                 // A part of one of the harbour's works is taken up only
                 // while the player has lately been here: making things or
-                // answering people sets the harbour building.
+                // answering people sets the harbour building. And only in
+                // good spirits: nobody volunteers where hope is gone.
                 requires: if said
                     .effects
                     .iter()
                     .any(|effect| matches!(effect, Effect::Advance(_)))
                 {
-                    // And only in good spirits: nobody volunteers in a
-                    // town that has stopped hoping.
                     vec![
                         Condition::MarkedWithin(LENT_MARK, LENT_LATELY),
                         Condition::AtLeast(STORY, MOOD, GOOD_SPIRITS),
@@ -1674,7 +1659,6 @@ pub(crate) struct OwnWork {
 
 /// Spirits good enough for people to take a job on unasked.
 const GOOD_SPIRITS: i64 = 2;
-
 /// How many parts each of the harbour's own works takes.
 const OWN_PARTS: i64 = 2;
 
@@ -2543,8 +2527,7 @@ pub(crate) fn register_actions(
     conversation::register_actions(actions, crate::speech::kit)?;
     calendar::register_actions(actions, crate::almanac::almanac)?;
     actions.register(LendsAHand)?;
-    actions.register(TakesUpOwnWork)?;
-    actions.register(SpiritsSettle)
+    actions.register(TakesUpOwnWork)
 }
 
 /// When the player last lent a hand with one of the harbour's own works,
@@ -2865,39 +2848,6 @@ pub(crate) fn lend_a_hand(
             Ok(taken)
         }
         Err(error) => Err(error),
-    }
-}
-
-/// Nobody stays at the very top or bottom for long: a day at either end of
-/// the harbour's spirits eases them one step back.
-struct SpiritsSettle;
-
-impl world_core::Action for SpiritsSettle {
-    fn name(&self) -> &'static str {
-        "spirits_settle"
-    }
-
-    fn evaluate(
-        &self,
-        state: &world_core::WorldState,
-        _request: &world_core::ActionRequest,
-    ) -> Result<world_core::EventDraft, world_core::ActionError> {
-        let mood = match state.entity(STORY).and_then(|story| story.component(MOOD)) {
-            Some(Value::Integer(mood)) => *mood,
-            _ => 0,
-        };
-        if mood.abs() < 5 {
-            return Err(world_core::ActionError::Invalid(
-                "the harbour's spirits are not at an end".into(),
-            ));
-        }
-        let mut draft = world_core::EventDraft::new("spirits_settled");
-        draft.changes.push(world_core::StateChange::SetComponent {
-            entity: STORY,
-            key: MOOD.into(),
-            value: (mood - mood.signum()).into(),
-        });
-        Ok(draft)
     }
 }
 
@@ -3478,7 +3428,7 @@ fn storylet_commands(world: &World) -> Vec<world_projection::ProjectionCommand> 
 fn why_not(world: &World, condition: &Condition) -> String {
     match condition {
         Condition::AtLeast(who, key, amount) if *key == CASH => {
-            let amount = amount - held_back(*who);
+            let amount = amount - crate::keep::held_back(*who);
             format!("{} hasn't {amount} to spare", name_of(world, *who))
         }
         Condition::Below(_, key, _) if *key == crate::keep::TIRED => {

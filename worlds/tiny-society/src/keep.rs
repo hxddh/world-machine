@@ -6,7 +6,7 @@
 //! yes costs something, and so does a no.
 
 use crate::{
-    story::{self, AWAY, STORY},
+    story::{self, AWAY, MOOD, STORY},
     EMMA, EVAN, HARBOR, NOAH, SOFIA,
 };
 use society_basic::CASH;
@@ -56,6 +56,7 @@ pub(crate) fn register_actions(registry: &mut ActionRegistry) -> Result<(), Acti
     registry.register(Rest)?;
     registry.register(Leave)?;
     registry.register(ComeBack)?;
+    registry.register(SpiritsSettle)?;
     Ok(())
 }
 
@@ -91,6 +92,16 @@ pub(crate) fn tires(by: i64) -> Effect {
 /// People have this many evenings left to give.
 pub(crate) fn can_give(evenings: i64) -> Condition {
     Condition::Below(STORY, TIRED, WORN_OUT - evenings + 1)
+}
+
+/// What someone keeps back whatever the player says: the harbour, its
+/// boat's wages.
+pub(crate) fn held_back(who: EntityId) -> i64 {
+    if who == HARBOR {
+        HELD_BACK
+    } else {
+        0
+    }
 }
 
 /// What a week's upkeep comes to.
@@ -343,6 +354,39 @@ impl Action for ComeBack {
                 value: let_down(state, who).into(),
             },
         ];
+        Ok(draft)
+    }
+}
+
+/// Nobody stays at the very top or bottom for long: a day at either end of
+/// the harbour's spirits eases them one step back.
+struct SpiritsSettle;
+
+impl Action for SpiritsSettle {
+    fn name(&self) -> &'static str {
+        "spirits_settle"
+    }
+
+    fn evaluate(
+        &self,
+        state: &WorldState,
+        _request: &ActionRequest,
+    ) -> Result<EventDraft, ActionError> {
+        let mood = match state.entity(STORY).and_then(|story| story.component(MOOD)) {
+            Some(Value::Integer(mood)) => *mood,
+            _ => 0,
+        };
+        if mood.abs() < 5 {
+            return Err(ActionError::Invalid(
+                "the harbour's spirits are not at an end".into(),
+            ));
+        }
+        let mut draft = EventDraft::new("spirits_settled");
+        draft.changes.push(StateChange::SetComponent {
+            entity: STORY,
+            key: MOOD.into(),
+            value: (mood - mood.signum()).into(),
+        });
         Ok(draft)
     }
 }
