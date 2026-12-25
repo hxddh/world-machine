@@ -1022,8 +1022,6 @@ A kind thought.	真是有心了。
 {name}'s birthday was forgotten	{name}的生日被遗忘了
 The harbour's year	港湾的一年
 Sofia opened a stall of her own.	索菲亚开了属于自己的摊位。
-Sofia stayed, and opened her stall after all.	索菲亚留了下来，最终还是开了摊位。
-Sofia left for a job on the mainland.	索菲亚去大陆找了份工作。
 Mia started helping at Sofia's stall.	米娅开始在索菲亚的摊位上帮忙。
 The Anchor made its music night a monthly thing.	锚酒馆把音乐之夜变成了每月固定活动。
 Mara's bread went out on the morning ferry.	玛拉的面包搭早班渡轮运出去了。
@@ -1032,20 +1030,13 @@ Ivo's fishing family came to live in the harbour.	伊沃一家渔民搬来港湾
 Ada the traveller made the harbour her home.	旅人艾达把港湾当成了自己的家。
 A lamp was lit on the point.	海角上的灯点亮了。
 The school planted a garden.	学校种了一座花园。
-The school roof was mended.	学校的屋顶修好了。
-Lessons moved into the pub.	课程搬到了酒馆里上。
-Mara got her new oven.	玛拉有了新烤炉。
-Sea Finch won the regatta.	海雀号赢得了帆船赛。
-The harbour held a fête.	港湾举办了游园会。
 The pub started a quiz night.	酒馆办起了智力问答之夜。
 Harbor Bakery closed its doors.	港口面包房关门了。
 Harbour Bakery closed its doors.	港口面包房关门了。
 Mara reopened the bakery.	玛拉重新开了面包房。
-Jonas sold Sea Finch.	乔纳斯卖掉了海雀号。
 Sea Finch went back to sea.	海雀号重新出海了。
 The {season_name} {}	那个{season_name}，{}
 {title}, {season_name} of year {}	{title},{season_name}之年{}
-The bakery stayed shut.	面包房依旧关着门。
 The harbour kept its bakery.	港湾留住了自己的面包房。
 {} hasn't forgotten being let down.	{}没有忘记被辜负的滋味。
 The autumn	秋天
@@ -1070,7 +1061,6 @@ When the great storm came, the harbour boarded up and held.	大风暴来临时�
 The storm we boarded up against	我们为之钉木板的那场风暴
 The great storm caught the harbour unready	大风暴让港口猝不及防
 Nobody was ready for that.	谁都没准备好。
-The great storm caught the harbour unready.	大风暴让港口猝不及防。
 The storm that caught us	那场打了我们个措手不及的风暴
 Noah called a town meeting	诺亚召集了镇民大会
 Money's tight everywhere.	到处都缺钱。
@@ -1086,12 +1076,10 @@ Everyone for themselves	各家顾各家
 Every house looks after its own.	每家都照顾好自己人。
 The harbour agreed every house would look after its own	港口决定各家顾各家
 We all have our own to feed.	我们都有自家人要养活。
-When times were hard, everyone looked after their own.	日子艰难时，大家各自照顾自己人。
 Every house for itself	各家自扫门前雪
 Nobody came to Noah's meeting	没人来参加诺亚的会
 An empty hall.	空荡荡的大厅。
 Well.	这个嘛。
-When times were hard, nobody came to the meeting.	日子艰难时，没人来开会。
 The lean season	歉收季
 The mainland inspector is coming	大陆的督察要来了
 The inspector comes tomorrow.	督察明天就到。
@@ -1107,12 +1095,10 @@ As we are	保持原样
 No fuss, no paint.	不折腾，不刷漆。
 The inspector saw the school just as it is	督察看到的是学校原本的样子
 Honest, at least.	至少诚实。
-The inspector saw the school just as it is.	督察看到的是学校原本的样子。
 The school as it is	学校原本的样子
 The inspector came before anyone was ready	督察来得让大家措手不及
 Today?	今天？
 I thought it was tomorrow!	我还以为是明天呢！
-The inspector caught the school unawares.	督察让学校猝不及防。
 The unexpected inspector	不速之客般的督察
 Here we are again.	又来了。
 It's come round again.	又轮到这个了。
@@ -4213,9 +4199,7 @@ They let {row} go at last.	他们终于把{row}的事放下了。
 Time mended it.	时间抚平了一切。
 They stopped making time for each other.	他们不再为彼此腾出时间了。
 {a} and {b} kept finding each other's company.	{a}和{b}总是凑到一块儿。
-Not much news, only this: {told}.	没什么新鲜事，就这一件：{told}。
 Life goes on here: {told}.	这边的日子照常过：{told}。
-All quiet this week. Only that {told}.	这个星期很平静。只是{told}。
 {told} again	又一次：{told}
 {told} once more	再一次：{told}
 # v0.22 lives: births, growing up, growing old, and remembering. Whole sentences with named slots.
@@ -4284,7 +4268,6 @@ We know the drill	我们知道该怎么做
 Everyone did this last time. Nothing spent.	上次大家都做过。一分钱也不用花。
 The harbour knew what to do, having weathered a great storm before	港口经历过一场大风暴，知道该怎么做
 Same as last time. Boats up, shutters down.	和上次一样。船拖上岸，百叶窗关好。
-The harbour met the great storm like old hands.	港口像老手一样迎接了这场大风暴。
 The storm we were ready for	我们早有准备的那场风暴
 # v0.22: moments named with who and what.
 A lamp stayed lit in {b}'s window until morning.	{b}家的窗里，一盏灯一直亮到天明。
@@ -4875,23 +4858,6 @@ a dart with a bent tip	一支针尖弯了的飞镖
 a pie dish	一个派盘
 a paper star for the window	一颗贴窗用的纸星星
 # Chapters told in full, and a catch told in turn (1.0 P4).
-You found {a} for your book.	你找到了{a}，收进了你的本子。
-You found {a} and {b} for your book.	你找到了{a}和{b}，收进了你的本子。
-{a} wrote to you.	{a}给你写了信。
-{a} and {b} wrote to you.	{a}和{b}给你写了信。
-The harbour was home to {n} people by the end of it.	到这一章结束时，港口住着{n}个人。
-Spring came in with blossom on every path.	春天来了，每条小路上都开满了花。
-The days drew out, and the boats went out early.	白天变长了，渔船一早就出海。
-There was washing on every line and lambs on the hill.	家家晾着衣服，山坡上有了小羊。
-The evenings were long and warm.	傍晚又长又暖。
-Summer brought visitors off every ferry.	夏天，每班渡轮都载来了客人。
-Everyone ate outside when they could.	大家能在外面吃饭就在外面吃。
-The leaves turned, and the nights drew in.	树叶变了颜色，夜也长了。
-There were apples to pick and nets to mend.	有苹果要摘，有渔网要补。
-The first gales came in off the sea.	第一场大风从海上刮来。
-The frost came, and the lamps were lit early.	霜降了，灯也早早点上了。
-The harbour kept close to its fires.	港口的人们都守在炉火边。
-There was snow on the rooftops and smoke from every chimney.	屋顶积着雪，家家烟囱冒着烟。
 Jonas's fish went over on the ferry	乔纳斯的鱼搭渡轮运走了
 The mainland market took Jonas's catch	大陆的市场收下了乔纳斯的渔获
 Jonas sold his catch on the mainland	乔纳斯在大陆卖掉了他的渔获
@@ -5402,3 +5368,691 @@ Nobody spoke about the north ground	谁也不提北渔场的事
 Nobody said anything. We all know.	没人说什么。大家心里都清楚。
 There's nothing on the north ground	北渔场什么都没有了
 Hauled six times. Weed. That's ours, that is. We did that.	拉了六网，全是海草。这是我们干的，是我们自己干的。
+# Letters and chapters, written by hand (data/letters.tsv, data/chapters.tsv)
+The bucket has retired. We keep chalk in it now. It rained all Tuesday and I heard every word anyone said, which was a mixed blessing.	水桶退休了，现在拿来装粉笔。星期二下了一整天雨，每个人说的话我都听得一清二楚，这可说不上全是好事。
+Your bucket is doing its best. Two of the children have a wager on how long it takes to fill: forty-one minutes, in a north-easterly. I have made it into a sum, but I am still cross.	你说的那只水桶尽力了。有两个孩子打赌多久能接满：刮东北风的时候，四十一分钟。我把它编成了一道算术题，不过气还没消。
+We had sums under the open sky this week, whether we liked it or not. The ceiling missed everyone and landed on the globe. Australia is flat now.	这个礼拜我们露天上算术课，不想也得上。天花板掉下来，人一个没砸着，倒砸中了地球仪。澳大利亚扁了。
+Did the school roof on Sunday. Nobody had got round to it. Found a bird's nest, two tennis balls and a tile with my dad's thumbprint in it. Put the tile back.	星期天把学校屋顶修了，一直没人顾得上。里头有一个鸟窝、两个网球，还有一片瓦，上面有我爸的拇指印。瓦我放回去了。
+Still finding hats from the music night. Four so far, and one left shoe. The fiddler ate two pies and slept on the settle. Whoever sang the third verse of the whale song, I want them back.	音乐之夜落下的帽子到现在还没捡完。四顶了，外加一只左脚的鞋。拉琴的吃了两个馅饼，就在长椅上睡着了。鲸鱼那首歌的第三段是谁唱的？我还要请他来。
+Quiet Friday, like you said. I dusted the piano. Then I played it a bit, since nobody was in. Turns out I know one and a half tunes.	听你的，星期五安安静静。我给钢琴掸了灰，反正没人，就弹了几下。原来我会一首半曲子。
+We had the music night after all. I'd given up on it, then somebody booked the fiddler behind my back. Noah tapped his foot. I've three witnesses.	音乐之夜到底还是办了。我都死心了，有人背着我把拉琴的请来了。诺亚用脚打了拍子，我有三个证人。
+The new oven's in, love, and it's quicker than I am. First batch was charcoal. Second batch I sat in front of it on a stool and we came to terms.	新烤炉装好了，亲爱的，手脚比我还快。第一炉成了炭。第二炉我搬个凳子坐在它跟前，我俩算是谈妥了。
+The old oven's holding, pet, on Evan's wire and my language. It burns on the left now instead of the right. I've turned the trays round and told nobody.	旧烤炉还撑着，靠的是埃文的铁丝和我的骂声。以前烤焦右边，现在改焦左边了。我把烤盘掉了个头，谁也没告诉。
+Well, she's gone, that oven. Went out with a cough in the middle of the rolls. I've had my hand on that door every morning for nineteen years. I made toast on a fork and had a little cry.	唉，那炉子走了。小面包烤到一半，咳嗽一声就灭了。十九年了，我天天早上开那扇炉门。我拿叉子烤了片面包，掉了几滴眼泪。
+New nets. Eleven days, not one hole. Don't know what to do with my evenings. Whittled a duck.	新网。十一天了，一个洞没有。晚上不知道干什么好。削了只木鸭子。
+Mended the nets myself, as told. Three nights. Sofia's string, my father's knots. They'll hold herring. Not opinions.	网自己补了，照你说的。三个晚上。索菲亚的线，我爹的结。兜得住鲱鱼，兜不住闲话。
+Net went at the point. Watched half a week's pay swim off. Looked pleased with themselves, the fish.	网在岬角那儿破了。眼看着半个礼拜的工钱游走。那些鱼还挺得意。
+Fourteen foot more of pier, and I only dropped one hammer. Jonas says it's a good height for his bad knee. Best thing anyone's said about my work all year.	码头又长了十四英尺，锤子才掉了一把。乔纳斯说这高度正合他那条坏腿。今年夸我手艺的话，就数这句最好听。
+Counted how often we've said next month about the pier. Six times. I've chalked the shape of it on the shed floor so I don't forget. The cat walks up and down it.	我数了数，“码头下个月再说”这话咱们说过六回了。怕忘了，我拿粉笔在棚子地上画了个样子。猫在上头走来走去。
+The pier timber's gone soft where it sat. Pushed my thumb into it up to the nail. Sawed the good ends off for shelves, so if you want a shelf, I've eleven.	码头的木料放那儿放烂了，拇指一按，陷进去一截。好的那头我锯下来做搁板了。你要搁板的话，我有十一块。
+First month at the stall, in case you wondered whether you were right. Forty-one jars sold, two broken, one swapped for a herring by a man I shall not name. I'm three shillings up, and I've bought myself a chair.	摊子开张头一个月，给你报个账，看你说对了没有。卖了四十一罐，碎了两罐，还有一罐被一位我不点名的男士拿鲱鱼换走了。净赚三先令。我给自己买了把椅子。
+Still behind the bar. I have worked out what a stall would have made on Saturday: nine shillings and a bit. I've written it on a slip of paper and I look at it when it's slow.	我还在吧台后头。我算过，要是有个摊子，上星期六能赚九先令出头。我把数目写在纸条上，生意淡的时候拿出来看看。
+Sold the awning cloth I'd bought for the stall. A penny less than I paid. That's what the idea cost me, all in. I've known dearer ones.	给摊子买的遮阳布，我转手卖了，亏一便士。这主意前后就花了这么多。更贵的主意我也见过。
+I've a stall. I stopped waiting for a yes, and somebody else turned up with a trestle. We opened in the rain. I sold a jar to a gull, more or less.	我有摊子了。我不等谁点头了，结果别人扛着架子来了。开张那天下雨，有一罐差不多是卖给海鸥了。
+My new book has a WHOLE PAGE about squid. Did you know they've got three hearts?! I told Jonas and he said "greedy". I've read it four times and nobody's drawn a moustache in it. Yet.	我的新书有一整页讲鱿鱼！你知道它们有三颗心吗？！我告诉乔纳斯，他说“贪心”。我看了四遍了，还没人在上头画胡子。暂时没有。
+Sharing books is all right, except I read faster, so I get to the bottom of the page and wait. I counted the ceiling. It's got ninety-four boards!	合看一本书还行，就是我看得快，看到页底就得等。我数了天花板，一共九十四块板！
+My book still says there are nine planets in one place and eight in another. Emma says to pick whichever I like. I picked ten.	我的书，一个地方说有九颗行星，另一个地方说八颗。艾玛说喜欢哪个选哪个。我选了十颗。
+The lamp glass arrived in eleven layers of newspaper, some of it older than I am. Not a chip. I read the newspaper afterwards. There was a harbour vote in it, also adjourned.	灯罩玻璃送到了，裹了十一层报纸，有几张比我岁数还大。一点没磕着。报纸我后来看了，上面有一场港口投票，也休会了。
+Walked out to the point after supper with a hand lantern, to see how it would look. It looked like a man with a lantern. I shall raise the matter again in due course.	晚饭后我提着手灯走到岬角，想看看效果。看上去就是一个提灯的人。此事容后再议。
+The lamp glass has been found, in a manner of speaking. It went to another harbour and they have put a fern in it. I have written to them. They sent a photograph of the fern.	灯罩玻璃可以说是找到了。它被送去了别的港口，人家在里头养了盆蕨。我去了信，他们寄来一张蕨的照片。
+Came in late, Thursday. Dark, bit of a swell. Saw the lamp from past the wreck. Never had that before. Turned the engine down and looked at it a while.	星期四回来晚了。天黑，有点涌浪。还没过沉船就看见岬角的灯了。以前没有过。我把引擎关小，看了一会儿。
+I have lit the lamp nine nights running, by myself, at ten past eight. On the fourth night somebody had left a flask of tea on the step. I have not been able to establish who.	我一个人点灯，连着九晚，八点十分。第四晚，有人在台阶上放了一壶热茶。至今未能查明是谁。
+Eleven boats up the slip in an hour and ten. Leo pulled. Wrong direction at first. Sea came over the steps after, right where they'd been. Good call, that.	一小时十分钟，十一条船全拉上了坡道。利奥也拉了，起先拉反了方向。后来海水漫过台阶，正是停船的地方。你拿得准。
+That storm took nine slates, the quay ladder and Noah's hat. Got the ladder back. The hat's on the church roof and I've told him it's staying till spring.	那场暴风雨卷走了九片瓦、码头的梯子和诺亚的帽子。梯子找回来了。帽子在教堂顶上，我跟他说了，春天再取。
+Storm damage, itemised. Two shutters, one awning, my good umbrella, and eleven jars of plum that floated off down the lane like ducklings. I got nine back. One had been opened.	风灾损失清单。百叶窗两扇，遮阳篷一顶，我那把好伞，还有十一罐李子酱，像小鸭子一样顺着巷子漂走了。追回九罐，有一罐给人开了。
+That traveller you gave the room to paid in stories, mostly. There's one about a camel I've told twice already as my own. She left the bed made and a coin under the pillow from somewhere with a hole in its money.	你让住下的那位旅人，房钱多半是拿故事抵的。有个骆驼的故事，我已经当自己的讲了两遍。她走时床铺得整整齐齐，枕头底下压着一枚中间有孔的硬币，不知哪国的。
+I keep thinking about that traveller we sent on. She thanked me for the full-up sign. Who thanks a sign? The room stood empty all night with the lamp lit. That was me. I lit it.	我老想起被我们打发走的那位旅人。她还谢了那块“客满”的牌子。谁会谢一块牌子？那间房空了一夜，灯亮着。是我点的。
+Mia is up. The first thing she asked for was a pencil, and the second was whether the doctor's bag had been full of frogs. He told her it had been, once. She has decided to be a doctor until Friday.	米娅能下床了。头一件事是要铅笔，第二件是问医生的包里是不是装满了青蛙。医生说有一回真装过。她决定当医生，当到星期五为止。
+I'm better! I slept for two days and I dreamed the pier was made of bread and Jonas was cross about it. Emma sat there the whole time. She pretended she was marking.	我好啦！我睡了两天，梦见码头是面包做的，乔纳斯为这个很生气。艾玛一直坐在旁边，假装在批作业。
+Mia is sitting up and has eaten half an egg. I have learned the sound of every board in that house between midnight and four. Send for someone sooner, next time I dither. That is an instruction.	米娅能坐起来了，吃了半个鸡蛋。从半夜到四点，那屋子里每块地板的响声我都认得了。下回我再犹豫，你就早点去叫人。这是命令。
+The hotel sent my baskets back, love, and one had a note in it from a kitchen girl. She'd like to know what I do to the crust. I wrote "wait". I hope she doesn't think I was being short.	酒店把篮子还回来了，亲爱的，里头夹着厨房小姑娘写的字条，问我面包皮是怎么弄的。我回了一个字：“等”。但愿她别以为我不耐烦。
+Slept till five the week I'd have been baking for that hotel. Five! I didn't know what to do with it. I washed the step twice. Thank you, pet, I think.	本该给酒店烤面包的那个礼拜，我每天睡到五点。五点！都不知道拿这工夫干什么，台阶洗了两遍。谢谢你，亲爱的，大概吧。
+Had one of the hotel's rolls on the mainland, the ones they got instead of mine. I've used softer to prop a door. I bought a second, love, to be fair to them. No.	我在对岸吃了酒店的小面包，就是没要我的、另找人做的那种。我顶门用的都比它软。为了公平，亲爱的，我又买了一个。不行。
+Evan paid me. All in coppers, in one of my own glasses, and he'd counted it twice. Then he bought a pint with his last sixpence, so I'm holding most of it on both sides of the bar.	埃文把钱还我了。全是铜板，装在我自己的杯子里，还数了两遍。完了他拿最后六便士买了杯酒，所以这笔钱吧台里外都归我了。
+Leo's let the debt go, thanks to you, and he's being nice about it, which is worse. So I fixed his cellar step, and the cellar door, and the thing on the wall he said was fine.	托你的福，利奥把账免了，而且对我客客气气的，这更难受。所以我修了他地窖的台阶、地窖的门，还有墙上那个他说没坏的东西。
+Leo and Evan now order through me. "Tell him it's half past." I'm charging them a farthing a message. I've made four pence, and I'm in no hurry for them to talk.	利奥和埃文现在说话都从我这儿过。“告诉他，六点半了。”我一句收一法寻，已经赚了四便士，他俩和不和好，我不急。
+The fête accounts have closed eleven pence up, chiefly on the coconut stall, where I am told the coconuts were glued. I have asked who glued them. Four people confessed.	游园会的账结了，盈余十一便士，主要来自椰子摊。据说椰子是拿胶粘住的。我问是谁粘的，有四个人招认。
+I put the bunting back in its box. Forty yards of it, and a mouse has eaten half a word off the banner. When we do hold a fête, it will be a smaller one.	彩旗我收回箱子里了，四十码。横幅上“游园会”的“会”字，叫老鼠啃掉了下半截。哪天真办起来，规模恐怕要小一些。
+I practised for the sack race for TWO WEEKS and then there wasn't one. So I raced Leo's cat. The cat didn't have a sack. I came second.	套袋跑我练了整整两个星期，结果没有游园会。我就跟利奥的猫比了。猫没套袋子。我得了第二。
+Piles are in. Eighteen of them, and the last one hit rock and rang like a bell. Every dog on the quay answered it. She'll outlast me, that pier.	桩子打下去了，十八根。最后一根碰着石头，当的一声像敲钟，码头上的狗全跟着叫。这码头比我命长。
+Went along the beach after the pier piles washed out. Found five. The other three are halfway to Norway, and Norway's welcome to them. I'll cut a different point on the next lot.	码头的桩子叫潮水冲走了，我沿着沙滩找了找，捡回五根。剩下三根去挪威的路走了一半了，就当送他们的。下一批我换个尖法削。
+Mackerel money's in the tin. Bought rope. Bought a pear. Never had one. Bit like an apple that's given up.	鲭鱼的钱进罐子了。买了绳子，买了个梨。没吃过。像个泄了气的苹果。
+Jonas has given a mackerel to every door, and every door has cooked it with the window open. I've had to move the ribbon stock upstairs. It was a good supper. I'm only saying about the ribbon.	乔纳斯给家家户户都送了一条鲭鱼，家家户户都开着窗子烧。我只好把缎带搬上楼。晚饭是好吃的，我说的是缎带。
+Evan's new chimney draws so hard it had the evening paper off the bar. In the old one he found a boot, a bottle and a jackdaw's nest with one of my spoons in it. I'd blamed Noah for that spoon.	埃文砌的新烟囱抽劲大得很，把吧台上的晚报都吸走了。旧烟囱里头翻出一只靴子、一个酒瓶，还有寒鸦窝，窝里有我一把勺子。那勺子我一直怪诺亚。
+The chimney patch holds as long as the wind's not in the west. It's been in the west since Monday. Everyone looks like they've had bad news.	烟囱补的那块，只要不刮西风就管用。从星期一起一直刮西风。店里人人都像刚听了什么坏消息。
+Washed the bar down four times since the chimney went, and it still smells like a kipper's funeral. A lad off the ferry asked what we smoke in here. "Customers," I said.	烟囱烧了以后，吧台我擦了四遍，还是一股熏鱼出殡的味儿。渡船上下来个小伙子问我们这儿熏什么。“熏客人。”我说。
+Back off the mainland. Their timber's lovely and nobody talks to you. One fella asked where I was from, and I went on for twenty minutes. He only wanted to know who to send the bill to.	从对岸回来了。他们的木料真好，就是没人跟你说话。有个人问我打哪儿来，我讲了二十分钟。人家只是想知道账单往哪儿寄。
+Glad you kept Evan home, love. He's done my shutter, the step, and a thing on the back door I hadn't noticed was broken. He wouldn't take money. He took a loaf, a second loaf, and the end of the ham.	亲爱的，亏得你把埃文留下了。他给我修了窗板、台阶，还有后门上我都没发觉坏了的一个零件。钱他不收，收了一条面包、又一条面包，外加火腿头。
+Market-day jam: sold out by ten to twelve. A woman bought six jars and wouldn't say what for. I lay awake over it. Nobody needs six.	集市日的果酱，十一点五十就卖光了。有个女人买了六罐，问她做什么用，她不肯说。我躺在床上想了半夜。谁也用不了六罐。
+Thirty-two pies for market day, love, and Noah paid for the lot without asking for a receipt. I'd have framed it. He went home with gravy on his chain.	集市日做了三十二个馅饼，亲爱的，诺亚全付了钱，连收据都没要。要了我准把它裱起来。他回家的时候，市长链上还沾着肉汁。
+Won the race. Prize is a cup. Holds about a pint. Checked.	比赛赢了。奖品是个杯子，装得下一品脱左右。试过了。
+My dinghy beat the school raft by a nose, and I'd like it known the raft had nine rowers and a dog. Mia's asked for a rematch. She's also asked how you take a rudder off someone else's boat.	我的小艇赢了学校的筏子，就赢一个船头。我得说清楚，筏子上九个桨手，外加一条狗。米娅要求再比一场，还问我怎么卸别人船上的舵。
+I weighed in for the harvest feast with one pie and carried nine home. People eat like gulls and then bring you more. There's a marrow behind my bar with a face on it, and I can't be the one to cook him.	收获宴我带去一个馅饼，扛回来九个。大伙儿吃起来像海鸥，完了又给你端更多。我吧台后头有个西葫芦，上面画了张脸，让我煮他我下不去手。
+Seven people brought turnip to the harvest supper. Seven. I've made a list for next year, with names against dishes, and I'm leaving it where they'll find it.	收获晚餐上，七个人带的是芜菁。七个。明年的单子我列好了，谁带什么菜都写上名字，放在他们看得见的地方。
+The stove is lit and the ink has thawed. The children have worked out that whoever sits nearest gets asked first, so there is now a polite circle of empty desks round it.	炉子生起来了，墨水也化开了。孩子们发现，坐得离炉子最近的总是先被提问，所以现在炉子周围客客气气地空出了一圈课桌。
+We write in mittens now. It has improved Mia's capital letters, which had been getting above themselves. I read them the desert chapter twice, slowly.	我们现在戴着连指手套写字。米娅的大字倒写得好些了，以前总是张牙舞爪的。沙漠那一章我给他们念了两遍，慢慢地念。
+We held Thursday's lessons in Mara's back room, between the ovens. Nobody learned the kings, but every one of them can now plait a loaf. I'm not sure who has the better of it.	星期四的课，我们是在玛拉的里屋上的，挤在烤炉中间。国王的名字谁也没记住，不过个个都会编辫子面包了。到底哪样更划算，我也说不准。
+Mia on Saturdays: she gives every customer the jar's life story. It takes four times as long and we sell twice as much. I've done the sum three ways and I still can't tell if I'm winning.	星期六米娅来帮忙：每罐果酱她都给客人从头讲起。时间花了四倍，卖得多了一倍。这笔账我算了三遍，也没算出是赚是赔。
+Small stall, small troubles. I had all of Saturday's takings in one apron pocket and my feet up by three. Mia went past twice, very slowly, looking at the jars. I gave her one.	摊子小，麻烦也小。星期六的进项一个围裙兜就装下了，三点我就把脚翘起来了。米娅从摊前走过两回，走得特别慢，眼睛盯着罐子。我给了她一罐。
+Quiz night's a riot. Question nine was "How many steps on the quay?", and the whole pub went out in the dark to count. Twenty-three. Noah says twenty-four, and he's put it in writing.	问答夜闹翻了天。第九题是“码头有几级台阶”，全酒馆的人摸黑出去数。二十三级。诺亚说二十四级，还写了书面意见。
+There's a gap on my shelf where Sofia's jar sat. She used to count my change back to me, love, as if I'd cheat myself. I caught myself short-changing the till this morning just to hear it.	我架子上空了一块，那儿以前放着索菲亚的罐子。她总要把我找的钱再数一遍给我听，亲爱的，好像我会骗自己似的。今天早上我故意少找了零，就想听听那声儿。
+I wrote to the mainland to say no, thank you. It took one sheet and a stamp. Then I put a nail in the wall by the stall for my coat. I've never had my own nail.	我给对岸回了信，说不去了，多谢。用了一张纸、一枚邮票。然后我在摊子边的墙上钉了颗钉子挂大衣。我从来没有过自己的钉子。
+Leo read Sofia's letter out in her voice, and by the second page nobody was laughing at the voice. She prices everything over there twice. She asked who's got her stool.	利奥学着索菲亚的腔调念她的信，念到第二页，就没人笑他的腔调了。那边什么东西她都要问两遍价。她还问，她的凳子现在谁在坐。
+It's in the calendar now: music, first Friday. I've written it on the wall in paint so nobody can wriggle out. Mostly me.	定下来了：每月头一个星期五，音乐。我拿油漆写在墙上了，免得有人赖账。主要是防我自己。
+The fiddler's back. He says the mainland pub has carpets and it swallowed the low notes. I told him we've never owned a carpet. "I know," he says. "I could hear it."	拉琴的回来了。他说对岸的酒馆铺了地毯，把低音都吃掉了。我说我们从来没有过地毯。“我知道，”他说，“听得出来。”
+Six crates on the morning ferry, love, and the crew have started meeting me with cups. They say it's to help me carry. Nobody carries anything in a cup.	早班渡船上六箱面包，亲爱的，船员们如今端着杯子来接我，说是帮我搬。谁拿杯子搬东西呀。
+Ferry's eating somebody else's bread and we're eating mine. Jonas said nothing, bought two loaves instead of one, and nodded at me. That's practically a parade.	渡船吃别人家的面包，咱们吃我的。乔纳斯一句话没说，平时买一条，今天买了两条，还冲我点了点头。对他来说，这跟游行差不多了。
+The pier passed its inspection. Twenty-six children jumped on it at once, on my count, and Evan had to go and stand behind the shed. It held. He came back out looking taller.	码头通过了验收。我喊一二三，二十六个孩子一起在上面跳，埃文吓得躲到棚子后头去了。没塌。他出来的时候好像长高了。
+Tied up at the new pier. No fuss, no ribbon. Cleat's in the right place. Told Evan. He had to sit down.	船拴在新码头上了。没仪式，没彩带。缆桩的位置对。跟埃文说了，他找地方坐了下来。
+We've a berth. My youngest slept through the bells, the first time in any harbour. Jonas moved his boat over two foot, and said it was the tide.	我们有泊位了。我家老小头一回在港口里睡觉没被钟声吵醒。乔纳斯把他的船挪开了两英尺，说是潮水推的。
+I've unpacked. That's three words, but I haven't said them in six years. There's a drawer in the room over the pub, and I put my socks in it, and then I stood and looked at them.	我把行李打开了。就这么一句话，可我六年没说过了。酒馆楼上那间房有个抽屉，我把袜子放了进去，然后站在那儿看了半天。
+The room upstairs still smells of that traveller's oranges. I let it to a man in rope on Monday and he asked who'd been so cheerful in there.	楼上那间房还留着那位旅人的橙子味儿。星期一租给一个卖绳子的，他问这屋里以前住过谁，这么喜气。
+Lessons in the Anchor, second week. They can all subtract from three hundred and one. I would like it recorded that I taught them the dartboard, and that Leo taught them the rest.	在锚酒馆上课，第二个礼拜了。现在人人都会从三百零一往下减。请记上一笔：飞镖盘是我教的，别的都是利奥教的。
+I've got nine beans up!!! One came up with its hat still on. I'm not allowed to pull them to see how they're doing, because I did that already and now it's nine and not ten.	我的豆子出了九棵！！！有一棵还戴着帽子呢。不准我拔起来看长得怎么样了，因为我已经拔过一回，所以是九棵，不是十棵。
+No garden this year, but there was a bean in my pocket already, so I put it in Noah's flower pot. He doesn't know. It's THIS tall. He keeps telling people he's good with geraniums.	今年没有菜园，可是我兜里已经有一颗豆子了，就种在诺亚的花盆里了。他不知道！都长这——么高了。他老跟人说自己会养天竺葵。
+A bag of beans on every step, including mine, with a label in crayon: "FOR SOUP OR THROWING". I've entered them at nil. They were good beans.	每家台阶上一袋豆子，我家也有，蜡笔写的标签：“煮汤或者扔着玩”。我按零元入账了。豆子是好豆子。
+The beans made TWENTY and we're going to the mainland on a trip! Emma asked where we want to go. I said the zoo, the twins said a different ferry.	豆子卖了二十块，我们要去对岸玩啦！艾玛问想去哪儿。我说动物园，双胞胎说想坐另外一条渡船。
+Paid the mooring, the coal and Sofia, all in a morning. Sat in the boat after. Nothing owed. Odd feeling. Like stepping off a stair that isn't there.	一个上午，泊船费、煤钱、索菲亚的账，全还清了。完了在船里坐着。谁也不欠了。怪得很，像一脚踩空了台阶。
+You should have seen Jonas doing the doors with that catch, love. Knock, fish, gone. By the time I'd said thank you I was saying it to the cat.	你真该看看乔纳斯挨家送鱼的样子，亲爱的。敲门，给鱼，人没了。等我那声谢谢出口，听见的只有猫。
+Some of that catch went over. Buried it on the hill. Good for the ground, Emma says. Dear way to feed a hill.	那网鱼坏了一些。埋山上了。艾玛说肥地。拿这个喂山，贵了点。
+Finished the nets at ten to five. Mara's light came on. She put a roll on the sill and shut the window. We didn't discuss it.	四点五十补完了网。玛拉的灯亮了。她在窗台上放了个小面包，关上了窗。这事谁也没提。
+Mia read to the whole class and did all the voices. The whale was Jonas. I looked round, and Jonas was at the window with his cap off, being the whale very quietly.	米娅给全班念书，每个角色都有自己的嗓音。鲸鱼用的是乔纳斯的声音。我一回头，乔纳斯就在窗外，帽子拿在手里，悄悄地跟着当那条鲸鱼。
+I read my book to Gerald instead. That's my crab. He stayed for two whole chapters, which is longer than Leo.	我就把书念给杰拉尔德听了，它是我的螃蟹。它听了整整两章，比利奥坐得住。
+Eleven books out on the lending shelf and twelve back. The twelfth is called "Drains of the Northern Counties". I suspect Noah, and I suspect he's hoping someone will want to talk about it.	借书架借出去十一本，还回来十二本。多的那本叫《北部各郡下水道》。我怀疑是诺亚，而且怀疑他盼着有人来跟他聊聊。
+Forty loaves, every Tuesday, love. I've started naming them to stay awake. Last week the hotel ate a Gerald, two Dorothys and a Reverend Pike.	每个星期二四十条面包，亲爱的。为了不打瞌睡，我给它们起名字。上礼拜酒店吃掉了一个杰拉尔德、两个多萝西，还有一位派克牧师。
+Evan bought the round and I let him. We sat there like two lads outside a headmaster's door. Then he said the bar wobbled. It's never wobbled. He's coming Thursday to fix it.	埃文请客，我由他请。我俩坐在那儿，像校长室门口罚站的两个小子。后来他说吧台晃。吧台从来不晃。他星期四来修。
+Left it with Leo, like you said. He nodded at me across the quay on Monday. I nodded back. Wednesday he left a pie on my bench with no note. I reckon we're done.	照你说的，跟利奥就那么着了。星期一他在码头那头冲我点了点头，我也点了点头。星期三我工作台上多了个馅饼，没留条子。我看这事算完了。
+Mended the harbour wall and put a penny in the mortar with the year on it. My dad did that. I found his while I was in there. Put them side by side.	防波堤修好了，灰浆里砌了一枚带年份的便士。我爸以前就这么干。修的时候翻出了他那枚，两枚我摆一块儿了。
+Crack in the wall's a hand wide. Put my hand in to see. Wren's nesting there now, so that's that till summer.	墙上那道缝有一掌宽，我伸手比过。有只鹪鹩在里头做窝了，夏天以前就别想动了。
+Wrote to the yard and said I'm stopping here. Then I hung my tools up in order, longest to shortest. They've been in a sack nine years in case I left.	给船厂去了信，说我不走了。然后把工具按长短一样样挂起来。它们在口袋里装了九年，就怕我要走。
+Evan's stool wobbles. It always wobbled, and he always said he'd see to it. I've put a beer mat under it. I'm leaving it just like that.	埃文的凳子晃。一直都晃，他也一直说要修。我在底下垫了个杯垫。就这么放着，不动了。
+Boats back in, all hands. Noah pushed. Got his good shoes wet and said a word. Didn't know he had it.	船都下水了，大伙儿一起推的。诺亚也推了，好皮鞋全湿了，骂了一句。没想到他会那个词。
+The snug's open. Two armchairs and a rule: whoever's in there, you can't talk to them unless they put their book down. Jonas has been in since four. He hasn't got a book.	雅座开张了。两把扶手椅，一条规矩：里头的人不放下书，就不许跟他说话。乔纳斯四点就进去了。他没带书。
+Four benches on the quay. I wanted them a hand apart from each other, and Mara said no, further, so people can talk about whoever's on the next one. She was right. They're full.	码头上四条长椅。我本想挨近点摆，玛拉说不行，远些，好让人议论隔壁那条上坐的是谁。她说得对，全坐满了。
+No benches, right. So they're sitting on my timber pile. All of them, in a row, on oak I paid for. I've started sanding it where they sit.	长椅不做了，行。结果他们都坐我的木料堆上。一排人，坐在我花钱买的橡木上。他们坐的地方，我开始打磨了。
+The doctor's sent the cake tin back with a bottle of something for my knee in it. I never told him about my knee. He must have watched me go down his steps.	医生把蛋糕盒子还回来了，里头放了瓶药，治我膝盖的。我可没跟他提过膝盖。准是看见我下他家台阶了。
+The doctor wrote BACK! He says my handwriting is better than his, and Emma says that isn't a compliment, but it IS. He drew a frog.	医生给我回信了！他说我的字比他的好看。艾玛说那不算夸奖，可那就是！他还画了只青蛙。
+Mara's baking on my range, and I've had to hide. She's alphabetised the pans. She's thrown out a cheese I was fond of. The regulars come in at six in the morning now and order toast.	玛拉在我的炉灶上烤面包，我只能躲着。她把锅按字母排了序，还扔了我一块挺有感情的奶酪。熟客们现在早上六点就进门，要烤面包片。
+Mia's fever broke at ten past three. I know because the clock had stopped being a noise and gone back to being a clock. She asked why I was holding her foot. I hadn't noticed I was.	米娅的烧是三点十分退的。我知道，因为那钟不再是响声，又变回钟了。她问我为什么握着她的脚。我都没察觉。
+The quay picnic. Noah's lemonade ran out at two, and by three there were eleven people in the water in their clothes. Nobody pushed anybody, they all say. I counted eleven pairs of dry shoes, lined up.	码头野餐。诺亚的柠檬水两点就喝完了，到三点，水里有十一个穿着衣服的人。都说没人推谁。我数了，岸上整整齐齐摆着十一双干鞋。
+Did you know it's never dark enough to not see your hand? I checked all night. The pup snores. In the morning Emma brought cocoa and said nothing, and that was the bit I nearly cried at.	你知道吗，再黑也看得见自己的手。我检查了一整夜。小海豹会打呼噜。早上艾玛端来热可可，什么也没说。我差点哭了，就是那会儿。
+Sat with that pup for Mia till it got light. It's got a face like my uncle. I told it a few things. It's a good listener, till it bites you.	替米娅守那只小海豹守到天亮。那张脸像我叔叔。我跟它说了些事。它挺会听人说话，只要不咬你。
+Saw a young seal off the point. Came right up to the boat and looked in the bucket. Didn't tell the lass. Then I told her.	岬角外头看见一只小海豹。游到船边，往桶里瞧。没告诉那丫头。后来还是告诉了。
+Mia came in on time with wet shoes and did all her sums, and at the end she asked if a seal can remember a voice. I said I would find out. Would you find out?	米娅准时来上课，鞋是湿的，题全做完了。最后她问我，海豹能不能记住一个人的声音。我说我去查查。你帮我查查，好吗？
+Worked on the boat every night since you told me to finish her for myself. Found I'd put a shelf in. For a cup. Nobody orders a boat with a shelf for a cup.	你说这船该为我自己造完，从那以后我天天晚上干。干着干着发现自己做了个小搁板，放杯子的。谁订船也不会要个放杯子的搁板。
+That yard fella left a pencil behind when he came to look at the boat. Good one. I've not sharpened it. It's sitting there like he's still thinking.	船厂那位来看船，落下一支铅笔。好铅笔。我没削。它就那么搁着，好像他还在琢磨。
+Went and did Evan's garboard. Tidy boat. He's cut the stem like my father did. Never showed him that. Must be in the water.	去给埃文的船捻了龙骨边那条缝。船造得利索。船头柱的切法跟我爹一样。我没教过他。大概是水土里带的。
+Been out in the Wren every morning since. She pulls a bit to the left. I could fix it. I've decided that's just her opinion.	从那天起，我每天早上都开鹪鹩号出去。她有点往左偏。修是能修。我想了想，那是她的脾气。
+Nobody's mentioned the Wren, so I thought we'd got away with it. Then Mara gave me two rolls this morning and said the second one was for "her". She sees everything, that woman.	没人提过鹪鹩号，我还以为瞒过去了。今天早上玛拉给了我两个小面包，说第二个是给“她”的。那女人什么都看得见。
+Seven suppers at seven tables, thanks to you. I've learned Jonas salts everything twice, Emma reads at table, and Noah has a good chair and never says "sit" so you have to guess. I slept Sunday. All of it.	托你的福，七顿晚饭，七张桌子。乔纳斯什么菜都放两遍盐，艾玛吃饭看书，诺亚家有把好椅子，但他从来不说“坐”，你得自己猜。星期天我睡了一整天。
+The three o'clock club's up to five. We've a kettle and no conversation before half past. Mara brings the ends of things. I still don't sleep, but I've stopped minding who knows it.	三点钟俱乐部有五个人了。一把水壶，三点半以前不许聊天。玛拉带来各种边角。我还是睡不着，不过也不在乎谁知道了。
+Finn's gone back on the ferry with his pockets full of Mara. Bread, I mean. He's coming at midwinter. He took one of my glasses, and I watched him do it. Nine years ago I'd have said something.	芬恩坐渡船回去了，口袋里塞满了玛拉。我是说面包。他冬至还来。他顺走我一个杯子，我看着他拿的。搁九年前我早开口了。
+Two brothers, one lamp, and by morning six bottles, a cribbage board and a drawing of a goat on my clean slate. I haven't wiped the goat. Leo looks at it when he thinks I'm in the cellar.	兄弟俩，一盏灯，到早上是六个空瓶、一副纸牌，还有我擦干净的石板上画的一只山羊。山羊我没擦。利奥以为我在地窖的时候，就看着它。
+I have been through the ledgers as far as my third year. It is as I feared, and also rather smaller. Thank you for shutting the door behind you that day. People leave doors.	账本我已经查到我上任的第三年。跟我担心的一样，不过也小得多。那天你进来随手关了门，谢谢你。很多人是不关门的。
+Noah paid me back. Read it out in front of everybody. Ears like beetroot. Took him some cod after. A man who'll do that wants feeding.	诺亚把钱还我了，当着大伙儿的面念的。耳朵红得像甜菜。后来给他送了条鳕鱼。干得出这种事的人，得喂饱。
+Noah came down and told me about the fees. I'd known. Didn't need the money. Wanted to see if he'd come. He came in the rain.	诺亚来跟我说了泊船费的事。我早知道。不差那点钱。就想看看他会不会来。他冒着雨来的。
+Everyone wants to know who drew Noah as a gull. I have taught that hand to hold a pencil, so I know perfectly well, and I am saying nothing except that the feet were very good.	人人都想知道是谁把诺亚画成了海鸥。那只手怎么握笔还是我教的，我当然知道。我什么都不会说，只说一句：那双脚画得真好。
+I pushed eleven answers under eleven doors, guessing. By Friday I had had nine replies, one of which was meant for Sofia. It appears I have correspondents.	我猜着往十一家门缝底下塞了十一封回信。到星期五收到九封答复，其中一封本来是写给索菲亚的。看来我有笔友了。
+Noah burned his resignation and then asked for the ashes back, to file. He's got two more years. I've given him credit on blotting paper, and I don't give credit.	诺亚把辞职信烧了，然后又来要灰，说要归档。他还得再干两年。我让他赊了吸墨纸，我可是从不赊账的。
+I take the minutes now. Noah watches my pen the way you'd watch someone carrying your vase. Last night's meeting fits on one page, and he folded it up and put it in his breast pocket.	现在会议记录归我写。诺亚盯着我的笔，像盯着别人端着他家的花瓶。昨晚的会一页纸就写完了，他把那页折好，放进了胸前的口袋。
+You said feed him and ask nothing, so I'm asking nothing. He likes the crusts. He folds the napkin after. Somebody taught him that, and I'd like a word with whoever stopped.	你说给他吃，别多问，我就没问。他爱吃面包边。吃完把餐巾叠好。这是有人教过他的，我倒想跟后来不教的那位谈谈。
+He swept behind the scales. Nobody sweeps behind the scales. He found a sixpence and three buttons there, and lined them up on the counter in order of size, and waited.	他把秤后头也扫了。谁也不扫秤后头。他扫出一枚六便士和三颗纽扣，按大小在柜台上排好，然后等着。
+Sofia's boy, love. I put a bun in his pocket Tuesday, and there was already a bun in it, and a sausage, and a pair of Jonas's socks. He rattles when he walks.	索菲亚那孩子啊，亲爱的。星期二我往他兜里塞个小圆面包，兜里已经有一个了，还有根香肠，还有双乔纳斯的袜子。他走起路来直晃荡。
+Nobody's asked me about the till. Leo put two shillings in it when he thought I was counting tins. You didn't tell him. You didn't, did you? Then he worked it out, and so have I.	没人问过钱柜的事。利奥趁我数罐头，往里头放了两先令。不是你告诉他的吧？那就是他自己看出来的。我也看出来了。
+Pim has a desk by the window. He corrected my long division this morning, and then apologised to it. I have never had to order a harder book before. It is the nicest nuisance.	皮姆坐在窗边。今天早上他给我的长除法挑出一个错，然后还跟那道题道了歉。我从来没为谁专门订过更难的书。这麻烦真叫人高兴。
+First wages: Pim asked for pennies, then asked if I had a tin. He's put it on the shelf next to mine. Two tins. His rattles more.	第一回发工钱：皮姆要便士，又问我有没有空罐子。他把它摆在我那只旁边。两只罐子。他那只响声大些。
+The "Old stock" shelf empties itself every ferry day. Somebody left a jar of brambles on it last week, with no price. It's catching. I could be ruined by Easter.	“旧货”那个架子，每到渡船日就空了。上礼拜有人在上头放了罐黑莓酱，没标价。这毛病还传染。照这样下去，复活节前我就得破产。
+I said it once to a stranger and now it won't go back in. I told Mara about being that hungry. She didn't say a thing. She put the kettle on and gave me the heel of the loaf, buttered both sides.	跟一个陌生人说了一回，就再也咽不回去了。我把挨饿的事告诉了玛拉。她什么也没说，烧上水，把面包头给了我，两面都抹了黄油。
+You asked, and I said. About Father, and the buoy. Thought it'd feel worse. Went past Thursday at a distance. Took my cap off. Felt daft. Did it anyway.	你问了，我就说了。我爹的事，浮标的事。以为会更难受。星期四远远地从那儿过，摘了帽子。觉得傻。还是摘了。
+You coil rope wrong. Left it how you did it. Boat's looked emptier since.	你盘绳子的手法不对。我没动，就那么留着。你走以后，船上显得空。
+Jonas floated for TWENTY-ONE seconds! I counted out loud and he said not to, so I counted in a whisper. He looked at the sky the whole time like he'd never seen one from the front.	乔纳斯浮了二十一秒！我大声数，他叫我别数，我就小声数。他一直看着天，好像头一回从正面看见天似的。
+Been going in on my own, after dark. Up to the neck. Then lie back. Leo's lamp's the only light. Told him I've been checking moorings. He's left a towel out.	我自己下水了，天黑以后。没到脖子，然后往后一躺。只有利奥那盏灯亮着。跟他说我在检查缆绳。他在外头放了条毛巾。
+Went back out by the buoy. Hands were all right. Said morning to him, and told him the price of cod. He'd have been livid.	又去了浮标那边。手没事。跟他道了声早，说了说现在鳕鱼什么价。他听了准得气死。
+You rowed me home and never brought it up. Saw you nearly bring it up, outside the bakery. Obliged to you. I'm learning to float.	你划船把我送回来，从没提过这事。那天在面包房门口，看你差点要提。承情了。我在学漂浮。
+Jonas came in for his loaf like any morning, love, and the whole queue stood back to let him through. He looked behind him to see who was coming.	乔纳斯跟平常一样来买面包，亲爱的，排队的人全往后退，给他让路。他还回头看看是谁来了。
+Those two we pulled out of the fog sent a ham. Half's yours. It's in Mara's cold room with your name on it. Spelled wrong. Mine as well.	咱们从雾里拉上来的那两位，寄来一条火腿。一半是你的。在玛拉的冷库里，写着你的名字。写错了。我的也写错了。
+The primer came back with my note still in it, turned over, and a pencil line under "page nine is hard for everyone". Whoever it is presses very hard. I sharpened a pencil and left it in the spine.	课本还回来了，我的字条还夹在里面，翻了个面，“第九页对谁都难”底下用铅笔画了一道线。不知是谁，下笔可真重。我削了支铅笔，塞在书脊里。
+Rolf read a whole page last night without his finger under it. Then he read it again to check it was still true. I went and rearranged the chalk for a while.	昨晚罗尔夫念完了整整一页，没用手指着字。然后又念了一遍，看看是不是还算数。我走开去，把粉笔摆弄了好一会儿。
+Evening class, third week. Seven now. Rolf saves the big desk for a woman from the net loft, and they do not speak, and they both arrive early.	夜校第三周，七个人了。罗尔夫给网具阁楼的一位女士占着那张大课桌。他俩不说话，但都来得很早。
+Rolf is back at his bench. He brought me a page he'd copied out, and at the bottom he had written, on his own account, BIGGER HOW. I have pinned it where I can see it when I'm tired.	罗尔夫又回来坐他的板凳了。他带来一页抄写，最底下是他自己加的几个字：“大在哪儿”。我把它钉在墙上，累的时候一抬头就看得见。
+I pretended I couldn't read "lighthouse" and Rolf helped me. Then I pretended I couldn't read "the". I think I went too far. He laughed so much the ferry was late.	我假装不会念“灯塔”，罗尔夫就教我。后来我假装不会念“的”。好像有点过头了。他笑得渡船都晚点了。
+Rolf has framed his captain's paper and hung it in the wheelhouse upside down, to see who would say. I am the only one who has, so far. He was delighted.	罗尔夫把船长证书裱起来，倒着挂在驾驶室里，看谁会说。到目前为止只有我说了。他高兴坏了。
+Rolf's a CAPTAIN! He's got my card in the wheelhouse, and he put the missing C in with a red pen. He says it's the only thing in there that's wrong and he wouldn't swap it.	罗尔夫当船长啦！我的卡片挂在驾驶室里，他用红笔把我写错的字改了。他说那儿就这一样东西有错，可给什么也不换。
+That buyer man takes four sugars, love. I heard him out. Then I looked at Gran's rye on the shelf and thought, you'd put sugar in that too. I haven't slept, but I've baked beautifully.	那个买主，亲爱的，喝茶放四块糖。话我听他说完了。然后我看了看架子上奶奶的黑麦面包，心想：这里头你也要放糖吧。觉没睡着，面包倒烤得漂亮。
+I told them all, like you said. Leo went out and came back with the bakery sign and a pot of paint. He's gone over every letter, twice as thick. It drips a bit. I'm not touching it.	照你说的，我跟大家都讲了。利奥出去一趟，扛着面包房的招牌和一罐漆回来，每个字描了一遍，粗了一倍。有点往下淌。我不去动它。
+Up at three, same as ever, and I found I was humming. I'd torn up twice the money and I was humming, love. I burned a tray over it.	照旧三点起床，发现自己在哼歌。我撕了双倍的钱，居然还哼歌，亲爱的。光顾着哼，烤糊了一盘。
+A tin of my biscuits came on the ferry. That's my name and somebody's waist. I ate one, for the look of the thing, and fed the rest to the gulls. They left two.	渡船送来一罐“我的”饼干。名字是我的，腰是别人的。面子上得尝一块，剩下的喂了海鸥。海鸥剩了两块。
+Mara brought me a loaf and an apology. I accepted the loaf. I explained that no apology was in order, at some length, and when I looked up she was four doors down.	玛拉给我送来一条面包和一个道歉。面包我收下了。我向她说明毫无道歉之必要，说得长了些，一抬头，她已经走到前面第四家了。
+Mara gave us a day to come round, and the harbour held out till ten past seven. I'd had one of my own scones for breakfast. That's how proud a man can be.	玛拉给了我们一天工夫想通，全港撑到了七点十分。那天早饭我吃的是我自己做的司康。人要面子能要到这份上。
+I can do Gran's rye!!! Well, she isn't my gran. You have to put your hands in and wait till it stops arguing. Mine came out shaped like a seal, and Mara cried, but the good sort.	我会做奶奶的黑麦面包啦！！！嗯，不是我奶奶。你得把手伸进去，等面团不跟你吵了才行。我做出来像只海豹，玛拉哭了，是高兴的那种。
+Mara has asked me to check her book for spelling. There is very little of it. There is a thumbprint in butter on nearly every page, and I have marked those correct.	玛拉请我看看她那本书有没有错字。字倒没几个，几乎每页都有一个黄油拇指印，我都打了勾。
+The ferry company's money is in the box. So is a petition for the steps, in crayon, with a paw print. I have counted the signatures. I have decided to count the paw.	渡船公司的钱进了钱箱。钱箱里还有一份请愿书，要台阶，蜡笔写的，按了个爪印。签名我点过了。爪印，我决定也算。
+You kept us the quay steps, and it's cost me tenpence more in freight. So I went and sat on them for a bit, to get my money's worth. I got about sevenpence.	你给大家留住了码头的台阶，我运费多花了十便士。我就去那儿坐了坐，好歹把钱坐回来。大概坐回了七便士。
+Beans are up again. Carried nine buckets. Cheap fish, dear beans. The lass gave me one. A bean. Ate it on the spot.	豆子又立起来了。挑了九桶水。鱼贱卖，豆子贵。那丫头给了我一颗。就一颗豆。当场吃了。
+The garden is quite brown. We measured it anyway, because it was Thursday and we measure on Thursdays. Mia wrote "0 cm" eleven times, very neatly. The fish went off cold, I hear.	菜园全黄了。我们还是量了，因为那天是星期四，星期四就是量豆子的日子。米娅工工整整写了十一个“0厘米”。听说鱼倒是冰得好好地运走了。
+Jonas took me to HEAR the herring we didn't catch. You put your ear on the bottom of the boat. It's like rain, but underneath!	乔纳斯带我去听那些我们没捕的鲱鱼。你把耳朵贴在船底，像下雨，不过是在底下下！
+Bought the lass a coat with the herring money. She says thank you. She asked where they went, the herring. Said I'd tell her when she's older.	拿鲱鱼的钱给那丫头买了件大衣。她说谢谢。她问那些鲱鱼上哪儿去了。我说等你大了告诉你。
+Anchor's dark, so I've been going round with a flask and a pack of cards. Cribbage in four coats is a different game. Tell the children they owe me one song each.	锚酒馆熄了火，我就揣着酒壶和一副牌挨家串门。穿四件大衣打牌，那是另一种玩法。告诉孩子们，一人欠我一首歌。
+I taught in the Anchor all week, from the end of the bar. Nobody has ever listened to me so well, and I am trying not to think it was the crisps. The school pipes are Evan's problem till spring.	整个礼拜我都在锚酒馆的吧台头上讲课。从来没有人听得这么认真，我尽量不去想那是因为薯片。学校的水管，开春前就归埃文操心了。
+Out past the headland at three now, back at dark. Long days. Every boat's kept off the north ground. I looked. They looked to see if I had.	现在三点就得绕过岬角出海，天黑才回。日子长。北边渔场，没一条船去。我看了。他们也在看我去没去。
+Fished out where the bottom goes. You can feel it, there being nothing under you. Good cod. Had my supper standing up when I got in.	去没底的地方打鱼了。底下什么都没有，人是觉得出来的。鳕鱼不错。回来站着吃的晚饭。
+In the storm I held the lantern, and Jonas says a boat came up the slip by MY light. It was the small one. It still counts! My arm's still wobbly.	暴风雨那晚我提灯，乔纳斯说有条船是照着我的光拉上来的！是那条小的。那也算！我胳膊现在还抖呢。
+Two hundred and six nails in the shutters, one night. Took them all out again this week and I've straightened them in a jar. Mara's window has a new pane, because of me and the last nail.	一个晚上，窗板上钉了二百零六颗钉子。这礼拜又一颗颗拔出来，敲直了装在罐子里。玛拉的窗户换了块新玻璃，那是我跟最后一颗钉子的事。
+I have drawn up a storm rota, there being no storm at present. Everyone has a rope and a number. I am number one, which only means that I am to be woken first.	趁眼下没有风暴，我排了一份防风轮值表。每人一根绳，一个编号。我是一号，意思不过是先把我叫醒。
+The share-out, since you'd want to know it works: eleven parcels, no names on them. I packed them. Three people have thanked me for somebody else's kindness, and I've let them.	互相接济那件事，你准想知道行不行得通：十一个包裹，都没写名字，是我包的。有三个人为别人的好心来谢我，我没纠正。
+Every house for itself, we said. Well, somebody's been leaving kindling on my step, love, and I've been leaving bread on four of theirs, and not one of us has said a word at the shop.	咱们说好各家顾各家的。可有人往我台阶上放引火柴，亲爱的，我呢，往四户人家的台阶上放面包。到了店里，谁也不提一个字。
+The inspector's report has come. "A cheerful school, freshly painted." The paint was still wet, and he went home with a green elbow. I have not mentioned the elbow.	督学的报告来了：“气氛欢快，粉刷一新。”油漆当时还没干，他回去时胳膊肘是绿的。胳膊肘的事我没提。
+The inspector wrote that our floor slopes, our map is out of date, and that no child wished to go home. He underlined the last one. I have read the rest of it only once.	督学写道：地板是斜的，地图过时了，没有一个孩子想回家。最后一句他画了线。别的几句我只看了一遍。
+Saturday on the bandstand: a cornet, two fiddles and a man with a saw. I charged for the chairs. Not for the ones in front, those were for people who'd clap.	星期六的音乐台上，一支短号、两把小提琴，还有个拉锯子的。椅子我收了钱。前排的不收，留给肯鼓掌的人。
+Big sea Tuesday. Went and stood behind the wall. Dry. Stood there longer than I needed.	星期二浪大。去海堤后面站了站。没湿。站得比该站的久。
+The school garden has produced one radish. It was cut into twenty-six pieces with a ruler and a great sense of occasion. I had the leaf.	学校的园子收了一颗萝卜。大家用尺子量着，郑重其事地切成了二十六片。我分到了叶子。
+The clock is correct. I have set my watch by it, and have discovered that for thirty-one years I have been four minutes early for everything. I had thought other people were late.	钟准了。我拿它对了表，发现三十一年来我事事早到四分钟。我还一直以为是别人迟到。
+First boat in the boathouse is Jonas's, and the first thing he did was hang his kettle up. So that's a boathouse with a kitchen, then. I've put him a shelf in.	船屋里停进来的头一条船是乔纳斯的，他头一件事就是把水壶挂上了。得，船屋带厨房。我给他钉了个架子。
+The fish spits! It spits a bit to the left, so if you sit there you get wet. I'm not telling anyone. I'm telling YOU.	那条鱼会喷水！喷得有点偏左，坐那边就会湿。我谁也不告诉。只告诉你。
+There was a mackerel left on the statue's foot this morning, love. Fresh. I asked round, and nobody knows a thing about it, and four people went pink.	今早雕像脚边放着一条鲭鱼，亲爱的，新鲜的。我问了一圈，谁都说不知道，有四个人脸红了。
+Did a tasting. New well against old well, blindfold, tuppence a go. Everybody picked the new one except Jonas, who says water ought to taste of something.	办了场品水会。新井对旧井，蒙上眼，两便士一回。个个都选新井，就乔纳斯不选，说水总得有点味儿。
+The postbox was full by noon. Nineteen letters, eleven of them to the person standing next to the writer. I consider it a complete success.	邮筒中午就满了。十九封信，十一封是写给站在旁边的那个人的。我认为大获成功。
+Nine birdhouses up the lane, eight with birds in. The ninth's got a wasp the size of my thumb. I knocked before I looked, thank God.	巷子里九个鸟屋，八个住了鸟。第九个住了只拇指大的马蜂。亏得我看之前先敲了敲。
+Somebody's turned the signpost round. Two coaches' worth of visitors walked to my stall looking for the lighthouse. I'm outraged. I've sold out of jam, and I'm outraged.	有人把路牌转了个方向。整整两车游客照着找灯塔，全走到我摊子跟前来了。我很气愤。果酱卖光了，我很气愤。
+The tubs on the quay are out, love, all red. Jonas has been seen watering one. He said he was emptying a bucket. Three times?	码头上那些花桶都开花了，亲爱的，一片红。有人看见乔纳斯在浇花。他说是倒桶里的剩水。倒三回？
+We have a rota for the swings, a waiting list, and one appeal. I had a turn after everyone had gone home. I went rather high.	秋千有轮值表、候补名单，还有一起申诉。等人都回家了，我也荡了一回，荡得挺高。
+Lighthouse is white again. Can see it from the outer marks. Got paint on my boots. White. Look like a bride.	灯塔又白了。外海的标记那儿就看得见。漆弄到靴子上了，白的，像新娘子。
+Red and gold, two coats. The gold was dear, and I'd like it known I argued for one coat and was wrong. You can see it from the ferry. I've been out on the ferry to check.	红的和金的，上了两遍漆。金漆很贵。我得承认，我当初主张只上一遍，我错了。在渡船上都看得见，我专门坐船去看过。
+Steps down the wall. Forty-one. Went down to see the bottom one. Seal on it. Went back up.	海堤的台阶，四十一级。下去看最底下那级。上面趴着只海豹。又上来了。
+The garden shed is up and I have my classroom back. I found nine trowels, a dibber, and a sandwich that had taken root. I am not being fanciful.	园子的工具棚搭好了，教室又归我了。清出来九把小铲、一把点种棒，还有一块生了根的三明治。我可不是打比方。
+The clock now strikes. It struck thirteen on its first night, and there was cheering. I have had it adjusted, and I have had complaints about the adjustment.	钟会报时了。头一晚敲了十三下，外头一片欢呼。我找人调好了，然后收到了反对调好的投诉。
+Slipway's done. Sent a hull down it for the first time and forgot to let go of the rope. I've been further into that harbour than I meant to, and quicker.	下水坡道完工了。头一回放船下去，我忘了松绳子。我还从没那么快、那么远地冲进港里过。
+They've put a stone rim round the fountain, and I sat on it with my shoes off, love, at my age. Emma came by. I thought she'd say something. She took hers off.	喷泉边上砌了一圈石沿，我脱了鞋坐在上面，亲爱的，这把年纪了。艾玛走过来，我当她要说我呢。她把她的也脱了。
+The hall has been open a fortnight. It has been booked for two dances, a christening and a dispute about a hedge. My own meeting could not be fitted in.	礼堂开放两周了，已经订出去两场舞会、一场洗礼和一桩树篱纠纷。我自己的会倒排不进去了。
+Lifeboat's in her shed. Hope she rusts there. Went and greased her anyway.	救生艇进棚了。但愿她在里头生锈，一辈子用不上。还是去给她上了油。
+The footbridge is up. Dry boots, both of them, all week. Folk have started stopping in the middle to talk, so now there's a queue at each end. Should've made it wider.	小桥搭好了。这个礼拜两只靴子都是干的。大伙儿走到桥中间就停下聊天，两头都排起队了。该造宽点的。
+Twenty apple whips in the ground on the hill. They look like twenty sticks. I have told everyone what they are and been met with great politeness.	山坡上种下了二十棵苹果苗，看上去就是二十根棍子。我告诉大家那是什么，人人都客客气气地点头。
+That driftwood bench has a list to port. Jonas says it's restful, like being at anchor. I offered to level it and he sat down on it so I couldn't.	那条漂流木长椅往左歪。乔纳斯说歪着舒服，跟抛了锚似的。我说给找平，他一屁股坐下，不让我动。
+Tested the rope swing. Fourteen stone, me, so if it held, it'd hold anyone. It held. The branch has had a think about it since, and I've moved the rope to a better branch.	绳秋千我试过了。我快一百八十斤，它撑得住我就撑得住别人。撑住了。那根树枝事后像是想了想，我就把绳子挪到更粗的一根上了。
+The painted stones run all the way to the gate now. There are eleven suns, nine fish and one very accurate portrait of me being cross. I have put it where I can step over it.	彩绘石头一路铺到了大门口。有十一个太阳、九条鱼，还有一张我生气的脸，画得很像。我把它放在我跨得过去的地方。
+First notice on the new board: "Lost, one glove." Next day: "Found, one glove." Next day: "Different glove." I could watch that board all week. I have.	新布告栏上头一张告示：“丢手套一只。”第二天：“捡到手套一只。”第三天：“不是那只。”这布告栏我能看一个礼拜。我真看了一个礼拜。
+The thyme's taken, the sage is sulking, and something's come up in the middle that neither of us planted, love. Emma's looked it up. It's a weed. It's a lovely one, so it's staying.	百里香活了，鼠尾草在闹脾气，中间冒出来一棵，我俩谁也没种过，亲爱的。艾玛查了书，是杂草。长得挺俊，留下了。
+Cairn's chest high. A stone for every boat that came home. Took a small one up for the dory. She came home sideways. Counts.	石堆到胸口高了。每条回得来的船一块石头。给那条小平底船也搬了块小的上去。它是横着回来的。也算。
+Window boxes: nine, out of old fish crates, cost nothing. They still smell of haddock when the sun's on them. I've put mint in. It's now minty haddock.	窗台花箱九个，旧鱼箱改的，一分钱没花。太阳一晒还有股黑线鳕味儿。我种了薄荷进去，现在是薄荷味的黑线鳕。
+Bait shed's up. Door faces the sea, back to the houses. Mara asked for that. Politely, holding her nose.	鱼饵棚搭起来了。门朝海，背朝人家。玛拉要求的。挺客气，捏着鼻子说的。
+The bird table is in use. I observed eleven species before breakfast, and one cat, which I have not recorded as a species but have spoken to.	鸟食台投入使用了。早饭前我观察到十一种鸟，外加一只猫。猫没有计入种类，但我已同它谈过话。
+Went over the stepping stones first, to show it could be done. It can be done. It can be done as far as the fourth one.	垫脚石铺好，我打头阵，给大家看看过得去。过得去。过到第四块为止。
+The book box took in thirty books in a week and sent out thirty-one. One of them was my own diary, from when I was eleven. It has come back with a kind note.	换书箱一个礼拜收进三十本，送出三十一本。其中一本是我十一岁时的日记。它回来了，里头夹着一张很善意的字条。
+If you see a flag on the lane with a pocket on it, that's my best shirt. I said old shirts. I said it clearly. It does look grand up there, mind.	你要是看见巷子里哪面旗上有个口袋，那是我最好的衬衫。我说的是旧衬衫，说得清清楚楚。不过挂在上头还真神气。
+My back wall's my own again, love. Six years of nets on it. There's a clean patch the exact shape of a herring net, and I find I don't want to paint over it.	我家后墙又归我了，亲爱的。渔网在上头晾了六年，留下干干净净一块印子，跟鲱鱼网一模一样。我倒舍不得刷掉它。
+The cliff path has come up in poppies, exactly where Mara threw the seed, and in a neat row, where I did. She says you can tell. One can.	悬崖小路开满了虞美人。玛拉撒种的地方，随处都是；我撒的地方，整整齐齐一排。她说一眼就看得出来。确实。
+Fire pit's a success. Jonas brought six herring and one sentence. It was a good sentence. I'll tell you it when you're down.	火坑很成功。乔纳斯带来六条鲱鱼和一句话。那句话说得真好。等你过来我讲给你听。
+Six hens behind the school and I get the eggs, love, that's the arrangement. Four on Monday. The fifth hen had been in at sums and laid on the register.	学校后头养了六只母鸡，说好了蛋归我，亲爱的。星期一收了四个。第五只鸡跑去听算术课，把蛋下在点名册上了。
+The lookout seat holds two. I had supposed one would sit there alone, looking out. In a week I have not once managed it.	瞭望座坐得下两个人。我原以为会是一个人坐着远眺。一个礼拜了，一回也没独自坐成。
+Forty jars up the lane with candles in. Those are my jars. I'll want them back at jam time, and I've written that on a card, and I've not hung the card up.	巷子里挂了四十个罐子，里头点着蜡烛。那是我的罐子，熬果酱的时候要收回来的。我写了张卡片说明，卡片没挂出去。
+The shell path crunches. You can hear who's going to chapel, how fast, and who's going past it to the pub. I'd call that worth a week of sore knees.	贝壳小路踩上去嘎吱响。谁去教堂，走得多快，谁路过教堂拐去酒馆，都听得见。膝盖疼了一个礼拜，值了。
+Old boat's full of flowers. Fished out of her for twenty years. Never once looked that pleased.	旧船里开满了花。用它打了二十年鱼，从没见它这么高兴过。
+Skittles, first week. Evan built the alley with a slope in it, and he won't say which way. I've worked it out. I'm keeping it to myself till there's money on it.	九柱戏开张头一个礼拜。球道是埃文铺的，有个坡，往哪边斜他不肯说。我琢磨出来了，等有人下注再说。
+The tin fish turns very well. It was pointing at my house all Wednesday. I went out in the evening to see whether there was a wind. There was not.	铁皮鱼转得很灵。星期三一整天它都指着我家。傍晚我出门看看有没有风。没有。
+Whoever sits in the new chair must tell a story, that's the rule. Jonas sat in it by mistake. We had eleven minutes about a lobster. No one breathed.	坐上新椅子的人必须讲个故事，这是规矩。乔纳斯不小心坐了上去。讲了十一分钟龙虾，大家大气都不敢出。
+The bees have found Jonas's hat, love. He stood there covered in them and said "well, they've got to be somewhere". I've had one spoon of the honey. It tastes of the whole hill.	蜜蜂看上乔纳斯的帽子了，亲爱的。他浑身爬满蜂，站着说：“总得有个地方待嘛。”蜂蜜我尝了一勺，整座山的味道都在里头。
+Lost: four kites, one mitten, and Noah's dignity, which was last seen going downhill after a string. He'd do it again tomorrow. He's asked me what brown paper costs.	损失如下：风筝四只，手套一只，以及诺亚的体面，最后一次看见它时正追着一根线往山下跑。明天他还想去，问我牛皮纸多少钱一张。
+Rock pools have got names now. On boards. One's called Jonas. It's the one with nothing in it. Looked again Friday. There's a blenny.	潮水坑都有名字了，立了牌子。有一个叫乔纳斯，就是什么都没有的那个。星期五又去看了看，里头有条小鳚鱼。
+The pebble fish is done. Sofia picked every stone and handed me them in order. We had one over at the end, and we're both walking round with it, turn about.	鹅卵石鱼拼好了。每颗石子都是索菲亚挑的，按顺序递给我。最后多出一颗，我俩轮流揣着。
+The band has its shed, at last, a full field away. On a still evening one can only just make out that they are improving.	乐队总算有自己的棚子了，隔着整整一片地。傍晚没风的时候，隐约听得出他们有进步。
+The apple press has made its first eleven pints. I minuted the tasting. The later entries are not in my best handwriting.	苹果榨汁机出了头十一品脱。品尝过程我做了记录。后面几条，字写得不大像样。
+Every child now comes in from the sandpit carrying about a pound of it. By my reckoning the pit will be in my classroom by midsummer, and we can start again.	每个孩子从沙坑回来，身上都带着一磅左右的沙子。照我算，到仲夏沙坑就全搬进教室了，到时候再从头来。
+Moved the nets into your store. One hook each. Been in twice just to look. You don't trip on anything.	网都搬进你造的那间仓了。一张网一个钩子。没事进去看了两回。绊不着东西。
+Your flag is up. I am asked whether it should be lowered at dusk. I have looked for a regulation and there is none, so I go down and do it myself.	你的旗升起来了。有人问黄昏该不该降旗。我查过，没有相关规定，所以我每天自己去降。
+Your lamp shows the third step. The green one. I've gone over on that step since I was nine.	你立的灯，照得见第三级台阶。长青苔那级。从九岁起，我就老在那儿滑倒。
+There's a cheese in your shop's window with a price on it I had to read twice. I bought it. I'm not made of stone. I've been charging Leo to smell it.	你造的那间奶酪店，橱窗里有块奶酪，价钱我看了两遍。我买了，我又不是石头做的。利奥想闻一闻，我收他钱。
+Your study hut has been full every evening, and utterly silent. I looked in to see what was wrong. They were reading. I backed out on tiptoe.	你盖的书房小屋每晚都坐满了人，一点声音都没有。我探头去看出了什么事，原来都在看书。我踮着脚退出来了。
+Stood on your bandstand after closing with nobody about, and sang one. A window went up. Somebody shouted for another. I've not been so happy in years, and I ran.	打烊以后没人，我站到你造的音乐台上唱了一首。有扇窗推开了，有人喊再来一个。好多年没这么高兴过，我撒腿就跑。
+There's honey from your bee garden on my counter, love, six jars, and a sign saying mind the bee, because one of them came with it. He's no trouble. He likes the window.	你那蜜蜂园的蜂蜜摆在我柜台上了，亲爱的，六罐，旁边立了块牌子“小心蜜蜂”，因为有一只跟着来了。它不闹，就喜欢待在窗边。
+Cloth off your weaving shed: I had it at my stall by ten and it was gone by eleven. I kept back a yard. I don't sew. I just like knowing it's there.	你那织布棚出的布，我十点摆上摊，十一点就没了。我留了一码。我不会缝，就是想着有它在，心里舒坦。
+Your ice house works. Cod kept four days. Leo keeps his beer in there. Thinks I haven't seen. I've had one. Now he thinks he's miscounted.	你造的冰窖管用。鳕鱼放了四天没坏。利奥把啤酒也放里头，以为我没看见。我喝了一瓶。他以为自己数错了。
+Everybody's smalls are out on your line for all to see, love, and we've learned a good deal. I'll say only this. Noah. Anchors. Little ones, all over.	大伙儿的贴身衣裳都晾在你拉的那根绳上，亲爱的，谁都看得见，长了不少见识。我只说一句：诺亚，小船锚，印得满满的。
+Eleven sheep in your fold and one in my cellar. I don't know how. There are steps. She'd found the crisps.	你盖的羊圈里有十一只羊，我地窖里有一只。不知道怎么进去的，那儿有台阶呢。薯片叫它找着了。
+That sail loft of yours has the best floor in the harbour. You could cut a mainsail on it. We've had two dances and a mainsail.	你盖的制帆坊，地板是全港最好的，能在上头裁主帆。目前为止，办过两场舞会，裁过一面主帆。
+Your crab shack's killing my lunches, and I'd be sore about it, only I'm in there every day at noon. They keep me a stool. By the door, so I can say I was passing.	你开的那间螃蟹小屋抢光了我的午饭生意。我本该生气的，可我天天中午坐在里头。他们给我留了凳子，挨着门，好让我说是路过。
+Your boathouse got through its first blow. I'd have put another brace on the north end, so I went to put one on, and somebody already had. You, was it? Neat job.	你盖的船屋扛过了头一场大风。换了我，北头要再加根撑木。我去加，发现已经有人加了。是你吧？活儿干得漂亮。
+Your radio hut has received a ship. It asked for our name and I gave it in full. There was a pause, and then it said, "Good evening, all of that."	你造的无线电小屋收到一条船的呼叫。它问我们的名称，我报了全称。那边停了停，说：“晚上好，你们这一长串。”
+I went into your bookshop for a dictionary and came out with a dictionary, four novels and a map of Peru. I have never wanted to go to Peru. I now have views about it.	我去你开的书店买词典，出来时拿着一本词典、四本小说和一张秘鲁地图。我从来没想过去秘鲁，现在倒有不少看法了。
+Spring Clean turned up eleven odd gloves, a tortoise nobody owns, and the ladle I accused Leo of taking in the year of the floods. I've apologised to him. I did it quickly.	春季大扫除扫出来十一只不成对的手套、一只没主的乌龟，还有那把长柄勺，发大水那年我一口咬定是利奥拿的。我跟他道歉了，说得很快。
+I did my step for Spring Clean, love, and the one next door, and then I thought, that's how it starts, and went in. There's a line down the lane where the clean stops.	春季大扫除那天，我扫了自家台阶，又扫了隔壁的，亲爱的，然后一想，可不能开这个头，就进屋了。巷子里有道线，干净到那儿为止。
+Boats are blessed. Holy water got in my tea. Drank it. Good week since.	船都祝福过了。圣水溅进我茶里了。喝了。这礼拜收成不错。
+The Fair: I took more in one day than in the whole of March. A child paid me for a toffee apple in shells. I gave change in shells. We both checked it.	仲夏集市那天，我一天挣的比整个三月都多。有个孩子拿贝壳买太妃苹果，我找了他贝壳，我俩都点了数。
+Three stalls at the Fair, and one was mine, and I bought a cake off Mara and she bought a pie off me. The money went round four times. It looked quite busy if you squinted.	集市上三个摊子，有一个是我的。我买玛拉一块蛋糕，她买我一个馅饼，那几个钱来回转了四圈。眯着眼看，还挺热闹。
+Lantern Night, I was still up when the milk came. I counted the lanterns in at the end, forty out and forty-one back. We've one from somewhere else. It's a nice one. I'm keeping quiet.	灯笼夜那天，送牛奶的来了我还没睡。收灯笼时点了数，出去四十盏，回来四十一盏。多了一盏别处来的，挺好看，我没声张。
+Harvest Home, love: I baked for sixty and they ate for ninety. Jonas had thirds. He looked at the plate after as if it had said something kind.	丰收节，亲爱的，我烤了六十人的份，他们吃了九十人的量。乔纳斯添了两回，吃完看着盘子，好像盘子说了句贴心话。
+Eleven barrels from the Pressing. Evan danced on the lid of the last one to shut it. It's shut. It's also got two boot prints in it and we've called it the Evan.	榨苹果汁节榨出十一桶。最后一桶的盖子，是埃文上去跳舞踩严实的。盖是盖上了，还留了俩靴子印。我们管它叫“埃文”。
+Took three days to build that bonfire and forty minutes to burn it, and I've still got one eyebrow, which is plenty. Next year I'll stand further back and build it taller.	那堆篝火搭了三天，烧了四十分钟。我还剩一条眉毛，够用了。明年我站远点，搭高点。
+Bonfire Night, and I couldn't get it lit. Six boxes of matches. It went up by itself on the Thursday, with nobody there but a dog. He said it was very good.	篝火之夜，火死活点不着，用了六盒火柴。结果星期四它自己烧起来了，边上只有一条狗。狗说好看极了。
+At the school play the moon fell down in the second act, and the smallest shepherd said, clear as a bell, "That's all right, we've got another." They got more applause for that than for Shakespeare.	学校话剧，第二幕月亮掉下来了，最小的牧羊人清清楚楚地说：“没关系，我们还有一个。”这句的掌声比莎士比亚还响。
+There were nine of you at the school play, and thirty-one chairs. The children had counted. They bowed to the chairs as well. I thought you might like to know that.	学校话剧来了九个人，椅子有三十一把。孩子们数过了。谢幕的时候，他们给椅子也鞠了躬。我想该告诉你一声。
+At the Feast I sat between Jonas and a goose. I had prepared some remarks. Mara took the paper out of my hand and gave me a potato. It was the right decision.	仲冬盛宴上，我坐在乔纳斯和一只鹅中间。我准备了几句讲话。玛拉把稿子从我手里抽走，换了一个土豆。这个决定是正确的。
+Six of us at the Feast, love, and one pie, and the pie was cold in the middle. We put on all our coats and sang. It wasn't a bad night. It wasn't a full one either.	仲冬盛宴就我们六个人，亲爱的，一个馅饼，中间还是凉的。大家把大衣全穿上，唱了歌。不算坏，也不算满。
+Year's end. Half the harbour ran in shouting. Ran out quieter. Held the towels. Someone has to.	年底了。半个港口的人喊着冲进海里，出来就不喊了。我拿毛巾。总得有人拿。
+Builders' Day, they walked round everything we've put up this year, and clapped each one. The privy as well. I didn't know where to look, so I looked at the joints. Good joints.	建设者节，大家把今年盖的东西挨个看了一遍，每样都鼓掌。茅房也鼓了。我不知道眼睛往哪儿放，就看榫头。榫头不错。
+I judged the marrows at the Garden Fair. There were nine, and nine growers watching my face. I have awarded nine firsts. I regard it as the bravest thing I did not do.	花园集市上由我评西葫芦。参赛九个，九位种植者盯着我的脸。我颁了九个第一。我这辈子没敢做的事里，这件最勇敢。
+The Garden Fair was three marrows and a lettuce. The lettuce won. I'd like to say it was close.	花园集市上就三个西葫芦、一棵生菜。生菜赢了。我倒是想说比分咬得很紧。
+The Neighbours' Supper ran out of chairs, love, so Evan sat on the flour bin and Noah sat on the coal. He'd a white behind and he'd a black one, and they walked home together.	邻里晚宴椅子不够，亲爱的，埃文坐面粉桶上，诺亚坐煤堆上。一个白屁股，一个黑屁股，俩人一块儿走回家的。
+Regatta: I led for most of it. Then I looked round to see how far ahead I was. Never look round. Jonas went by eating a sandwich.	赛艇会上，我大半程都领先。然后我回头看了一眼，想看领先多少。千万别回头。乔纳斯吃着三明治就过去了。
+I've knitted {baby} a hat, love, and it would fit a turnip, or two of {baby}. They all grow. I sat with the cradle an hour so {a} could wash and dress like a person.	我给{baby}织了顶帽子，亲爱的，大得能套芜菁，套两个{baby}也行。反正都会长。我守了一个钟头摇篮，好让{a}去洗个头。
+{a} and {b} were in on Friday, at the same table, on purpose. They'd that business about {topic} out again, only this time they were laughing. You had a hand in that.	{a}和{b}星期五来了，坐同一桌，特意的。又说起{topic}那档子事，不过这回是笑着说的。这里头有你的功劳。
+{a} crosses the lane so as not to pass {b}, and {b} crosses back. All over {topic}. I've moved my stall to the middle, where they both have to go round me.	{a}为了不碰见{b}，专门过街走，{b}也过街，走到对面去。就为了{topic}。我把摊子挪到路中间了，叫他俩都得绕着我走。
+{a} came in at seven and {b} at ten past, and they used to come together. It was {topic}, I'm told. I put the two loaves side by side on the shelf and said nothing, love.	{a}七点来，{b}七点十分来，以前是一块儿来的。听说是为了{topic}。我把两条面包并排放在架子上，什么也没说，亲爱的。
+{a} was at it with {b} till the light went on Wednesday. I looked over the wall. {b} had said the same thing four times, and never once got loud.	星期三，{a}跟着{b}学到天黑。我隔着墙看了看。{b}同一句话讲了四遍，嗓门一回没抬高。
+I've had {a} in by the fire since that evening out. Doesn't say a lot. Moves the chair a bit nearer the others each time. I've been measuring it against the floorboards.	自打那晚出来坐过，{a}就常来炉边。话不多，每回把椅子往人堆里挪近一点。我拿地板缝量着呢。
+{a} took the day off, as you said, and slept through all of it, including my knocking to ask what was needed. I left the soup on the step. The bowl came back washed.	{a}照你说的歇了一天，从头睡到尾，我敲门问要不要什么都没听见。我把汤放在台阶上了。碗还回来时洗得干干净净。
+{a} fell asleep at my counter, love, standing up, holding the change. I took the money away and put a bun there instead. I do think a day off would have been cheaper.	{a}在我柜台前睡着了，亲爱的，站着睡的，手里还攥着零钱。我把钱拿出来，塞了个小面包进去。依我看，当初歇一天还划算些。
+Still sweeping up after {a} and {b}'s party. There's rice in the piano. I didn't do it, and I know who did, and it was Noah.	{a}和{b}的喜宴，到现在还没扫干净。钢琴里有米。不是我撒的，我知道是谁，是诺亚。
+Only a few of us for {a} and {b}, the way they wanted it. One cake, love, small enough to carry in one hand. There wasn't a crumb left, and nobody made a speech.	{a}和{b}的好日子就来了我们几个，正合他们心意。一个蛋糕，亲爱的，一只手端得住。吃得一点渣都不剩，也没人致辞。
+{a}'s room is let, and the new people have asked what the pencil marks on the door frame are. I said the tide. It was {a}, measuring how much there was to stay for.	{a}的房间租出去了，新房客问门框上的铅笔印是什么。我说是记潮水的。其实是{a}画的，量自己有多想留下来。
+{a}'s stopped work. Came down to the quay at six regardless. Gave {a} a rope to hold. Didn't need holding.	{a}不干活了。六点还是照样到码头来。给了根绳子让拿着。那绳子其实不用拿。
+Mia's first week at the bench. She holds a chisel right without being told, and she's rearranged my nails by size. I can't find a thing. I daren't say so.	米娅在工作台边干满头一个礼拜了。凿子不用教就拿得对，还把我的钉子按大小重排了一遍。我什么都找不着了，没敢说。
+Leo gave me the pub keys on a Tuesday, no fuss, like handing over a mop. Then he sat down on the wrong side of the bar and asked what was good. I said nothing was. He's proud of me.	利奥星期二把酒馆钥匙给了我，没什么仪式，像递拖把一样。然后他坐到吧台外头，问有什么好喝的。我说没有。他挺为我骄傲。
+There are two of us at the school now. I heard laughter through the wall on Monday and went to see to it. Nothing was wrong. I had forgotten that is what it can sound like.	学校现在有两位老师了。星期一我听见隔壁传来笑声，就过去管一管。什么事也没有。我都忘了，学校也可以是这种声音。
+Leo's retired to the quay. Talks all morning. Mended one net. Backwards. Quieter when he's not there. Don't care for it.	利奥退休，到码头来了。说一上午话，补了一张网，补反了。他不在的时候清静。不喜欢。
+The beans went all hard and rattly. Nobody picked them. I've got a sock full and it makes a brilliant noise. I'm not cross. I did water them, though.	豆子都老了，硬邦邦，一摇哗啦响。没人去摘。我装了满满一袜子，声音棒极了。我没生气。可是我天天浇水来着。
+I had my best book ready, with the page marked with a feather. It's still marked. I read the page to myself every night so it doesn't feel left out.	我最喜欢的那本书都准备好了，拿羽毛夹着页。羽毛还夹在那儿呢。我每天晚上自己念那一页，免得它觉得没人理。
+Six yards of harbour wall went in Tuesday's tide, right where I'd chalked a cross. The cross is on a stone on the beach now, if anyone wants to see it. Lovely cross.	星期二那场潮，把防波堤冲塌了六码，就在我用粉笔画叉的地方。那个叉现在躺在沙滩的石头上，谁想看都行。画得挺好的叉。
+Fiddler's settled on the mainland. He left his spare strings here in a tobacco tin. I pluck one, some nights, when I'm locking up. It's an A. That's all I know about it.	拉琴的在对岸安顿下来了。他有副备用弦落在我这儿，装在烟丝罐里。有几晚关门的时候，我会拨一下。是个A。别的我就不懂了。
+Let the fiddler go, and wished him well, and meant most of it. Friday I put the wireless on. Mara said it was very nice. Nobody's ever said "very nice" about a fiddler.	我放拉琴的走了，祝他一切都好，多半是真心的。星期五我开了收音机。玛拉说挺好听。拉琴的可从来没人说“挺好听”。
+One morning without bread, love, and you'd think I'd shut the sea. I'd overslept, that's all, the once. There was a queue, and they'd brought me tea.	就一早上没面包，亲爱的，你会以为我把海关上了。我就是睡过头了，就这一回。门口排着队，他们给我端来了茶。
+That family sailed on. Four berths empty this side. Watched them round the head. The little one waved. Waved back.	那家人的船走了。这边空着四个泊位。看着他们绕过岬角。最小的那个挥了挥手。我也挥了。
+The pup went when I was at school. There was a dent in the sand, exactly seal shaped. I got in it for a bit. It was still warm, or I was.	小海豹走的时候我在上学。沙子上有个坑，正好是海豹的形状。我在里头躺了一会儿。还热乎乎的，也可能是我热。
+Somebody spent Tuesday night on the beach with a seal, and came to school with sand in her plaits and answered every question. I have decided to be told about it when she is ready.	星期二夜里，有人陪着一只海豹在沙滩上过了一宿，第二天辫子里带着沙来上学，还答对了每道题。我决定等她想说的时候再听她说。
+Keep walking past the boat I wouldn't sell. That yard man's number is on the door in chalk. I've not rubbed it out. I've not rung it. It's a good clear seven.	我老从那条没卖的船边走过。船厂那人的号码还用粉笔写在门上，没擦，也没打过。那个7写得挺清楚。
+Evan put his boat in on his own. Tuesday, he says. I'd have held the rope. Told him so. He said next time. There's no next time for a first launch.	埃文自己把船放下水了，说是星期二。我本可以帮他拉绳子的，也跟他说了。他说下回。头一回下水，哪有下回。
+My night behind Leo's bar was a Tuesday. I balanced the till to the penny, and he looked at it as if I'd tidied his face. He's got Tuesdays off now. He comes in and sits there.	轮到我替利奥看吧台，是星期二。钱柜我对得一分不差，他看着，好像我把他的脸收拾了一遍。现在他星期二休息，休息就来店里坐着。
+I sent Leo to bed at four in the afternoon, love, and he went, which frightened me. I minded the bar. I sold nine pints and one of them was to a man who hadn't asked for it.	下午四点，我打发利奥去睡觉，亲爱的，他居然去了，把我吓一跳。吧台我替他看着，卖了九品脱，有一杯卖给了一个没点酒的人。
+The letter remains under "pending". I open the drawer each morning to see that it is still there. It has begun to look at home beside the sealing wax.	那封信仍在“待办”里。每天早上我拉开抽屉，看它还在不在。它在火漆旁边，已经待得很自在了。
+You asked for a meeting, and one was held. I read them the letter myself. I had allowed an hour for questions. There was one, from Jonas: "You stopping, then?"	你提议开会，会就开了。信是我自己念的。我留了一小时给大家提问。只有一个问题，乔纳斯问的：“那你留下？”
+Thirty chairs were set out for the meeting. I addressed the matter of the hard winter to all thirty, for completeness, and then put them away again. The motion was carried.	会场摆了三十把椅子。为求完整，我还是把难关的事对三十把椅子讲了一遍，然后把它们收了起来。动议通过。
+Sat out there an hour with no engine on. Didn't mean to. Thought about my father, then about supper. Came in. That's all it was.	在海上坐了一个钟头，没开引擎。不是有意的。想了会儿我爹，又想了会儿晚饭，就回来了。就这么回事。
+Jonas rang that bell till his hands bled, love, and those two rowed in to the sound of it. I bandaged him at the counter. He asked me not to use the good tape.	乔纳斯敲那口钟敲到手出血，亲爱的，那两个人就循着钟声划回来了。我在柜台边给他包扎，他叫我别用好胶布。
+Rolf has finished the second primer without telling anyone. I found it on my desk with the last page turned down, and an apple on it with one bite out. I take that as his signature.	罗尔夫悄悄把第二册课本读完了。我在桌上看见它，最后一页折了角，上头压着个咬过一口的苹果。我就当那是他的签名。
+Rolf's got his captain's ticket. He walked in, put it on the bar, read it to me, and ordered a lemonade. I've known that man fifteen years and never knew he couldn't.	罗尔夫拿到船长证了。他进门把证往吧台上一放，念给我听，然后要了杯柠檬水。认识他十五年，我从来不知道他不识字。
+I've been watching Mara make the bread through the window. She KNOWS. This morning there was a stool under the window. It wasn't there yesterday.	我一直隔着窗子看玛拉做面包。她早知道了！今天早上窗子底下多了个凳子，昨天还没有呢。
+We did not answer the ferry company, and they have answered for us. The sum is smaller, and the yellow line on the quay is very straight. I walk on it, a little, when no one is about.	我们没有答复渡船公司，他们就替我们答复了。钱少了，码头上那条黄线倒画得笔直。没人的时候，我会在线上走一小段。
+Half a bucket each from the well. I measured it with a jam jar so there'd be no argument, and there was an argument about the jar.	井水一家半桶。我拿果酱罐子量，免得吵架。结果为罐子吵了起来。
+Shoal went in the night. Three days it sat there while we talked. Sea's empty and flat. Looks like nothing ever happened.	鱼群夜里走了。在那儿待了三天，光听我们商量。海面空空的，平平的，像什么事也没有过。
+The inspector came on the one day we were doing volcanoes. He was very good about the vinegar. He has asked for the recipe, and for a clean collar.	督学偏偏在我们做火山实验那天来了。醋溅到他身上，他倒很有风度。他跟我要了配方，还要了一条干净领子。
+That music night never came off. I'd put the good candles out and everything. I've still got them. They've gone a bit bent, being near the fire, waiting.	那场音乐之夜到底没办成。好蜡烛我都摆出来了。现在还留着，搁在炉边等久了，有点弯。
+That traveller waited an hour in the doorway for somebody to say yes. I was down the cellar. I found a wet patch the shape of two boots. You'd be surprised how long that takes to dry.	那位旅人在门口等了一个钟头，等人说声“行”。我在地窖里。后来只看见两只靴子印的水渍。你想不到那东西多久才干。
+No harvest supper this year, love. I'd put the big pot out on the step, in case. It rained, and next morning a wren was having a bath in it. So it got used.	今年没办收获晚餐，亲爱的。我把大锅搁台阶上了，想着万一呢。下了场雨，第二天早上有只鹪鹩在里头洗澡。也算用上了。
+Sofia went. She left the bar cloths folded and a list. Number nine on the list is "smile at the ferry people". I've been doing it. They keep asking what's wrong.	索菲亚走了。吧台布叠得好好的，还留了张单子。第九条是“对渡船上的人笑一笑”。我照做了，他们老问我出什么事了。
+Storm came, and nobody said a word, they just turned up and took a rope each. Boats up, shutters down, forty minutes. Leo had soup on. I nearly enjoyed it.	暴风雨来了，谁也没吭声，一人拿一根绳子就上了。船拉上来，窗板放下来，四十分钟。利奥煮了汤。我差点觉得挺痛快。
+Oven's lit again, love. I'd forgotten the noise the shop bell makes. First through the door was Noah, for one roll, and he held it a good while before he bit it.	炉子又点上了，亲爱的。我都忘了店门铃是什么声儿。头一个进门的是诺亚，买一个小面包，拿在手里好一会儿才咬。
+I'm open again, on half the flour and no buns. I write what there is on the slate, and it doesn't take long. Jonas read it and said, "Same as I'd have picked."	我又开门了，面粉只有一半，小圆面包没有。石板上写着有什么卖，一会儿就写完了。乔纳斯看了看说：“我本来也就挑这个。”
+The school roof was mended before the rain could teach anyone else a lesson.	学校的屋顶赶在下一场雨之前修好了。
+The school was given a bucket instead of a roof, and learned its sums to the sound of it filling.	学校没等来新屋顶，只等来一只水桶，孩子们伴着滴答声做算术。
+Nobody saw to the school roof, and one wet morning half the ceiling came down on the desks.	学校屋顶一直没人管，一个下雨的早晨，半边天花板砸在了课桌上。
+Evan got tired of waiting and mended the school roof on a Sunday.	埃文等得不耐烦，挑了个星期天自己把学校屋顶修了。
+Leo hired a fiddler for one night, and the Anchor sang until the lamps ran dry.	利奥请来一位提琴手，锚酒馆唱到灯油都烧干了。
+Leo gave up his music night and dusted the piano instead.	利奥放弃了音乐之夜，只给钢琴掸了掸灰。
+Mara spent her savings on a new oven, burned the first batch, and never looked back.	玛拉拿积蓄买了新烤炉，头一炉烤成了炭，之后越烤越顺手。
+Mara's old oven was wired together for one more season.	玛拉的旧烤炉用铁丝捆一捆，又撑了一季。
+Mara's oven died in the middle of a batch of rolls, after nineteen years.	玛拉的烤炉用了十九年，在一炉小面包烤到一半时熄了火。
+Jonas got new nets and, for the first time in years, an evening off.	乔纳斯有了新网，也有了多年来头一个清闲的晚上。
+Jonas was told to mend his own nets, and sat up three nights doing it.	乔纳斯只好自己补网，熬了三个通宵。
+Jonas's nets went unmended until they split, and half a week's catch swam away.	乔纳斯的网没人管，终于裂开了，半个礼拜的鱼都游走了。
+The harbour paid for timber, and the pier went out another fourteen feet.	港口出钱买了木料，码头又往海里伸了十四英尺。
+The pier was put off again, and lived on only as a chalk drawing on Evan's floor.	修码头的事又推迟了，码头只剩埃文棚子地上的一幅粉笔画。
+The timber for the pier lay on the quay so long that it rotted where it was.	造码头的木料在岸边搁得太久，就地烂掉了。
+Sofia asked for a stall of her own and got one, with forty jars, a chair and her name on the awning.	索菲亚想要自己的摊子，如愿以偿：四十罐果酱，一把椅子，遮阳篷上写着她的名字。
+Sofia asked for a stall, was told no, and went back behind the bar with the figures in her pocket.	索菲亚想摆个摊子，没被答应，她把账算好揣进兜里，又回到了吧台后面。
+Sofia waited for an answer about her stall until she stopped asking.	索菲亚等人答复摊子的事，等到后来，她不再问了。
+Nobody said yes to Sofia's stall, so she opened it anyway, in the rain.	没人点头，索菲亚还是把摊子开了起来，在一个下雨天。
+The school got new books, and Mia read the page about squid aloud to anyone who stood still.	学校买了新课本，米娅逮着谁就给谁念讲鱿鱼的那一页。
+There was one book between two that term, and Mia spent it waiting at the bottom of the page.	那学期两人合看一本书，米娅老是在页底等着。
+No new books came, and the school went on teaching ten planets.	新课本没有来，学校继续教孩子们有十颗行星。
+The lamp on the point was lit with everyone there, and Jonas saw it from past the wreck.	大家一起点亮了岬角的灯，乔纳斯在沉船那头就看见了。
+Noah lit the lamp on the point by himself, and found a flask of tea on the step.	诺亚一个人点亮了岬角的灯，在台阶上发现了一壶热茶。
+The glass for the lamp was left to find its own way and ended up in another harbour, with a fern in it.	灯罩玻璃没人去接，流落到别的港口，被人拿去养了蕨。
+The point stayed dark, because the lamp could wait.	岬角还是黑的，因为大家说灯可以再等等。
+Noah stopped mentioning the lamp, and the point stayed dark.	诺亚不再提那盏灯，岬角依旧漆黑。
+The boats were hauled up in time, and the sea broke over the steps where they had been.	船及时拉上了岸，海浪打在它们原先停靠的台阶上。
+The harbour decided to ride out a storm and lost nine slates, a ladder and the mayor's hat.	港口决定硬扛一场风暴，赔上了九片瓦、一架梯子和镇长的帽子。
+A storm came while everyone was still talking about it, and took the shutters off the stall.	大家还在商量，风暴就到了，把摊子的窗板全掀走了。
+A traveller was given the room over the pub and paid for it with a story about a camel.	一位旅人在酒馆楼上住下，用一个骆驼的故事抵了房钱。
+A traveller was told the pub was full, and the empty room kept its lamp lit all night.	有位旅人被告知客满，那间空房的灯却亮了一夜。
+Mia fell ill, the mainland doctor was fetched, and she was up by the week's end asking about frogs.	米娅病了，大家请来对岸的医生，周末她就下了床，打听青蛙的事。
+Mia had a fever and slept it off, while Emma pretended to mark books beside her.	米娅发烧，睡了两天才退，艾玛一直坐在旁边假装改作业。
+No doctor was sent for, and Mia's fever hung on until everyone was frightened.	没人去请医生，米娅的烧迟迟不退，大家都慌了。
+Emma sat up with Mia until the fever broke, at ten past three one morning.	艾玛守着米娅，直到凌晨三点十分，烧终于退了。
+Mara baked for a mainland hotel until there was flour on the ceiling, and was paid for all of it.	玛拉给对岸的酒店烤面包，烤到天花板上都是面粉，钱一分没少拿。
+Mara turned the hotel down and, not knowing what to do with a lie-in, washed her step twice.	玛拉回绝了酒店，难得睡个懒觉，不知怎么打发，把台阶洗了两遍。
+The hotel got no answer from the bakery and bought worse rolls somewhere else.	酒店没等到面包房的回音，去别处买了更差的小面包。
+The hotel wanted forty loaves every Tuesday, and Mara said yes and began giving them names.	酒店每个星期二要四十条面包，玛拉答应了，还开始给它们起名字。
+Leo and Evan's quarrel over money ended when Evan paid up, in coppers, and bought a drink with the last one.	利奥和埃文为钱闹的别扭总算了结：埃文拿铜板还清了账，最后一枚买了杯酒。
+Leo was talked into forgetting what Evan owed him, and Evan mended half the pub out of guilt.	大家劝利奥把埃文的账免了，埃文过意不去，把半间酒馆修了一遍。
+Leo and Evan's quarrel was left alone, and soon they were ordering drinks through Sofia.	利奥和埃文的争吵没人去管，不久他俩说话都得让索菲亚传了。
+Evan stood Leo a drink, and an old quarrel ended with somebody mending a bar that didn't wobble.	埃文请利奥喝了一杯，一桩旧怨就此了结，他还修了那张根本不晃的吧台。
+Evan and Leo were left to sort it out, which they did with two nods and a pie.	埃文和利奥的事由他们自己去解决，结果是两次点头、一个馅饼。
+The fête went ahead, and four people confessed to gluing the coconuts.	游园会照常举行，有四个人承认椰子是自己粘住的。
+There was no fête, and a mouse ate part of the banner.	游园会没办成，横幅还叫老鼠啃了一截。
+The fête was talked about until the day for it had gone by.	游园会说来说去，说到日子都过了。
+The tide took the new pier's piles, and Evan walked the beach collecting what was left.	潮水卷走了新码头的桩子，埃文沿着沙滩把剩下的捡回来。
+The pier was finished at last, and twenty-six children jumped on it at once to make sure.	码头终于完工，二十六个孩子一起上去跳，试试结不结实。
+The new pier went into use without a ribbon, and Jonas said the cleat was in the right place.	新码头没剪彩就用上了，乔纳斯说缆桩的位置对。
+Jonas had more mackerel than he could carry, sold the lot, and bought his first pear.	乔纳斯打的鲭鱼多得搬不动，全卖了，还买了平生第一个梨。
+Jonas left a mackerel at every door, and the whole lane smelled of supper.	乔纳斯给每家门口放了条鲭鱼，整条巷子都是晚饭的香味。
+Evan rebuilt the pub chimney and found one of Leo's spoons in a jackdaw's nest.	埃文重砌了酒馆的烟囱，在寒鸦窝里找到利奥的一把勺子。
+The pub chimney was patched, which worked in every wind but the usual one.	酒馆的烟囱补了补，除了常刮的那种风，什么风都不怕。
+The pub chimney caught fire, and the beer tasted of kippers for a month.	酒馆的烟囱着了火，啤酒里一个月都是熏鱼味。
+Evan went to the mainland for a week's wages and came back having talked to nobody.	埃文去对岸挣了一个礼拜的工钱，回来说一个礼拜没跟人说上话。
+Evan was asked to stay instead of taking mainland work, and mended Mara's shutters for a loaf.	大家留下了要去对岸干活的埃文，他给玛拉修窗板，换了一条面包。
+Sofia's jam sold out before noon on market day, six jars of it to a woman who wouldn't say why.	集市日，索菲亚的果酱不到中午就卖光了，有个女人一口气买了六罐，不肯说为什么。
+Noah stood the whole market its lunch and went home with gravy on his chain.	诺亚请整个集市吃了午饭，回家时市长链上沾着肉汁。
+Sea Finch won the regatta, and Jonas drank a pint out of the cup.	海雀号赢了赛船，乔纳斯拿奖杯喝了一品脱。
+Evan's dinghy beat a school raft by a nose, and the raft has asked for a rematch.	埃文的小艇以一个船头赢了学校的筏子，筏子要求再比一场。
+The harbour held a proper harvest feast, and Leo went home with nine pies and a marrow with a face.	港口办了场像样的收获宴，利奥带回家九个馅饼和一个画了脸的西葫芦。
+Everyone brought a dish to the harvest supper, and seven of the dishes were turnip.	收获晚餐人人带一道菜，其中七道是芜菁。
+The school got its stove going, and the ink thawed.	学校生起了炉子，墨水化开了。
+The school saved its coal and learned to write in mittens.	学校省下煤，孩子们学会了戴着手套写字。
+The school grew too cold to hold a pen, so lessons moved in between Mara's ovens.	学校冷得握不住笔，课就搬到玛拉的烤炉中间去上了。
+Mia took on Saturdays at Sofia's stall, and every jar got a life story.	米娅每个星期六到索菲亚的摊子帮忙，每罐果酱都有了身世。
+Leo started a quiz night, and the whole pub went out in the dark to count the quay steps.	利奥办起了问答夜，全酒馆的人摸黑出去数码头的台阶。
+Sofia took a job on the mainland, and her jar left a gap on Mara's shelf.	索菲亚去了对岸工作，玛拉的架子上空出了一只罐子的地方。
+Nobody asked Sofia to stay, so she folded the bar cloths, left a list, and went.	没人开口留索菲亚，她叠好吧台布，留下一张单子，走了。
+Sofia was asked to stay, wrote a polite no to the mainland, and put a nail in the wall for her coat.	大家留住了索菲亚，她客客气气回绝了对岸，在墙上钉了颗钉子挂大衣。
+Music night became the first Friday of every month, and Leo painted it on the wall so nobody could get out of it.	音乐之夜定在了每月头一个星期五，利奥用油漆写在墙上，谁也别想赖。
+Leo won the fiddler back from a mainland pub with carpets.	利奥把拉琴的从一家铺地毯的对岸酒馆请了回来。
+The fiddler was let go, and Friday nights went over to the wireless.	拉琴的走了，星期五晚上改听收音机。
+The fiddler was never asked back, and left his spare strings in a tobacco tin.	没人请拉琴的回来，他的备用琴弦还留在一只烟丝罐里。
+Mara's bread began going out on the morning ferry, six crates at a time.	玛拉的面包开始搭早班渡船出门，一回六箱。
+Mara kept her bread for the harbour, and Jonas took to buying two loaves.	玛拉把面包都留给了港口，乔纳斯从此每次买两条。
+Ivo's family were told there was room, tied up next to Jonas, and slept through the bells.	大家告诉伊沃一家有地方，他们把船系在乔纳斯旁边，睡得连钟声都没听见。
+A fishing family asked for a berth and was turned away, and the smallest of them waved.	一户渔家来求泊位，被回绝了，最小的孩子还挥了挥手。
+Ada was asked to stay on over the pub, and unpacked for the first time in six years.	大家留艾达住在酒馆楼上，她六年来头一回打开了行李。
+Ada moved on with the ferry and left the room smelling of oranges.	艾达坐渡船走了，屋里留下一股橙子味。
+Lessons moved into the Anchor, and everyone learned to subtract from three hundred and one.	课搬进了锚酒馆，人人学会了从三百零一往下减。
+The school planted a garden, and nine of ten beans came up, the tenth having been checked too often.	学校种了菜园，十颗豆子出了九颗，剩下那颗是被检查得太勤了。
+The school garden was put off, though one bean found its way into the mayor's flower pot.	学校的菜园推迟了，不过有一颗豆子混进了镇长的花盆。
+The school garden was forgotten, and the seeds went back in the drawer.	学校的菜园被忘了，种子放回了抽屉。
+The school's beans were left on every step in the harbour, labelled for soup or throwing.	学校的豆子送到了每家台阶上，标签写着煮汤或者扔着玩。
+The school's beans fetched twenty at market, and the class went to the mainland on them.	学校的豆子在集市上卖了二十，全班拿这笔钱去了趟对岸。
+The school's beans were left on the vine until they rattled.	学校的豆子留在藤上没人摘，老得哗啦响。
+Jonas sold the catch of his life and paid off everyone he owed in one morning.	乔纳斯卖掉了平生最大的一网鱼，一个上午还清了所有的账。
+Jonas gave away the catch of his life, door by door, before anyone could thank him.	乔纳斯把平生最大的一网鱼挨家送光，谁都没来得及道谢。
+Jonas had the catch of his life and nobody to say what to do with it, and some of it went to feed the hill.	乔纳斯打到平生最大的一网鱼，却没人拿主意，有些只好埋到山上肥了地。
+Jonas mended nets until ten to five one morning, and Mara left a roll on the sill for him.	乔纳斯补网补到清晨四点五十，玛拉在窗台上给他留了个小面包。
+Mia read to the whole class, and Jonas stood at the window being the whale.	米娅给全班念书，乔纳斯站在窗外当那条鲸鱼。
+The school began lending its books and got back one more than it lent.	学校开始往外借书，还回来的比借出去的多一本。
+Evan mended the harbour wall and laid a penny in it next to his father's.	埃文修好了防波堤，把一枚便士砌在他父亲那枚旁边。
+The crack in the harbour wall was left, and a wren moved in.	防波堤的裂缝没人补，住进了一只鹪鹩。
+The crack in the harbour wall was left until six yards of it went in one tide.	防波堤的裂缝一直没人管，直到一场潮水冲塌了六码。
+Evan turned the shipyard down for good and hung up tools that had been in a sack for nine years.	埃文彻底回绝了船厂，把装在口袋里九年的工具挂上了墙。
+Evan went to the shipyard for good, and Leo left the stool he'd meant to mend just as it was.	埃文去了船厂，再不回来，他一直说要修的那张凳子，利奥原样留着。
+The boats went back in the water with everyone pushing, the mayor in his good shoes.	大伙儿一起把船推下水，镇长穿着他那双好皮鞋。
+Leo opened the old snug, where nobody may be spoken to until they put their book down.	利奥重新开了旧雅座，规矩是人家没放下书，谁也不许搭话。
+Four benches went up along the quay, just far enough apart to talk about the people on the next one.	码头上添了四条长椅，间距刚好够议论隔壁那条上的人。
+The quay was refused its benches, so everyone sat on Evan's timber.	码头的长椅没批，大家就都坐在埃文的木料上。
+The harbour thanked the doctor with a cake, and the tin came back with something for Mara's knee.	港口送了医生一个蛋糕，盒子还回来时，里头装着治玛拉膝盖的药。
+Mara baked on the pub's range while her own oven was down, and the regulars began coming in at six for toast.	玛拉的烤炉坏了，借酒馆的炉灶烤面包，熟客们六点就来吃烤面包片。
+There was a morning without bread, and people stood outside the bakery not knowing where else to stand.	有一天早上没有面包，大家站在面包房外，不知道还能去哪儿。
+Mia sat out a whole night on the shingle with a seal pup, and Emma brought cocoa and asked nothing.	米娅在石滩上陪了小海豹一整夜，艾玛端来热可可，什么也没问。
+Mia crept out to guard a seal pup by herself, and came to school with sand in her plaits.	米娅偷偷溜出去守着小海豹，第二天辫子里带着沙来上学。
+The whole harbour walked the seal pup down to the water, and it looked back.	全港口的人把小海豹送到水边，它回头看了一眼。
+Mia let the seal pup go at first light, told it a secret, and was at her desk by nine.	天刚亮，米娅放走了小海豹，跟它说了个秘密，九点准时坐在课桌前。
+The seal pup Mia had been guarding was gone one morning, leaving a seal-shaped dent in the sand.	米娅守着的小海豹有天早上不见了，沙上留着一个海豹形状的坑。
+Evan was told to finish the boat for himself, and found he had built in a shelf for a cup.	大家劝埃文为自己把船造完，他发现自己装了个放杯子的搁板。
+A mainland yard man came to look over Evan's boat, said nothing for a long while, and forgot his pencil.	对岸船厂的人来看埃文的船，半天没说话，走时落下了铅笔。
+A mainland yard offered for Evan's boat and was sent home, and its number stayed on the door in chalk.	对岸船厂想买埃文的船，被打发走了，号码还用粉笔写在门上。
+After four winters Evan's boat, the Wren, went down the slip with the whole harbour watching, and floated.	造了四个冬天，埃文的鹪鹩号在全港口的注视下滑进水里，浮起来了。
+Evan slipped the Wren into the water at first light, and thought nobody knew.	天刚亮，埃文悄悄把鹪鹩号放下了水，还以为没人知道。
+Evan launched the Wren by himself on a Tuesday, and Jonas minded not being asked to hold the rope.	星期二，埃文一个人把鹪鹩号放下了水，没人叫乔纳斯来拉绳子，他心里不大痛快。
+Leo hadn't sat down to a meal in years, so seven kitchens laid a place for him, one each night.	利奥好多年没坐下来好好吃过饭，七户人家便一晚一家，给他摆好了碗筷。
+Leo couldn't sleep, so the Anchor stayed open till three, and it turned out he wasn't the only one.	利奥睡不着，锚酒馆就开到三点，原来睡不着的不止他一个。
+The harbour took Leo's late nights in turns, and he wrote to his brother from the wrong side of his own bar.	大家轮流替利奥守夜，他坐在自家吧台外面，给弟弟写了封信。
+Leo carried on until Mara sent him to bed at four in the afternoon.	利奥一直硬撑，撑到玛拉下午四点把他赶去睡觉。
+Leo's brother came back after nine years and told the goat story to a full table.	九年没露面的弟弟回来了，当着一桌子人讲了那个山羊的故事。
+Leo's brother came back after nine years, and the two of them had the Anchor to themselves till morning.	利奥的弟弟时隔九年回来了，兄弟俩在锚酒馆里一直坐到天亮。
+Leo and his brother met on the quay after nine years, and stood there a long while before either spoke.	时隔九年，利奥和弟弟在码头上见了面，站了很久，谁也没先开口。
+Noah meant to resign over something in the old ledgers, and was talked into looking at them again first.	诺亚为旧账里的一件事想辞职，被劝住了，先把账再查一遍。
+Noah read his resignation out to the harbour, and not one hand went up.	诺亚当众念了辞职信，没有一只手举起来。
+Noah found he had overcharged Jonas for years, and the harbour paid it back in front of everyone.	诺亚发现自己多年来多收了乔纳斯的钱，港口当着众人的面还给了他。
+Noah walked down in the rain to tell Jonas he had overcharged him, and Jonas had known for years.	诺亚冒雨去告诉乔纳斯自己多收了钱，乔纳斯早就知道了。
+Noah was sent eleven unsigned notes, and answered all of them.	诺亚收到十一张没署名的字条，一张张都回了。
+Noah burned his resignation in the pub grate and asked for the ashes, to file.	诺亚把辞职信在酒馆的炉子里烧了，又把灰要回去归档。
+Noah stayed on as mayor with Emma to share the work, and the minutes came down to one page.	诺亚继续当镇长，由艾玛分担事务，会议记录缩到了一页。
+Nobody said anything about Noah's letter in time, so he went on being mayor.	诺亚的辞职信，没人及时表态，他就继续当他的镇长。
+A boy was caught with a loaf at Sofia's stall, and she gave him his dinner and wrote it down as spoilage.	有个孩子在索菲亚的摊子上拿面包被抓住，她给他吃了顿饭，记在损耗账上。
+Sofia told the harbour about the hungry boy, and by night he had three coats.	索菲亚把那挨饿孩子的事告诉了大家，当天晚上他就有了三件大衣。
+Pim, who had come to steal, got a desk by the school window and corrected the teacher's sums.	来偷东西的皮姆，在学校窗边有了座位，还挑出了老师的错。
+Pim, who had come to steal, was given a job at the stall and a tin of his own.	来偷东西的皮姆，在摊子上有了活儿，也有了自己的钱罐。
+Sofia began a shelf where everything goes at cost, and lied about why.	索菲亚摆出一个按本钱卖的架子，还编了个理由。
+Sofia told someone, for once, how hungry she had been as a girl.	索菲亚头一回跟人说起，自己小时候挨过怎样的饿。
+Asked why he kept clear of the north buoy, Jonas said his father had drowned there and he couldn't swim.	有人问乔纳斯为什么绕开北浮标，他说父亲淹死在那里，而他不会游泳。
+Jonas took someone out in the boat with him, for the first time in years.	多年来头一回，乔纳斯的船上多了一个人。
+Mia held up Jonas's head in the shallows until he floated, for twenty-one seconds.	米娅在浅水里托着乔纳斯的头，直到他浮了二十一秒。
+Jonas began going into the sea after dark, where he thought nobody would see.	乔纳斯开始在天黑后下水，以为没人看得见。
+Jonas took the boat back out to the north buoy and told his father the price of cod.	乔纳斯又把船开到北浮标，跟父亲说了说鳕鱼的价钱。
+Jonas's hands locked at the north buoy, and he was rowed home and never teased about it.	在北浮标，乔纳斯的手僵住了，有人划船把他送回来，谁也没拿这事取笑他。
+Two people were lost in fog, and Jonas, who couldn't swim in spring, went in to his neck for the rope.	两个人在雾里迷了路，不久前还不会水的乔纳斯，为捞绳子下到齐脖深的海里。
+Two people were lost in fog, and Sea Finch went out with one crew and came home with four aboard.	两个人在雾里迷了路，海雀号出海时两个人，回来时船上有四个。
+Two people were lost in fog, and Jonas rang his bell all night until they found the shore.	两个人在雾里迷了路，乔纳斯敲了一夜的钟，直到他们靠了岸。
+School primers kept vanishing overnight, and Emma left an encouraging note in the next one.	学校的识字课本老在夜里不见，艾玛在下一本里夹了张鼓励的字条。
+The person borrowing school primers at night turned out to be Rolf, off the ferry, who had never learned to read.	夜里借走课本的人原来是渡船上的罗尔夫，他从没学过认字。
+Emma taught Rolf by lamplight, on an infants' bench, with his knees by his ears.	艾玛在灯下教罗尔夫认字，他坐在小孩的板凳上，膝盖顶到了耳朵。
+Mia pretended not to know the long words so that Rolf could teach them to her.	米娅装作不认识长单词，好让罗尔夫来教她。
+Emma waited on the mainland steps while Rolf sat his captain's paper, and he read her the certificate all the way home.	罗尔夫考船长证，艾玛在对岸的台阶上等着，回来的路上他把证书念了一路。
+Rolf passed for captain with the children's card in his pocket, and corrected its spelling.	罗尔夫兜里揣着孩子们的卡片考上了船长，还改了上面的错字。
+Rolf passed for captain and told Leo first, then the gulls.	罗尔夫考上了船长，先告诉利奥，再告诉海鸥。
+A man offered to buy the bakery, its name and Gran's rye, and Mara gave him tea and slept badly.	有人想买下面包房、招牌和奶奶的黑麦面包，玛拉请他喝了茶，那晚没睡好。
+Mara told everyone she had nearly sold the bakery, and Leo repainted her sign twice as thick.	玛拉告诉大家她差点卖了面包房，利奥把她的招牌描粗了一倍。
+Mara tore up the buyer's paper and gave him a loaf to eat on the ferry.	玛拉撕了买主的合同，送他一条面包在渡船上吃。
+Mara sold her name to go on biscuit tins, and the tins came with somebody else's waist.	玛拉把名字卖给了饼干厂，罐子上印的却是别人的腰身。
+The queue at the bakery thinned out, Mara gave it a day, and Jonas was back for his rye at ten past seven.	面包房的队伍散了，玛拉决定等一天，七点十分乔纳斯就回来买黑麦面包了。
+Mara taught Gran's rye to anyone willing to be up at dawn, and Mia's came out shaped like seals.	谁肯天不亮起床，玛拉就教谁做奶奶的黑麦面包，米娅做出来的像海豹。
+Mara wrote down her gran's baking, and "till it feels right" is on every page.	玛拉把奶奶的方子写成了书，每一页都有一句“做到手感对了为止”。
+Mara went on baking Gran's rye, and put a stool under the window for whoever was watching.	玛拉照旧烤奶奶的黑麦面包，在窗下给偷看的人放了个凳子。
+Half the quay was let to the ferry company, and people learned to eat their lunch standing up.	半个码头租给了渡船公司，大家学会了站着吃午饭。
+The harbour turned down the ferry company's rent and kept its steps to sit on.	港口谢绝了渡船公司的租金，留住了坐人的台阶。
+Nobody answered the ferry company, so it painted its own line on the quay and paid less.	没人答复渡船公司，它就自己在码头上画了线，钱也给得少了。
+In a dry spell the well went to the gardens, and Jonas, whose fish it cost, carried the buckets.	天旱，井水先紧着菜园，吃了亏的乔纳斯还帮着挑水。
+In a dry spell the well went to ice the fish, and the school measured nothing, neatly, on its brown beans.	天旱，井水拿去冰了鱼，学校的孩子工工整整地给枯豆子记了个零。
+In a dry spell the well was shared out at half a bucket a house, and people argued about the jar it was measured with.	天旱，井水一家分半桶，大家还为量水的罐子吵了一架。
+The boats left the last big shoal alone, and Mia was taken out to hear it.	渔船没去碰最后那群大鱼，还带米娅去听了听它们的声音。
+The boats fished the north ground until there was nothing on it, and nobody talked on the way home.	渔船把北渔场捕了个精光，回来的路上谁也没说话。
+The big shoal waited off the north ground for three days while everyone talked, and then moved on.	大鱼群在北渔场等了三天，大家还在商量，它们就走了。
+With the north ground empty, the boats went out past the buoy, where there is no bottom.	北渔场空了，渔船只好越过浮标，去那没底的深水。
+The boats agreed to leave the north ground shut, and watched each other to see that it stayed so.	渔船约定不再进北渔场，然后互相盯着，看谁会破例。
+There was coal for the school or for the pub, and the school got it.	煤只够学校或酒馆用，最后给了学校。
+There was coal for the school or for the pub, and lessons were held at the end of the bar.	煤只够学校或酒馆用，于是课就在吧台尽头上了。
+The great storm came in the night, and every boat was up the slip before it, the last by a child's lantern.	大风暴夜里来了，所有的船都抢先拉上了坡道，最后一条是照着孩子的灯笼上来的。
+The harbour nailed itself shut against the great storm, two hundred and six nails, and it held.	面对大风暴，港口把自己钉得严严实实，用了二百零六颗钉子，撑住了。
+The great storm found nobody ready, and in the morning people walked about picking up each other's things.	大风暴来时谁也没准备，第二天早上，大家走来走去，捡着彼此的东西。
+Another great storm came, and this time everyone took a rope without being told.	又一场大风暴来了，这回不用招呼，人人都拿起了绳子。
+Money ran short, and the harbour agreed to share: eleven parcels, and no names on them.	钱紧的时候，港口商定互相接济：十一个包裹，都没写名字。
+Money ran short and every house was to look after its own, though bread kept turning up on doorsteps.	钱紧的时候，说好各家顾各家，可台阶上还是老有人放面包。
+Money ran short, and Noah called a meeting and explained it to thirty empty chairs.	钱紧的时候，诺亚召集开会，对着三十把空椅子讲了一遍。
+The inspector came to a school painted that morning, and left with a green elbow.	督学来到当天早上刚刷过漆的学校，走的时候胳膊肘是绿的。
+The inspector was shown the school as it was, sloping floor and all, and noted that no child wanted to go home.	督学看到了学校原本的样子，连斜地板在内，记下一句：没有一个孩子想回家。
+The inspector arrived in the middle of a volcano and went home smelling of vinegar.	督学正赶上火山实验，回去时一身醋味。
+The bakery ran out of money to pay for flour, and one morning its door stayed shut.	面包房没钱买面粉，有一天早上，门没有开。
+The bakery lit its oven again, and Noah held the first roll a good while before he ate it.	面包房重新点了炉子，诺亚把头一个小面包捧了好一会儿才吃。
+Mara opened the bakery again on half the flour, with a very short list on the slate.	玛拉用一半的面粉重新开了店，石板上的单子很短。
+Jonas sold Sea Finch and went on walking down to the quay at five every morning.	乔纳斯卖了海雀号，每天早上五点还是照样走到码头去。
+Sea Finch was mended and went back to sea, with Jonas saying it was nothing.	海雀号修好了，重新出海，乔纳斯说这没什么。
+Leo set out the good candles for a music night that nobody got round to.	利奥为音乐之夜摆出了好蜡烛，却没人张罗这件事。
+A traveller stood an hour in the pub doorway waiting for a yes, and left on the morning ferry.	一位旅人在酒馆门口等人答应，等了一个钟头，坐早班渡船走了。
+There was no harvest supper that year, and the big pot was used by a wren.	那年没有收获晚餐，大锅让一只鹪鹩拿去洗澡了。
+Spring Clean turned the whole lane out of doors, chairs and all.	春季大扫除那天，整条巷子连椅子带柜子全搬到了门外。
+At Spring Clean things were found that had been blamed on other people for years.	春季大扫除扫出了好些东西，都是多年来错怪在别人头上的。
+Spring Clean stopped halfway down the lane, and you could see where.	春季大扫除只扫到半条巷子，到哪儿为止一眼就看得出来。
+The swallows came back to the net loft and found last year's nests swept but not removed.	燕子回到网具阁楼，去年的窝有人扫过，却没拆掉。
+The swallows were back before the boats were painted, and got the blame for the spots.	船还没漆完，燕子就回来了，漆上的斑点都算在了它们头上。
+The children led the Blossom Walk, and the grown-ups wore whatever they were handed.	孩子们领着大家赏花会，大人们手里塞到什么就戴什么。
+The wind got into the Blossom Walk, and paper flowers were found in the rigging for a week.	赏花会遇上了风，桅杆上的纸花一个礼拜还没摘完。
+The Blossom Walk was a few children in the drizzle, and they walked it twice.	赏花会只来了几个孩子，冒着毛毛雨，把路走了两遍。
+Every boat was blessed at the quay, and so, by accident, was Jonas's tea.	码头上每条船都得了祝福，乔纳斯的茶也不小心沾了光。
+The boats were blessed in fresh paint, and half the harbour went home with blue hands.	船是刚漆好就受的祝福，半个港口的人回家时手都是蓝的。
+The Boat Blessing was said quietly over the water, to the boats and a dog.	渔船祈福上，几句话轻轻念给水面，听的只有船和一条狗。
+The mackerel came in off the point, and for three days nobody ate anything else.	鲭鱼从岬角外涌进来，整整三天，谁家也没吃过别的。
+The mackerel ran so thick off the point that children were catching them with buckets.	岬角外的鲭鱼多得孩子们拿桶都能捞着。
+The Midsummer Fair sold out by noon, and the afternoon went on sitting in the sun.	仲夏集市中午就卖空了，下午大家都坐着晒太阳。
+At the Midsummer Fair a gull took a whole pie, and was applauded.	仲夏集市上，一只海鸥叼走了整个馅饼，赢得一片掌声。
+The Midsummer Fair was three stalls buying from each other.	仲夏集市只有三个摊子，互相买来买去。
+On Lantern Night the quay was brighter than the sky, and the milk came before anyone went home.	灯笼夜，码头比天上还亮，牛奶都送来了，还没有人回家。
+Forty lanterns went out on Lantern Night, and forty-one came back.	灯笼夜出去了四十盏灯笼，回来四十一盏。
+Lantern Night was a few lamps on the quay and an early bed.	灯笼夜，码头上只有几盏灯，大家早早睡了。
+The geese went over one evening, and people came out of their doors to count them.	一天傍晚，大雁飞过，家家都出门来数。
+The geese flew south in the night, loud enough to wake the baker.	大雁夜里往南飞，叫声把面包师都吵醒了。
+The autumn gale blew for a night and a day, and moved a rowing boat into the school yard.	秋天的大风刮了一天一夜，把一条划艇刮进了学校院子。
+The autumn gale took a few slates, and gave back somebody's hat from the year before.	秋天的大风掀走几片瓦，还回来一顶去年刮走的帽子。
+Harvest Home was held on one long table, and it bowed in the middle.	丰收节摆了一张长桌，菜多得桌子中间都压弯了。
+At Harvest Home there was a marrow so big that it was given a chair.	丰收节上有个西葫芦大得出奇，专门给它摆了把椅子。
+Harvest Home came round with little to bring in, and it fitted on one plate.	丰收节到了，没什么可收的，一个盘子就装下了。
+The Apple Pressing went on into the dark, by which time nobody was pressing apples.	榨苹果汁节一直忙到天黑，到那时已经没人在榨苹果了。
+The Apple Pressing filled every barrel, then the jugs, then a boot.	榨苹果汁节装满了所有的桶，又装满了壶，最后装了一只靴子。
+The Apple Pressing was one sack of apples, and sour ones.	榨苹果汁节只有一袋苹果，还是酸的。
+The fire on Bonfire Night could be seen from the next bay, and the next bay rang to ask.	篝火之夜的火在邻湾都看得见，那边还打电话来问。
+Bonfire Night cost the harbour one eyebrow and somebody's back gate.	篝火之夜的代价是一条眉毛和一扇不知谁家的后门。
+Bonfire Night wouldn't light, and the wood burned by itself two days later.	篝火之夜的火怎么也点不着，两天后那堆木头自己烧了起来。
+The first frost silvered the nets, and the kettle on the quay was never off the boil.	初霜把渔网染成了银色，码头上的水壶从早到晚没停过。
+The first frost came early, and wrote on every window in the lane.	初霜来得早，在巷子的每扇窗上都写了字。
+At the school play the moon fell down, and a shepherd said there was another.	学校话剧时月亮掉了下来，一个牧羊人说还有一个。
+The school play ran an hour over, because nobody would let the dragon die.	学校话剧多演了一个钟头，因为谁也不肯让龙死。
+The school play went on to half a room, and the cast bowed to the empty chairs as well.	学校话剧只坐了半屋子人，小演员们给空椅子也鞠了躬。
+The Midwinter Feast got everyone round one table, and the mayor's speech was swapped for a potato.	仲冬盛宴把所有人聚到了一张桌上，镇长的讲话换成了一个土豆。
+At the Midwinter Feast the goose ran out before the songs did.	仲冬盛宴上，鹅吃完了，歌还没唱完。
+The Midwinter Feast was a few people in their coats, sharing a pie.	仲冬盛宴只有几个人，穿着大衣分一个馅饼。
+For the Winter Lights there was a lantern in every window, even the empty house's.	冬日灯会时，每扇窗里都有一盏灯笼，连空屋也有。
+The Winter Lights were left burning until the ferry had gone past to look.	冬日灯会一直亮着，等到渡船特地绕过来看了才熄。
+The Winter Lights were a few lanterns, and they were lit all the same.	冬日灯会只有寥寥几盏，但还是点上了。
+Half the harbour ran into the sea at the year's end, and ran out faster.	年末，半个港口的人冲进海里，出来得更快。
+The year ended with a swim, blue knees, and soup handed out of the back of a cart.	一年以一场冬泳收尾，膝盖冻得发青，有人在大车后头分热汤。
+Hardly anyone went in for the swim at the year's end, and the towels stayed dry.	年末几乎没人下水，毛巾都是干的。
+On Builders' Day everything put up that year was walked round and clapped, one thing at a time.	建设者节那天，大家把当年盖的东西一样一样看过去，一样一样鼓掌。
+There were nine marrows at the Garden Fair and nine first prizes.	花园集市上有九个西葫芦，发了九个一等奖。
+The Garden Fair was three marrows and a lettuce, and the lettuce won.	花园集市上只有三个西葫芦、一棵生菜，结果生菜赢了。
+The Neighbours' Supper ran out of chairs, and people ate sitting on flour and coal.	邻里晚宴椅子不够，有人坐在面粉桶上，有人坐在煤堆上。
+At the Neighbours' Supper everyone brought the dish they were famous for, and nobody would say who made the grey one.	邻里晚宴人人带了拿手菜，那盘灰色的是谁做的，没人肯说。
+The Neighbours' Supper had more chairs than neighbours.	邻里晚宴，椅子比邻居多。
+The Regatta was won by a boat whose skipper was eating a sandwich.	赛艇会冠军的船长，冲线时正吃着三明治。
+The bandstand went up on the square, and on Saturday a man played the saw on it.	广场上盖起了音乐台，星期六有人在上面拉锯子。
+The sea wall was finished before the storms, and Jonas stood behind it to see if it was dry.	海堤赶在风暴前完工，乔纳斯站到后面试了试湿不湿。
+The school got its garden, and its first radish was cut twenty-six ways.	学校有了园子，头一颗萝卜切成了二十六份。
+The harbour clock went again after a lifetime at ten past four, and everyone turned out to have been early.	港口的钟停在四点十分大半辈子，终于走了，大家这才发现自己一直早到。
+The boathouse was up in time for winter, and Jonas hung his kettle in it.	船屋赶在入冬前盖好了，乔纳斯把水壶挂了进去。
+The square got its fountain, with a fish that spits slightly to the left.	广场有了喷泉，上面的鱼喷水有点偏左。
+A statue of the first fishers was put up, and somebody leaves it a mackerel.	第一代渔民的雕像立了起来，常有人给它放条鲭鱼。
+The new well was dug, and won a tasting against the old one by everyone's vote but one.	新井挖好了，跟旧井比试水味，只输了一票。
+The harbour got a postbox, and people wrote to whoever was standing next to them.	港口有了邮筒，大家写信给站在旁边的人。
+Nine birdhouses went up along the lane, and eight had birds in by the week's end.	巷子里挂起九个鸟屋，周末就有八个住了鸟。
+Signposts went up for the visitors, and one was turned to point at the jam.	给游客立了路牌，有一块被人转向了果酱摊。
+The quay was planted with red flowers, and Jonas was seen near them with a bucket three times.	码头种上了红花，有人三次看见乔纳斯提着桶在旁边。
+The school got proper swings, and a teacher was seen on them after hours.	学校有了正经秋千，放学后有人看见一位老师在上面。
+The lighthouse was painted white again and could be seen from the outer marks.	灯塔重新刷白，从外海的标记那儿就能望见。
+The bandstand was painted red and gold, two coats, and can be seen from the ferry.	音乐台漆成红金两色，刷了两遍，渡船上都看得见。
+Forty-one steps were cut down the sea wall, and a seal took the bottom one.	海堤上修了四十一级台阶，最底下那级归了一只海豹。
+The school garden got a shed, and the classroom got its floor back.	学校的园子有了工具棚，教室的地板也重见天日。
+The harbour clock was given a chime, and struck thirteen on its first night to cheers.	港口的钟会报时了，头一晚敲了十三下，外头一片欢呼。
+A slipway was laid from the boathouse, and the first boat went down it with Evan still holding the rope.	船屋前铺好了下水坡道，头一条船滑下去时，埃文还拽着绳子。
+The fountain got a stone rim, and respectable people sat on it with their shoes off.	喷泉砌了石沿，体面人也脱了鞋坐在上面。
+Two neighbours made a bench out of driftwood, and it leans, and nobody will have it straightened.	两个邻居用漂流木做了条长椅，是歪的，可谁也不让扶正。
+A rope swing was hung on the old oak and tested by the heaviest man available.	老橡树上挂了绳秋千，由在场最重的人试坐。
+The school painted stones for the path, one of them a portrait of the teacher being cross.	学校给小路画了彩石，有一块画的是老师生气的脸。
+A notice board went up outside the pub and was at once used to argue about a glove.	酒馆外立起布告栏，立刻有人在上头为一只手套吵了起来。
+A herb bed was dug behind the bakery, and a weed in the middle was voted the best of it.	面包房后面开了块香草地，中间那棵杂草被公认长得最好。
+A cairn was raised on the point, a stone for every boat that came home.	岬角堆起了石堆，每条平安回来的船一块石头。
+Fish crates were turned into window boxes, and the lane smelled of mint and haddock.	旧鱼箱改成了窗台花箱，巷子里一股薄荷味的鳕鱼气。
+A bait shed was built with its back to the houses, by request.	鱼饵棚盖好了，应大家要求，背朝人家。
+A bird table was made for the green, and eleven kinds of bird came to it, and a cat.	草地上做了个鸟食台，来了十一种鸟，还有一只猫。
+Stepping stones were laid over the stream, and the first man across got as far as the fourth.	小溪上铺了垫脚石，头一个过溪的人走到第四块为止。
+A book box was set by the quay, and gave out one more book than it was given.	码头边放了个换书箱，送出去的比收进来的多一本。
+Old shirts were sewn into flags for the lane, not all of them old.	旧衬衫缝成了旗子挂满巷子，其实也不全是旧的。
+A rack was built for the nets, and the bakery got its back wall again.	搭起了晾网架，面包房的后墙终于还了回来。
+Poppies came up along the cliff path, half of them wild and half in a straight line.	悬崖小路开满了虞美人，一半是野的，一半排成一条直线。
+A fire pit was dug on the beach, and Jonas brought six herring and a sentence.	沙滩上挖了个火坑，乔纳斯带来六条鲱鱼和一句话。
+The school got six hens, and one of them laid on the register.	学校养了六只母鸡，有一只把蛋下在了点名册上。
+A seat was built on the headland for watching the boats, and is never empty long enough to sit there alone.	海岬上安了个看船的座位，从来空不到能让人独坐的时候。
+Forty of the jam stall's jars were hung up the lane with candles in, on loan.	巷子里挂了四十个果酱罐，里头点着蜡烛，算是借的。
+A path of shells was laid to the chapel, and now everyone can hear who goes past it.	去教堂的路铺上了贝壳，谁路过不进去，大家都听得见。
+An old boat past mending was filled with flowers.	一条修不好的旧船里种满了花。
+A skittle alley was laid behind the pub, with a slope that only its builder knows.	酒馆后面铺了条九柱戏球道，往哪边斜只有铺的人知道。
+A tin fish was put up on the net loft to show the wind, and points at the mayor's house.	网具阁楼上装了条铁皮鱼看风向，它老指着镇长家。
+The school got a chair that you may only sit in to tell a story, and Jonas sat in it by mistake.	学校有了把讲故事才能坐的椅子，乔纳斯不小心坐了上去。
+You built a net store by the harbour, and every net in the place found a hook.	你在港口边盖了间渔网仓，每张网都有了自己的钩子。
+You gave the harbour a flag, and the mayor goes down every evening to lower it.	你给港口立了面旗，镇长每天傍晚亲自去降。
+You put up a lamp on the quay, just above the step where everyone slips.	你在码头上立了盏灯，正好照着人人都滑倒的那级台阶。
+You built a cheese shop on the square, and Sofia charged people to smell what she'd bought there.	你在广场上开了间奶酪店，索菲亚买了一块，谁想闻就收谁的钱。
+You built a study hut by the school, and it was full and silent every evening.	你在学校边盖了间书房小屋，每晚坐满了人，鸦雀无声。
+You built a bandstand, and Leo was heard singing on it after closing time.	你盖了座音乐台，有人听见利奥打烊后在上面唱歌。
+You planted a bee garden up the hill, and the first honey was sold with a bee.	你在山坡上造了座蜜蜂园，头一批蜂蜜是带着蜜蜂卖的。
+You built a weaving shed, and its first cloth was gone from the stall within the hour.	你盖了间织布棚，头一批布摆上摊子不到一个钟头就没了。
+You built an ice house by the harbour, and somebody's beer moved in with the cod.	你在港口边造了座冰窖，不知谁的啤酒跟鳕鱼住到了一起。
+You put up a washing line by the bakery, and the harbour learned a good deal about its mayor.	你在面包房边拉了根晾衣绳，大家对镇长有了不少新认识。
+You built a sheepfold up the hill, and one of the flock was found in the pub cellar.	你在山坡上盖了个羊圈，有一只羊出现在了酒馆地窖里。
+You built a sail loft with the best floor in the harbour, and it was danced on before a sail was cut.	你盖了间制帆坊，地板是全港最好的，还没裁帆，先跳上了舞。
+You built a crab shack on the quay, and it took the pub's lunch trade, landlord included.	你在码头上盖了间螃蟹小屋，抢走了酒馆的午饭客人，连老板也算上。
+You built a boathouse on the quay, and it stood its first blow without losing a board.	你在码头上盖了座船屋，头一场大风过后，一块板都没掉。
+You built a radio hut, and a passing ship was told the harbour's full name.	你造了间无线电小屋，一条过路的船听完了港口的全称。
+You opened a bookshop on the square, and Emma came out with a map of Peru.	你在广场上开了家书店，艾玛抱着一张秘鲁地图走了出来。
+{who} heard there was a net store at last, came to see it, and stayed to mend nets.	{who}听说这儿总算有了渔网仓，过来看看，就留下补网了。
+{who} came for the bandstand with one bag and three instruments.	{who}冲着音乐台来了，一个包，三样乐器。
+{who} came to work in the cheese shop, and brought a cheese older than the school's stove.	{who}来奶酪店干活，带来一块比学校炉子还老的奶酪。
+{who} came because of the study hut, to teach whoever stayed late.	{who}为了书房小屋而来，教那些留到很晚的人。
+{who} came for the weaving shed, looked at the loom, and sent for the rest of the luggage.	{who}为织布棚而来，看了看织机，就托人把剩下的行李也送来了。
+{who} walked in with a dog and asked where the sheepfold was.	{who}带着一条狗走进来，问羊圈在哪儿。
+{who} came about the sail loft, and measured the floor before saying hello.	{who}冲着制帆坊来的，招呼还没打，先量了地板。
+{who} came to cook at the crab shack, and there was a queue by the second day.	{who}来螃蟹小屋掌勺，第二天就排起了队。
+{who} came to build boats in the boathouse, and got on with Evan by not talking.	{who}来船屋造船，跟埃文处得挺好，因为都不说话。
+{who} came to work the pottery, and the pub's cups began to match.	{who}来陶坊干活，酒馆的杯子渐渐成了套。
+{who} came to the bookshop, and the school's books stopped falling apart.	{who}来到书店，学校的书从此不再散架。
+{who} came to run the surgery, and half the harbour remembered an old knee.	{who}来管诊所，半个港口的人都想起了自己的老寒腿。
+{who} came to work the radio hut, and the harbour began getting the weather a day early.	{who}来管无线电小屋，港口从此提前一天知道天气。
+{who} came to look after the clock tower, and wound it before unpacking.	{who}来照看钟楼，行李没打开，先上了发条。
+{baby} was born to {a} and {b} in the small hours, and the bakery lit up early to wait for news.	{baby}在凌晨出生，父母是{a}和{b}，面包房早早点了灯等消息。
+{a} and {b} had a baby, {baby}, and a week of casseroles.	{a}和{b}有了孩子，叫{baby}，也收到了整整一个礼拜的炖菜。
+The cradle came down from the loft again, for {a} and {b}'s {baby}.	摇篮又从阁楼上搬了下来，给{a}和{b}的{baby}。
+{a} stopped working, and turned up at the usual time all the same.	{a}不干活了，可到了平常的钟点还是照样来。
+Mia finished school, hung up her satchel, and started with Evan the next morning.	米娅念完了书，挂起书包，第二天早上就跟着埃文干活了。
+Leo gave Sofia the keys of the Anchor on a Tuesday, and sat down on the other side of the bar.	利奥在一个星期二把锚酒馆的钥匙给了索菲亚，自己坐到了吧台外边。
+{a} began teaching beside Emma, and laughter was heard through the schoolroom wall.	{a}开始和艾玛一起教书，教室的墙那边传来了笑声。
+Leo retired to the quay, and his boat went to Mia.	利奥退休去了码头，他的船交给了米娅。
+{a} and {b} had stopped speaking over {topic}, until you sat them down at one table.	{a}和{b}为{topic}不说话了，直到你让他俩坐到了一张桌上。
+You got {a} and {b} to talk about {topic}, and it took one pot of tea and most of an evening.	你劝{a}和{b}把{topic}的事谈开了，费了一壶茶和大半个晚上。
+It was {topic} that {a} and {b} had quarrelled over, and by the time you had heard both sides they were laughing.	{a}和{b}吵的是{topic}，你把两边的话听完，他俩已经笑了。
+{a} and {b} argued about {topic}, you left them to it, and they took to crossing the lane.	{a}和{b}为{topic}吵了一架，你没有插手，从此两人见面就绕道。
+Over {topic}, {a} said a thing that {b} still repeats, and you thought it best to stay out of it.	为了{topic}，{a}说了句话，{b}到现在还挂在嘴上，你觉得还是别掺和的好。
+You asked {b} to take {a} on, and there was a light in the window until late.	你请{b}收下{a}当学生，那扇窗的灯亮到很晚。
+{a} wanted to learn a second trade, and at your word {b} cleared half a bench.	{a}想再学一门手艺，你一开口，{b}就腾出了半张工作台。
+{a} asked to learn from {b}, was told not this year, and has been watching from the doorway.	{a}想跟{b}学手艺，被告知今年不行，就一直站在门口看。
+{a} was sent home for a day at your word, and slept through all of it.	你发了话，{a}回家歇了一天，从头睡到尾。
+{a} was tired and carried on regardless, and fell asleep standing at the bakery counter.	{a}累了还硬撑着干，在面包房柜台前站着就睡着了。
+You asked {a} along to the pub one evening, and the chair by the fire has been kept since.	有天晚上你叫上{a}去了酒馆，从此炉边总给留着那把椅子。
+{a} and {b} had the whole harbour to their party, and there was rice in the piano for a month.	{a}和{b}办喜事请了全港的人，钢琴里一个月都有米。
+{a} and {b} wanted it small, so there was one cake and no speeches.	{a}和{b}想办得简单些，于是一个蛋糕，没有致辞。
+{a} thought about leaving, nobody said anything, and the room over the lane was to let.	{a}想着要走，没人说什么，巷子边那间屋子就空了出来。
+{a} had packed to leave, and unpacked again when you asked.	{a}行李都收拾好了，你一开口，又打开了。
+Washing went up on every line, and the lambs got into the chapel.	家家晾起了衣裳，小羊羔跑进了教堂。
+It rained until people began naming the puddles.	雨下得没完，大家开始给水坑起名字。
+The evenings drew out, and the boats went out before the bakery lit its oven.	天一天天长了，船出海比面包房点炉子还早。
+There was blossom on the cliff path, and mud on everything else.	悬崖小路上开了花，别处全是泥。
+It was warm enough that the pub door was propped open with a crab pot and left.	天热，酒馆的门用蟹笼抵着，就一直那么敞着。
+Every ferry brought visitors, and every visitor asked the way to the pub.	每班渡船都载来游客，每个游客都问酒馆怎么走。
+Supper moved out of doors, and so did the wasps.	晚饭搬到了屋外，马蜂也跟来了。
+There were nights so still that you could hear someone laughing on the far quay.	有些夜晚静得能听见对面码头上有人笑。
+The leaves came down in one night, and it took a week to agree whose they were.	叶子一夜之间落光了，该归谁扫，商量了一个礼拜。
+The nights drew in, and lamps were carried home from the pub and not returned.	天黑得早了，有人从酒馆提灯回家，灯就再没还回来。
+There were apples on every sill, and wasps drunk in the lane.	每个窗台上都摆着苹果，巷子里有喝醉的马蜂。
+The first real wind came in off the sea and shut every door in the harbour at once.	头一场像样的风从海上刮来，把全港口的门一下子都关上了。
+Snow lay on the quay for three days, and nobody wanted to be first to walk on it.	雪在码头上积了三天，谁也不想第一个踩上去。
+It was dark by four, and people went to the pub to look at each other.	四点天就黑了，大家到酒馆去，好看看彼此。
+The fires were kept in all night, and the whole lane smelled of somebody's driftwood.	炉火整夜不熄，整条巷子都是谁家烧漂流木的味道。
+The well froze, and for a week the harbour made its tea with snow.	井冻住了，整整一个礼拜，全港口拿雪煮茶。
+The first ferry of the year brought the post, a piano stool and somebody's aunt.	今年头一班渡轮带来了邮件、一张琴凳，还有不知谁家的姑妈。
+Doors were painted all down the lane, and for a week nobody could knock.	整条小巷的门都刷了新漆，一个星期没人能敲门。
+The gulls nested on the pub sign, and the pub was called The Gulls until they left.	海鸥在酒馆招牌上筑了窝，在它们飞走之前，大家就管酒馆叫“海鸥”。
+It was light at six again, and people were seen being pleasant before breakfast.	早上六点天又亮了，有人还没吃早饭就和和气气的。
+Nobody could find a cool place but the chapel, and the sermons were very well attended.	除了小教堂哪儿都不凉快，那阵子来听布道的人特别多。
+The tide went out further than anyone remembered, and gave back a bicycle.	潮水退得比谁记忆里都远，还回来一辆自行车。
+The children lived in the water, and were counted at supper by their wet footprints.	孩子们整天泡在水里，晚饭时大人靠湿脚印来点人数。
+It didn't rain for three weeks, and then it rained on the washing.	三个星期没下一滴雨，一下就下在了晾着的衣服上。
+Fog sat on the harbour for four days, and people found their way home by the smell of bread.	大雾在港口赖了四天，大家循着面包香找路回家。
+Everyone's chimney was swept in one week, and nobody's washing forgave it.	家家户户的烟囱赶在同一个星期清扫，谁家晾的衣服都没能幸免。
+There was jam on in every kitchen, and one saucepan went round the whole lane.	家家厨房都在熬果酱，一口锅传遍了整条小巷。
+The last visitors went home on the ferry, and the harbour had its benches back.	最后一批游客坐渡轮走了，港口的长椅又归了自己人。
+The ferry didn't run for six days, and somebody ate the emergency biscuits on the second.	渡轮停了六天，应急饼干第二天就被人吃掉了。
+Everyone had the same cold, one after another, in the order they sat at the bar.	大家轮着得了同一场感冒，次序跟在吧台坐的座位一样。
+Socks were knitted, and given to people who had knitted socks.	大家都织了袜子，又都送给了织了袜子的人。
+Ice hung off the harbour rail as long as an arm, and the children fenced with it.	栏杆上的冰凌有一条胳膊那么长，孩子们拿来当剑比试。

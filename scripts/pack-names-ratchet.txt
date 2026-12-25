@@ -22,6 +22,6 @@ crates/world-voice-prompt 2
 systems/conversation 13
 systems/days 24
 systems/hands 23
-systems/lives 19
+systems/lives 14
 systems/storylets 2
 apps/world-machine-desktop 139

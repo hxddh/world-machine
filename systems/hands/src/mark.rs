@@ -218,6 +218,9 @@ impl Action for Finishes {
         if let Some(plot) = plot_of(state, fixture) {
             draft.payload.insert("plot".into(), plot.into());
         }
+        if let Some(work) = text(state, fixture, "hands.thing") {
+            draft.payload.insert("work".into(), work.into());
+        }
         draft.changes = crate::rise::finished_changes(state, fixture);
         Ok(draft)
     }

@@ -22,6 +22,7 @@ mod firsts;
 mod handwork;
 mod kin;
 mod legends;
+mod letters;
 #[cfg(test)]
 mod lexicon_tests;
 mod life;

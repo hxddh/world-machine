@@ -462,11 +462,21 @@ impl Action for Holds {
         changes.extend(mixing(state, &(almanac.people)(state), turnout));
         changes.extend((almanac.held)(state, festival, turnout, grown));
 
-        // Remembered for next year, and told against last year's.
+        // Remembered for next year; and a day people get ready for is told
+        // against last year's. The first mackerel or a frost comes as it
+        // comes: nobody compares it, and nobody holds it round a bench.
+        let gathering = festival.prepare > 0;
+        let last = integer(state, almanac.notes, &turnout_key(festival.id));
+        let year = period(state, &almanac) / almanac.year.max(1);
+        let again = if !gathering && last.is_some() && year % 2 == 1 {
+            " again"
+        } else {
+            ""
+        };
         let people = (almanac.people)(state).len() as i64;
         let (then_told, then_said) = against_last_year(
             turnout,
-            integer(state, almanac.notes, &turnout_key(festival.id)),
+            last.filter(|_| gathering),
             people,
             integer(state, almanac.notes, &people_key(festival.id)),
         );
@@ -488,14 +498,16 @@ impl Action for Holds {
         draft.payload.insert("name".into(), festival.name.into());
         draft.payload.insert("turnout".into(), turnout.id().into());
         draft.payload.insert("grown".into(), grown.into());
-        // Whatever the player made there is part of the day.
+        // Whatever the player made there is part of the day, unless there is
+        // already last year to tell it against.
         let around = hands::made_at(state, festival.at)
+            .filter(|_| gathering && then_told.is_empty())
             .map(|made| format!(", around the {} you made", made.to_lowercase()))
             .unwrap_or_default();
         draft.payload.insert(
             "told".into(),
             format!(
-                "{}{then_told}{around}",
+                "{}{again}{then_told}{around}",
                 fill(festival.told[turnout.index()], festival, 0)
             )
             .into(),

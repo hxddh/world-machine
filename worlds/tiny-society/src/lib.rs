@@ -64,6 +64,7 @@ mod voice_tests;
 mod voices;
 #[cfg(test)]
 mod words_tests;
+mod written;
 mod years;
 
 use std::error::Error;
@@ -393,7 +394,7 @@ impl TinySocietyBranch {
         let why = told.map(|(_, told)| format!("{told}.")).unwrap_or_default();
         let actions = build_action_registry()?;
         let left = following(&mut self.world, cause, |world| {
-            lives::welcome_back(world, actions, &life::cast(), &why, &firsts::quiet_days())
+            lives::welcome_back(world, actions, &life::cast(), &why)
         })?;
         Ok(left.into_iter().collect())
     }
