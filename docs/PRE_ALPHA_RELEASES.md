@@ -29,7 +29,7 @@ The manifest records:
 - `signing: ad-hoc`;
 - `notarized: false`.
 
-The archive is never labeled universal unless the built executable actually contains multiple architectures. The release workflow builds with `WORLD_MACHINE_UNIVERSAL=1`, which compiles every bundled executable for `aarch64-apple-darwin` and `x86_64-apple-darwin` and merges them with `lipo`; a local `build-app.sh` without that variable stays a host-only build.
+The archive is named for the architectures the built executable actually has. Releases after `v2.0.0` are built for Apple silicon alone, and a publishable package with any other architecture is refused; `v2.0.0` and earlier also carried an Intel build. A local `build-app.sh` builds for the computer it runs on.
 
 ## Tag contract
 

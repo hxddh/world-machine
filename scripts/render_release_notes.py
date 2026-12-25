@@ -124,7 +124,7 @@ def render(
         )
         install = f"""## Install
 
-1. Download {download} below and open it.
+1. Download {download} below and open it. It is for Macs with Apple silicon; `v2.0.0` is the last release that runs on an Intel Mac.
 2. Drag **World Machine** onto the **Applications** shortcut.
 3. Open World Machine from Applications. It opens on its title screen; choose **New World** to begin.
 """
@@ -136,7 +136,7 @@ def render(
         )
         install = f"""## Install
 
-1. Download {download} below and open it.
+1. Download {download} below and open it. It is for Macs with Apple silicon; `v2.0.0` is the last release that runs on an Intel Mac.
 2. Drag **World Machine** onto the **Applications** shortcut.
 3. Open World Machine from Applications. macOS says it could not verify the app; click **Done**, then open **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway**, and confirm. From then on it opens normally, on its title screen; choose **New World** to begin.
 

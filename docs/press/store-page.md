@@ -63,9 +63,9 @@ Begin in **Tiny Society**, a harbour town of eight neighbours and whoever else t
 | | Minimum |
 |---|---|
 | OS | macOS 14 Sonoma or later |
-| Processor | Apple silicon or Intel (one universal app) |
+| Processor | Apple silicon |
 | Memory | 4 GB. The app uses about 100–130 MB with a three-year World open. |
-| Graphics | Any Mac that runs macOS 14 (Metal) |
+| Graphics | Any Mac with Apple silicon (Metal) |
 | Storage | *Fill in from the release zip.* Each World is one file in `~/Library/Application Support/World Machine`. |
 | Network | Not needed to play. Optional: one update check per launch, and the World voice if you turn it on. |
 
@@ -131,9 +131,9 @@ World Machine
 | | 最低配置 |
 |---|---|
 | 操作系统 | macOS 14 Sonoma 或更高版本 |
-| 处理器 | Apple 芯片或 Intel（同一个通用应用） |
+| 处理器 | Apple 芯片 |
 | 内存 | 4 GB（打开一个三年的世界时，应用约占用 100–130 MB） |
-| 图形 | 任何能运行 macOS 14 的 Mac（Metal） |
+| 图形 | 任何搭载 Apple 芯片的 Mac（Metal） |
 | 存储空间 | *请按发行包大小填写。* 每个世界是 `~/Library/Application Support/World Machine` 中的一个文件。 |
 | 网络 | 游玩无需联网。可选：每次启动检查一次更新，以及你开启后的「世界之声」。 |
 
@@ -199,9 +199,9 @@ World Machine
 | | 最低 |
 |---|---|
 | OS | macOS 14 Sonoma 以降 |
-| プロセッサ | Apple シリコンまたは Intel（ひとつのユニバーサルアプリ） |
+| プロセッサ | Apple シリコン |
 | メモリ | 4 GB（3 年ぶんの世界を開いたとき、アプリの使用量は約 100–130 MB） |
-| グラフィック | macOS 14 が動作するすべての Mac（Metal） |
+| グラフィック | Apple シリコン搭載のすべての Mac（Metal） |
 | ストレージ | *リリースの zip から記入。* 世界はそれぞれ `~/Library/Application Support/World Machine` 内のひとつのファイルです。 |
 | ネットワーク | プレイには不要。任意：起動ごとに 1 回のアップデート確認と、オンにした場合の「ワールドの声」。 |
 

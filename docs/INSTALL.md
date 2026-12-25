@@ -2,7 +2,7 @@
 
 On a Mac, below; on Windows, [further down](#on-windows).
 
-Requirements: a Mac with Apple Silicon or Intel running macOS 14 or newer. Nothing else is needed, and nothing is typed.
+Requirements: a Mac with Apple Silicon running macOS 14 or newer. [`v2.0.0`](https://github.com/hxddh/world-machine/releases/tag/v2.0.0) is the last release that also runs on an Intel Mac. Nothing else is needed, and nothing is typed.
 
 1. Download the `.dmg` from the [Releases page](https://github.com/hxddh/world-machine/releases) and open it.
 2. Drag **World Machine** onto the **Applications** shortcut in the window that appears.

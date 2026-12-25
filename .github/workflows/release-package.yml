@@ -202,9 +202,6 @@ jobs:
           cargo test --locked -p world-machine-desktop
           cargo test --locked -p world-machine-desktop --features demo
 
-      - name: Install universal build targets
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-
       # Signing and notarization switch on by adding repository secrets; the
       # pipeline is otherwise identical. See docs/RELEASE_SIGNING.md.
       #   APPLE_CERTIFICATE_P12       base64 of the Developer ID Application .p12
@@ -258,9 +255,10 @@ jobs:
           fi
           echo "enabled=true" >> "$GITHUB_OUTPUT"
 
-      - name: Build and validate universal World Machine.app
+      # Apple silicon only, as the runner is: 2.0.0 was the last release with
+      # an Intel build in it. validate_release_package.py holds to it.
+      - name: Build and validate World Machine.app
         env:
-          WORLD_MACHINE_UNIVERSAL: "1"
           WORLD_MACHINE_RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: bash apps/world-machine-desktop/macos/build-app.sh
 
@@ -291,9 +289,8 @@ jobs:
       # published beside it. Its wishlist card's link is the repository
       # variable WORLD_MACHINE_WISHLIST_URL (the Steam store page, once there
       # is one), else Steam's front page as a placeholder.
-      - name: Build and validate universal World Machine Demo.app
+      - name: Build and validate World Machine Demo.app
         env:
-          WORLD_MACHINE_UNIVERSAL: "1"
           WORLD_MACHINE_RELEASE_TAG: ${{ steps.release.outputs.tag }}
           WORLD_MACHINE_DEMO: "1"
           WORLD_MACHINE_WISHLIST_URL: ${{ vars.WORLD_MACHINE_WISHLIST_URL }}

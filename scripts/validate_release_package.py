@@ -15,7 +15,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--publishing",
         action="store_true",
-        help="Require a publishable tag: a stable v<version> or pre.1 or newer.",
+        help=(
+            "Require a publishable package: a tag that is a stable v<version> "
+            "or pre.1 or newer, and a build for Apple silicon alone."
+        ),
     )
     parser.add_argument(
         "--require-signed",
@@ -110,6 +113,11 @@ def validate(package_dir: Path, *, publishing: bool, require_signed: bool = Fals
     architectures = manifest["architectures"]
     if not isinstance(architectures, list) or not architectures:
         raise ValueError("release manifest must contain at least one architecture")
+    # 2.0.0 was the last release to carry an Intel build.
+    if publishing and architectures != ["arm64"]:
+        raise ValueError(
+            f"a published Mac package is for Apple silicon alone, not {architectures}"
+        )
     packs = manifest["included_packs"]
     # A demo plays only the World the app runs itself, and ships no Pack.
     if not isinstance(packs, list) or (not packs and manifest.get("edition") != "demo"):

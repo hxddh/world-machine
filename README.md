@@ -6,7 +6,7 @@ Persistent worlds that remember and evolve. A World grows a day at a time: each 
 
 ## Try it in three steps
 
-1. **Download** the `.dmg` from the [Releases page](https://github.com/hxddh/world-machine/releases), open it, and drag World Machine onto Applications. macOS 14 or newer, Apple Silicon or Intel. On Windows, take the installer or the `.zip`. [docs/INSTALL.md](docs/INSTALL.md) shows the one step the first launch asks for.
+1. **Download** the `.dmg` from the [Releases page](https://github.com/hxddh/world-machine/releases), open it, and drag World Machine onto Applications. macOS 14 or newer on Apple Silicon; `v2.0.0` is the last release that also runs on Intel. On Windows, take the installer or the `.zip`. [docs/INSTALL.md](docs/INSTALL.md) shows the one step the first launch asks for.
 2. **Choose New World** on the title screen. Your harbour's first session is six days, then Goodnight.
 3. **Come back tomorrow.** Each sitting brings a new morning and up to three days. Nothing moves while you are away, and with **Play freely** on in Settings the next day comes as soon as you want it.
 

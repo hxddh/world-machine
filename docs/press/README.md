@@ -13,7 +13,7 @@ Everything a store page, a journalist or a festival submission needs, in one pla
 | Title | World Machine |
 | Developer | hxddh (independent) |
 | Publisher | Self-published |
-| Platform | macOS 14 or later, Apple silicon and Intel (one universal app) |
+| Platform | macOS 14 or later, Apple silicon |
 | Other platforms | None yet. Windows needs a GPUI Windows target and testing. |
 | Release | Early release on GitHub since v0.2. Store date: *owner's decision* |
 | Price | *Owner's decision.* Comparable titles sell at $6.99–$19.99 (docs/archive/REVIEW_v0.23.md). |

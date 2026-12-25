@@ -8,6 +8,7 @@ Current as of `v2.0.0` in the [changelog](../CHANGELOG.md). Report anything else
 - **The Windows installer is unsigned and untried.** An optional release job builds an installer and a zip; they are not signed, so SmartScreen warns on first run, and nobody has installed or played them on a real Windows PC. CI runs clippy and the tests on Windows. Since 1.1 the installer registers `.worldpack` beside `.world` and `.worldcode`, a double-clicked file's `C:\…` path reaches the app as a path (1.0 read it as a URL with the scheme `c` and refused every double-click), World voice runs Windows' own `curl.exe` with no console window, and the Pack program is signed with the app when a certificate is configured. All of that is tested on Linux and in Windows CI, not on a real PC.
 - **No automatic download of updates.** Home shows a banner when a newer release exists (one request to GitHub per launch, see [PRIVACY.md](PRIVACY.md)); installing it is still download, drag onto Applications.
 - **macOS 14 or newer only.** Older systems are not built or tested.
+- **No Intel Macs after `v2.0.0`.** Later releases are built for Apple silicon alone. `v2.0.0` on an Intel Mac does not know that, so its banner still offers them; they will not open there, and `v2.0.0` keeps working.
 
 ## Using Worlds
 
