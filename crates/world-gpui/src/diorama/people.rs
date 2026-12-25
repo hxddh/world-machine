@@ -2518,12 +2518,12 @@ pub(super) fn paint_live(
     }
     paint_worn_places(window, frame, &screen, light, None);
 
-    // A harbour lived in whatever is built: washing, a cart, rowboats.
-    super::lived::paint_lived_in(window, frame, &screen, &seen, light);
-    // Lamps along the spine, lit from dusk.
-    paint_spine_lamps(window, frame, &screen, &seen, light);
-    // What stands in the water stands on a jetty.
-    paint_jetties(window, frame, &screen, &seen, light);
+    // Washing, a cart and rowboats; lamps; jetties under what is in water.
+    if !frame.quay_hidden {
+        super::lived::paint_lived_in(window, frame, &screen, &seen, light);
+        paint_spine_lamps(window, frame, &screen, &seen, light);
+        paint_jetties(window, frame, &screen, &seen, light);
+    }
 
     // Things: carts, parcels, boats riding the swell.
     let mut things = frame.things.iter().collect::<Vec<_>>();

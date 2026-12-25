@@ -255,6 +255,10 @@ pub(super) fn paint(canvas: &mut Canvas, frame: &Frame, (from, to): (f32, f32)) 
     if cut_top > foot(frame) + 4.0 {
         return;
     }
+    if frame.blend_top {
+        paint_bank(canvas, frame, (from, to), k, seed);
+        return;
+    }
     // The hill itself, over the crest and down to the first terrace.
     let crest = seasoned(frame, mix(art::hex(grass[0]), haze, 0.42), 1.0);
     canvas.fill(&below(&|x| ridge(frame, x)), crest);
@@ -319,6 +323,55 @@ pub(super) fn paint(canvas: &mut Canvas, frame: &Frame, (from, to): (f32, f32)) 
             }
             x += step;
         }
+    }
+}
+
+/// The bank a nearer row of a folded postcard stands on, in front of the
+/// street behind it: a slope of grass with a hedge along its top. Its own
+/// houses on the hill would stand on that street, so they are left out.
+fn paint_bank(canvas: &mut Canvas, frame: &Frame, (from, to): (f32, f32), k: f32, seed: u32) {
+    let (top, foot) = (ridge(frame, 0.0), foot(frame));
+    let grass = seasoned(frame, art::hex(0x7c9a64), 1.0);
+    let bush = seasoned(frame, art::hex(0x5d8054), 0.7);
+    // Its top waves, over the line the land's own colour begins at.
+    let wave = |x: f32| {
+        let u = x / frame.figure_h;
+        top - k * (4.5 + 5.0 * (u * 1.7).sin() + 3.0 * (u * 4.3 + 1.0).sin())
+    };
+    let mut bank = Shape::new();
+    bank.move_to(from - 8.0, frame.height);
+    let step = 6.0 * k;
+    for n in (from / step).floor() as i32 - 2..=(to / step).ceil() as i32 + 2 {
+        bank.line_to(n as f32 * step, wave(n as f32 * step));
+    }
+    bank.line_to(to + 8.0, frame.height).close();
+    painter::fill_shaded(
+        canvas,
+        &bank,
+        (0.0, top),
+        (0.0, foot),
+        &[
+            (0.0, art::shade(mix(grass, bush, 0.7), -0.1)),
+            (0.35, grass),
+            (1.0, grass),
+        ],
+    );
+    let bay = frame.figure_h * 0.42;
+    for n in (from / bay).floor() as i32 - 1..=(to / bay).ceil() as i32 {
+        let r = roll(seed, n, 2500);
+        let x = (n as f32 + 0.5 * r(1)) * bay;
+        let size = bay * (0.42 + 0.22 * r(2));
+        let top = wave(x) + (4.0 + 20.0 * (r(4) - 0.5)) * k;
+        let tone = mix(bush, art::hex(0xf2d98a), 0.18 * r(3));
+        art::ellipse(
+            canvas,
+            x,
+            top + 6.0 * k,
+            size * 1.4,
+            size * 0.66,
+            art::shade(tone, -0.16),
+        );
+        art::ellipse(canvas, x - k, top + 3.0 * k, size * 1.1, size * 0.5, tone);
     }
 }
 
@@ -595,6 +648,10 @@ fn bars(canvas: &mut Canvas, (x, y, w, h): Rect, thick: f32, ink: Hsla) {
 /// The windows lit on the hill after dark, over the hour's light: each
 /// one's glass and its glow, none where a nearer house stands before it.
 pub(super) fn paint_lights(canvas: &mut Canvas, frame: &Frame, view: (f32, f32)) {
+    // A nearer row of a folded postcard has no hill of its own.
+    if frame.blend_top {
+        return;
+    }
     let on = super::works::window_light(frame.hour);
     if on <= 0.02 || canvas.origin.1 > foot(frame) + 4.0 {
         return;
@@ -790,11 +847,12 @@ pub(super) fn paint_street(canvas: &mut Canvas, frame: &Frame, (from, to): (f32,
         course += 1;
     }
     paint_commons(canvas, frame, (from, to), k, seed);
-    paint_greens(canvas, frame, (from, to), k, seed);
+    paint_greens(canvas, frame, (from, to), k, seed, Row::Upper);
     // The upper street stands a few steps over the lower one: a low wall
     // with stairs let into it.
     let (line, high) = (frame.height * 0.562, frame.figure_h * 0.24);
     if line < top + high {
+        paint_greens(canvas, frame, (from, to), k, seed, Row::Lower);
         return;
     }
     let bay = stair_bay(frame);
@@ -846,6 +904,28 @@ pub(super) fn paint_street(canvas: &mut Canvas, frame: &Frame, (from, to): (f32,
             );
         }
     }
+    let steps = (from / bay).floor() as i32 - 1..=(to / bay).ceil() as i32;
+    let steps = steps
+        .map(|number| stairs_at(frame, seed, number) + frame.figure_h * 0.75)
+        .collect::<Vec<_>>();
+    let bed = super::pavement::Bed {
+        top: line + high,
+        bottom,
+        stone,
+        k,
+        seed,
+    };
+    super::pavement::paint_street(canvas, frame, bed, (from, to), &steps);
+    // What grows at the foot of the wall stands in front of it.
+    paint_greens(canvas, frame, (from, to), k, seed, Row::Lower);
+}
+
+/// Which street's trees and planters: the upper one's stand on the terrace,
+/// behind its wall, the lower one's in front.
+#[derive(Clone, Copy, PartialEq)]
+enum Row {
+    Upper,
+    Lower,
 }
 
 /// How far apart the stairs between the two streets are.
@@ -978,7 +1058,14 @@ fn paint_commons(canvas: &mut Canvas, frame: &Frame, (from, to): (f32, f32), k: 
 /// The town's trees and planted beds, in the gaps the buildings and the
 /// things on the street leave: along the back of the upper street, and
 /// on the lower one, close under its wall.
-fn paint_greens(canvas: &mut Canvas, frame: &Frame, (from, to): (f32, f32), k: f32, seed: u32) {
+fn paint_greens(
+    canvas: &mut Canvas,
+    frame: &Frame,
+    (from, to): (f32, f32),
+    k: f32,
+    seed: u32,
+    row: Row,
+) {
     let p = frame.figure_h;
     let itself = |ink: Hsla| ink;
     let clear = |x: f32, base: f32, half: f32| {
@@ -989,11 +1076,12 @@ fn paint_greens(canvas: &mut Canvas, frame: &Frame, (from, to): (f32, f32), k: f
             .iter()
             .all(|t| (t.x - x).abs() > t.w * 0.5 + half || (t.base - base).abs() > p * 1.6)
     };
-    for (row, line, size, stride) in [(0, 0.508, 0.42, 2.3), (1, 0.606, 0.52, 3.1)] {
-        let base = frame.height * line;
-        if base < foot(frame) + p * 0.3 {
-            continue;
-        }
+    let (row, line, size, stride) = match row {
+        Row::Upper => (0, 0.508, 0.42, 2.3),
+        Row::Lower => (1, 0.606, 0.52, 3.1),
+    };
+    let base = frame.height * line;
+    if base >= foot(frame) + p * 0.3 {
         let bay = p * stride;
         for number in (from / bay).floor() as i32 - 1..=(to / bay).ceil() as i32 + 1 {
             let r = roll(seed, number, 2200 + row);
@@ -1384,6 +1472,48 @@ pub(super) fn paint_mirror(canvas: &mut Canvas, frame: &Frame, (from, to): (f32,
     }
 }
 
+/// Where the walls of a building meet the ground, left and right of its
+/// middle in its own widths, a little inside them.
+fn walls_of(building: &BuildingPaint) -> (f32, f32) {
+    use world_projection::DrawShape;
+    let Some(drawing) = &building.drawing else {
+        let palette = &building.palette;
+        let (from, to) = palette
+            .art
+            .or_else(|| crate::works::kit(palette.setting, building.shape))
+            .and_then(crate::works::foot_of)
+            .unwrap_or((-0.45, 0.45));
+        let (from, to) = if building.flip {
+            (-to, -from)
+        } else {
+            (from, to)
+        };
+        return (from.min(-0.02) + 0.02, to.max(0.02) - 0.02);
+    };
+    let (mut from, mut to) = (0.0_f32, 0.0_f32);
+    for part in &drawing.parts {
+        let (l, r, foot) = match &part.shape {
+            DrawShape::Rect { x, y, w, .. } => (*x, x + w, *y),
+            DrawShape::Ellipse { x, y, rx, ry } => (x - rx * 0.5, x + rx * 0.5, y - ry),
+            DrawShape::Polygon { points } => {
+                let foot = points.iter().map(|at| at.1).fold(f32::MAX, f32::min);
+                let on = points.iter().filter(|at| at.1 <= foot + 0.02);
+                on.fold((0.0_f32, 0.0_f32, foot), |(l, r, foot), at| {
+                    (l.min(at.0), r.max(at.0), foot)
+                })
+            }
+            DrawShape::Line { .. } => continue,
+        };
+        if foot <= 0.04 {
+            (from, to) = (from.min(l), to.max(r));
+        }
+    }
+    if building.flip {
+        (from, to) = (-to, -from);
+    }
+    (from.max(-0.47) + 0.02, to.min(0.47) - 0.02)
+}
+
 /// The shadow a building casts on the street, in its own outline: walls,
 /// eaves and ridge laid down away from the sun, fading toward the shore.
 pub(super) fn paint_cast(
@@ -1397,20 +1527,24 @@ pub(super) fn paint_cast(
     let long = 0.14 + 0.36 * (1.0 - high);
     let room = shore.map_or(f32::MAX, |(from, _)| (from - building.base).max(0.0));
     let down = (h * long * 0.42).min(room);
-    let over = away.signum() * h * long * 1.15;
+    let over = away.signum() * (h * long * 1.15).min(down * 2.4);
     let (left, right, base) = (
         building.x - w * 0.47,
         building.x + w * 0.47,
         building.base - 0.5,
     );
     let at = |x: f32, up: f32| (x + over * up, base + down * up);
+    // It begins at the foot of the walls, within them: eaves lay their
+    // shadow further out, on a slope, not a straight line beside the wall.
+    let (from, to) = walls_of(building);
+    let (from, to) = (building.x + w * from, building.x + w * to);
     let outline = Shape::polygon(&[
-        at(left, 0.0),
-        at(left, 0.62),
+        at(from, 0.0),
+        at(left.clamp(from - down, from), 0.62),
         at(building.x - w * 0.2, 1.0),
         at(building.x + w * 0.2, 1.0),
-        at(right, 0.62),
-        at(right, 0.0),
+        at(right.clamp(to, to + down), 0.62),
+        at(to, 0.0),
     ]);
     painter::fill_shaded(
         canvas,

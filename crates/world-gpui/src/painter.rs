@@ -1674,7 +1674,8 @@ pub fn vignette(canvas: &mut Canvas, width: f32, height: f32, edge: Hsla) {
         ..sk::Paint::default()
     };
     let transform = canvas.transform();
-    if let Some(rect) = sk::Rect::from_xywh(0.0, 0.0, width, height) {
+    // Past its edges too, for a canvas with a pixel more all round.
+    if let Some(rect) = sk::Rect::from_xywh(-16.0, -16.0, width + 32.0, height + 32.0) {
         canvas.pixmap.fill_rect(rect, &paint, transform, None);
     }
 }

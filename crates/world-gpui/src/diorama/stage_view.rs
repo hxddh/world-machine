@@ -43,10 +43,17 @@ use std::time::{Duration, Instant};
 
 /// The zoom levels baked, in device pixels a stage pixel (v0.30 S1c): all
 /// of the place soft, at half (only a stand-in: no camera is that far), the
-/// overview (one window of the place), the camera at rest (people 140 px:
-/// 2.2 to 2.4 times closer in a window 848 or more high, drawn from 2.45),
-/// and close up (to [`ZOOM_MOST`], 3.4).
-pub const LEVELS: [f32; 4] = [0.5, 1.0, 2.45, 3.4];
+/// overview (one window of the place), the camera at rest (1.31 times
+/// closer in a window 900 high, 1.25 in a taller one: 2.1 gave it a level
+/// of its own, where it had been painted at 2.45 with three and a half
+/// times the pixels it shows, and was as long in coming), closer, and
+/// close up (to [`ZOOM_MOST`], 3.4).
+pub const LEVELS: [f32; 5] = [0.5, 1.0, 1.45, 2.45, 3.4];
+
+/// The share of a level's own sharpness its land is painted at: soft
+/// washes, half as sharp as what stands on it, but at rest, where the
+/// paving is looked at closest to its own size, nearly all of it.
+pub const LAND_SHARE: [f32; 5] = [0.5, 0.5, 0.85, 0.5, 0.5];
 
 /// Levels from this one up are baked around the camera only.
 pub const SPANNED_FROM: usize = 2;
@@ -151,138 +158,7 @@ pub fn choose(held: &[Held], want: &Want) -> Option<usize> {
         .map(|(at, _)| at)
 }
 
-pub use super::keeping::keep;
-
-/// The next look to bake, if none is baking: the first wanted that is
-/// not held. With nothing at all to show yet for the first want, its
-/// level baked whole comes first, being quicker to bake than a close one.
-pub fn next_bake(held: &[Held], baking: bool, wants: &[Want]) -> Option<Want> {
-    if baking {
-        return None;
-    }
-    if let Some(first) = wants.first() {
-        let whole = Want { level: 0, ..*first };
-        if first.level > 0
-            && choose(held, first).is_none()
-            && !held.iter().any(|held| held.answers(&whole))
-        {
-            return Some(whole);
-        }
-    }
-    wants
-        .iter()
-        .find(|want| !held.iter().any(|held| held.answers(want)))
-        .copied()
-}
-
-/// The stretch of the stage a camera shows, for a stage `width` long seen
-/// through a window `view_w` wide: all of it while it folds into a
-/// postcard.
-pub fn seen_by(camera: Camera, width: f32, view_w: f32) -> (f32, f32) {
-    if camera.fold > 0.0 {
-        return (0.0, width);
-    }
-    let half = view_w / (2.0 * camera.zoom.max(0.01));
-    ((camera.x - half).max(0.0), (camera.x + half).min(width))
-}
-
-/// The looks a frame wants, first first: the camera's level in the hour's
-/// light, the light it is fading into, a folded postcard's nearer land,
-/// where the camera is heading, the level baked whole (to stand in while
-/// a close one is baked again around a camera that has moved on), and the
-/// next light shortly before the hour reaches it.
-pub fn wants(
-    key: u64,
-    (width, view_w): (f32, f32),
-    camera: Camera,
-    heading: Option<Camera>,
-    hour: f32,
-) -> Vec<Want> {
-    let level = level_for(camera.zoom);
-    let view = seen_by(camera, width, view_w);
-    let (a, b, t) = Light::blend(hour);
-    let main = |light: Light, level: usize, view: (f32, f32)| Want {
-        key,
-        level,
-        light,
-        variant: Variant::Main,
-        view,
-        shown: true,
-    };
-    let ahead = |want: Want| Want {
-        shown: false,
-        ..want
-    };
-    let mut out = vec![main(a, level, view)];
-    let fading = t > 0.002 && b != a;
-    if fading {
-        out.push(main(b, level, view));
-    }
-    if camera.fold > 0.0 {
-        out.push(Want {
-            variant: Variant::FoldLand,
-            ..main(a, level, view)
-        });
-        if fading {
-            out.push(Want {
-                variant: Variant::FoldLand,
-                ..main(b, level, view)
-            });
-        }
-    }
-    if let Some(to) = heading {
-        let there = ahead(main(a, level_for(to.zoom), seen_by(to, width, view_w)));
-        if !out
-            .iter()
-            .any(|want| want.level == there.level && want.view == there.view)
-        {
-            out.push(there);
-        }
-    }
-    if level >= SPANNED_FROM {
-        out.push(ahead(main(a, 0, view)));
-    }
-    // The lights of a while ahead, the one the hour fades into first: baked
-    // before the fade begins, so it is ready on its first frame rather
-    // than baked and handed over while the fade runs.
-    // (Not while a fade runs at a level baked around the camera: three
-    // lights of it at once are more pixels than the budget, v0.30 S1c.)
-    let (soon_a, soon_b, soon_t) = Light::blend(hour + LIGHT_AHEAD);
-    for soon in [soon_a, soon_b] {
-        let fades = soon == soon_a || soon_t > 0.002;
-        if fades
-            && !(fading && level >= SPANNED_FROM)
-            && soon != a
-            && !(fading && soon == b)
-            && !out
-                .iter()
-                .any(|want| want.light == soon && want.level == level)
-        {
-            out.push(ahead(main(soon, level, view)));
-        }
-    }
-    out
-}
-
-/// How far ahead of the hour (in hours) the next light is baked: long
-/// enough for a look to bake and reach the display before its fade.
-pub const LIGHT_AHEAD: f32 = 0.75;
-
-/// Where a level is baked: for a level baked around the camera, what the
-/// camera sees and [`SPAN_REACH`] of it more either side, moved
-/// [`SPAN_LEAD`] of it toward `lead` (the way the camera pans: -1, 0 or
-/// 1); else all of the stage. (v0.30 S1c: at most three of what it sees,
-/// where it was 1.6 windows whatever the zoom.)
-pub fn span_for(want: &Want, width: f32, view_w: f32, lead: f32) -> Option<(f32, f32)> {
-    if want.level < SPANNED_FROM {
-        return None;
-    }
-    let seen = (want.view.1 - want.view.0).max(view_w * 0.2);
-    let middle = (want.view.0 + want.view.1) / 2.0 + lead.clamp(-1.0, 1.0) * seen * SPAN_LEAD;
-    let reach = seen * (0.5 + SPAN_REACH);
-    let span = ((middle - reach).max(0.0), (middle + reach).min(width));
-    (span.0 > 0.0 || span.1 < width).then_some(span)
-}
+pub use super::keeping::{bake_order, keep, next_bake, seen_by, span_for, wants, LIGHT_AHEAD};
 
 /// One pose someone strikes, baked once: who, how they look, how they
 /// stand, which way they face, which step of a walk (none standing),
@@ -1012,6 +888,7 @@ impl Stagehand {
                 span,
                 people: false,
                 fold_land: want.variant == Variant::FoldLand,
+                land: LAND_SHARE[want.level],
             };
             // Painting in place holds the window's thread (a test, a
             // cover): a device pixel a stage pixel is enough there.
@@ -1438,7 +1315,7 @@ impl Stagehand {
             self.key,
             (frame.width, frame.view_w),
             frame.camera,
-            frame.heading(),
+            (frame.heading(), frame.next()),
             frame.hour,
         );
         // Panning a close level: the stretch ahead, baked once the rest is.
@@ -1479,7 +1356,15 @@ impl Stagehand {
         } else {
             wants
         };
-        self.schedule(&wants, now);
+        let order = match frame.heading() {
+            Some(to) if !now => bake_order(
+                &self.held(),
+                &wants,
+                (level_for(to.zoom), seen_by(to, frame.width, frame.view_w)),
+            ),
+            _ => wants.clone(),
+        };
+        self.schedule(&order, now);
         let chores = chores(self.complete(), self.uploads_waiting(), self.freeing.len());
         let ahead = self.hand_over(now || !self.slots.iter().any(|s| s.held.ready), chores);
         let gone = self.evict(&wants);
@@ -1822,7 +1707,7 @@ fn plan_window(hand: &mut Stagehand, frame: &Arc<Frame>, wants: &[Want]) -> (Pla
         for sprite in &view.look.sky {
             items.push(Item {
                 opacity: *opacity,
-                draw: Draw::image(sprite.image.clone(), full, None),
+                draw: sprite.filling(full),
             });
         }
     }
@@ -1964,6 +1849,7 @@ fn plan_window(hand: &mut Stagehand, frame: &Arc<Frame>, wants: &[Want]) -> (Pla
                 view.look
                     .back
                     .iter()
+                    .filter(|_| !part.quay_hidden)
                     .filter_map(|sprite| lens.draw(sprite))
                     .collect()
             }),
@@ -2527,14 +2413,7 @@ pub fn living_scene(frame: Frame, snapshot: &ProjectionSnapshot, window: &mut Wi
                     let key = key.finish();
                     match painter::ready(key) {
                         Some(painter::Ready::Image(image, _)) => {
-                            let _ = window.paint_image(
-                                bounds,
-                                bounds,
-                                Corners::default(),
-                                image,
-                                0,
-                                false,
-                            );
+                            lay_vignette(window, bounds, image, dpr * 0.25);
                         }
                         _ => painter::want(
                             window,

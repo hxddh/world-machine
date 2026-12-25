@@ -2,7 +2,7 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
-## v2.1.0 (unreleased)
+## v2.1.0 (2026-12-25)
 
 What you decide has weight, and what comes back to you is written, not assembled.
 
@@ -13,18 +13,33 @@ What you decide has weight, and what comes back to you is written, not assembled
 - **So does a no.** Someone let down again and again takes work on the mainland for some weeks, and the rest do their share. Nobody volunteers for a town in low spirits.
 - **The panel.** *Harbour fund*, *Hands free* and *Spirits*. *In work* is shown only while someone is out of work, and the money in everyone's pockets, which never said anything, is gone.
 
-Played for 400 days by a script that always says yes, one that always says the last thing offered, and one that never answers, the harbour ends with 19, 17 and 7 works, 131, 1,163 and 61 in the fund, and 0, 27 and 113 days of low spirits. In 2.0 the panel read the same for all three.
+Played for 400 days by a script that always says yes, one that always says the last thing offered, and one that never answers, the harbour ends with about 20, 19 and 8 works, 150, 1,130 and 95 in the fund, and 0, 30 and 88 days of low spirits. In 2.0 the panel read the same for all three.
 
 **What you read**
 
 - **Letters.** Over three hundred, each written for one thing that happened or one answer of yours, by the person it happened to. A letter goes out once, at least a week after the last, and nobody writes when they have nothing to tell. They quote no buttons, and none is a list of who fell out with whom.
 - **Chapters.** Two to four sentences about what mattered, told in order, each written for its event. Chapters no longer list relationships, and a way of telling something does not come round again in a later chapter.
 
+**What you see**
+
+- **Sharp from the first moment.** Beginning a day no longer shows a soft picture for some seconds with a dark line down it: the look the day begins in is painted while its card is up.
+- **A town of streets.** Buildings stand along two streets with room between them, no door is hidden, and a town three years old can be read. Trees are no longer cut by the terrace, and houses keep clear of scaffolds.
+- **The quay and the night.** The paving has courses, crossings, drains and worn paths. An overcast night is dark, and a clear one has stars.
+- **The title** opens on its sky, not on black.
+
 **What is no longer here**
 
 - **A World opens only in the version that made it.** 2.1 does not open Worlds from 2.0 or earlier. It says so and never touches their files, and the release that made one still opens it. A World Pack you installed yourself has to be opened again.
 - **World Machine is Tiny Society alone.** Pocket Universe is not in the app any more; `v2.0.0` still opens its Worlds. New World starts a harbour at once.
 - **The Mac app is for Apple silicon.** `v2.0.0` is the last release for Intel Macs, and it may still offer them later ones, which will not open there.
+
+**Not done, and not measured.** These were left out of this release knowingly:
+
+- It has not run on a real Mac or a real Windows PC, and the builds are still not notarized or signed ([INSTALL](docs/INSTALL.md)).
+- Nobody outside has played it.
+- The letters, the chapters and all the Chinese and Japanese were written by a model and checked by tests. No native reader has read them.
+- On a slow computer, opening a World shows a soft picture for about three seconds before it sharpens, as in 2.0, and so can a move of the camera.
+- An old harbour is still crowded in a window much narrower than 1,100 px, and some things on the quay overlap.
 
 ## v2.0.0 (2026-12-24)
 

@@ -674,9 +674,12 @@ fn nobody_staged_is_in_a_building_or_on_a_prop() {
                         assert!(!on, "{name} {kind:?} at {t}: {person:?} on a thing at {x}");
                     }
                     // Nobody of the town about is stood on either.
+                    // (Someone already at their own door stands where they
+                    // stood.)
                     for spot in stage
                         .people
                         .iter()
+                        .filter(|spot| spot.index != person.index)
                         .filter(|spot| !with_part.contains(&spot.index))
                     {
                         let on = (person.x - spot.x).abs() < fig * 0.42
