@@ -24,7 +24,6 @@ The manifest records:
 - exact Git commit;
 - bundle identifier;
 - binary architecture(s);
-- included external World Packs;
 - archive SHA-256;
 - `signing: ad-hoc`;
 - `notarized: false`.

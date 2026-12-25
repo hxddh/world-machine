@@ -1,6 +1,6 @@
 //! Write a demonstration Tiny Society World into a World Machine library
-//! directory, so the desktop app can be looked at with a second kind of World
-//! beside Pocket Universe (`scripts/linux-preview.sh` uses it).
+//! directory, so the desktop app can be looked at with a harbour in it
+//! (`scripts/linux-preview.sh` and the screenshots workflow use it).
 //!
 //! ```bash
 //! cargo run -p tiny-society --example demo_world -- /path/to/Worlds

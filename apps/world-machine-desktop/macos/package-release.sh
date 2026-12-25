@@ -126,7 +126,6 @@ printf '%s  %s\n' "$DMG_SHA256" "$DMG_NAME" > "$DMG_PATH.sha256"
 
 python3 - \
     "$MANIFEST_PATH" \
-    "$APP_DIR" \
     "$ZIP_NAME" \
     "$SHA256" \
     "$TAG" \
@@ -145,7 +144,6 @@ from pathlib import Path
 
 (
     manifest_path,
-    app_dir,
     artifact,
     sha256,
     tag,
@@ -160,12 +158,6 @@ from pathlib import Path
     edition,
 ) = sys.argv[1:]
 
-pack_dir = Path(app_dir) / "Contents" / "Resources" / "World Packs"
-included_packs = sorted(path.name for path in pack_dir.glob("*.worldpack"))
-# The demo plays only Tiny Society, which the app runs itself.
-if not included_packs and edition == "full":
-    raise SystemExit("release app does not contain any included World Packs")
-
 manifest = {
     "schema_version": 1,
     "tag": tag,
@@ -179,7 +171,6 @@ manifest = {
     "sha256": sha256,
     "dmg": dmg,
     "dmg_sha256": dmg_sha256,
-    "included_packs": included_packs,
 }
 # The full package's manifest is unchanged; a demo's says it is one.
 if edition != "full":

@@ -100,43 +100,6 @@
       ]
     },
     {
-      "still": "docs/review/v17-maple-street-dusk.png",
-      "seconds": 5.0,
-      "from": [
-        80,
-        52,
-        980,
-        600
-      ],
-      "to": [
-        100,
-        250,
-        760,
-        600
-      ],
-      "title": [
-        "Three more places in Pocket Universe",
-        "A colony on Mars · Maple Street, 1987 · Icebridge"
-      ],
-      "title_at": "top"
-    },
-    {
-      "still": "docs/review/v24-icebridge.png",
-      "seconds": 3.5,
-      "from": [
-        80,
-        90,
-        980,
-        600
-      ],
-      "to": [
-        150,
-        180,
-        850,
-        590
-      ]
-    },
-    {
       "card": [
         "World Machine",
         "For Mac · a free 30-minute demo"

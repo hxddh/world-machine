@@ -15,6 +15,12 @@ What you decide has weight, and what comes back to you is written, not assembled
 
 Played for 400 days by a script that always says yes, one that always says the last thing offered, and one that never answers, the harbour ends with 19, 17 and 7 works, 131, 1,163 and 61 in the fund, and 0, 27 and 113 days of low spirits. In 2.0 the panel read the same for all three.
 
+**What is no longer here**
+
+- **A World opens only in the version that made it.** 2.1 does not open Worlds from 2.0 or earlier. It says so and never touches their files, and the release that made one still opens it. A World Pack you installed yourself has to be opened again.
+- **World Machine is Tiny Society alone.** Pocket Universe is not in the app any more; `v2.0.0` still opens its Worlds. New World starts a harbour at once.
+- **The Mac app is for Apple silicon.** `v2.0.0` is the last release for Intel Macs, and it may still offer them later ones, which will not open there.
+
 ## v2.0.0 (2026-12-24)
 
 The harbour redrawn, its people given stories, and what you make given more ways to be yours. It is one release, planned in the [review](docs/REVIEW_v2.0.md) of 1.1.0. A World from `v1.0.0` or `v1.1.0` opens and plays on; the file as it was is kept beside it.

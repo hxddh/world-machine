@@ -80,12 +80,9 @@ wait_world() { # wait_world <seconds>
     return 1
 }
 
-fresh_state() { # fresh_state [pack...] (both included Packs when none is named)
+fresh_state() {
     rm -rf "${STATE:?}"
-    mkdir -p "$STATE/home" "$STATE/Worlds" "$STATE/packs"
-    for pack in ${*:-pocket-universe tiny-society}; do
-        "$BIN/$pack-pack" --write-bundle "$STATE/packs/$pack.worldpack" >/dev/null
-    done
+    mkdir -p "$STATE/home" "$STATE/Worlds"
 }
 
 start_app() { # start_app [hour]
@@ -95,7 +92,7 @@ start_app() { # start_app [hour]
     # `sitting_button` would not know it.
     xdotool mousemove 700 500
     HOME="$STATE/home" WORLD_MACHINE_LIBRARY_DIR="$STATE/Worlds" \
-    WORLD_MACHINE_INCLUDED_PACKS_DIR="$STATE/packs" WORLD_MACHINE_NO_UPDATE_CHECK=1 \
+    WORLD_MACHINE_NO_UPDATE_CHECK=1 \
     WORLD_MACHINE_APPEARANCE="${APPEARANCE:-light}" WORLD_MACHINE_HOUR="${1:-12}" \
     WORLD_GPUI_FRAME_LOG="$STATE/frames.log" \
         "$BIN/world-machine-desktop" > "$STATE/app.log" 2>&1 &
@@ -282,13 +279,6 @@ begin_day() { # begin_day [name]
     shot "$name-begun"
     [ -z "$(sitting_button)" ] || sitting_failed "the morning stayed up after Begin the day"
     [ -n "$(ledger morning)" ] || sitting_failed "the ledger has no morning read"
-}
-
-# Begins the day if the place opened on a morning (a World whose first
-# day it is opens on none).
-begin_day_if_shown() { # begin_day_if_shown [name]
-    [ -n "$(sitting_button)" ] && begin_day "$@"
-    return 0
 }
 
 # Plays the sitting's days with Enter (each card's first answer, then the
@@ -573,12 +563,9 @@ scenario_year2() {
     measure
 }
 
-# Each place at noon, dusk and night: the harbour on day 20, and Pocket
-# Universe's Ares, Maple Street and Icebridge as their start-screen cards
-# begin them (one keeper each), each with its morning put away first (a
-# place on its first day has none). Each first painted frame must show
-# someone and a whole building (the harbour at night only a building: its
-# fifteen are indoors, seen in their lit windows).
+# The harbour on day 20 at noon, dusk and night, its morning put away. Each
+# first painted frame must show a whole building, and at noon someone too
+# (later its fifteen are indoors, seen in their lit windows).
 scenario_places() {
     for hour in 12 19 23; do
         SCENARIO="places-harbour-$hour"
@@ -590,24 +577,7 @@ scenario_places() {
         sleep 4
         shot "harbour-$hour"
         stop_app
-        # A harbour of fifteen is indoors at night, seen in its lit windows.
         if [ "$hour" = 12 ]; then measure 0.5 1 1; else measure 0.5 0 1; fi
-        for place in ares maple icebridge; do
-            SCENARIO="places-$place-$hour"
-            # Only Pocket Universe included: the place is the one World
-            # there is, and nothing gets a harbour's Pack ready beside it
-            # while the title screen's Continue opens it.
-            fresh_state pocket-universe
-            "$BIN/examples/harness_place" "$STATE/Worlds" "$place" >/dev/null
-            start_app "$hour"
-            open_first
-            sleep 6
-            begin_day_if_shown morning
-            sleep 2
-            shot "$place-$hour"
-            stop_app
-            measure 0.5 1 1
-        done
     done
     SCENARIO=places
 }

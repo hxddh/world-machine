@@ -21,9 +21,7 @@ pub(crate) struct WorldMachineHome {
     pub(crate) pack_catalog_path: PathBuf,
     pub(crate) documents: Vec<WorldDocumentSummary>,
     pub(crate) selected_world_pack: Option<String>,
-    pub(crate) included_packs: Vec<included_packs::IncludedPack>,
     pub(crate) pending_pack_install: Option<PackInstallPreview>,
-    pub(crate) pending_start_after_install: Option<WorldPackRef>,
     pub(crate) ready_pack_to_create: Option<WorldPackRef>,
     pub(crate) probing_packs: Vec<WorldPackRef>,
     pub(crate) status: Option<HomeStatus>,
@@ -59,11 +57,8 @@ pub(crate) struct WorldMachineHome {
     pub(crate) menu_focus: usize,
     /// Holds Home's keyboard: the arrows, Enter and Esc.
     pub(crate) focus: gpui::FocusHandle,
-    /// New was chosen while the featured World Pack was still getting
-    /// ready: its World starts as soon as it is.
-    pub(crate) new_when_ready: bool,
     /// The title screen's town when there is no World of the player's to
-    /// show: a new World of the featured Pack, made in memory and never
+    /// show: a new World of the app's own, made in memory and never
     /// saved. Worked out once, when first needed.
     pub(crate) showcase: Option<Option<std::rc::Rc<Showcase>>>,
 }

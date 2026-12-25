@@ -33,7 +33,9 @@ pub(crate) fn discover_pack_catalog_path(library: &WorldLibrary) -> PathBuf {
         .root()
         .parent()
         .unwrap_or_else(|| library.root())
-        .join("Packs")
+        // Not "Packs", where the releases before 2.1 installed the Pack
+        // they shipped: this app would offer it still.
+        .join("Installed Packs")
         .join("catalog.json")
 }
 
@@ -42,9 +44,8 @@ pub(crate) fn discover_pack_catalog_path(library: &WorldLibrary) -> PathBuf {
 /// The Worlds compiled into this binary run inside the app
 /// and always win: a turn is a function call, never a round trip to a
 /// child process that can time out and leave the World dead. Installed
-/// Packs fill in the Worlds the app does not carry (the other included
-/// Packs and any external one); an installed copy of a built-in World is never
-/// verified or launched.
+/// Packs fill in the Worlds the app does not carry; an installed copy of a
+/// built-in World is never verified or launched.
 pub(crate) fn build_registry(
     catalog: Option<&PackCatalog>,
 ) -> Result<world_host::WorldRegistry, String> {

@@ -6,11 +6,11 @@
 #   scripts/measure-background.sh [bin-dir] [seconds]
 #
 # bin-dir holds a Linux build of the app with its window
-# (`cargo build --release -p world-machine-desktop --features linux-window`)
-# and the two Pack binaries; it defaults to target/release. Frames are
+# (`cargo build --release -p world-machine-desktop --features linux-window`);
+# it defaults to target/release. Frames are
 # counted from the diorama's own frame log (WORLD_GPUI_FRAME_LOG), CPU from
-# /proc as a share of one core, for the app alone and with its Pack
-# processes. The bar (docs/archive/REVIEW_v0.28.md, plan item 5): covered or
+# /proc as a share of one core, for the app alone and with any
+# process it started. The bar (docs/archive/REVIEW_v0.28.md, plan item 5): covered or
 # minimised, no frames drawn and under 2% of one core. Exits 1 when it is
 # missed. "Covered" moves the input focus to the covering window, as a
 # window manager does; covered with the focus kept is measured but not held
@@ -42,13 +42,10 @@ for _ in $(seq 100); do [ -s "$WORK/display" ] && break; sleep 0.1; done
 export DISPLAY=":$(tr -d '[:space:]' < "$WORK/display")"
 for _ in $(seq 50); do xwininfo -root >/dev/null 2>&1 && break; sleep 0.1; done
 
-mkdir -p "$STATE/home" "$STATE/Worlds" "$STATE/packs"
-for pack in pocket-universe tiny-society; do
-    "$BIN/$pack-pack" --write-bundle "$STATE/packs/$pack.worldpack" >/dev/null
-done
+mkdir -p "$STATE/home" "$STATE/Worlds"
 : > "$STATE/frames.log"
 HOME="$STATE/home" WORLD_MACHINE_LIBRARY_DIR="$STATE/Worlds" \
-WORLD_MACHINE_INCLUDED_PACKS_DIR="$STATE/packs" WORLD_MACHINE_NO_UPDATE_CHECK=1 \
+WORLD_MACHINE_NO_UPDATE_CHECK=1 \
 WORLD_GPUI_FRAME_LOG="$STATE/frames.log" \
     "$BIN/world-machine-desktop" > "$STATE/app.log" 2>&1 &
 APP=$!
@@ -62,6 +59,13 @@ WORLD=""
 for _ in $(seq 600); do
     WORLD="$(world_window)"
     [ -n "$WORLD" ] && break
+    # The title screen's New, chosen with Enter once Home is there.
+    HOME_WINDOW="$(xwininfo -root -tree | awk '/760x760/ {print $1; exit}')"
+    if [ -n "$HOME_WINDOW" ]; then
+        xdotool windowfocus --sync "$HOME_WINDOW" 2>/dev/null || true
+        xdotool key --window "$HOME_WINDOW" Return 2>/dev/null || true
+        sleep 3
+    fi
     sleep 0.1
 done
 if [ -z "$WORLD" ]; then
@@ -122,7 +126,7 @@ seconds = int(ms) / 1000
 app_share = 100 * int(app) / int(hz) / seconds
 tree_share = 100 * int(tree) / int(hz) / seconds
 print(f"{label:<28} frames {int(frames):>5} ({int(frames) / seconds:5.1f}/s)  "
-      f"app {app_share:5.2f}% of a core  app+Packs {tree_share:5.2f}%")
+      f"app {app_share:5.2f}% of a core  app+children {tree_share:5.2f}%")
 if quiet == "yes" and (int(frames) > 0 or app_share >= 2.0):
     print(f"  missed the bar: no frames and under 2% of one core")
     raise SystemExit(1)

@@ -17,12 +17,12 @@ Everything a store page, a journalist or a festival submission needs, in one pla
 | Other platforms | None yet. Windows needs a GPUI Windows target and testing. |
 | Release | Early release on GitHub since v0.2. Store date: *owner's decision* |
 | Price | *Owner's decision.* Comparable titles sell at $6.99–$19.99 (docs/archive/REVIEW_v0.23.md). |
-| Demo | Free: 20 to 30 minutes of Tiny Society, from its first morning to an evening at dusk, with a few days the town lives on its own (the demo skips the wait). When it ends, the World is kept for the full game. |
+| Demo | Free: 20 to 30 minutes of Tiny Society, from its first morning to an evening at dusk, with a few days the town lives on its own (the demo skips the wait). When it ends, the World is kept for the full game of the same version. |
 | Genre | A cozy life sim that grows a day at a time: part idle game, part diorama, part story generator |
 | Languages | English, Simplified Chinese; Japanese with v0.26 |
-| Worlds included | Tiny Society (a harbour town) and Pocket Universe (a Mars colony, Maple Street in 1987, and Icebridge) |
+| World included | Tiny Society, a harbour town |
 | Time away | Up to three days each visit, six on the first; a month away costs nothing |
-| Story tested over | Three in-game years (1,080 days) in every place, by scripted players |
+| Story tested over | Three in-game years (1,080 days) by scripted players |
 | Account, telemetry | None. Worlds are files on the player's Mac. |
 | AI | Optional, off by default, with the player's own key or their Mac's model; see [ai-disclosure.md](ai-disclosure.md) |
 | Built with | Rust and GPUI (the UI framework of the Zed editor). Drawings and sound are made by the game's own code. |
@@ -41,7 +41,7 @@ Everything a store page, a journalist or a festival submission needs, in one pla
 
 | Asset | Where | State |
 |---|---|---|
-| Trailer (about 40 s, 1920×1080) | `python3 scripts/make-trailer.py` | A first cut from the review screenshots; the return film and dusk frames come from the Linux preview (see below) |
+| Trailer (about 30 s, 1920×1080) | `python3 scripts/make-trailer.py` | A first cut from the review screenshots; the return film and dusk frames come from the Linux preview (see below) |
 | Screenshots, 1100×900 | `docs/review/v24-*.png`, `docs/review/v25-*.png` and new ones from the preview | Linux preview, not a Mac; fonts and window chrome differ |
 | App icon, 1024 px | `apps/world-machine-desktop/macos/icon.png` | Final for now |
 | Key art | None | Waits for a commissioned artist (decision 6 in the v0.23 review) |
@@ -56,10 +56,8 @@ Store pages want 16:9. The preview window is 1100×900, so crop below the title 
 4. The return film in motion (to come from the preview's `frames`).
 5. Talking to someone in your own words.
 6. Designing a sail (`docs/review/v23-design.png`).
-7. Icebridge with a question (`docs/review/v24-icebridge.png`).
-8. Maple Street at dusk in the rain (`docs/review/v17-maple-street-dusk.png`).
-9. The book or the almanac in the drawer (`docs/review/v24-drawer.png`).
-10. The demo's ending card.
+7. The book or the almanac in the drawer (`docs/review/v24-drawer.png`).
+8. The demo's ending card.
 
 ## Making the trailer
 
@@ -68,4 +66,4 @@ python3 -m pip install pillow imageio-ffmpeg   # or have ffmpeg on the PATH
 python3 scripts/make-trailer.py --shots <dir with film/ and dusk/ frame folders>
 ```
 
-It writes `target/trailer/world-machine-trailer.mp4`: 1920×1080, 30 fps, H.264, about 38 seconds, silent unless `--audio` names a track. The music can come from the game itself: `WORLD_MACHINE_SOUNDS=<dir> cargo test -p world-sound --release --test bars write_sounds -- --ignored` writes its sounds to files. The cut uses the app's own pictures only. Where a captured frame sequence is missing it falls back to a still, so it can always be cut and improves as captures arrive.
+It writes `target/trailer/world-machine-trailer.mp4`: 1920×1080, 30 fps, H.264, about 29 seconds, silent unless `--audio` names a track. The music can come from the game itself: `WORLD_MACHINE_SOUNDS=<dir> cargo test -p world-sound --release --test bars write_sounds -- --ignored` writes its sounds to files. The cut uses the app's own pictures only. Where a captured frame sequence is missing it falls back to a still, so it can always be cut and improves as captures arrive.

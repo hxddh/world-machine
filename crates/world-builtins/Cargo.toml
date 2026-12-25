@@ -9,9 +9,11 @@ publish = false
 world-host = { path = "../world-host" }
 world-i18n = { path = "../world-i18n" }
 tiny-society = { path = "../../worlds/tiny-society" }
-pocket-universe = { path = "../../worlds/pocket-universe" }
 
 [dev-dependencies]
+# The second World, which the app does not carry: its translations and its
+# places' colours are held here, beside the catalogs of the Systems' words.
+pocket-universe = { path = "../../worlds/pocket-universe" }
 world-projection = { path = "../world-projection" }
 conversation = { path = "../../systems/conversation" }
 # The lines the mornings, letters and uses are told in, for the catalogs.

@@ -56,8 +56,7 @@ if [ -z "${SKIP_BUILD:-}" ]; then
         set -e
         cd "$ROOT_DIR"
         cargo build --locked --release -j "${JOBS:-4}" -p world-machine-desktop \
-            --features world-machine-desktop/linux-window \
-            -p pocket-universe-pack -p tiny-society-pack
+            --features world-machine-desktop/linux-window
         cargo build --locked --release -j "${JOBS:-4}" -p world-library --example pretend_away
     ) || { echo "soak: the release build failed" >&2; exit 1; }
 fi
@@ -92,7 +91,7 @@ SCENARIO=soak
 
 # A new World, with "Play freely" chosen (Settings' file under the app's
 # HOME, as the app writes it).
-fresh_state tiny-society
+fresh_state
 SUPPORT="$STATE/home/Library/Application Support/World Machine"
 mkdir -p "$SUPPORT"
 printf '{\n  "version": 1,\n  "play_freely": true\n}\n' > "$SUPPORT/Analyst Settings.json"

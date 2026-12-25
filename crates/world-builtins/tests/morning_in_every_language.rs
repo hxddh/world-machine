@@ -1,21 +1,15 @@
 //! A sitting's morning (v0.30 S4) read in each language the app installs:
 //! its letter, the day's choice, what was looked after and the find, in
-//! both built-in Packs, each translated whole by the catalogs the app
-//! installs, with no English word left in it.
+//! both Worlds, each translated whole (Tiny Society's by the catalogs the
+//! app installs, Pocket Universe's by its own), with no English word left
+//! in it.
+
+mod both_worlds;
 
 use pocket_universe::{PocketUniverse, NUDGE_COMMAND, SEED_MARS_COLONY_COMMAND};
 use std::collections::BTreeSet;
 use tiny_society::TinySocietyBranch;
 use world_projection::{CommandRole, Morning, ProjectionSnapshot, SITTING_BEGINS_COMMAND};
-
-fn catalog(texts: &[&str]) -> world_i18n::Catalog {
-    texts
-        .iter()
-        .fold(world_i18n::Catalog::default(), |mut all, text| {
-            all.extend(text);
-            all
-        })
-}
 
 /// Words Chinese and Japanese write in Latin letters themselves.
 const LATIN: [&str; 4] = ["MTV", "DJ", "CD", "TV"];
@@ -48,9 +42,9 @@ fn english_in(shown: &str) -> Vec<String> {
 
 /// Each morning's lines, read in Chinese and in Japanese: what is left
 /// untranslated, as "language: line => shown".
-fn untranslated(mornings: &[Morning]) -> Vec<String> {
-    let zh = catalog(&world_builtins::ZH_HANS);
-    let ja = catalog(&world_builtins::JA);
+fn untranslated(mornings: &[Morning], zh: &[&str], ja: &[&str]) -> Vec<String> {
+    let zh = both_worlds::catalog(zh, "");
+    let ja = both_worlds::catalog(ja, "");
     let mut wrong = Vec::new();
     for morning in mornings {
         for line in lines(morning) {
@@ -95,7 +89,7 @@ fn a_harbour_morning_reads_whole_in_chinese_and_japanese() {
     }
     let parts = mornings.iter().flat_map(lines).collect::<BTreeSet<_>>();
     assert!(parts.len() >= 8 * 3, "{parts:#?}");
-    let wrong = untranslated(&mornings);
+    let wrong = untranslated(&mornings, &world_builtins::ZH_HANS, &world_builtins::JA);
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
@@ -114,7 +108,11 @@ fn a_colony_morning_reads_whole_in_chinese_and_japanese() {
             .unwrap();
         mornings.push(world.projection_snapshot().morning.expect("a morning"));
     }
-    let wrong = untranslated(&mornings);
+    let wrong = untranslated(
+        &mornings,
+        &both_worlds::POCKET_ZH_HANS,
+        &both_worlds::POCKET_JA,
+    );
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
@@ -166,7 +164,7 @@ fn a_month_of_harbour_mornings_reads_whole_in_chinese_and_japanese() {
         .filter(|letter| letter.note.contains(" you "))
         .count();
     assert!(citing >= 5, "{citing} letters about the player");
-    let wrong = untranslated(&mornings);
+    let wrong = untranslated(&mornings, &world_builtins::ZH_HANS, &world_builtins::JA);
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 

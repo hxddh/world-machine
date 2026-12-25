@@ -1643,8 +1643,8 @@ impl From<PersistenceError> for LibraryError {
 impl From<HostError> for LibraryError {
     fn from(error: HostError) -> Self {
         // A save whose Pack version is no longer installed: a newer one's
-        // (refused until this app is updated), or a preview's (from before
-        // 1.0's Packs). Any other version mismatch is said as it is.
+        // (refused until this app is updated), or an earlier one's (never
+        // opened). Any other version mismatch is said as it is.
         if let HostError::VersionMismatch { expected, found } = &error {
             match pack_version_age(&expected.version, &found.version) {
                 FormatAge::Newer => return Self::NewerSave,
