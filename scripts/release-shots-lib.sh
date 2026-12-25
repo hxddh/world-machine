@@ -90,6 +90,10 @@ fresh_state() { # fresh_state [pack...] (both included Packs when none is named)
 
 start_app() { # start_app [hour]
     : > "$STATE/frames.log"
+    # The pointer back where a display starts it (the middle), not on what
+    # the last scenario clicked: a button under it is drawn darker, and
+    # `sitting_button` would not know it.
+    xdotool mousemove 700 500
     HOME="$STATE/home" WORLD_MACHINE_LIBRARY_DIR="$STATE/Worlds" \
     WORLD_MACHINE_INCLUDED_PACKS_DIR="$STATE/packs" WORLD_MACHINE_NO_UPDATE_CHECK=1 \
     WORLD_MACHINE_APPEARANCE="${APPEARANCE:-light}" WORLD_MACHINE_HOUR="${1:-12}" \
