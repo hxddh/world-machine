@@ -635,7 +635,7 @@ mod tests {
             .iter()
             .map(|gauge| gauge.id.as_str())
             .collect();
-        assert_eq!(ids, ["work", "money", "spirits"]);
+        assert_eq!(ids, ["money", "hands", "spirits"]);
         assert!(snapshot
             .gauges
             .iter()

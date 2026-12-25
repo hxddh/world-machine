@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 /// The days the warm player lives: past twenty chapters.
-const DAYS: u64 = 220;
+const DAYS: u64 = 260;
 
 fn lived() -> &'static TinySocietyBranch {
     static LIVED: OnceLock<TinySocietyBranch> = OnceLock::new();

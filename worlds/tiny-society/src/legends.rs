@@ -24,6 +24,8 @@ const EVERYDAY: &[&str] = &[
     "counter_sale_recorded",
     "market_restocked",
     "spirits_settled",
+    "keep_paid",
+    "harbour_rested",
     "payroll_shortfall",
     "living_cost_unmet",
 ];

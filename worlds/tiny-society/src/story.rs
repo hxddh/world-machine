@@ -147,7 +147,7 @@ fn earn(to: EntityId, amount: i64) -> [Effect; 2] {
     pay(MAINLAND_MARKET, to, amount)
 }
 
-fn mood(by: i64) -> Effect {
+pub(crate) fn mood(by: i64) -> Effect {
     Effect::Add {
         entity: STORY,
         key: MOOD,
@@ -158,7 +158,17 @@ fn mood(by: i64) -> Effect {
 }
 
 fn has(who: EntityId, amount: i64) -> Condition {
-    Condition::AtLeast(who, CASH, amount)
+    Condition::AtLeast(who, CASH, amount + held_back(who))
+}
+
+/// What someone keeps back whatever the player says: the harbour, its
+/// boat's wages.
+fn held_back(who: EntityId) -> i64 {
+    if who == HARBOR {
+        crate::keep::HELD_BACK
+    } else {
+        0
+    }
 }
 
 fn said(
@@ -334,6 +344,7 @@ fn together(paid: &Answer, turn: usize) -> Answer {
             min: 0,
             max: 100,
         }))
+        .chain([crate::keep::tires(crate::keep::TOGETHER_TIRES)])
         .collect();
     Answer {
         id: "together",
@@ -344,6 +355,7 @@ fn together(paid: &Answer, turn: usize) -> Answer {
             .iter()
             .filter(|condition| !matches!(condition, Condition::AtLeast(_, key, _) if *key == CASH))
             .cloned()
+            .chain([crate::keep::can_give(crate::keep::TOGETHER_TIRES)])
             .collect(),
         refuses: false,
         said: Said {
@@ -415,6 +427,27 @@ fn spec(
             answers.insert(paid + 1, together);
         }
     }
+    // Paying for a part is paying for its materials: people still build it.
+    for answer in &mut answers {
+        let paid = answer
+            .requires
+            .iter()
+            .any(|condition| matches!(condition, Condition::AtLeast(_, key, _) if *key == CASH));
+        let builds = answer
+            .said
+            .effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::Advance(_)));
+        if paid && builds {
+            answer
+                .requires
+                .push(crate::keep::can_give(crate::keep::PART_TIRES));
+            answer
+                .said
+                .effects
+                .push(crate::keep::tires(crate::keep::PART_TIRES));
+        }
+    }
     let mut requires = shape.requires;
     requires.extend(settled_by(id));
     // Someone else sees to a want the player let down, and to a part of a
@@ -460,7 +493,12 @@ fn spec(
                     .iter()
                     .any(|effect| matches!(effect, Effect::Advance(_)))
                 {
-                    vec![Condition::MarkedWithin(LENT_MARK, LENT_LATELY)]
+                    // And only in good spirits: nobody volunteers in a
+                    // town that has stopped hoping.
+                    vec![
+                        Condition::MarkedWithin(LENT_MARK, LENT_LATELY),
+                        Condition::AtLeast(STORY, MOOD, GOOD_SPIRITS),
+                    ]
                 } else {
                     Vec::new()
                 },
@@ -1644,6 +1682,9 @@ pub(crate) struct OwnWork {
     cost: i64,
 }
 
+/// Spirits good enough for people to take a job on unasked.
+const GOOD_SPIRITS: i64 = 2;
+
 /// How many parts each of the harbour's own works takes.
 const OWN_PARTS: i64 = 2;
 
@@ -2291,7 +2332,7 @@ fn works() -> Vec<Spec> {
                     "fund",
                     "Pay for the next part",
                     leak(format!(
-                        "The harbour fund pays {}. {} is a part nearer.",
+                        "{} from the fund, and long evenings for all. {} is a part nearer.",
                         work.cost, rung.label
                     )),
                     vec![has(HARBOR, work.cost)],
@@ -2388,7 +2429,7 @@ fn own_works() -> Vec<Spec> {
                     "chip_in",
                     "Chip in from the fund",
                     leak(format!(
-                        "The harbour fund pays {} for materials. {} goes up a part.",
+                        "{} from the fund, and long evenings for all. {} goes up a part.",
                         work.cost, work.label
                     )),
                     vec![has(HARBOR, work.cost)],
@@ -2504,6 +2545,7 @@ pub(crate) fn register_actions(
     actions: &mut ActionRegistry,
 ) -> Result<(), world_core::ActionError> {
     storylets::register_kept_actions(actions, deck)?;
+    crate::keep::register_actions(actions)?;
     lives::register_actions(actions, crate::life::cast_in)?;
     hands::register_actions(actions, crate::handwork::kit)?;
     conversation::register_actions(actions, crate::speech::kit)?;
@@ -3351,6 +3393,7 @@ pub(crate) fn tick(
     let almanac = crate::almanac::almanac(world.state());
     events.extend(calendar::tick(world, actions, &almanac)?);
     events.extend(crate::keeper::tick(world, actions)?);
+    events.extend(crate::keep::tick(world, actions)?);
     events.extend(take_up_own_work(world, actions)?);
     let mut told = storylets::tick(world, actions, deck(), &reading)?;
     told.extend(storylets::bring_forward(world, actions, deck(), &reading)?);
@@ -3546,7 +3589,11 @@ fn storylet_commands(world: &World) -> Vec<world_projection::ProjectionCommand> 
 fn why_not(world: &World, condition: &Condition) -> String {
     match condition {
         Condition::AtLeast(who, key, amount) if *key == CASH => {
+            let amount = amount - held_back(*who);
             format!("{} hasn't {amount} to spare", name_of(world, *who))
+        }
+        Condition::Below(_, key, _) if *key == crate::keep::TIRED => {
+            "Everyone's worn out. Give them a few days".into()
         }
         _ => "Not possible right now".into(),
     }

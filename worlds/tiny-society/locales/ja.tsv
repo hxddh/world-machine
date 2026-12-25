@@ -531,7 +531,6 @@ Resident	住人
 asset · {condition}	資産 · {condition}
 In work	働いている人
 {working} of {workforce}	{working} / {workforce}
-Money in town	町のお金
 Spirits	町の空気
 High	上々
 Good	良好
@@ -5471,3 +5470,26 @@ Nobody spoke about the north ground	誰も北の漁場の話をしなかった
 Nobody said anything. We all know.	誰も何も言わん。みんな分かってる。
 There's nothing on the north ground	北の漁場には何もいない
 Hauled six times. Weed. That's ours, that is. We did that.	六度引いた。海藻だけだ。俺たちのせいだ。俺たちがやった。
+Harbour fund	港の基金
+Hands free	動ける人手
+Plenty	十分
+Enough	足りている
+Few	少ない
+Worn out	へとへと
+Everyone's worn out. Give them a few days	みんな疲れきっています。数日休ませてあげてください
+The harbour fund couldn't cover the week's upkeep	港の基金では今週の維持費をまかなえなかった
+The upkeep went unpaid again, and weeds are coming up on the quay	維持費はまた払えず、岸壁に草が生えてきた
+Nobody has paid for the quay's upkeep in weeks	岸壁の維持費は何週間も払われていない
+Weeds between the quay stones	岸壁の石の間の雑草
+{} took work on the mainland, tired of being told no	{}は断られてばかりで、本土へ働きに出た
+I'll go where I'm some use.	必要とされる所へ行くよ。
+{} is back from the mainland	{}が本土から戻ってきた
+Well. It's still here, then.	ふうん。ここは相変わらずだね。
+Keep Unpaid	維持費の未払い
+Keep Paid	維持費の支払い
+Harbour Rested	みんなが休んだ
+Left Fed Up	嫌気がさして去る
+Came Back	戻ってきた
+The fund ran low, and everyone put something in	基金が底をつきかけ、みんなで少しずつ出し合った
+Hat Passed	みんなで出し合った
+{cost} from the fund, and long evenings for all.	基金から{cost}、それにみんなの長い夜。

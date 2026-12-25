@@ -2,6 +2,19 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v2.1.0 (unreleased)
+
+What you decide has weight, and what comes back to you is written, not assembled.
+
+**What happens**
+
+- **A yes costs something.** The harbour fund pays for the upkeep of the quay every week, more for every work the harbour has built. When it falls short, weeds come up between the stones, and after some weeks of it everyone has to put something in. The fund keeps back the boat's wages, whatever you say yes to.
+- **People have only so many evenings.** Paying for a part of a work buys its timber; people still build it, and turning out together instead of paying tires them more. Worn out, they say so, and the answer has to wait.
+- **So does a no.** Someone let down again and again takes work on the mainland for some weeks, and the rest do their share. Nobody volunteers for a town in low spirits.
+- **The panel.** *Harbour fund*, *Hands free* and *Spirits*. *In work* is shown only while someone is out of work, and the money in everyone's pockets, which never said anything, is gone.
+
+Played for 400 days by a script that always says yes, one that always says the last thing offered, and one that never answers, the harbour ends with 19, 17 and 7 works, 131, 1,163 and 61 in the fund, and 0, 27 and 113 days of low spirits. In 2.0 the panel read the same for all three.
+
 ## v2.0.0 (2026-12-24)
 
 The harbour redrawn, its people given stories, and what you make given more ways to be yours. It is one release, planned in the [review](docs/REVIEW_v2.0.md) of 1.1.0. A World from `v1.0.0` or `v1.1.0` opens and plays on; the file as it was is kept beside it.

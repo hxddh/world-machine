@@ -761,7 +761,8 @@ pub fn chapter(state: &WorldState, deck: &Deck) -> (i64, u64) {
     )
 }
 
-fn applied(state: &WorldState, deck: &Deck, effects: &[Effect]) -> Vec<StateChange> {
+/// What effects change, for a Pack action of its own to record.
+pub fn applied(state: &WorldState, deck: &Deck, effects: &[Effect]) -> Vec<StateChange> {
     // Effects on the same value build on each other.
     let mut values = BTreeMap::<(EntityId, String), i64>::new();
     let mut changes = Vec::new();
