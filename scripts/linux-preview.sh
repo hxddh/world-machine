@@ -6,8 +6,7 @@
 # strength of "it compiles". Nothing in the gated code actually needs macOS
 # to draw a window: GPUI renders on Linux too. This script copies the source
 # tree, lifts the gate in the copy only, and runs the app under Xvfb against a
-# demonstration library and the included World Packs, so a change can be
-# looked at before it is pushed.
+# demonstration library, so a change can be looked at before it is pushed.
 #
 # It is a development aid, not a Linux port: fonts, window chrome, and the
 # system appearance differ from a Mac, and nothing macOS-specific (keychain,
@@ -24,8 +23,8 @@
 # Every window the app has open after start-up (and after each optional click,
 # given in pixels relative to Home's top-left corner, or to the newest window
 # when the x is written @x) is written to output-dir as <window-id>.png.
-# "scroll N" turns the mouse wheel N notches over the newest window. Opening
-# the third World on Home and scrolling down is
+# "scroll N" turns the mouse wheel N notches over the newest window. Clicking
+# on Home and scrolling down the window it opened is
 #   scripts/linux-preview.sh shots 688 489 scroll 15
 # "key K" presses a key chord (such as super+comma for Settings),
 # and "hover @X Y" rests the pointer on the newest window to capture a hover.
@@ -51,21 +50,16 @@ export CARGO_TARGET_DIR="$WORK/target"
 (
     cd "$SRC"
     cargo build -q -p world-machine-desktop \
-        --features world-machine-desktop/linux-window \
-        -p pocket-universe-pack -p tiny-society-pack
+        --features world-machine-desktop/linux-window
 )
 BIN="$CARGO_TARGET_DIR/debug"
 
 rm -rf "$STATE"
-mkdir -p "$STATE/home" "$STATE/Worlds" "$STATE/packs"
+mkdir -p "$STATE/home" "$STATE/Worlds"
 # FRESH=1 starts with an empty library: what a new user sees on first launch.
 if [ -z "${FRESH:-}" ]; then
-    (cd "$SRC" && cargo run -q -p pocket-universe --example demo_world -- "$STATE/Worlds")
     (cd "$SRC" && cargo run -q -p tiny-society --example demo_world -- "$STATE/Worlds")
 fi
-for pack in pocket-universe tiny-society; do
-    "$BIN/$pack-pack" --write-bundle "$STATE/packs/$pack.worldpack"
-done
 # AWAY_HOURS=N: open every World as a return after N hours away.
 if [ -n "${AWAY_HOURS:-}" ]; then
     (cd "$SRC" && cargo run -q -p world-library --example pretend_away -- "$STATE/Worlds" "$AWAY_HOURS")
@@ -75,7 +69,7 @@ cat > "$WORK/session.sh" <<'SESSION'
 set -u
 "$BIN/world-machine-desktop" > "$WORK/app.log" 2>&1 &
 APP=$!
-# First launch installs and probes the included Packs before Home settles.
+# Home settles, under a software renderer.
 sleep 20
 
 home_window() {
@@ -180,7 +174,6 @@ SESSION
 export BIN WORK OUT_DIR CLICKS="$*"
 export HOME="$STATE/home"
 export WORLD_MACHINE_LIBRARY_DIR="$STATE/Worlds"
-export WORLD_MACHINE_INCLUDED_PACKS_DIR="$STATE/packs"
 export WORLD_MACHINE_NO_UPDATE_CHECK=1
 # APPEARANCE=dark checks the dark palette; Xvfb itself only ever reports light.
 export WORLD_MACHINE_APPEARANCE="${APPEARANCE:-light}"

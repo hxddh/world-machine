@@ -720,13 +720,7 @@ impl ProcessWorldSession {
             without_checkpoint = Some(whole);
         }
         let archive = without_checkpoint.as_ref().unwrap_or(archive);
-        let takes_over = archive.pack.id == pack.descriptor.pack.id
-            && pack.descriptor.can(&format!(
-                "{}{}",
-                world_projection::capability::UPGRADES_FROM,
-                archive.pack.version
-            ));
-        if archive.pack != pack.descriptor.pack && !takes_over {
+        if archive.pack != pack.descriptor.pack {
             return Err(HostError::session(format!(
                 "external Pack {}@{} cannot open archive {}@{}",
                 pack.descriptor.pack.id,

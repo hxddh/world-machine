@@ -97,6 +97,55 @@ pub(super) fn off_posts(stage: &mut Stage, snapshot: &ProjectionSnapshot, fronte
     }
 }
 
+/// The last look over a crowd: whoever still stands less than a shoulder's
+/// room from somebody on their own line steps along it to the
+/// nearest place that has it. Those at what they use, in a ring or dancing
+/// keep their ground.
+pub(super) fn elbow_room(
+    stage: &mut Stage,
+    snapshot: &ProjectionSnapshot,
+    blocked: &[(f32, f32)],
+    fronted: &[(f32, f32)],
+) {
+    let ground = Ground::of(stage, snapshot);
+    let posts = posts(stage, &snapshot.canvas.items);
+    let fig = stage.figure_h;
+    let line = stage.feet + fig * 0.25;
+    let near = |a: &Spot, b: &Spot, x: f32, room: f32| {
+        a.index != b.index && (a.y > line) == (b.y > line) && (a.x - x).abs() < room
+    };
+    for at in 0..stage.people.len() {
+        let spot = stage.people[at];
+        let rooted = stage.doing.get(&spot.index).is_some_and(|what| {
+            what.fixture.is_some()
+                || what.ring.is_some()
+                || what.with.is_some()
+                || what.stance == Some(Stance::Dancing)
+        });
+        let crowded = |x: f32, room: f32| stage.people.iter().any(|it| near(it, &spot, x, room));
+        let body = fig * 0.25;
+        let off = |x: f32, (l, r): &(f32, f32)| x + body <= *l || x - body >= *r;
+        // (Nor half into what stands in front.)
+        let clear = |x: f32| spot.y > line || blocked.iter().all(|range| off(x, range));
+        if rooted || (!crowded(spot.x, fig * 0.6) && clear(spot.x)) {
+            continue;
+        }
+        let found = (1..=60)
+            .flat_map(|step| [step, -step])
+            .map(|step| spot.x + step as f32 * fig * 0.1)
+            .find(|x| {
+                !crowded(*x, fig * 0.62)
+                    && beside_posts(&posts, *x) == *x
+                    && ground.open(*x, spot.y, fig * spot.scale, usize::MAX)
+                    && clear(*x)
+                    && fronted.iter().all(|range| off(*x, range))
+            });
+        if let Some(x) = found {
+            stage.people[at].x = x;
+        }
+    }
+}
+
 /// Nobody's errand ends right behind or before someone standing where it
 /// takes them, nor where another's ends: they stop short of it, a stride at
 /// a time, or stay where they are when there is no room. Asked once

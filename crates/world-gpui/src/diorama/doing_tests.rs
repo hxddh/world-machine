@@ -84,10 +84,21 @@ pub(crate) fn staged() -> Staged {
     let bench = on_land(&[MarkShape::Bench]);
     let lamp = on_land(&[MarkShape::Lamp, MarkShape::Lantern]);
     let stall = on_land(&[MarkShape::Stall]);
+    // The house with the most open ground in front of it, to dance on.
+    let open = |x: f32| {
+        stage
+            .buildings
+            .iter()
+            .chain(&stage.things)
+            .filter(|spot| spot.y >= stage.feet - 1.0)
+            .map(|spot| (spot.x - x).abs() - spot.w / 2.0)
+            .fold(f32::MAX, f32::min)
+    };
     let house = stage
         .buildings
         .iter()
-        .find(|spot| items[spot.index].shape == Some(MarkShape::House))
+        .filter(|spot| items[spot.index].shape == Some(MarkShape::House))
+        .max_by(|a, b| open(a.x).total_cmp(&open(b.x)))
         .map(|spot| spot.index)
         .expect("a house");
     let people = items
@@ -306,10 +317,12 @@ fn pairs_adjacent_and_facing() {
         }
     }
     // The dancers dance, a beat at a time.
-    let (_, frame) = frame_at(&staged.snapshot, Clock::at(15), 0.0, 2.0);
+    let stage = stage_at(&staged.snapshot, VIEW.0, VIEW.1, Clock::at(15));
+    let floor = spot_of(&stage, staged.dancers.0).x;
+    let (_, frame) = frame_at(&staged.snapshot, Clock::at(15), floor, 2.0);
     let beats = (0..8)
         .map(|step| {
-            let (_, frame) = frame_at(&staged.snapshot, Clock::at(15), 0.0, step as f32 * 0.21);
+            let (_, frame) = frame_at(&staged.snapshot, Clock::at(15), floor, step as f32 * 0.21);
             drawn(&frame, staged.dancers.0).beat
         })
         .collect::<BTreeSet<_>>();

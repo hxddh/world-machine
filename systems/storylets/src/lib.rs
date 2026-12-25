@@ -174,8 +174,7 @@ pub enum Effect {
     },
     /// Build one more part of a goal.
     Advance(&'static str),
-    /// Remember that something happened, for later storylets to follow
-    /// from ([`Condition::Marked`]).
+    /// Remember that something happened ([`Condition::Marked`]).
     Mark(&'static str),
     /// Forget a mark.
     Unmark(&'static str),
@@ -761,7 +760,8 @@ pub fn chapter(state: &WorldState, deck: &Deck) -> (i64, u64) {
     )
 }
 
-fn applied(state: &WorldState, deck: &Deck, effects: &[Effect]) -> Vec<StateChange> {
+/// What effects change, for a Pack action of its own to record.
+pub fn applied(state: &WorldState, deck: &Deck, effects: &[Effect]) -> Vec<StateChange> {
     // Effects on the same value build on each other.
     let mut values = BTreeMap::<(EntityId, String), i64>::new();
     let mut changes = Vec::new();

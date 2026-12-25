@@ -218,7 +218,6 @@ pub fn tiny_society_registration_with_listener(listener: ListenerFactory) -> Wor
         TinySocietySession::open_owned_archive(archive, taking())
     })
     .with_capabilities(PACK_CAPABILITIES)
-    .with_upgrades_from(crate::upgrade::UPGRADES_FROM)
 }
 
 /// What the harbour can do beyond the core of the Pack protocol.
@@ -636,7 +635,7 @@ mod tests {
             .iter()
             .map(|gauge| gauge.id.as_str())
             .collect();
-        assert_eq!(ids, ["work", "money", "spirits"]);
+        assert_eq!(ids, ["money", "hands", "spirits"]);
         assert!(snapshot
             .gauges
             .iter()

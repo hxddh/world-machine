@@ -1,5 +1,5 @@
 //! Talk never says "I don't understand", in English, Chinese or Japanese
-//! (1.0 P4a), in both built-in Packs as a player meets them: through the
+//! (1.0 P4a), in both Worlds as a player meets them: through the
 //! same session a window drives, a broad run of questions (the shapes
 //! residents answer, and nonsense, typos and the off-topic) is put to
 //! several residents on several days. No answer, in any language the app
@@ -9,20 +9,11 @@
 //! shown and said in each language, is answered from what the resident
 //! knows.
 
+mod both_worlds;
+
 use world_projection::{
     CanvasItemKind, CommandRole, Ears, ProjectionIntent, ProjectionSnapshot, SelectionId,
 };
-
-fn catalog(catalogs: &[&str], voices: &str) -> world_i18n::Catalog {
-    let mut catalog = catalogs
-        .iter()
-        .fold(world_i18n::Catalog::default(), |mut all, text| {
-            all.extend(text);
-            all
-        });
-    catalog.extend(voices);
-    catalog
-}
 
 /// Ways of saying "I don't follow", in each language.
 const NON_ANSWERS: &[&str] = &[
@@ -140,7 +131,11 @@ fn say(
 
 #[test]
 fn talk_never_says_it_does_not_understand_in_any_language() {
-    let languages = [
+    use both_worlds::{
+        catalog, pocket_ja_voices, pocket_zh_hans_voices, POCKET_JA, POCKET_ZH_HANS,
+    };
+    // The harbour's as the app installs them, and Pocket Universe's own.
+    let harbour = [
         (
             "zh",
             catalog(&world_builtins::ZH_HANS, &world_builtins::zh_hans_voices()),
@@ -149,6 +144,10 @@ fn talk_never_says_it_does_not_understand_in_any_language() {
             "ja",
             catalog(&world_builtins::JA, &world_builtins::ja_voices()),
         ),
+    ];
+    let pocket = [
+        ("zh", catalog(&POCKET_ZH_HANS, &pocket_zh_hans_voices())),
+        ("ja", catalog(&POCKET_JA, &pocket_ja_voices())),
     ];
     let names = names();
     let mut registry = world_host::WorldRegistry::new();
@@ -176,6 +175,7 @@ fn talk_never_says_it_does_not_understand_in_any_language() {
     let mut failures = Vec::new();
     let (mut deflections, mut chips) = (0, 0);
     for (pack, seed) in places {
+        let languages = if seed.is_none() { &harbour } else { &pocket };
         let mut session = registry.create(pack).unwrap();
         if let Some(seed) = seed {
             session
@@ -201,7 +201,7 @@ fn talk_never_says_it_does_not_understand_in_any_language() {
                     let snapshot = say(&mut session, *who, &words);
                     let answer = answer_to(&snapshot, *who);
                     let mut shown = vec![("en", answer.clone())];
-                    for (lang, catalog) in &languages {
+                    for (lang, catalog) in languages {
                         shown.push((
                             lang,
                             catalog.translate(&answer).unwrap_or_else(|| answer.clone()),

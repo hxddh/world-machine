@@ -2,7 +2,7 @@
 
 On a Mac, below; on Windows, [further down](#on-windows).
 
-Requirements: a Mac with Apple Silicon or Intel running macOS 14 or newer. Nothing else is needed, and nothing is typed.
+Requirements: a Mac with Apple Silicon running macOS 14 or newer. [`v2.0.0`](https://github.com/hxddh/world-machine/releases/tag/v2.0.0) is the last release that also runs on an Intel Mac. Nothing else is needed, and nothing is typed.
 
 1. Download the `.dmg` from the [Releases page](https://github.com/hxddh/world-machine/releases) and open it.
 2. Drag **World Machine** onto the **Applications** shortcut in the window that appears.
@@ -26,15 +26,15 @@ Requirements: a 64-bit PC with Windows 10 (1809) or newer. The Windows build has
 2. It is not signed, so Windows may say it protected your PC. Click **More info**, then **Run anyway**.
 3. Open World Machine from the Start menu.
 
-Your Worlds are in `%APPDATA%\World Machine\Worlds`, and stay when you update or uninstall. To update, run the new installer.
+Your Worlds are in `%APPDATA%\World Machine\Worlds`, and their files stay when you update or uninstall. To update, run the new installer; read [Updating](#updating) first.
 
 ## The free demo
 
-**World Machine Demo** is about half an hour of Tiny Society, published beside each release as `World-Machine-Demo-….dmg` and installed the same way: the first session (six days), the next morning straight after it, and a card with a wishlist link when that day ends. It keeps your harbour. It lives in the same place as the full app's Worlds, so installing World Machine later opens that harbour and carries on from there. The two apps can be installed side by side.
+**World Machine Demo** is about half an hour of Tiny Society, published beside each release as `World-Machine-Demo-….dmg` and installed the same way: the first session (six days), the next morning straight after it, and a card with a wishlist link when that day ends. It keeps your harbour. It lives in the same place as the full app's Worlds, so World Machine of the same version opens that harbour and carries on from there. The two apps can be installed side by side.
 
 ## Updating
 
-Download the new release and drag it onto Applications again, replacing the old copy. Your Worlds are kept: they live in `~/Library/Application Support/World Machine`, not inside the app. **Help → Check for Updates…** opens the Releases page.
+Download the new release and drag it onto Applications again, replacing the old copy. A World opens only in the version that made it, so a new version starts new Worlds: finish what you want to finish before you update. The files of your older Worlds are kept and never touched (they live in `~/Library/Application Support/World Machine`, not inside the app), and the release that made one still opens it; every release stays on the Releases page. See [saves](SAVES.md). **Help → Check for Updates…** opens the Releases page.
 
 ## If something goes wrong
 

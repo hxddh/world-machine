@@ -39,8 +39,6 @@ struct Said {
     line: &'static str,
     effects: Vec<Effect>,
     remembered: Option<&'static str>,
-    /// What this adds to the chapter's ending, when it closes.
-    chapter: Option<&'static str>,
     /// What the chapter is called, when this is how its climax went.
     title: Option<&'static str>,
     /// The Event whose leavings this leaves, when it is another answer's
@@ -114,7 +112,6 @@ fn taken_up_said(answers: &[Answer]) -> Option<Said> {
             .chain([initiative(TAKEN_UP_READINESS)])
             .collect(),
         remembered: said.remembered,
-        chapter: None,
         title: None,
         behind: Some(said.behind.unwrap_or(said.event)),
     })
@@ -147,7 +144,7 @@ fn earn(to: EntityId, amount: i64) -> [Effect; 2] {
     pay(MAINLAND_MARKET, to, amount)
 }
 
-fn mood(by: i64) -> Effect {
+pub(crate) fn mood(by: i64) -> Effect {
     Effect::Add {
         entity: STORY,
         key: MOOD,
@@ -158,7 +155,7 @@ fn mood(by: i64) -> Effect {
 }
 
 fn has(who: EntityId, amount: i64) -> Condition {
-    Condition::AtLeast(who, CASH, amount)
+    Condition::AtLeast(who, CASH, amount + crate::keep::held_back(who))
 }
 
 fn said(
@@ -173,7 +170,6 @@ fn said(
         line,
         effects: effects.into_iter().collect(),
         remembered: None,
-        chapter: None,
         title: None,
         behind: None,
     }
@@ -182,11 +178,6 @@ fn said(
 impl Said {
     fn remembered(mut self, line: &'static str) -> Self {
         self.remembered = Some(line);
-        self
-    }
-
-    fn chapter(mut self, line: &'static str) -> Self {
-        self.chapter = Some(line);
         self
     }
 
@@ -334,6 +325,7 @@ fn together(paid: &Answer, turn: usize) -> Answer {
             min: 0,
             max: 100,
         }))
+        .chain([crate::keep::tires(crate::keep::TOGETHER_TIRES)])
         .collect();
     Answer {
         id: "together",
@@ -344,6 +336,7 @@ fn together(paid: &Answer, turn: usize) -> Answer {
             .iter()
             .filter(|condition| !matches!(condition, Condition::AtLeast(_, key, _) if *key == CASH))
             .cloned()
+            .chain([crate::keep::can_give(crate::keep::TOGETHER_TIRES)])
             .collect(),
         refuses: false,
         said: Said {
@@ -358,11 +351,16 @@ fn together(paid: &Answer, turn: usize) -> Answer {
             line: paid.said.line,
             effects,
             remembered: paid.said.remembered,
-            chapter: paid.said.chapter,
             title: paid.said.title,
             behind: Some(paid.said.behind.unwrap_or(paid.said.event)),
         },
     }
+}
+
+/// Whether an answer can only be given with money in hand.
+fn costs_money(answer: &Answer) -> bool {
+    let money = |c: &Condition| matches!(c, Condition::AtLeast(_, key, _) if *key == CASH);
+    answer.requires.iter().any(money)
 }
 
 fn spec(
@@ -389,30 +387,41 @@ fn spec(
     let unanswered = i64::from(want);
     // Every question has at least two answers that change something and
     // cost nothing, so being short of money never leaves only one.
-    let free_and_changing =
-        answers
-            .iter()
-            .filter(|answer| {
-                !answer.requires.iter().any(
-                    |condition| matches!(condition, Condition::AtLeast(_, key, _) if *key == CASH),
-                ) && !outcome(&answer.said, refused(answer.refuses))
+    let free_and_changing = answers
+        .iter()
+        .filter(|answer| {
+            !costs_money(answer)
+                && !outcome(&answer.said, refused(answer.refuses))
                     .effects
                     .is_empty()
-            })
-            .count();
+        })
+        .count();
     if free_and_changing < 2 {
-        let paid = answers.iter().position(|answer| {
-            answer
-                .requires
-                .iter()
-                .any(|condition| matches!(condition, Condition::AtLeast(_, key, _) if *key == CASH))
-        });
+        let paid = answers.iter().position(costs_money);
         if let Some(paid) = paid {
             let turn = text_hash(id) as usize;
             let together = together(&answers[paid], turn);
             // Offered straight after what costs money, the same thing got
             // another way.
             answers.insert(paid + 1, together);
+        }
+    }
+    // Paying for a part is paying for its materials: people still build it.
+    for answer in &mut answers {
+        let paid = costs_money(answer);
+        let builds = answer
+            .said
+            .effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::Advance(_)));
+        if paid && builds {
+            answer
+                .requires
+                .push(crate::keep::can_give(crate::keep::PART_TIRES));
+            answer
+                .said
+                .effects
+                .push(crate::keep::tires(crate::keep::PART_TIRES));
         }
     }
     let mut requires = shape.requires;
@@ -454,13 +463,17 @@ fn spec(
                 outcome: outcome(said, 0),
                 // A part of one of the harbour's works is taken up only
                 // while the player has lately been here: making things or
-                // answering people sets the harbour building.
+                // answering people sets the harbour building. And only in
+                // good spirits: nobody volunteers where hope is gone.
                 requires: if said
                     .effects
                     .iter()
                     .any(|effect| matches!(effect, Effect::Advance(_)))
                 {
-                    vec![Condition::MarkedWithin(LENT_MARK, LENT_LATELY)]
+                    vec![
+                        Condition::MarkedWithin(LENT_MARK, LENT_LATELY),
+                        Condition::AtLeast(STORY, MOOD, GOOD_SPIRITS),
+                    ]
                 } else {
                     Vec::new()
                 },
@@ -1644,6 +1657,8 @@ pub(crate) struct OwnWork {
     cost: i64,
 }
 
+/// Spirits good enough for people to take a job on unasked.
+const GOOD_SPIRITS: i64 = 2;
 /// How many parts each of the harbour's own works takes.
 const OWN_PARTS: i64 = 2;
 
@@ -2291,7 +2306,7 @@ fn works() -> Vec<Spec> {
                     "fund",
                     "Pay for the next part",
                     leak(format!(
-                        "The harbour fund pays {}. {} is a part nearer.",
+                        "{} from the fund, and long evenings for all. {} is a part nearer.",
                         work.cost, rung.label
                     )),
                     vec![has(HARBOR, work.cost)],
@@ -2374,7 +2389,9 @@ fn own_works() -> Vec<Spec> {
             want: false,
             requires,
             lasts: 3,
-            rests: 6,
+            // Its two parts a week apart, so nobody hears of it three times
+            // in one.
+            rests: 7,
             weight: 4,
             eases: vec![up("spirits")],
             timely: false,
@@ -2388,7 +2405,7 @@ fn own_works() -> Vec<Spec> {
                     "chip_in",
                     "Chip in from the fund",
                     leak(format!(
-                        "The harbour fund pays {} for materials. {} goes up a part.",
+                        "{} from the fund, and long evenings for all. {} goes up a part.",
                         work.cost, work.label
                     )),
                     vec![has(HARBOR, work.cost)],
@@ -2504,13 +2521,13 @@ pub(crate) fn register_actions(
     actions: &mut ActionRegistry,
 ) -> Result<(), world_core::ActionError> {
     storylets::register_kept_actions(actions, deck)?;
+    crate::keep::register_actions(actions)?;
     lives::register_actions(actions, crate::life::cast_in)?;
     hands::register_actions(actions, crate::handwork::kit)?;
     conversation::register_actions(actions, crate::speech::kit)?;
     calendar::register_actions(actions, crate::almanac::almanac)?;
     actions.register(LendsAHand)?;
-    actions.register(TakesUpOwnWork)?;
-    actions.register(SpiritsSettle)
+    actions.register(TakesUpOwnWork)
 }
 
 /// When the player last lent a hand with one of the harbour's own works,
@@ -2834,39 +2851,6 @@ pub(crate) fn lend_a_hand(
     }
 }
 
-/// Nobody stays at the very top or bottom for long: a day at either end of
-/// the harbour's spirits eases them one step back.
-struct SpiritsSettle;
-
-impl world_core::Action for SpiritsSettle {
-    fn name(&self) -> &'static str {
-        "spirits_settle"
-    }
-
-    fn evaluate(
-        &self,
-        state: &world_core::WorldState,
-        _request: &world_core::ActionRequest,
-    ) -> Result<world_core::EventDraft, world_core::ActionError> {
-        let mood = match state.entity(STORY).and_then(|story| story.component(MOOD)) {
-            Some(Value::Integer(mood)) => *mood,
-            _ => 0,
-        };
-        if mood.abs() < 5 {
-            return Err(world_core::ActionError::Invalid(
-                "the harbour's spirits are not at an end".into(),
-            ));
-        }
-        let mut draft = world_core::EventDraft::new("spirits_settled");
-        draft.changes.push(world_core::StateChange::SetComponent {
-            entity: STORY,
-            key: MOOD.into(),
-            value: (mood - mood.signum()).into(),
-        });
-        Ok(draft)
-    }
-}
-
 fn name_of(world: &World, id: EntityId) -> String {
     world
         .state()
@@ -2890,15 +2874,7 @@ fn integer(world: &World, id: EntityId, key: &str) -> Option<i64> {
     }
 }
 
-fn text(world: &World, id: EntityId, key: &str) -> Option<String> {
-    match world.state().entity(id)?.component(key)? {
-        Value::Text(value) => Some(value.clone()),
-        _ => None,
-    }
-}
-
-/// How the harbour feels, from -5 to 5.
-/// The harbour's spirits, read straight from its state.
+/// The harbour's spirits, from -5 to 5, read straight from its state.
 pub(crate) fn spirits_of(state: &world_core::WorldState) -> i64 {
     match state.entity(STORY).and_then(|story| story.component(MOOD)) {
         Some(Value::Integer(mood)) => *mood * 2,
@@ -2951,43 +2927,13 @@ pub(crate) fn season(world: &World) -> usize {
     storylets::season(storylets::period_index(world.state(), deck()), SEASON_DAYS) as usize
 }
 
-/// What a moment adds to the chapter it happened in, when that chapter
-/// closes: the things a person would tell you about that stretch.
-fn chapter_line(event: &Event) -> Option<&'static str> {
-    Some(match event.kind.as_str() {
-        "stall_opened" => "Sofia opened a stall of her own.",
-        "sofia_stayed" => "Sofia stayed, and opened her stall after all.",
-        "sofia_left" | "sofia_went_anyway" => "Sofia left for a job on the mainland.",
-        "mia_at_the_stall" => "Mia started helping at Sofia's stall.",
-        "music_monthly_began" => "The Anchor made its music night a monthly thing.",
-        "ferry_run_began" => "Mara's bread went out on the morning ferry.",
-        "pier_opened" | "pier_in_use" | "pier_opened_quietly" => {
-            "The new pier was finished and opened."
-        }
-        "ivo_arrived" => "Ivo's fishing family came to live in the harbour.",
-        "ada_arrived" => "Ada the traveller made the harbour her home.",
-        "lamp_lit_together" | "lamp_lit_quietly" | "lamp_lit_anyway" => {
-            "A lamp was lit on the point."
-        }
-        "garden_planted" => "The school planted a garden.",
-        "school_roof_mended" | "school_roof_mended_at_last" => "The school roof was mended.",
-        "school_moved_to_pub" => "Lessons moved into the pub.",
-        "oven_bought" => "Mara got her new oven.",
-        "regatta_won" => "Sea Finch won the regatta.",
-        "fete_held" => "The harbour held a fête.",
-        "quiz_night" => "The pub started a quiz night.",
-        "bakery_closed" => "Harbour Bakery closed its doors.",
-        "bakery_reopened" | "bakery_reopened_lean" => "Mara reopened the bakery.",
-        "boat_sold" => "Jonas sold Sea Finch.",
-        "boat_repaired" => "Sea Finch went back to sea.",
-        _ => return None,
-    })
+/// The season's name.
+pub(crate) fn season_name(world: &World) -> &'static str {
+    SEASONS[season(world)]
 }
 
-/// How a chapter of the harbour's life ends: how its climax went, and
-/// what happened in it that people will remember, in the order it
-/// happened. A chapter that ends before anything worth telling falls back
-/// on how the town stands.
+/// How a chapter of the harbour's life ends: what it is called, and how it
+/// is told (`chapters`).
 fn chapter_ending(world: &World) -> (String, String) {
     let deck = deck();
     let (_, started) = storylets::chapter(world.state(), deck);
@@ -2997,25 +2943,12 @@ fn chapter_ending(world: &World) -> (String, String) {
         .iter()
         .collect::<Vec<_>>();
     let mut title = None;
-    let mut lines = Vec::<String>::new();
     for event in &lived {
-        let said = outcome_of(event).map(|(_, said)| said);
-        if let Some(said) = said {
-            if let Some(named_title) = said.title {
-                title = Some(named_title.to_string());
-            }
-        }
-        let line = said
-            .and_then(|said| said.chapter)
-            .or_else(|| chapter_line(event));
-        if let Some(line) = line {
-            let line = line.to_string();
-            if !lines.contains(&line) {
-                lines.push(line);
-            }
+        if let Some(named) = outcome_of(event).and_then(|(_, said)| said.title) {
+            title = Some(named.to_string());
         }
     }
-    let season_name = SEASONS[season(world)];
+    let season_name = season_name(world);
     let year = period_of(world) / YEAR + 1;
     // A chapter in which something was finished can be named for it.
     let finished = lived.iter().rev().find_map(|event| {
@@ -3038,6 +2971,8 @@ fn chapter_ending(world: &World) -> (String, String) {
             .flatten()
     });
     let named_for_work = finished.map(|label| format!("The {season_name} of {}", the(label)));
+    // Whether its turning point named it.
+    let turned = title.is_some();
     let title = title.or(named_for_work).unwrap_or_else(|| {
         let feel = match spirits(world) {
             3.. => "A bright",
@@ -3048,14 +2983,27 @@ fn chapter_ending(world: &World) -> (String, String) {
         };
         format!("{feel} {season_name}")
     });
-    // What changed between people this chapter: who became friends or
-    // fell out, who got together, who came and who went.
-    let news = lives::news_since(world, started);
-    let mut candidates = vec![title.clone()];
-    if let Some(first) = news.first() {
-        candidates.push(format!("The {season_name} {}", lowered_start(first)));
+    // The year's days kept in it, for a chapter whose own name is taken:
+    // "The autumn of Lantern Night", never "The autumn of the autumn gale".
+    let kept = lived
+        .iter()
+        .rev()
+        .filter(|event| event.kind == "festival_held")
+        .filter_map(|event| match event.payload.get("name") {
+            Some(Value::Text(name)) if !name.to_lowercase().contains(season_name) => {
+                Some(format!("The {season_name} of {name}"))
+            }
+            _ => None,
+        });
+    let with_year = storylets::title_with_year(&title, season_name, year);
+    let mut candidates = vec![title];
+    if turned {
+        candidates.push(with_year);
+        candidates.extend(kept);
+    } else {
+        candidates.extend(kept);
+        candidates.push(with_year);
     }
-    candidates.push(storylets::title_with_year(&title, season_name, year));
     candidates.push(format!(
         "The {season_name} of year {}",
         storylets::number_word(year)
@@ -3066,70 +3014,11 @@ fn chapter_ending(world: &World) -> (String, String) {
         .map(|title| storylets::fitted_title(title, lived_days, YEAR, season_name))
         .collect::<Vec<_>>();
     let title = storylets::unused_title(world, &candidates);
-    // The last three things worth telling, with the climax among them, and
-    // two of what changed between people.
-    let mut summary = if lines.len() > 3 {
-        lines.split_off(lines.len() - 3)
-    } else {
-        lines
-    };
-    for line in news.iter().rev().take(2).rev() {
-        summary.push(format!("{line}."));
-    }
-    if summary.is_empty() {
-        summary.push(
-            if text(world, BAKERY, OPERATING_STATUS).as_deref() == Some("closed") {
-                "The bakery stayed shut.".to_string()
-            } else {
-                "The harbour kept its bakery.".to_string()
-            },
-        );
-    }
-    // Whoever was let down this chapter, and has not forgotten.
-    let mut let_down = std::collections::BTreeMap::<EntityId, usize>::new();
-    for event in &lived {
-        let Some((spec, said)) = outcome_of(event) else {
-            continue;
-        };
-        let refused = spec
-            .answers
-            .iter()
-            .any(|answer| std::ptr::eq(&answer.said, said) && answer.refuses);
-        let lapsed = std::ptr::eq(&spec.lapse, said);
-        if spec.storylet.want && (refused || lapsed) {
-            *let_down.entry(spec.storylet.asker).or_default() += 1;
-        }
-    }
-    let sore = let_down
-        .into_iter()
-        .max_by_key(|(who, count)| (*count, std::cmp::Reverse(*who)))
-        .map(|(who, _)| who);
-    // What the player made, and, in a short chapter, the rest it held.
-    crate::chapters::fill_out(world, started, &lived, &mut summary);
-    let mut summary = summary.join(" ");
-    if let Some(who) = sore {
-        summary.push_str(&format!(
-            " {} hasn't forgotten being let down.",
-            name_of(world, who)
-        ));
-    }
-    (title, summary)
+    (title, crate::chapters::told(world, &lived))
 }
 
 fn period_of(world: &World) -> u64 {
     world.world_time() / crate::persistence::WORLD_DAY_TICKS
-}
-
-/// A sentence as it reads after "The autumn": "Mara and Leo became
-/// friends" stays as it is, "The whole harbour came" turns to "the whole
-/// harbour came".
-fn lowered_start(sentence: &str) -> String {
-    match sentence.split_once(' ') {
-        Some((first, rest)) if matches!(first, "The" | "A" | "An") => {
-            format!("{} {rest}", first.to_lowercase())
-        }
-        _ => sentence.to_string(),
-    }
 }
 
 /// The turning point of each chapter: one question near its end, on what
@@ -3166,7 +3055,6 @@ fn climaxes() -> Vec<Spec> {
                         "Not one boat lost!",
                         spend(NOAH, 30).into_iter().chain([mood(1)]),
                     )
-                    .chapter("When the great storm came, the harbour saved its boats.")
                     .titled("The year of the great storm"),
                 ),
                 other(
@@ -3179,7 +3067,6 @@ fn climaxes() -> Vec<Spec> {
                         "Hammers all night, and it held.",
                         pay(NOAH, EVAN, 30).into_iter().chain([mood(1)]),
                     )
-                    .chapter("When the great storm came, the harbour boarded up and held.")
                     .titled("The storm we boarded up against"),
                 ),
                 // Only a harbour that weathered one before knows the drill.
@@ -3194,7 +3081,6 @@ fn climaxes() -> Vec<Spec> {
                         "Same as last time. Boats up, shutters down.",
                         [mood(2)],
                     )
-                    .chapter("The harbour met the great storm like old hands.")
                     .titled("The storm we were ready for"),
                 ),
             ],
@@ -3204,7 +3090,6 @@ fn climaxes() -> Vec<Spec> {
                 "Nobody was ready for that.",
                 spend(NOAH, 60).into_iter().chain([mood(-2)]),
             )
-            .chapter("The great storm caught the harbour unready.")
             .titled("The storm that caught us"),
         ),
         spec(
@@ -3229,7 +3114,6 @@ fn climaxes() -> Vec<Spec> {
                             .flatten()
                             .chain([mood(2)]),
                     )
-                    .chapter("When times were hard, the harbour shared what it had.")
                     .titled("The lean season we shared"),
                 ),
                 other(
@@ -3242,7 +3126,6 @@ fn climaxes() -> Vec<Spec> {
                         "Fair enough. We all have our own to feed.",
                         [mood(-2)],
                     )
-                    .chapter("When times were hard, everyone looked after their own.")
                     .titled("Every house for itself"),
                 ),
             ],
@@ -3252,7 +3135,6 @@ fn climaxes() -> Vec<Spec> {
                 "An empty hall. Well.",
                 [mood(-1)],
             )
-            .chapter("When times were hard, nobody came to the meeting.")
             .titled("The lean season"),
         ),
         spec(
@@ -3274,7 +3156,6 @@ fn climaxes() -> Vec<Spec> {
                         "Top marks! Well, nearly.",
                         spend(NOAH, 40).into_iter().chain([mood(1)]),
                     )
-                    .chapter("The inspector found the school at its best.")
                     .titled("The inspector's visit"),
                 ),
                 other(
@@ -3287,7 +3168,6 @@ fn climaxes() -> Vec<Spec> {
                         "Honest, at least.",
                         [],
                     )
-                    .chapter("The inspector saw the school just as it is.")
                     .titled("The school as it is"),
                 ),
             ],
@@ -3297,7 +3177,6 @@ fn climaxes() -> Vec<Spec> {
                 "Today? I thought it was tomorrow!",
                 [mood(-1)],
             )
-            .chapter("The inspector caught the school unawares.")
             .titled("The unexpected inspector"),
         ),
     ]
@@ -3351,6 +3230,7 @@ pub(crate) fn tick(
     let almanac = crate::almanac::almanac(world.state());
     events.extend(calendar::tick(world, actions, &almanac)?);
     events.extend(crate::keeper::tick(world, actions)?);
+    events.extend(crate::keep::tick(world, actions)?);
     events.extend(take_up_own_work(world, actions)?);
     let mut told = storylets::tick(world, actions, deck(), &reading)?;
     told.extend(storylets::bring_forward(world, actions, deck(), &reading)?);
@@ -3480,6 +3360,8 @@ fn asked(spec: &Spec, times: i64, last: Option<&str>) -> String {
                 .map(|answer| &answer.said)
         }
     });
+    // Nobody tells what they did themselves as if someone else had.
+    let then = then.filter(|said| !crate::written::names_them(said.told, spec.storylet.asker));
     match then {
         // Run on as one sentence: "Last time round, everyone pitched in",
         // never "Last time: Everyone".
@@ -3546,7 +3428,11 @@ fn storylet_commands(world: &World) -> Vec<world_projection::ProjectionCommand> 
 fn why_not(world: &World, condition: &Condition) -> String {
     match condition {
         Condition::AtLeast(who, key, amount) if *key == CASH => {
+            let amount = amount - crate::keep::held_back(*who);
             format!("{} hasn't {amount} to spare", name_of(world, *who))
+        }
+        Condition::Below(_, key, _) if *key == crate::keep::TIRED => {
+            "Everyone's worn out. Give them a few days".into()
         }
         _ => "Not possible right now".into(),
     }

@@ -1932,7 +1932,10 @@ fn the_ground_has_no_seam_where_the_postcard_rows_meet() {
         let field = stage.horizon + (stage.base - stage.horizon) * 0.3;
         for row in 0..fold.rows - 1 {
             let seen = camera.row(&fold, stage.view_w, stage.height, row);
-            let y = seen.at(&stage, 0.0, field).1.round() as i64;
+            // (In the picture's own pixels: it is drawn at the display's
+            // scale, not the window's.)
+            let scale = image.height() as f32 / height;
+            let y = (seen.at(&stage, 0.0, field).1 * scale).round() as i64;
             let at = |dy: i64| (y + dy).clamp(1, image.height() as i64 - 2) as u32;
             let seam = (-6..=6).map(|dy| step(at(dy))).fold(0.0, f32::max);
             let around = [-16, -12, 12, 16]
@@ -1950,7 +1953,7 @@ fn the_ground_has_no_seam_where_the_postcard_rows_meet() {
 
 /// The first Pack's lived town, as it was sent over the wire: on day 1,
 /// 163, 358 or 1082 (the fixtures under `tests/fixtures/`).
-fn town_on(day: u32) -> ProjectionSnapshot {
+pub(crate) fn town_on(day: u32) -> ProjectionSnapshot {
     let day = if [1, 163, 358].contains(&day) {
         day
     } else {

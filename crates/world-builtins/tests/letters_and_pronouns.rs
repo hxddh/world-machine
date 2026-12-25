@@ -1,6 +1,6 @@
-//! What a letter says the player did, and the lines that speak of someone
-//! as he, she or they, read in each language the app installs: English as
-//! it is written, and Chinese and Japanese through their catalogs, whole.
+//! Letters, a chapter's lines, and the lines that speak of someone as he,
+//! she or they, read in each language the app installs: English as it is
+//! written, and Chinese and Japanese through their catalogs, whole.
 
 fn catalog(texts: &[&str]) -> world_i18n::Catalog {
     texts
@@ -13,21 +13,16 @@ fn catalog(texts: &[&str]) -> world_i18n::Catalog {
 
 /// Each English line, and what Chinese and Japanese show for it.
 const LINES: &[(&str, &str, &str)] = &[
-    // A letter cites what the player did, by hand or in an answer.
+    // A letter with people in it, and one without.
     (
-        "All because you built a bench by the quay.",
-        "这都是因为你在码头边建了一张长椅。",
-        "それも、波止場のそばにベンチを建てたからなんだよ。",
+        "Still sweeping up after Evan and Sofia's party. There's rice in the piano. I didn't do it, and I know who did, and it was Noah.",
+        "埃文和索菲亚的喜宴，到现在还没扫干净。钢琴里有米。不是我撒的，我知道是谁，是诺亚。",
+        "エヴァンとソフィアの宴の片づけがまだ終わらない。ピアノの中から米が出てくる。俺じゃないぞ。誰だか知ってる。ノアだ。",
     ),
     (
-        "And to think it started when you built a bench by the quay.",
-        "想想看，这一切都始于你在码头边建了一张长椅。",
-        "思えば、きっかけは波止場のそばにベンチを建てたことだったね。",
-    ),
-    (
-        "All because you said “Make peace”.",
-        "这都是因为你说了“劝和”。",
-        "それも、あなたが「仲を取り持つ」と言ってくれたからなんだよ。",
+        "The bucket has retired. We keep chalk in it now. It rained all Tuesday and I heard every word anyone said, which was a mixed blessing.",
+        "水桶退休了，现在拿来装粉笔。星期二下了一整天雨，每个人说的话我都听得一清二楚，这可说不上全是好事。",
+        "バケツは引退しました。今はチョーク入れです。火曜日は一日じゅう雨だったのに、みんなの話が全部聞こえたの。いいことばかりとは言えないわね。",
     ),
     // He, she and they, each in its own words.
     (
@@ -78,7 +73,7 @@ const LINES: &[(&str, &str, &str)] = &[
 ];
 
 #[test]
-fn a_letters_citation_and_each_pronoun_read_whole_in_every_language() {
+fn letters_and_each_pronoun_read_whole_in_every_language() {
     let zh = catalog(&world_builtins::ZH_HANS);
     let ja = catalog(&world_builtins::JA);
     let mut wrong = Vec::new();

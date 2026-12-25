@@ -664,53 +664,8 @@ pub(crate) const CROSSED_PATHS: [&str; 3] = [
     "Good to put a face to it all at last. I'm {name}.",
 ];
 
-/// How a letter to the player begins and ends.
-pub(crate) const LETTER_OPENINGS: [&str; 20] = [
-    "A few lines, since I didn't see you today.",
-    "Thought you'd like to know how things are.",
-    "Writing because it's quiet here.",
-    "I wanted to tell you something.",
-    "Just a note, nothing much.",
-    "Hello from me.",
-    "You weren't about, so I'm writing.",
-    "News, of a sort.",
-    "Couldn't find you, so here's a letter.",
-    "A quiet day. I thought of you.",
-    "It's been a while since I wrote.",
-    "I've a minute, so here's a note.",
-    "Pen in hand at last.",
-    "The kettle's on, so I'm writing.",
-    "A short one, I promise.",
-    "I meant to write sooner.",
-    "Here's a little news.",
-    "Hello again.",
-    "Sitting by the window, thinking of you.",
-    "A note before the day gets going.",
-];
-pub(crate) const LETTER_CLOSINGS: [&str; 16] = [
-    "Come by soon.",
-    "Yours, {name}.",
-    "See you around the {settlement}.",
-    "That's all. Take care.",
-    "Write back, if you like.",
-    "More when I see you.",
-    "Best, {name}.",
-    "Mind how you go.",
-    "Warmly, {name}.",
-    "Look after yourself.",
-    "Until next time.",
-    "Fondly, {name}.",
-    "Keep well.",
-    "With love from the {settlement}.",
-    "Don't be a stranger.",
-    "All the best, {name}.",
-];
-
 /// What a letter is, as something to keep.
 pub(crate) const LETTER: &str = "a letter from {name}";
-
-/// How many letters someone has written the player.
-pub(crate) const WROTE: &str = "lives.wrote";
 
 pub(crate) fn best_friend(state: &WorldState, person: EntityId) -> Option<EntityId> {
     cast_ids(state)

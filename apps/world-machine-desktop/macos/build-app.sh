@@ -39,7 +39,6 @@ ICON_SOURCE="$SCRIPT_DIR/icon.png"
 ICONSET_DIR="$TARGET_DIR/bundle/AppIcon.iconset"
 RESOURCES_DIR="$APP_DIR/Contents/Resources"
 BINARY_NAME="world-machine-desktop"
-INCLUDED_PACK_DIR="$APP_DIR/Contents/Resources/World Packs"
 
 if [[ -n "${WORLD_MACHINE_BUILD_COMMIT:-}" ]]; then
     BUILD_COMMIT="$WORLD_MACHINE_BUILD_COMMIT"
@@ -54,8 +53,7 @@ export WORLD_MACHINE_BUILD_COMMIT="$BUILD_COMMIT"
 # in the keychain. Without it every executable is ad-hoc signed ("-"), which
 # is what a local build and the unsigned pre-alpha channel use. With it,
 # every Mach-O gets a hardened-runtime, timestamped Developer ID signature,
-# which is what notarization requires; the Pack executables are signed before
-# they are embedded in their .worldpack bundles.
+# which is what notarization requires.
 SIGNING_IDENTITY="${WORLD_MACHINE_SIGNING_IDENTITY:--}"
 sign_executable() {
     if [[ "$SIGNING_IDENTITY" == "-" ]]; then
@@ -65,37 +63,6 @@ sign_executable() {
     fi
 }
 
-# Every World Pack the app ships, named the way it is named on the wire. One
-# list drives the build, the signature, the bundle written into Resources, and
-# the Info.plist check, so those four cannot disagree with each other; and
-# scripts/check-included-packs.py ties this list to the Pack ids the app
-# expects to find and to the versions the world crates actually build.
-#
-# Tiny Society is not here: the app runs it itself (world-builtins), so a
-# bundle of it would be built, signed and shipped for nothing to read.
-INCLUDED_PACK_NAMES=(
-    pocket-universe
-)
-# The demo is Tiny Society's first hour, which the app runs itself: it ships
-# no Pack at all. (Arrays are expanded with ${a[@]+"${a[@]}"} below, as the
-# bash macOS ships treats an empty one as unset under `set -u`.)
-DEMO_PACK_NAMES=()
-if [[ "$DEMO" == "1" ]]; then
-    EMBEDDED_PACK_NAMES=(${DEMO_PACK_NAMES[@]+"${DEMO_PACK_NAMES[@]}"})
-else
-    EMBEDDED_PACK_NAMES=("${INCLUDED_PACK_NAMES[@]}")
-fi
-
-PACKAGES=(
-    -p world-machine-desktop
-)
-BINARIES=(
-    world-machine-desktop
-)
-for pack_name in ${EMBEDDED_PACK_NAMES[@]+"${EMBEDDED_PACK_NAMES[@]}"}; do
-    PACKAGES+=(-p "$pack_name-pack")
-    BINARIES+=("$pack_name-pack")
-done
 case "$PROFILE" in
     release)
         PROFILE_FLAGS=(--release)
@@ -111,32 +78,11 @@ case "$PROFILE" in
         ;;
 esac
 
-# WORLD_MACHINE_UNIVERSAL=1 builds every bundled executable for both Apple
-# Silicon and Intel and merges them with lipo, so one package serves both.
-# Both targets must be installed (rustup target add x86_64-apple-darwin
-# aarch64-apple-darwin). The default host-only build is unchanged.
-UNIVERSAL_TARGETS=(aarch64-apple-darwin x86_64-apple-darwin)
-if [[ "${WORLD_MACHINE_UNIVERSAL:-0}" == "1" ]]; then
-    for target in "${UNIVERSAL_TARGETS[@]}"; do
-        cargo build --locked "${PACKAGES[@]}" --target "$target" \
-            ${PROFILE_FLAGS[@]+"${PROFILE_FLAGS[@]}"} ${FEATURE_FLAGS[@]+"${FEATURE_FLAGS[@]}"}
-    done
-    BIN_DIR="$TARGET_DIR/universal/$PROFILE_DIR"
-    rm -rf "$BIN_DIR"
-    mkdir -p "$BIN_DIR"
-    for binary in "${BINARIES[@]}"; do
-        inputs=()
-        for target in "${UNIVERSAL_TARGETS[@]}"; do
-            inputs+=("$TARGET_DIR/$target/$PROFILE_DIR/$binary")
-        done
-        lipo -create -output "$BIN_DIR/$binary" "${inputs[@]}"
-        echo "universal $binary: $(lipo -archs "$BIN_DIR/$binary")"
-    done
-else
-    cargo build --locked "${PACKAGES[@]}" \
-        ${PROFILE_FLAGS[@]+"${PROFILE_FLAGS[@]}"} ${FEATURE_FLAGS[@]+"${FEATURE_FLAGS[@]}"}
-    BIN_DIR="$TARGET_DIR/$PROFILE_DIR"
-fi
+# One architecture, this computer's: releases are built on Apple silicon and
+# run on it alone (2.0.0 was the last to carry an Intel build too).
+cargo build --locked -p world-machine-desktop \
+    ${PROFILE_FLAGS[@]+"${PROFILE_FLAGS[@]}"} ${FEATURE_FLAGS[@]+"${FEATURE_FLAGS[@]}"}
+BIN_DIR="$TARGET_DIR/$PROFILE_DIR"
 
 VERSION="$(cargo metadata --no-deps --format-version 1 | python3 -c '
 import json, sys
@@ -150,27 +96,15 @@ else:
 ')"
 
 BINARY_PATH="$BIN_DIR/$BINARY_NAME"
-PACK_BINARIES=()
-for pack_name in ${EMBEDDED_PACK_NAMES[@]+"${EMBEDDED_PACK_NAMES[@]}"}; do
-    PACK_BINARIES+=("$BIN_DIR/$pack_name-pack")
-done
-for executable in \
-    "$BINARY_PATH" \
-    ${PACK_BINARIES[@]+"${PACK_BINARIES[@]}"}; do
-    if [[ ! -x "$executable" ]]; then
-        echo "built binary is missing or not executable: $executable" >&2
-        exit 1
-    fi
-done
-
-for pack_binary in ${PACK_BINARIES[@]+"${PACK_BINARIES[@]}"}; do
-    sign_executable "$pack_binary"
-done
+if [[ ! -x "$BINARY_PATH" ]]; then
+    echo "built binary is missing or not executable: $BINARY_PATH" >&2
+    exit 1
+fi
 
 rm -rf "$APP_DIR"
 mkdir -p \
     "$APP_DIR/Contents/MacOS" \
-    "$INCLUDED_PACK_DIR"
+    "$RESOURCES_DIR"
 cp "$BINARY_PATH" "$APP_DIR/Contents/MacOS/$BINARY_NAME"
 chmod +x "$APP_DIR/Contents/MacOS/$BINARY_NAME"
 sed -e "s/@VERSION@/$VERSION/g" \
@@ -212,29 +146,16 @@ if [[ ! -s "$RESOURCES_DIR/AppIcon.icns" ]]; then
     exit 1
 fi
 
-for pack_name in ${EMBEDDED_PACK_NAMES[@]+"${EMBEDDED_PACK_NAMES[@]}"}; do
-    bundle="$INCLUDED_PACK_DIR/$pack_name.worldpack"
-    "$BIN_DIR/$pack_name-pack" --write-bundle "$bundle"
-    if [[ ! -s "$bundle" ]]; then
-        echo "included World Pack is missing or empty: $bundle" >&2
-        exit 1
-    fi
-    cargo run --locked -p world-pack-catalog --bin world-pack-check -- \
-        --inspect-only "$bundle"
-done
-
 plutil -lint "$APP_DIR/Contents/Info.plist"
 
-python3 - "$APP_DIR/Contents/Info.plist" "$INCLUDED_PACK_DIR" \
-    "$APP_NAME" "$BUNDLE_ID" "$HANDLER_RANK" "$TYPE_DECLARATIONS" \
-    ${EMBEDDED_PACK_NAMES[@]+"${EMBEDDED_PACK_NAMES[@]}"} <<'PY'
+python3 - "$APP_DIR/Contents/Info.plist" \
+    "$APP_NAME" "$BUNDLE_ID" "$HANDLER_RANK" "$TYPE_DECLARATIONS" <<'PY'
 import plistlib
 import sys
 from pathlib import Path
 
 plist_path = Path(sys.argv[1])
-included_pack_dir = Path(sys.argv[2])
-app_name, bundle_id, handler_rank, type_declarations = sys.argv[3:7]
+app_name, bundle_id, handler_rank, type_declarations = sys.argv[2:]
 with plist_path.open("rb") as file:
     plist = plistlib.load(file)
 
@@ -279,12 +200,6 @@ pack = exported_types[pack_type]
 assert "public.data" in pack["UTTypeConformsTo"]
 assert "public.content" in pack["UTTypeConformsTo"]
 assert pack["UTTypeTagSpecification"]["public.filename-extension"] == ["worldpack"]
-
-# The demo ships none: the World it plays is compiled into the app.
-expected_packs = {f"{name}.worldpack" for name in sys.argv[7:]}
-actual_packs = {path.name for path in included_pack_dir.iterdir() if path.is_file()}
-assert actual_packs == expected_packs, (actual_packs, expected_packs)
-assert all((included_pack_dir / name).stat().st_size > 0 for name in expected_packs)
 PY
 
 sign_executable "$APP_DIR"

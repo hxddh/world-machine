@@ -76,14 +76,14 @@ impl Action for Answers {
         draft.payload.insert("answer".into(), answer.into());
         draft.payload.insert("told".into(), told.into());
         draft.payload.insert("said".into(), said.into());
-        // The answer in the words it was offered in, where they name a
-        // friend the record keeps no other trace of: a letter cites it
-        // later, when the friend may be another.
-        if let Some(label) = answer_label(candidate.kind.id(), answer)
-            .filter(|label| !lapsed && label.contains("{friend}"))
-        {
-            let offered = fill_owned(label, &words_for(state, &cast, &candidate));
-            draft.payload.insert("offered".into(), offered.into());
+        // What a quarrel was over, for whoever tells of it later.
+        if candidate.kind == Kind::Feud {
+            if let Some((_, topic)) = words_for(state, &cast, &candidate)
+                .into_iter()
+                .find(|(slot, _)| *slot == "topic")
+            {
+                draft.payload.insert("topic".into(), topic.into());
+            }
         }
         if lapsed {
             draft.payload.insert("lapsed".into(), true.into());
@@ -464,30 +464,6 @@ impl Action for LeavesKeepsake {
             ("unit", cast.unit.to_string()),
         ];
         let welcome = arg_text(request, "welcome").is_ok();
-        if arg_text(request, "letter").is_ok() {
-            // A letter on a quiet day, for the letter box: a letter is
-            // not a keepsake.
-            if why.trim().is_empty() {
-                return Err(ActionError::Invalid("an empty letter".into()));
-            }
-            let first = first_name(state, who);
-            let told = format!("{first} wrote to you");
-            let mut draft = EventDraft::new("letter_written");
-            draft.actor = Some(who);
-            draft.targets = vec![who];
-            draft.payload.insert("told".into(), told.into());
-            draft.payload.insert("said".into(), why.into());
-            draft.payload.insert("letter".into(), true.into());
-            draft.changes.push(StateChange::SetComponent {
-                entity: who,
-                key: WROTE.into(),
-                value: (integer(state, who, WROTE).unwrap_or(0) + 1).into(),
-            });
-            draft
-                .changes
-                .extend(quiet::letter_notes(state, &cast, who, request));
-            return Ok(draft);
-        }
         // Something of the Pack's own choosing, given in person.
         if let Ok(what) = arg_text(request, "what") {
             let mut draft = EventDraft::new("keepsake_left");

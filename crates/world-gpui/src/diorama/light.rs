@@ -158,6 +158,13 @@ pub(crate) fn dusk_share(hour: f32) -> f32 {
     of(from) + (of(to) - of(from)) * t
 }
 
+/// How far into the night `hour` is, 0 to 1: all of it once it is dark.
+pub(crate) fn night_share(hour: f32) -> f32 {
+    let (from, to, t) = between(hour);
+    let of = |daylight: Daylight| f32::from(u8::from(daylight == Daylight::Night));
+    of(from) + (of(to) - of(from)) * t
+}
+
 /// The gold glaze dusk lays over the land and the hills (see
 /// [`painter::glaze`]): its colour, and how strong it is at `hour`, less
 /// where the place has a key light of its own (a cold blue over the ice
@@ -208,8 +215,28 @@ pub(super) fn paint_vignette_image(window: &mut Window, bounds: Bounds<Pixels>) 
     if let Some(vignette) = painter::cached(window, key.finish(), || {
         paint_vignette(width, height, dpr * 0.25)
     }) {
-        let _ = window.paint_image(bounds, bounds, Corners::default(), vignette, 0, false);
+        lay_vignette(window, bounds, vignette, dpr * 0.25);
     }
+}
+
+/// Lays a vignette painted at `scale` over `bounds`: its extra pixel all
+/// round falls outside, so what the display packed beside it never shows
+/// along the window's edge.
+pub(super) fn lay_vignette(
+    window: &mut Window,
+    bounds: Bounds<Pixels>,
+    vignette: std::sync::Arc<gpui::RenderImage>,
+    scale: f32,
+) {
+    let pixels = vignette.size(0);
+    let at = Bounds::new(
+        bounds.origin - point(px(1.0 / scale), px(1.0 / scale)),
+        size(
+            px(pixels.width.0 as f32 / scale),
+            px(pixels.height.0 as f32 / scale),
+        ),
+    );
+    let _ = window.paint_image(bounds, at, Corners::default(), vignette, 0, false);
 }
 
 /// The air between one row of a folded postcard and the next nearer one:
@@ -315,15 +342,41 @@ pub(super) fn paint_sky_on(
     let k = (height / 848.0).clamp(0.3, 1.3);
     if sun_out(frame.weather) {
         if night {
-            // Stars, fewer toward the horizon, and the moon.
-            for index in 0..90_i32 {
+            // A soft river of far stars across the dark, for its depth.
+            if frame.weather == Weather::Clear {
+                for step in 0..9 {
+                    let t = step as f32 / 8.0;
+                    let seed = painter::hash2(step, 11, 0x5eed);
+                    canvas.soft(
+                        width * (0.08 + 0.72 * t),
+                        horizon * (0.72 - 0.62 * t) + (seed % 40) as f32 * k,
+                        width * 0.11,
+                        horizon * (0.1 + (seed % 7) as f32 * 0.008),
+                        horizon * 0.12,
+                        art::hex(0x8f9dd8).opacity(0.075),
+                    );
+                }
+            }
+            // Stars, fewer toward the horizon, most of them small and a
+            // few bright, some warm and some cold; and the moon.
+            for index in 0..170_i32 {
                 let seed = painter::hash2(index, 7, 0x5eed);
                 let x = (seed % 1000) as f32 / 1000.0 * width;
                 let y = ((seed / 1000) % 1000) as f32 / 1000.0;
                 let y = y * y * horizon * 0.95;
-                let bright = 0.35 + ((seed >> 20) % 100) as f32 / 160.0;
-                let r = (1.1 * k).max(0.55 / canvas.scale);
-                art::circle(canvas, x, y, r, gpui::white().opacity(bright));
+                let large = index % 9 == 0;
+                let bright = 0.25 + ((seed >> 20) % 100) as f32 / 180.0;
+                let bright = if large { bright + 0.25 } else { bright };
+                let ink = match index % 5 {
+                    0 => art::hex(0xffe9c8),
+                    1 | 2 => art::hex(0xd4e0ff),
+                    _ => gpui::white(),
+                };
+                let r = (if large { 1.5 } else { 0.95 } * k).max(0.55 / canvas.scale);
+                if large {
+                    canvas.soft(x, y, r * 2.4, r * 2.4, r * 2.0, ink.opacity(0.22));
+                }
+                art::circle(canvas, x, y, r, ink.opacity(bright.min(1.0)));
             }
             let (mx, my) = (width * 0.8, horizon * 0.34);
             painter::glow(
@@ -376,7 +429,7 @@ pub(super) fn paint_sky_on(
     }
     // Under weather the sky greys, or reddens in dust; at dusk a light
     // cloud lets the gold through (v0.29: a cloudy dusk read beige).
-    if let Some((tint, alpha)) = overcast(frame.weather) {
+    if let Some((tint, alpha)) = overcast_at(frame.weather, frame.hour) {
         let alpha = if frame.weather == Weather::Cloudy {
             alpha * (1.0 - 0.7 * dusk_share(frame.hour))
         } else {
@@ -388,7 +441,7 @@ pub(super) fn paint_sky_on(
             width + 32.0,
             height + 32.0,
             0.0,
-            art::hex(tint).opacity(alpha),
+            tint.opacity(alpha),
         );
     }
     painter::grain(canvas, at, 0.03, 0.022);
@@ -432,6 +485,26 @@ pub(super) fn sky_colours(frame: &Frame) -> (Hsla, Hsla) {
     (mix(a.0, b.0, t), mix(a.1, b.1, t))
 }
 
+/// The same at `hour`: by night a cover of cloud or fog is lit by nothing,
+/// and is only a paler dark (2.1: the day's own grey over a night sky made
+/// it lighter than the land under it).
+fn overcast_at(weather: Weather, hour: f32) -> Option<(Hsla, f32)> {
+    let (tint, alpha) = overcast(weather)?;
+    let (dark, thick) = match weather {
+        Weather::Storm => (0x121829, 0.55),
+        Weather::Rain => (0x1d2540, 0.45),
+        Weather::Snow => (0x47527a, 0.4),
+        Weather::Fog => (0x323d63, 0.5),
+        Weather::Dust => (0x4a2a24, 0.45),
+        Weather::Clear | Weather::Cloudy => (0x262f50, 0.35),
+    };
+    let night = night_share(hour);
+    Some((
+        mix(art::hex(tint), art::hex(dark), night),
+        alpha + (thick - alpha) * night,
+    ))
+}
+
 /// What the weather lays over the sky: grey under rain, slate in a storm,
 /// pale before snow, rust in a dust storm.
 pub(crate) fn overcast(weather: Weather) -> Option<(u32, f32)> {
@@ -446,13 +519,14 @@ pub(crate) fn overcast(weather: Weather) -> Option<(u32, f32)> {
     }
 }
 
-/// The vignette: nothing in the middle, a very slight dark at the corners.
+/// The vignette: nothing in the middle, a very slight dark at the
+/// corners, a pixel larger all round than `width` by `height`.
 pub(super) fn paint_vignette(width: f32, height: f32, scale: f32) -> Option<sk::Pixmap> {
     let mut canvas = Canvas::new(
-        (width * scale).ceil().max(2.0) as u32,
-        (height * scale).ceil().max(2.0) as u32,
+        (width * scale).ceil().max(2.0) as u32 + 2,
+        (height * scale).ceil().max(2.0) as u32 + 2,
         scale,
-        (0.0, 0.0),
+        (-1.0 / scale, -1.0 / scale),
     )?;
     painter::vignette(&mut canvas, width, height, art::hex(0x24180f).opacity(0.2));
     Some(canvas.pixmap)
@@ -540,7 +614,9 @@ pub(super) fn paint_clouds(
     let horizon = frame.at(0.0, frame.horizon).1;
     let sky = height * HORIZON;
     let (clouds, cloud) = match (frame.daylight, frame.shown_weather()) {
-        (Daylight::Night, _) => (4, art::hex(0x9aa4c8).opacity(0.14)),
+        (Daylight::Night, Weather::Clear) => (4, art::hex(0x9aa4c8).opacity(0.14)),
+        // Banks of cloud, a shade paler than the dark behind them.
+        (Daylight::Night, _) => (7, art::hex(0x5c688f).opacity(0.3)),
         (_, Weather::Clear) => (4, gpui::white().opacity(0.78)),
         (_, Weather::Cloudy) => (7, art::hex(0xe4e8ec).opacity(0.88)),
         (_, Weather::Rain | Weather::Snow) => (8, art::hex(0xc4cad0).opacity(0.9)),
@@ -708,6 +784,8 @@ pub(super) fn paint_weather(
             );
         }
         Weather::Fog => {
+            // Lit by the day, or by night by next to nothing.
+            let pale = mix(gpui::white(), art::hex(0x5d6a94), night_share(frame.hour));
             for layer in fog_layers(frame.at(0.0, frame.horizon).1, width, height, t) {
                 window.gradient(
                     ox + layer.x,
@@ -715,8 +793,8 @@ pub(super) fn paint_weather(
                     layer.w,
                     layer.h,
                     180.0,
-                    (gpui::white().opacity(layer.top * thin), 0.0),
-                    (gpui::white().opacity(layer.bottom * thin), 1.0),
+                    (pale.opacity(layer.top * thin), 0.0),
+                    (pale.opacity(layer.bottom * thin), 1.0),
                 );
             }
         }
@@ -966,6 +1044,8 @@ pub(super) fn spine_lamps(frame: &Frame) -> Vec<f32> {
     // Clear of what stands on the quay or just behind it, nudged along a
     // little to find room.
     let near = |y: f32| quay(y) || (y > frame.quay_top() - frame.figure_h && y < frame.front);
+    let on_hill = super::hillside::has(frame);
+    let lamp_top = frame.quay_top() - frame.figure_h * 2.6;
     // And in the gaps between the buildings behind, never in front of a
     // door.
     let clear = |x: f32| {
@@ -977,6 +1057,8 @@ pub(super) fn spine_lamps(frame: &Frame) -> Vec<f32> {
             && frame
                 .buildings
                 .iter()
+                // (A street up the hill stands above any lamp's top.)
+                .filter(|building| !on_hill || building.base > lamp_top)
                 .all(|building| (building.x - x).abs() > building.w * 0.55)
     };
     let nudge = frame.figure_h * 0.5;

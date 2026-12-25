@@ -1,21 +1,15 @@
 //! A sitting's morning (v0.30 S4) read in each language the app installs:
 //! its letter, the day's choice, what was looked after and the find, in
-//! both built-in Packs, each translated whole by the catalogs the app
-//! installs, with no English word left in it.
+//! both Worlds, each translated whole (Tiny Society's by the catalogs the
+//! app installs, Pocket Universe's by its own), with no English word left
+//! in it.
+
+mod both_worlds;
 
 use pocket_universe::{PocketUniverse, NUDGE_COMMAND, SEED_MARS_COLONY_COMMAND};
 use std::collections::BTreeSet;
 use tiny_society::TinySocietyBranch;
 use world_projection::{CommandRole, Morning, ProjectionSnapshot, SITTING_BEGINS_COMMAND};
-
-fn catalog(texts: &[&str]) -> world_i18n::Catalog {
-    texts
-        .iter()
-        .fold(world_i18n::Catalog::default(), |mut all, text| {
-            all.extend(text);
-            all
-        })
-}
 
 /// Words Chinese and Japanese write in Latin letters themselves.
 const LATIN: [&str; 4] = ["MTV", "DJ", "CD", "TV"];
@@ -48,9 +42,9 @@ fn english_in(shown: &str) -> Vec<String> {
 
 /// Each morning's lines, read in Chinese and in Japanese: what is left
 /// untranslated, as "language: line => shown".
-fn untranslated(mornings: &[Morning]) -> Vec<String> {
-    let zh = catalog(&world_builtins::ZH_HANS);
-    let ja = catalog(&world_builtins::JA);
+fn untranslated(mornings: &[Morning], zh: &[&str], ja: &[&str]) -> Vec<String> {
+    let zh = both_worlds::catalog(zh, "");
+    let ja = both_worlds::catalog(ja, "");
     let mut wrong = Vec::new();
     for morning in mornings {
         for line in lines(morning) {
@@ -95,7 +89,7 @@ fn a_harbour_morning_reads_whole_in_chinese_and_japanese() {
     }
     let parts = mornings.iter().flat_map(lines).collect::<BTreeSet<_>>();
     assert!(parts.len() >= 8 * 3, "{parts:#?}");
-    let wrong = untranslated(&mornings);
+    let wrong = untranslated(&mornings, &world_builtins::ZH_HANS, &world_builtins::JA);
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
@@ -114,14 +108,17 @@ fn a_colony_morning_reads_whole_in_chinese_and_japanese() {
             .unwrap();
         mornings.push(world.projection_snapshot().morning.expect("a morning"));
     }
-    let wrong = untranslated(&mornings);
+    let wrong = untranslated(
+        &mornings,
+        &both_worlds::POCKET_ZH_HANS,
+        &both_worlds::POCKET_JA,
+    );
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 /// A harbour's first month of mornings, played as a player plays it: each
 /// day they answer what they are asked, every third day make something,
-/// and the day passes. Every letter (a good share of them about what the
-/// player did), everything looked after in the season's way, and every
+/// and the day passes. Every letter, everything looked after in the season's way, and every
 /// find of the book reads whole in Chinese and in Japanese.
 #[test]
 fn a_month_of_harbour_mornings_reads_whole_in_chinese_and_japanese() {
@@ -160,25 +157,22 @@ fn a_month_of_harbour_mornings_reads_whole_in_chinese_and_japanese() {
         mornings.extend(branch.projection_snapshot().morning);
     }
     assert!(mornings.len() >= 34, "{} mornings", mornings.len());
-    let citing = mornings
+    let letters = mornings
         .iter()
-        .filter_map(|morning| morning.letter.as_ref())
-        .filter(|letter| letter.note.contains(" you "))
+        .filter(|morning| morning.letter.is_some())
         .count();
-    assert!(citing >= 5, "{citing} letters about the player");
-    let wrong = untranslated(&mornings);
+    assert!(letters >= 2, "{letters} letters");
+    let wrong = untranslated(&mornings, &world_builtins::ZH_HANS, &world_builtins::JA);
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// Every line a morning, a letter or a use of something the player made is
+/// Every line a morning or a use of something the player made is
 /// told in, as the Systems write it, is in both languages' catalogs:
 /// whole, or a sentence at a time, as lines are shown.
 #[test]
-fn every_line_of_mornings_letters_and_uses_is_in_both_catalogs() {
+fn every_line_of_mornings_and_uses_is_in_both_catalogs() {
     let lines = ritual::lines()
         .into_iter()
-        .chain(lives::letter_leads().into_iter().map(str::to_string))
-        .chain(lives::about_you_lines().into_iter().map(str::to_string))
         .chain(hands::told_lines().into_iter().map(str::to_string))
         .collect::<Vec<_>>();
     let sentences = |line: &str| {
@@ -193,7 +187,7 @@ fn every_line_of_mornings_letters_and_uses_is_in_both_catalogs() {
         sentences.push(line[start..].to_string());
         sentences
     };
-    assert!(lines.len() > 150, "{}", lines.len());
+    assert!(lines.len() > 130, "{}", lines.len());
     for (language, catalogs) in [("zh", world_builtins::ZH_HANS), ("ja", world_builtins::JA)] {
         let keys = catalogs
             .iter()

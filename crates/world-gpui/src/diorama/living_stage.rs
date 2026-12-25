@@ -32,6 +32,9 @@
 //! This module is presentation only, like the rest of the diorama: it
 //! reads a snapshot and never anything the World records.
 
+pub use super::sprite::Sprite;
+
+use super::sprite::crop;
 use super::*;
 use gpui::{div, prelude::*, RenderImage};
 use std::cell::RefCell;
@@ -114,82 +117,6 @@ impl Light {
             _ => (Light::Night, Light::Night, 0.0),
         }
     }
-}
-
-/// One baked picture and where it stands: in stage pixels for what stands
-/// on the stage, relative to an anchor for what moves (a person's feet, a
-/// puff's middle).
-#[derive(Clone)]
-pub struct Sprite {
-    pub image: Arc<RenderImage>,
-    pub rect: Rect,
-    /// The part of `rect` shown, for tiles that overlap their neighbours
-    /// by a pixel.
-    pub clip: Option<Rect>,
-}
-
-impl Sprite {
-    /// A sprite of `pixmap`, whose top-left is the stage point `origin` at
-    /// `scale` device pixels a stage pixel, cut to what it paints. Nothing
-    /// if it paints nothing.
-    pub(crate) fn cropped(pixmap: sk::Pixmap, origin: (f32, f32), scale: f32) -> Option<Self> {
-        let (pixmap, (dx, dy)) = crop(pixmap)?;
-        Some(Self::whole(
-            pixmap,
-            (origin.0 + dx as f32 / scale, origin.1 + dy as f32 / scale),
-            scale,
-        ))
-    }
-
-    fn whole(pixmap: sk::Pixmap, origin: (f32, f32), scale: f32) -> Self {
-        let rect = (
-            origin.0,
-            origin.1,
-            pixmap.width() as f32 / scale,
-            pixmap.height() as f32 / scale,
-        );
-        Self {
-            image: painter::image_of(pixmap),
-            rect,
-            clip: None,
-        }
-    }
-
-    /// Its pixels' size in memory, straight BGRA.
-    pub fn bytes(&self) -> usize {
-        let size = self.image.size(0);
-        (size.width.0.max(0) as usize) * (size.height.0.max(0) as usize) * 4
-    }
-}
-
-/// The pixmap cut to the box of what it paints, and where that box began.
-fn crop(pixmap: sk::Pixmap) -> Option<(sk::Pixmap, (u32, u32))> {
-    let (w, h) = (pixmap.width() as usize, pixmap.height() as usize);
-    let data = pixmap.data();
-    let (mut x0, mut y0, mut x1, mut y1) = (usize::MAX, usize::MAX, 0, 0);
-    for y in 0..h {
-        let row = &data[y * w * 4..(y + 1) * w * 4];
-        let mut any = false;
-        for (x, pixel) in row.as_chunks::<4>().0.iter().enumerate() {
-            if pixel[3] > 1 {
-                x0 = x0.min(x);
-                x1 = x1.max(x + 1);
-                any = true;
-            }
-        }
-        if any {
-            y0 = y0.min(y);
-            y1 = y + 1;
-        }
-    }
-    if x0 >= x1 || y0 >= y1 {
-        return None;
-    }
-    if x0 == 0 && y0 == 0 && x1 == w && y1 == h {
-        return Some((pixmap, (0, 0)));
-    }
-    let rect = sk::IntRect::from_xywh(x0 as i32, y0 as i32, (x1 - x0) as u32, (y1 - y0) as u32)?;
-    Some((pixmap.clone_rect(rect)?, (x0 as u32, y0 as u32)))
 }
 
 /// One resident's poses, relative to their feet, for a grown-up `P` tall
@@ -324,6 +251,8 @@ pub struct Cut {
     /// Only the land, its field fading in at the top: a nearer row of a
     /// folded postcard, which runs on from the row behind with no seam.
     pub fold_land: bool,
+    /// The share of the look's own scale its land is painted at.
+    pub land: f32,
 }
 
 impl Cut {
@@ -332,6 +261,7 @@ impl Cut {
         span: None,
         people: true,
         fold_land: false,
+        land: 0.5,
     };
 
     /// Whether something reaching from stage `x0` to `x1` is in the cut.
@@ -877,17 +807,20 @@ pub(crate) fn bake_look(
         }));
     } else if whole {
         jobs.push(Box::new(move || {
-            let s = (scale * SKY_RES).max(0.5);
+            let s = (scale * sky_res(frame)).max(0.5);
+            // A pixel more all round than the window, never shown.
             let Some(mut canvas) = Canvas::new(
-                (vw * s).ceil() as u32,
-                (vh * s).ceil() as u32,
+                (vw * s).ceil() as u32 + 2,
+                (vh * s).ceil() as u32 + 2,
                 s,
-                (0.0, 0.0),
+                (-1.0 / s, -1.0 / s),
             ) else {
                 return Vec::new();
             };
-            paint_sky_on(&mut canvas, (0, 0), frame, vw, vh);
-            vec![Piece::Sky(Sprite::whole(canvas.pixmap, (0.0, 0.0), s))]
+            paint_sky_on(&mut canvas, (-1, -1), frame, vw, vh);
+            let mut sky = Sprite::whole(canvas.pixmap, (-1.0 / s, -1.0 / s), s);
+            sky.clip = Some((0.0, 0.0, vw, vh));
+            vec![Piece::Sky(sky)]
         }));
     }
     // The far hills, in strips a texture wide.
@@ -900,27 +833,28 @@ pub(crate) fn bake_look(
         let w = strip.min(band.w - x0);
         let band = Band::of(frame, vw, vh);
         jobs.push(Box::new(move || {
+            let origin = (x0 - 1.0 / hill_scale, 0.0);
             let Some(mut canvas) = Canvas::new(
-                (w * hill_scale).ceil() as u32,
+                (w * hill_scale).ceil() as u32 + 2,
                 (tall * hill_scale).ceil() as u32,
                 hill_scale,
-                (x0, 0.0),
+                origin,
             ) else {
                 return Vec::new();
             };
-            let at = ((x0 * hill_scale).round() as i32, 0);
+            let at = ((x0 * hill_scale).round() as i32 - 1, 0);
             paint_band_on(&mut canvas, at, frame, &band);
-            Sprite::cropped(canvas.pixmap, (x0, 0.0), hill_scale)
+            Sprite::tile(canvas.pixmap, origin, hill_scale, (x0, 0.0, w, tall))
                 .map(Piece::Hills)
                 .into_iter()
                 .collect()
         }));
         x0 += strip;
     }
-    // The land, at half the display's resolution as the painter has it,
+    // The land, at a third of the display's resolution as the painter has it,
     // in its own tiles (each a pixel larger all round, shown cut to its
     // own square so neighbours blend real pixels where they meet).
-    let land_scale = scale * 0.5;
+    let land_scale = scale * cut.land;
     let tile_w = TILE as f32 / land_scale;
     let tiles = tiles_of_stage(frame, Layer::Land, land_scale)
         .into_iter()
@@ -1196,16 +1130,18 @@ pub(crate) fn bake_look(
         jobs.push(Box::new(move || {
             let mut out = Vec::new();
             for row in 0..rows {
-                let origin = (column as f32 * side, top + row as f32 * side);
-                let span = (origin.0, origin.0 + side);
+                // A pixel more all round than its square, as the land's.
+                let square = (column as f32 * side, top + row as f32 * side, side, side);
+                let origin = (square.0 - 1.0 / scale, square.1 - 1.0 / scale);
+                let span = (origin.0, origin.0 + side + 2.0 / scale);
                 for front in [false, true] {
-                    let Some(mut canvas) = Canvas::new(384, 384, scale, origin) else {
+                    let Some(mut canvas) = Canvas::new(386, 386, scale, origin) else {
                         continue;
                     };
                     // The live layer's, softened as a window softens.
                     canvas.window_soft = true;
                     paint_props(&mut canvas, frame, span, front, tint, vh);
-                    if let Some(sprite) = Sprite::cropped(canvas.pixmap, origin, scale) {
+                    if let Some(sprite) = Sprite::tile(canvas.pixmap, origin, scale, square) {
                         out.push(if front {
                             Piece::Front(column, sprite)
                         } else {
@@ -1277,7 +1213,7 @@ pub(crate) fn bake_look(
                                 * (0.3 + 0.7 * (age * 6.0).min(1.0)),
                         ),
                     );
-                    Some(Sprite::whole(canvas.pixmap, (-room, -room), scale))
+                    Sprite::cropped(canvas.pixmap, (-room, -room), scale)
                 })
                 .collect::<Vec<_>>();
             let mut out = vec![Piece::Puffs(puffs)];
@@ -1290,11 +1226,7 @@ pub(crate) fn bake_look(
             ) {
                 canvas.window_soft = true;
                 canvas.soft(0.0, 0.0, 13.0, 1.2, 1.5, shimmer);
-                out.push(Piece::Glint(Sprite::whole(
-                    canvas.pixmap,
-                    (-20.0, -3.0),
-                    scale,
-                )));
+                out.extend(Sprite::cropped(canvas.pixmap, (-20.0, -3.0), scale).map(Piece::Glint));
             }
             // The light on the water: the same all the way across, so a strip
             // a few pixels wide, at the land's resolution.
@@ -1303,11 +1235,13 @@ pub(crate) fn bake_look(
             if frame.water && deep > 1.0 {
                 let s = land_scale.max(0.5);
                 let wide = WATER_STRIP as f32 / s;
-                if let Some(mut canvas) =
-                    Canvas::new(WATER_STRIP, (deep * s).ceil() as u32, s, (0.0, line))
-                {
+                // A pixel more above and below, never shown.
+                let (tall, origin) = ((deep * s).ceil() as u32 + 2, (0.0, line - 1.0 / s));
+                if let Some(mut canvas) = Canvas::new(WATER_STRIP, tall, s, origin) {
                     if paint_dusk_water(&mut canvas, frame, -wide, wide * 3.0, line, vh) > 0.0 {
-                        out.push(Piece::Water(Sprite::whole(canvas.pixmap, (0.0, line), s)));
+                        let mut water = Sprite::whole(canvas.pixmap, origin, s);
+                        water.clip = Some((0.0, line, wide, deep));
+                        out.push(Piece::Water(water));
                     }
                 }
             }
@@ -2301,11 +2235,8 @@ pub(crate) fn hill_draws(
         .filter_map(|sprite| {
             let x = bx + sprite.rect.0;
             (x < vw && x + sprite.rect.2 > 0.0).then(|| {
-                Draw::image(
-                    sprite.image.clone(),
-                    (x, by + sprite.rect.1, sprite.rect.2, sprite.rect.3 * squash),
-                    None,
-                )
+                let on = |(x, y, w, h): Rect| (bx + x, by + y * squash, w, h * squash);
+                Draw::image(sprite.image.clone(), on(sprite.rect), sprite.clip.map(on))
             })
         })
         .collect()
@@ -2342,12 +2273,13 @@ pub(crate) fn water_draws(
     // window, never across it.
     if let Some(water) = &look.water {
         let (_, y, _, h) = water.rect;
+        let (_, top, _, deep) = water.clip.unwrap_or(water.rect);
         let span = right - left + 4.0;
         if let Some(rect) = lens.place((left - 2.0 - span * 0.5, y, span * 2.0, h)) {
             out.push(Draw::image(
                 water.image.clone(),
                 rect,
-                lens.place((left - 2.0, y, span, h)),
+                lens.place((left - 2.0, top, span, deep)),
             ));
         }
     }
@@ -2485,7 +2417,7 @@ pub fn plan(baked: &Baked, walkers: &Walkers, shot: &Shot) -> Plan {
     flat(&mut |look| {
         look.sky
             .iter()
-            .map(|sprite| Draw::image(sprite.image.clone(), (0.0, 0.0, vw, vh), None))
+            .map(|sprite| sprite.filling((0.0, 0.0, vw, vh)))
             .collect()
     });
     flat(&mut |look| hill_draws(look, baked.band, &lens, baked.horizon));

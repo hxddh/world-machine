@@ -334,17 +334,36 @@ impl ProjectionView {
         let Some((tended, None)) = self.looking.tended_shown else {
             return;
         };
-        let asked = matches!(
-            self.looking.favour_beat,
-            Some((super::arrival::FavourBeat::Asked { .. }, _))
-        );
-        match self.stage_x(stage, tended).filter(|_| !asked) {
+        match self.tended_at(stage, tended) {
             Some(x) => {
                 self.looking.pan = Some(x);
                 self.looking.tended_shown = Some((tended, Some(Instant::now())));
             }
             None => self.looking.tended_shown = None,
         }
+    }
+
+    /// Where along the stage the camera goes to show `tended`, if it does.
+    fn tended_at(&self, stage: &Stage, tended: SelectionId) -> Option<f32> {
+        let asked = matches!(
+            self.looking.favour_beat,
+            Some((super::arrival::FavourBeat::Asked { .. }, _))
+        );
+        self.stage_x(stage, tended).filter(|_| !asked)
+    }
+
+    /// Where the camera will go when the day is begun, while the morning
+    /// is still being read: its look is baked meanwhile, so the place is
+    /// sharp as soon as the camera is there.
+    pub(super) fn begins_at(&self, stage: &Stage) -> Option<Camera> {
+        let tended = self.morning_shown()?.tended.as_ref()?.about?;
+        let x = self.tended_at(stage, tended)?;
+        Some(free_view(
+            stage,
+            (self.looking.zoom > 0.0).then_some(self.looking.zoom),
+            Some(x),
+            self.looking.zoom_on,
+        ))
     }
 
     /// While the player is placing something, everywhere it can go.

@@ -54,24 +54,18 @@ def changelog_entry(changelog: str, version: str, repository: str, tag: str) -> 
     return re.sub(r"(\[[^\]]*\])\(([^)\s]+)\)", absolute, body)
 
 
-def stable_line(version: str, repository: str, tag: str) -> str:
-    """What the notes promise about saves: before 1.0 nothing; from 1.0 on,
-    the save contract (docs/SAVES.md)."""
-    major = int(version.split(".", 1)[0])
-    if major < 1:
-        return (
-            "The World file format may still change between releases; see the "
-            f"[changelog](https://github.com/{repository}/blob/{tag}/CHANGELOG.md)."
-        )
+def saves_line(repository: str, tag: str) -> str:
+    """What the notes say about saves (docs/SAVES.md)."""
     return (
-        "Saves are versioned from 1.0: every later release opens this one's Worlds, "
-        "and a World saved by a newer release is refused, never damaged. Worlds from "
-        "the v0.x previews do not open; see "
+        "A World opens in the version that made it: this release does not open the "
+        "Worlds of an earlier one, and a later one need not open these. A World it "
+        "cannot open is refused with a sentence and its file is never touched; to go "
+        "on with it, use the release that made it. See "
         f"[saves](https://github.com/{repository}/blob/{tag}/docs/SAVES.md)."
     )
 
 
-def demo_section(demo: dict | None) -> str:
+def demo_section(demo: dict | None, tag: str) -> str:
     """A short note on the free demo published beside the full app."""
     if not demo:
         return ""
@@ -79,7 +73,7 @@ def demo_section(demo: dict | None) -> str:
     return f"""
 ## The free demo
 
-`{download}` is **World Machine Demo**: Tiny Society's first session and the next morning, about half an hour, signed the same way as the full app. When it ends, the harbour is kept in your Library, and the full app opens it and carries on from there. SHA-256 (zip): `{demo["sha256"]}`.
+`{download}` is **World Machine Demo**: Tiny Society's first session and the next morning, about half an hour, signed the same way as the full app. When it ends, the harbour is kept in your Library, and {tag} of the full app opens it and carries on from there. SHA-256 (zip): `{demo["sha256"]}`.
 """
 
 
@@ -112,7 +106,6 @@ def render(
     prerelease = "-pre." in tag
     install_url = f"https://github.com/{repository}/blob/{tag}/docs/INSTALL.md"
     architectures = ", ".join(manifest["architectures"])
-    packs = "\n".join(f"- `{pack}`" for pack in manifest["included_packs"])
     artifact = manifest["artifact"]
     dmg = manifest.get("dmg")
     download = f"`{dmg}`" if dmg else f"`{artifact}`"
@@ -124,7 +117,7 @@ def render(
         )
         install = f"""## Install
 
-1. Download {download} below and open it.
+1. Download {download} below and open it. It is for Macs with Apple silicon; `v2.0.0` is the last release that runs on an Intel Mac.
 2. Drag **World Machine** onto the **Applications** shortcut.
 3. Open World Machine from Applications. It opens on its title screen; choose **New World** to begin.
 """
@@ -136,7 +129,7 @@ def render(
         )
         install = f"""## Install
 
-1. Download {download} below and open it.
+1. Download {download} below and open it. It is for Macs with Apple silicon; `v2.0.0` is the last release that runs on an Intel Mac.
 2. Drag **World Machine** onto the **Applications** shortcut.
 3. Open World Machine from Applications. macOS says it could not verify the app; click **Done**, then open **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway**, and confirm. From then on it opens normally, on its title screen; choose **New World** to begin.
 
@@ -149,7 +142,7 @@ The [install guide]({install_url}) has the same steps with more detail.
 {status_line}
 
 {install}
-{"Pre-release build. " if prerelease else ""}No account, no telemetry; your Worlds are files on your Mac and nothing is uploaded. Two optional features can reach a model if you switch them on. {stable_line(version, repository, tag)}
+{"Pre-release build. " if prerelease else ""}No account, no telemetry; your Worlds are files on your Mac and nothing is uploaded. Two optional features can reach a model if you switch them on. {saves_line(repository, tag)}
 {whats_in}
 ## Build
 
@@ -161,10 +154,6 @@ The [install guide]({install_url}) has the same steps with more detail.
 | Signing | {signing_cell} |
 | SHA-256 (zip) | `{manifest["sha256"]}` |
 
-Included World Packs:
-
-{packs}
-
 ## Verify the download (optional)
 
 ```bash
@@ -172,7 +161,7 @@ shasum -a 256 -c {artifact}.sha256
 ```
 
 Then open `release-manifest.json` and confirm the tag, commit, and checksum above.
-{demo_section(demo)}"""
+{demo_section(demo, tag)}"""
 
 
 def main() -> None:

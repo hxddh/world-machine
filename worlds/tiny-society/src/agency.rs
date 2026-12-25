@@ -39,6 +39,13 @@ struct Town {
     built: BTreeSet<String>,
     /// Things the player made by hand that stand there.
     made: usize,
+    /// What the fund stands at, how often it fell short of the week's
+    /// upkeep, how many days its hands were tired, and how many its spirits
+    /// were low.
+    fund: i64,
+    unpaid: usize,
+    tired: usize,
+    low: usize,
     /// Who lives there.
     people: BTreeSet<String>,
     /// Money in the town, the mainland market's aside.
@@ -162,6 +169,10 @@ fn town(world: &world_core::World) -> Town {
         made: world
             .events_of_kind(&["built_by_hand", "decorated_by_hand", "planted_by_hand"])
             .len(),
+        fund: story_integer(world, crate::HARBOR, society_basic::CASH),
+        unpaid: world.events_of_kind(&["keep_unpaid"]).len(),
+        tired: days(world, crate::keep::TIRED, |tired| tired > 5),
+        low: days(world, story::MOOD, |mood| mood <= -3),
         people: people
             .iter()
             .map(|person| lives::name(state, *person))
@@ -229,6 +240,64 @@ fn town(world: &world_core::World) -> Town {
             })
             .collect(),
     }
+}
+
+fn story_integer(world: &world_core::World, entity: EntityId, key: &str) -> i64 {
+    match world.state().entity(entity).and_then(|e| e.component(key)) {
+        Some(Value::Integer(value)) => *value,
+        _ => 0,
+    }
+}
+
+/// How many days ended with what the story keeps under `key` as `is` says.
+fn days(world: &world_core::World, key: &str, is: impl Fn(i64) -> bool) -> usize {
+    let (mut now, mut day, mut count) = (0, 0, 0);
+    for event in world.events() {
+        let today = event.world_time / crate::persistence::WORLD_DAY_TICKS;
+        count += (day..today).filter(|_| is(now)).count();
+        day = today;
+        for change in &event.changes {
+            if let world_core::StateChange::SetComponent {
+                entity,
+                key: changed,
+                value: Value::Integer(value),
+            } = change
+            {
+                if *entity == story::STORY && changed.as_str() == key {
+                    now = *value;
+                }
+            }
+        }
+    }
+    count
+}
+
+/// What the player says shows on the panel, not only in the chronicle: a
+/// harbour told yes builds more, tires, and cannot always pay its way; one
+/// told no sits on its money; one nobody answers goes short and sour.
+#[test]
+#[ignore]
+fn the_panel_tells_the_players_apart_after_a_year() {
+    let towns = towns(400);
+    let town = |player| {
+        towns
+            .iter()
+            .find(|(who, _)| *who == player)
+            .map(|(_, town)| {
+                eprintln!(
+                    "{player:?}: {} works, fund {}, {} weeks unpaid, {} days tired, {} low",
+                    town.works, town.fund, town.unpaid, town.tired, town.low
+                );
+                town
+            })
+            .unwrap()
+    };
+    let (yes, no, never) = (town(Player::First), town(Player::Last), town(Player::Never));
+    assert!(yes.works > no.works && no.works > never.works);
+    assert!(no.fund > 5 * yes.fund.max(never.fund));
+    assert!(yes.tired >= 40 && no.tired * 3 < yes.tired && never.tired == 0);
+    assert!(yes.unpaid >= 3 && no.unpaid == 0 && never.unpaid >= 20);
+    assert!(yes.low < no.low && no.low * 2 < never.low);
 }
 
 /// Every player's town after `days`, played side by side.

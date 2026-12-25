@@ -554,10 +554,6 @@ pub mod capability {
     /// It reads [`crate::Ears::Offered`]: a favour's quick reply, chosen
     /// with a click, done as offered rather than heard as words.
     pub const OFFERED_REPLIES: &str = "offered-replies";
-    /// Followed by an earlier version of the same Pack (`upgrades-from:1.0.0`):
-    /// it opens that version's saves and takes them over, keeping what they
-    /// recorded and appending an Event that says so.
-    pub const UPGRADES_FROM: &str = "upgrades-from:";
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]

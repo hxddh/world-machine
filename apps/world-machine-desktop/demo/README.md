@@ -34,8 +34,8 @@ about 32. A player who goes straight to the cards reaches it in about five.
 ## Saves carry over
 
 The demo keeps its World in the ordinary Library, the same Worlds folder
-as the full app, with its sittings in the World's file. Installing the full
-game later opens that World where the demo left it: the same day, the same
+as the full app, with its sittings in the World's file. The full game of
+the same version opens that World where the demo left it: the same day, the same
 sitting (its last day still to play that day), and everything it recorded
 (`the_demo_world_opens_in_the_full_app_and_plays_on`). There is no
 separate demo save and nothing to import. Both apps can be installed side

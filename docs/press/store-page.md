@@ -31,8 +31,6 @@ Begin in **Tiny Society**, a harbour town of eight neighbours and whoever else t
 
 **Years of story.** Seasons close chapters of the town's story. Letters arrive (never more than two a week), keepsakes are given, a book fills with the things you have found, and every New Year brings an almanac of the year. Children are born and grow up; the old retire to the quay. Every one of these was played through three whole years in testing, and something new still comes along in the third.
 
-**Three more places in Pocket Universe:** a colony on Mars that counts its days in sols, Maple Street in 1987, and Icebridge, where penguins wait for the thaw.
-
 **Made to be kept.** Every World is a file on your Mac. There is no account and no telemetry, and nothing is uploaded. What happened is kept as history and replayed exactly, never made up again.
 
 **What the clock does.** A day passes when you say so: choose "Let the day pass". Each visit on a new day of yours brings one day (three on your first visit), however long you were away; a month away is one day, never thirty. Your own clock never enters the town's history. The light over the town follows your own clock, so an evening visit finds it at dusk.
@@ -51,7 +49,6 @@ Begin in **Tiny Society**, a harbour town of eight neighbours and whoever else t
 - Talk in your own words. People understand 28 kinds of thing in English and Chinese without any model, and answer from their own lives.
 - Letters, keepsakes, a book of things found, chapters that close with the seasons, a yearly almanac, and legends of people, places and works.
 - Births, coming of age, retirements, newcomers and farewells over years of play.
-- Four places: Tiny Society's harbour, and Pocket Universe's Mars colony, Maple Street (1987) and Icebridge.
 - A drawn, hand-made look. The light follows your Mac's clock through dawn, dusk and night, with weather and seasons. The sound is the sea, wind, rain and the life of the place.
 - Share a World as a World code that anyone can open as a visit. Invite a guest from another of your Worlds or a friend's, and send postcards of a moment.
 - Keep a World in a small strip along the edge of your screen.
@@ -63,9 +60,9 @@ Begin in **Tiny Society**, a harbour town of eight neighbours and whoever else t
 | | Minimum |
 |---|---|
 | OS | macOS 14 Sonoma or later |
-| Processor | Apple silicon or Intel (one universal app) |
+| Processor | Apple silicon |
 | Memory | 4 GB. The app uses about 100–130 MB with a three-year World open. |
-| Graphics | Any Mac that runs macOS 14 (Metal) |
+| Graphics | Any Mac with Apple silicon (Metal) |
 | Storage | *Fill in from the release zip.* Each World is one file in `~/Library/Application Support/World Machine`. |
 | Network | Not needed to play. Optional: one update check per launch, and the World voice if you turn it on. |
 
@@ -97,8 +94,6 @@ World Machine
 
 **好几年的故事。** 每个季节为小镇的故事翻过一章。信会寄来（每周最多两封），有人送你纪念品，一本书里记下你发现的一切，每逢新年还有一本年鉴。孩子出生、长大，老人退休后常在码头边坐着。这一切都在测试中完整地跑过三年，到了第三年也仍有新鲜事发生。
 
-**Pocket Universe 里还有三个地方：** 以「火星日」计日的火星殖民地、1987 年的枫树街，以及企鹅们等待冰雪消融的冰桥。
-
 **值得好好保存。** 每个世界都是你 Mac 上的一个文件。不需要账号，没有数据收集，什么都不会上传。发生过的事作为历史保存，并被原样重放，而不是重新编造。
 
 **时钟怎么走。** 你在玩的时候，一天由你来翻过：选「让这一天过去」。关上窗口后，小镇按真实的时钟继续生活，你每离开六小时就过去一天；离开一周或更久再回来，它最多过了 28 天，并用一段短片讲给你听。镇上的光线跟着你电脑的时钟走，傍晚来看，它正是黄昏。
@@ -119,7 +114,6 @@ World Machine
 - 用自己的话聊天：不借助任何模型，就能听懂英文和中文里 28 类说法，并从自己的生活出发回答你。
 - 信件、纪念品、记录发现的书、随季节翻篇的章节、年鉴，以及关于人物、地点和作品的传说。
 - 多年游玩中会有出生、成年、退休、新居民与告别。
-- 四个地方：Tiny Society 的海港，以及 Pocket Universe 的火星殖民地、枫树街（1987）和冰桥。
 - 手绘质感的画面；光线跟随你 Mac 的时钟经历黎明、黄昏与夜晚，还有天气和季节；声音是大海、风、雨和这个地方的生活。
 - 用「世界代码」分享一个世界，任何人都能打开来拜访；邀请来自你另一个世界或朋友世界的客人；寄出某个时刻的明信片。
 - 可以把一个世界放在屏幕边缘的小条里。
@@ -131,9 +125,9 @@ World Machine
 | | 最低配置 |
 |---|---|
 | 操作系统 | macOS 14 Sonoma 或更高版本 |
-| 处理器 | Apple 芯片或 Intel（同一个通用应用） |
+| 处理器 | Apple 芯片 |
 | 内存 | 4 GB（打开一个三年的世界时，应用约占用 100–130 MB） |
-| 图形 | 任何能运行 macOS 14 的 Mac（Metal） |
+| 图形 | 任何搭载 Apple 芯片的 Mac（Metal） |
 | 存储空间 | *请按发行包大小填写。* 每个世界是 `~/Library/Application Support/World Machine` 中的一个文件。 |
 | 网络 | 游玩无需联网。可选：每次启动检查一次更新，以及你开启后的「世界之声」。 |
 
@@ -165,8 +159,6 @@ World Machine
 
 **何年も続く物語。** 季節ごとに町の物語の一章が閉じます。手紙が届き（週に 2 通まで）、思い出の品を贈られ、見つけたものが一冊の本にたまり、新年には一年をふり返る年鑑が届きます。子どもが生まれて大きくなり、お年寄りは引退して波止場で過ごします。テストでは丸 3 年を通して遊び、3 年目にも新しいことが起きるのを確かめています。
 
-**ポケット・ユニバース（Pocket Universe）にはさらに 3 つの場所があります。** ソルで日を数える火星のコロニー、1987 年のメイプル通り、そしてペンギンたちが雪解けを待つアイスブリッジ。
-
 **大切に残せる。** どの世界も、あなたの Mac にあるひとつのファイルです。アカウントは不要、利用データの収集もなく、なにもアップロードされません。起きたことは歴史として残り、作り直されることなく、そのとおりに再生されます。
 
 **時計のしくみ。** 遊んでいるあいだは、あなたが決めたときに一日が過ぎます。「一日を過ごす」を選んでください。ウィンドウを閉じると、町は本物の時計に合わせて暮らし続け、留守にした 6 時間ごとに一日が過ぎます。1 週間以上たってから戻っても、進むのは最大 28 日で、その出来事を短い映像で伝えます。町の光はあなたの時計に合わせて移ろうので、夕方に訪れると町も夕暮れです。
@@ -187,7 +179,6 @@ World Machine
 - 自分の言葉で話す：モデルを使わなくても、英語・中国語・日本語で 28 種類の意味を聞き分け、住人は自分の暮らしから答えます。
 - 手紙、思い出の品、見つけたものの本、季節とともに閉じる章、毎年の年鑑、人・場所・作ったものの言い伝え。
 - 何年も遊ぶうちに、誕生、成人、引退、新しい住人、別れがあります。
-- 4 つの場所：タイニー・ソサエティの港町、ポケット・ユニバースの火星のコロニー、メイプル通り（1987 年）、アイスブリッジ。
 - 手描きのような絵。光は Mac の時計に合わせて夜明け、夕暮れ、夜と移り変わり、天気と季節もあります。聞こえるのは海と風と雨、そしてその場所の暮らしの音。
 - 世界を「ワールドコード」で共有すれば、誰でも訪問できます。別の世界や友だちの世界からお客を招いたり、ある場面の絵はがきを送ったりできます。
 - 画面の端の細い帯に世界を置いておけます。
@@ -199,9 +190,9 @@ World Machine
 | | 最低 |
 |---|---|
 | OS | macOS 14 Sonoma 以降 |
-| プロセッサ | Apple シリコンまたは Intel（ひとつのユニバーサルアプリ） |
+| プロセッサ | Apple シリコン |
 | メモリ | 4 GB（3 年ぶんの世界を開いたとき、アプリの使用量は約 100–130 MB） |
-| グラフィック | macOS 14 が動作するすべての Mac（Metal） |
+| グラフィック | Apple シリコン搭載のすべての Mac（Metal） |
 | ストレージ | *リリースの zip から記入。* 世界はそれぞれ `~/Library/Application Support/World Machine` 内のひとつのファイルです。 |
 | ネットワーク | プレイには不要。任意：起動ごとに 1 回のアップデート確認と、オンにした場合の「ワールドの声」。 |
 
@@ -218,7 +209,7 @@ Windows と Linux には対応していません。
 - **"One day a visit":** `crates/world-observer/src/sitting.rs` (`sitting_at`).
 - **"Two deeds a day":** docs/KNOWN_ISSUES.md ("Your hands allow two deeds a period").
 - **"Never more than two letters a week":** docs/KNOWN_ISSUES.md and the three-year tests.
-- **"Three whole years in testing":** `cargo test -p tiny-society --lib long_run -- --ignored`, and Pocket Universe's by default.
+- **"Three whole years in testing":** `cargo test -p tiny-society --lib long_run -- --ignored`.
 - **"About 100–130 MB":** measured on Linux (docs/KNOWN_ISSUES.md, "Timings are not Mac numbers"); not yet measured on a Mac.
 - **The drawings are generated by code, not by an illustrator or an image model.** Do not call them hand-drawn; "a drawn, hand-made look" describes the v0.25 style (wobbled outlines, off-register fills).
 - **Not notarized yet:** until a Developer ID exists, a store page must not promise a one-click install (docs/INSTALL.md).

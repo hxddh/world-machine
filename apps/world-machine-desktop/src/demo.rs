@@ -435,7 +435,7 @@ pub const KEEP_POSTCARD: &str = "Keep a postcard";
 /// through the app's catalogs. The body says "this evening": the card
 /// holds the sky at dusk ([`FAREWELL_HOUR`]).
 pub const ENDING_TITLE: &str = "Thanks for playing the demo";
-pub const ENDING_BODY: &str = "Your town keeps everything you did here. Open it in the full game and it carries on from this evening, with the same people and all they remember.";
+pub const ENDING_BODY: &str = "Your town keeps everything you did here. Open it in the full game of this version and it carries on from this evening, with the same people and all they remember.";
 pub const ENDING_KEPT: &str =
     "Your World is kept in My Worlds, and nothing is deleted. If you'd like to come back to it, a wishlist helps the full game most.";
 pub const ENDING_STAY: &str = "Stay a while";

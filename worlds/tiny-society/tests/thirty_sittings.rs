@@ -2,8 +2,8 @@
 //! player plays it, its first sitting and twenty-nine more, one a day, as
 //! the host's sitting ledger gives them. Every morning card brings
 //! something new: no letter, nothing looked after and no find is ever told
-//! twice; what is looked after moves round the harbour; letters are worded
-//! in turn, and at least a quarter of them cite what the player did.
+//! twice; what is looked after moves round the harbour; letters come now and
+//! then, each about something that happened, and no two begin alike.
 
 use std::collections::{BTreeMap, BTreeSet};
 use tiny_society::TinySocietyBranch;
@@ -12,20 +12,6 @@ use world_projection::{CommandRole, Morning, SelectionId, SITTING_BEGINS_COMMAND
 
 /// The sittings played: the first, and twenty-nine more.
 const SITTINGS: i64 = 30;
-
-/// The kinds of Event that are something the player did: made, moved,
-/// named or gave with their own hands, an answer, a favour.
-const PLAYERS: [&str; 9] = [
-    "built_by_hand",
-    "decorated_by_hand",
-    "planted_by_hand",
-    "moved_by_hand",
-    "named",
-    "gift_given",
-    "invited_out",
-    "situation_answered",
-    "favour_done",
-];
 
 /// What a player does with a day: answers what they are asked, every
 /// third day makes something with their own hands, then lets the day
@@ -137,7 +123,6 @@ fn thirty_sittings_bring_something_new_every_morning_and_never_a_line_twice() {
     for (n, (morning, finds)) in mornings.iter().enumerate() {
         assert!(morning.find.is_some(), "morning {n} found nothing");
         assert!(morning.tended.is_some(), "morning {n} looked after nothing");
-        assert!(morning.letter.is_some(), "morning {n} brought no letter");
         assert_eq!(*finds, n + 1, "morning {n}: the book grows by one");
     }
 
@@ -207,73 +192,40 @@ fn thirty_sittings_bring_something_new_every_morning_and_never_a_line_twice() {
         .collect::<BTreeSet<_>>();
     assert!(places.len() >= 4, "finds only at {places:?}");
 
-    // At least a quarter of the letters cite what the player did, and say
-    // so by naming it as their cause.
-    let letters = mornings
-        .iter()
-        .filter_map(|(morning, _)| morning.letter.as_ref())
+    // Letters come now and then, with the morning or in the day, each
+    // naming what it is about as its cause, and no two begin or end alike.
+    // Ten ticks a day, and up to three days a sitting.
+    let days = (world.world_time() / 10) as usize;
+    let letters = world
+        .events_of_kind(&["letter_written"])
+        .into_iter()
         .collect::<Vec<_>>();
-    let citing = letters
-        .iter()
-        .filter(|letter| {
-            let SelectionId::Event(id) = letter.moment else {
-                return false;
-            };
-            world.event(id).is_some_and(|event| {
-                event
-                    .caused_by
-                    .iter()
-                    .filter_map(|cause| world.event(*cause))
-                    .any(|cause| PLAYERS.contains(&cause.kind.as_str()))
-            })
-        })
-        .count();
     assert!(
-        citing * 4 >= letters.len(),
-        "{citing} of {} letters cite the player",
+        letters.len() >= 2 && letters.len() * 8 <= days + 8,
+        "{} letters in {days} days",
         letters.len()
     );
-
-    // Letters are worded in turn: no two open and close alike, no two
-    // running open, lead or close the same way, and no opening comes
-    // round more than twice.
-    let shapes = letters
-        .iter()
-        .map(|letter| {
-            let note = letter.note.as_str();
-            let opening = first_sentence(note);
-            let body = note[opening.len()..].trim();
-            let lead = body
-                .split_whitespace()
-                .take(3)
-                .collect::<Vec<_>>()
-                .join(" ");
-            (opening, lead, last_sentence(note))
-        })
-        .collect::<Vec<_>>();
-    let pairs = shapes
-        .iter()
-        .map(|(opening, _, closing)| (*opening, *closing))
-        .collect::<BTreeSet<_>>();
-    assert_eq!(pairs.len(), shapes.len(), "{shapes:#?}");
-    for two in shapes.windows(2) {
-        assert_ne!(two[0].0, two[1].0, "the same opening twice running");
-        assert_ne!(two[0].1, two[1].1, "the same lead twice running");
-        assert_ne!(two[0].2, two[1].2, "the same closing twice running");
+    for letter in &letters {
+        let causes = &letter.caused_by;
+        assert!(
+            !causes.is_empty() && causes.iter().all(|cause| world.event(*cause).is_some()),
+            "a letter about nothing: {letter:?}"
+        );
     }
-    let mut openings = BTreeMap::<&str, usize>::new();
-    for (opening, _, _) in &shapes {
-        *openings.entry(opening).or_default() += 1;
-    }
-    assert!(openings.values().all(|n| *n <= 2), "{openings:#?}");
-    assert!(openings.len() >= 15, "{openings:#?}");
-    let closings = shapes
-        .iter()
-        .map(|(_, _, closing)| *closing)
-        .collect::<BTreeSet<_>>();
-    assert!(closings.len() >= 12, "{closings:#?}");
+    let alike = |sentence: fn(&str) -> &str| {
+        letters
+            .iter()
+            .map(|letter| match letter.payload.get("said") {
+                Some(world_core::Value::Text(said)) => sentence(said),
+                _ => "",
+            })
+            .collect::<BTreeSet<_>>()
+            .len()
+    };
+    assert_eq!(alike(first_sentence), letters.len(), "{letters:#?}");
+    assert_eq!(alike(last_sentence), letters.len(), "{letters:#?}");
     println!(
-        "{} mornings: {citing} of {} letters cite the player; {} things looked after, \
+        "{} mornings: {} letters; {} things looked after, \
          {theirs} mornings the player's; {} distinct lines",
         mornings.len(),
         letters.len(),

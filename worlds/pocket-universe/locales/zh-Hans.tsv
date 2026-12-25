@@ -158,7 +158,6 @@ Belly-slid down the big slope with {name}!	和{name}一起从大坡上肚皮滑�
 Best night ever!	最棒的一晚！
 Best spot is the water tower.	最好的位置是水塔。
 Best week I can remember.	我记忆里最棒的一周。
-Best, {name}.	祝好，{name}。
 Better than last year!	比去年还好！
 Better there, I think.	我觉得那边更好。
 Biology exam next week.	下周考生物。
@@ -1579,7 +1578,6 @@ Your turn · Future	轮到你了 · 未来
 Your turn · Hold or reach	轮到你了 · 坚守还是伸手
 Your turn · Relationship	轮到你了 · 关系
 Your turn · World direction	轮到你了 · 世界走向
-Yours, {name}.	你的{name}。
 a hand-drawn map of the street	一张手绘的街道地图
 a lumpy scarf in the street's colours	一条织得歪歪扭扭、带着街区配色的围巾
 a mixtape labelled in silver marker	一盘用银色马克笔写了标签的混音磁带
@@ -8165,9 +8163,7 @@ They let {row} go at last.	他们终于把{row}的事放下了。
 Time mended it.	时间抚平了一切。
 They stopped making time for each other.	他们不再为彼此腾出时间了。
 {a} and {b} kept finding each other's company.	{a}和{b}总是凑到一块儿。
-Not much news, only this: {told}.	没什么新鲜事，就这一件：{told}。
 Life goes on here: {told}.	这边的日子照常过：{told}。
-All quiet this week. Only that {told}.	这个星期很平静。只是{told}。
 {told} again	又一次：{told}
 {told} once more	再一次：{told}
 # v0.22 lives: births, growing up, growing old, and remembering, in each place. Whole sentences with named slots.
@@ -9803,3 +9799,90 @@ A hand-drawn map	一张手绘地图
 {name} put down her tools and retired	{name}放下工具，退休了
 {name} died peacefully in his sleep, at {age}	{name}在睡梦中安详离世，享年{age}岁
 {name} died peacefully in her sleep, at {age}	{name}在睡梦中安详离世，享年{age}岁
+# Names and lines the harbour has too.
+Ada	艾达
+Bo	博
+Freya	弗蕾娅
+Greta	格蕾塔
+Gus	格斯
+Ines	伊内丝
+Jonas	乔纳斯
+Kofi	科菲
+Mateo	马特奥
+Nadia	纳迪娅
+Ravi	拉维
+Rosa	罗莎
+Tomas	托马斯
+Wren	雷恩
+Grown in a garden you planted	你亲手种下的花园里长出的
+Keepsakes	纪念品
+Say hello	打个招呼
+Might come to stay	也许会留下来
+People	人物
+Made	制作
+{} it with your own hands	亲手{}
+Built by the whole place, a part at a time	由大家一点点建起来的
+Days	天数
+Comes round once a year	一年一度
+{thing} you built	你建起的{thing}
+Flagpole	旗杆
+Bunting	彩旗
+Seedlings	幼苗
+Rowing boat	划艇
+Move it to {place}	把它搬到{place}
+By {place}	在{place}旁
+What it cost comes back	花费会退还
+Undo	撤销
+a broken promise	一个食言
+the city	城里
+Day	日
+While you were away	你不在的这段时间
+Uneasy	不安
+{one}'s there now.	{one}现在在那儿。
+{first} and {last} are there now.	{first}和{last}现在在那儿。
+Skip it	就算了
+A card.	一张贺卡。
+{name}'s birthday was forgotten	{name}的生日被遗忘了
+The {season_name} {}	那个{season_name}，{}
+Birthday bunting	生日彩旗
+Welcome them	欢迎他们
+Maybe later	也许晚点
+Leave it be	顺其自然
+Work went on at {x}	{x}的工程又推进了
+A picnic	野餐
+A market	集市
+A dance	舞会
+{name}, a {trade} from {origin}, stayed on, and nobody minded	来自{origin}的{trade}{name}留了下来，大家都不介意
+Firsts	头一回
+{bn} said yes!	{bn}答应了！
+fishing	打鱼
+It's small, but it's ours.	它小，可它是我们的。
+a joke that went too far	一个开过头的玩笑
+who saw the seal first	谁先看见的海豹
+the music night	音乐之夜
+telescope	望远镜
+You	你
+# Letters (letters.rs)
+{a} and {b} are speaking again. Mostly about you, and how you made them.	{a}和{b}又说话了。聊的多半是你，还有你怎么逼他们和好的。
+You were right to stay out of it, I think. {a} and {b} are being so polite to each other that nobody can bear it.	你没插手，我想是对的。{a}和{b}现在客气得让旁人都受不了。
+Nobody stepped in, so {a} and {b} have divided the table between them. I eat in the middle.	没人出面，{a}和{b}就把桌子一分为二。我坐在中间吃饭。
+{a} has had five lessons now and corrected the teacher in two of them.	{a}已经上了五堂课，其中两堂还纠正了老师。
+{a} has stopped asking to be taught and started watching over shoulders instead. It may come to the same thing.	{a}不再求人教了，改成站在别人背后看。说不定效果一样。
+{a} slept through the whole day off you gave out, and asked if it could be counted again.	你给{a}放的那天假，{a}从头睡到尾，醒来还问能不能重算一天。
+The work got done. {a} fell asleep standing up, and we moved round them quietly.	活儿是干完了。{a}站着就睡着了，我们都轻手轻脚绕着走。
+{a} came to supper because you asked, stayed late, and left with the good spoon. We take it as a promise.	你开口请了，{a}就来吃了晚饭，待到很晚，还带走了那把好勺子。我们当这是说好了还会再来。
+We are still finding bits of your party. This morning it was half a cake, behind the tools.	你那场聚会的残局我们到现在还没收拾完。今天早上又在工具后面找到半块蛋糕。
+No party, then. {a} had already made the hats, so we wore them to wash up.	那就不办聚会了。可{a}帽子都做好了，我们就戴着洗了碗。
+{a} did ask. {a} walked into a door on the way back, smiling.	{a}真的去说了。回来的路上笑得一头撞在门上。
+{a} is waiting, as you advised. {a} has cleaned everything twice, and started on my things.	{a}听了你的，正在等。所有东西都擦了两遍，现在开始擦我的了。
+{a} has unpacked. The bag is being used for onions, so I think it is settled.	{a}把行李又拆开了。那只包现在用来装洋葱，看来是定下来了。
+{a} waited to hear about those lessons and then made up some of their own. We have two new holes in the wall.	{a}一直等着上课的消息，后来干脆自己琢磨起来。墙上多了两个洞。
+{a} still eats alone. I have started leaving a second cup out, and yesterday it was used.	{a}还是一个人吃饭。我开始多摆一只杯子，昨天有人用过了。
+{who} has been here a week and has already moved every chair. It is better, which nobody will say.	{who}来了一个星期，已经把每把椅子都挪了地方。确实更好了，只是没人肯说。
+{baby} has one tooth and no patience. We have all been bitten, and we are all delighted.	{baby}长了一颗牙，半点耐心也没有。我们全被咬过了，也全都乐坏了。
+What you began is finished. We stood round it for a while, and then somebody leaned on it, and now it is ours.	你起头的东西完工了。我们围着站了一会儿，后来有人往上一靠，它就成了大家的。
+I found the list we made this time last year. Four things done, two forgotten, and one I now deny writing.	我翻出了去年这时候列的单子。做完四件，忘了两件，还有一件我现在死不承认是我写的。
+{who} is grown up and has asked for a key. We have no locks, so I am making one.	{who}长大了，跟我们要一把钥匙。我们这儿没有锁，我正在做一把。
+I walked round the thing you made four times, looking for the join. Either there isn't one, or you hide them better than I do.	我绕着你做的那东西走了四圈，想找接缝。要么是没有，要么是你比我会藏。
+Somebody said the place looked different and couldn't say how. I knew. I let them guess until supper.	有人说这儿看着不一样了，又说不出哪里不一样。我知道，就让他们一直猜到吃晚饭。
+What you planted has come up. It is as tall as my thumb and has been given two names already.	你种的东西冒芽了。才有我拇指那么高，已经有两个名字了。

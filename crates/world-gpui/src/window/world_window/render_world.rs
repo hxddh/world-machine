@@ -303,6 +303,10 @@ impl ProjectionView {
         if let Some(to) = self.looking.glide.to {
             frame = frame.heading_to(to);
         }
+        // And where it will go when the morning is put away.
+        if let Some(to) = self.begins_at(&stage) {
+            frame = frame.going_next(to);
+        }
         frame.bounce(&self.snapshot, &poked);
         // What a turn just built rises into place.
         if let Some(before) = &self.before_turn {

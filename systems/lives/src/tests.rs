@@ -149,6 +149,11 @@ fn cast() -> Cast {
         kin: None,
         kind: crate::never,
         pronouns: crate::they_all,
+        letters: Some(LetterBook {
+            letters: test_letters,
+            about,
+            settled: |_, _| true,
+        }),
     }
 }
 
@@ -1105,197 +1110,96 @@ fn with(mut event: Event, key: &str, value: impl Into<Value>) -> Event {
     event
 }
 
-/// What the player did is found by walking back along what caused
-/// something, a few steps, and only ever from what the record names.
-#[test]
-fn a_players_deed_is_found_back_along_what_it_caused() {
-    let (world, _) = world();
-    let ann = EntityId::new(1);
-    let deed = with(
-        recorded(1, "built_by_hand", 10, None),
-        "told",
-        "You built a bench by the mill",
-    );
-    let mut reacted = with(recorded(2, "reacted", 10, Some(ann)), "told", "Ann saw it");
-    reacted.caused_by = vec![deed.id];
-    let mut kept = with(
-        recorded(3, "keepsake_left", 20, Some(ann)),
-        "told",
-        "Ann left you a shell",
-    );
-    kept.caused_by = vec![reacted.id];
-    let alone = with(recorded(4, "lived", 30, Some(ann)), "told", "Ann dozed");
-    let answered = with(
-        with(
-            recorded(5, "situation_answered", 40, Some(ann)),
-            "kind",
-            "feud",
-        ),
-        "answer",
-        "mend",
-    );
-    let history = [deed, reacted, kept, alone, answered];
-    let world = World::from_history(world.state().clone(), &history).unwrap();
-    let event = |id: u64| world.event(EventId::new(id)).unwrap();
-    let built = Act::Deed("you built a bench by the mill".into());
-    assert_eq!(
-        player_act(&world, event(3)),
-        Some((EventId::new(1), built.clone()))
-    );
-    assert_eq!(player_act(&world, event(4)), None);
-    // An answer is the player's own act.
-    assert_eq!(
-        player_act(&world, event(5)),
-        Some((EventId::new(5), Act::Said("Make peace".into())))
-    );
-    // Cited the same for the same seed, in one of two ways.
-    assert_eq!(
-        cited(&built, 0),
-        "All because you built a bench by the mill."
-    );
-    assert_eq!(
-        cited(&built, 1),
-        "And to think it started when you built a bench by the mill."
-    );
-    assert_eq!(
-        cited(&Act::Said("Make peace".into()), 0),
-        "All because you said “Make peace”."
-    );
+/// Letters for the tests: what each is about, who writes it, and what it
+/// says.
+fn test_letters() -> &'static std::collections::BTreeMap<&'static str, Written> {
+    static LETTERS: std::sync::OnceLock<std::collections::BTreeMap<&'static str, Written>> =
+        std::sync::OnceLock::new();
+    LETTERS.get_or_init(|| {
+        let by = |from: u64, after: u64, text: &'static str| Written {
+            from: EntityId::new(from),
+            after,
+            parting: false,
+            text,
+        };
+        [
+            (
+                "situation_answered,feud,mend",
+                by(3, 2, "{a} and {b} were in, laughing about {topic}."),
+            ),
+            ("lived", by(1, 0, "The mill wheel squeaks in B flat.")),
+            ("keepsake_left", by(2, 0, "I found a shell like yours.")),
+        ]
+        .into()
+    })
 }
 
-/// A letter whose news the player brought about says what they did, and
-/// names it as the letter's cause; news nobody brought about cites
-/// nothing.
+/// A letter is about something on the record, which it names as its
+/// cause; it is sent once, some days after, and never close on the last.
 #[test]
-fn a_letter_cites_what_the_player_did() {
-    let (start, _) = world();
-    let (ann, ben) = (EntityId::new(1), EntityId::new(2));
-    let mut answered = with(
+fn a_letter_tells_what_came_of_something_once_and_seldom() {
+    let (mut start, registry) = world();
+    pass(&mut start, &registry);
+    let (ann, ben, cara) = (EntityId::new(1), EntityId::new(2), EntityId::new(3));
+    let span = cast().period;
+    let mut mended = with(
         with(
             with(
-                recorded(1, "situation_answered", 30, Some(ann)),
+                recorded(1, "situation_answered", 30 * span, Some(ann)),
                 "kind",
-                "sweet",
+                "feud",
             ),
             "answer",
-            "ask",
+            "mend",
         ),
-        "told",
-        "Ann and Ben started walking out together",
+        "topic",
+        "a torn net",
     );
-    answered.targets = vec![ann, ben];
-    let world = World::from_history(start.state().clone(), &[answered]).unwrap();
-    let (body, request) = quiet::letter_body(&world, &cast(), ben).unwrap();
-    assert!(body.contains("you said “Go for it”."), "{body}");
-    assert!(
-        body.contains("Ann and I started walking out together"),
-        "{body}"
-    );
+    mended.targets = vec![ben];
+    let on = |period: u64, before: &[Event]| {
+        let mut history = before.to_vec();
+        history.push(recorded(9, "nothing", period * span, None));
+        World::from_history(start.state().clone(), &history).unwrap()
+    };
+    // Too soon, there is nothing yet to tell.
+    assert!(written::next_letter(&on(31, &[mended.clone()]), &cast()).is_none());
+    let mut world = on(32, &[mended.clone()]);
+    let request = written::next_letter(&world, &cast()).unwrap();
     assert_eq!(request.caused_by, vec![EventId::new(1)]);
     // The same history, the same letter.
-    assert_eq!(quiet::letter_body(&world, &cast(), ben).unwrap().0, body);
-
-    let mut bond = with(
-        recorded(1, "bond_changed", 30, Some(ann)),
-        "told",
-        "Ann and Ben became firm friends",
-    );
-    bond.targets = vec![ben];
-    let world = World::from_history(start.state().clone(), &[bond]).unwrap();
-    let (body, request) = quiet::letter_body(&world, &cast(), ben).unwrap();
-    assert!(
-        !body.contains("All because") && !body.contains("started when"),
-        "{body}"
-    );
-    assert!(request.caused_by.is_empty());
-
-    // News that already says what the player did is not told it twice.
-    let deed = with(
-        recorded(1, "built_by_hand", 20, None),
-        "told",
-        "You built a bench by the mill",
-    );
-    let mut drawn = with(
-        recorded(2, "drawn_here", 30, Some(ann)),
-        "told",
-        "Ann came because of the bench you built",
-    );
-    drawn.caused_by = vec![deed.id];
-    let world = World::from_history(start.state().clone(), &[deed, drawn]).unwrap();
-    let (body, request) = quiet::letter_body(&world, &cast(), ben).unwrap();
-    assert!(body.contains("the bench you built"), "{body}");
-    assert!(!body.contains("All because") && !body.contains("started when"));
-    // Not told twice, but still the letter's cause.
-    assert_eq!(request.caused_by, vec![EventId::new(1)]);
-
-    // A line that only speaks to the player tells nothing of what they
-    // chose: the answer is cited all the same.
-    let mut answered = with(
-        with(
-            with(
-                recorded(1, "situation_answered", 30, Some(ann)),
-                "kind",
-                "confide",
-            ),
-            "answer",
-            "keep",
-        ),
-        "told",
-        "Ann told you something she'd never told anyone",
-    );
-    answered.targets = vec![ann];
-    // Long enough after to be looked back on.
-    let later = recorded(2, "lived", 30 + 1_000 * cast().period, Some(ben));
-    let world = World::from_history(start.state().clone(), &[answered, later]).unwrap();
-    let (body, request) = quiet::letter_body(&world, &cast(), ann).unwrap();
-    assert!(body.contains("you said “Keep it between you”."), "{body}");
-    assert_eq!(request.caused_by, vec![EventId::new(1)]);
-}
-
-/// An answer that named a friend is cited with the friend it named, kept
-/// in the record when it was given; one from before, which kept no friend,
-/// is cited by nothing it cannot fill.
-#[test]
-fn an_answer_naming_a_friend_is_cited_with_that_friend() {
-    let (world, _) = world();
-    let ann = EntityId::new(1);
-    let short = |id: u64| {
-        with(
-            with(
-                recorded(id, "situation_answered", 30, Some(ann)),
-                "kind",
-                "short",
-            ),
-            "answer",
-            "friend",
-        )
-    };
-    let history = [with(short(1), "offered", "Ask Ben"), short(2)];
-    let world = World::from_history(world.state().clone(), &history).unwrap();
-    let event = |id: u64| world.event(EventId::new(id)).unwrap();
     assert_eq!(
-        player_act(&world, event(1)),
-        Some((EventId::new(1), Act::Said("Ask Ben".into())))
+        written::next_letter(&world, &cast()).unwrap().args,
+        request.args
     );
-    assert_eq!(player_act(&world, event(2)), None);
-}
-
-/// Whether a line already tells what the player did: by the deed's doing
-/// or the answer's words, never by a passing "you".
-#[test]
-fn a_line_tells_a_deed_by_its_doing() {
-    let built = Act::Deed("you built a bench by the mill".into());
-    assert!(crate::retold::tells(
-        "Ann came because of the bench you built",
-        &built
-    ));
-    assert!(!crate::retold::tells("Ann told you something", &built));
-    let said = Act::Said("Throw a party".into());
-    assert!(crate::retold::tells(
-        "They threw a party, as you said: throw a party",
-        &said
-    ));
-    assert!(!crate::retold::tells("Thank you for everything", &said));
+    world.execute(&registry, &request).unwrap();
+    let letter = letters(&world).pop().unwrap();
+    assert_eq!(letter.from, cara);
+    let (a, b) = (
+        first_name(world.state(), ann),
+        first_name(world.state(), ben),
+    );
+    assert_eq!(
+        letter.note,
+        format!("{a} and {b} were in, laughing about a torn net.")
+    );
+    // Told once: never again, however long after.
+    let sent = world.events().last().unwrap().clone();
+    let later = |period: u64, more: &[Event]| {
+        let mut history = vec![
+            mended.clone(),
+            Event {
+                id: EventId::new(2),
+                ..sent.clone()
+            },
+        ];
+        history.extend(more.to_vec());
+        on(period, &history)
+    };
+    assert!(written::next_letter(&later(50, &[]), &cast()).is_none());
+    // Something else to tell waits for its turn.
+    let lived = recorded(3, "lived", 33 * span, Some(ben));
+    assert!(written::next_letter(&later(39, std::slice::from_ref(&lived)), &cast()).is_none());
+    assert!(written::next_letter(&later(43, &[lived]), &cast()).is_some());
 }
 
 /// He, she or they: as the Pack says, unless someone carries their own;

@@ -309,6 +309,17 @@ pub fn footprint(
     p: f32,
     building: bool,
 ) -> Option<f32> {
+    stands(item, drawing, setting, p, building).map(|(w, _)| w)
+}
+
+/// The same, and how tall it stands.
+pub fn stands(
+    item: &world_projection::CanvasItem,
+    drawing: Option<&Drawing>,
+    setting: Setting,
+    p: f32,
+    building: bool,
+) -> Option<(f32, f32)> {
     let art = item.art.as_deref().and_then(Art::from_key);
     let shape = item.shape.unwrap_or(if building {
         MarkShape::House
@@ -320,11 +331,14 @@ pub fn footprint(
         None if building => Subject::Building(shape, setting, art),
         None => Subject::Thing(shape, setting, art),
     };
-    let (w, _) = subject.sized(p, p * 2.2)?;
-    let (across, _) = reach(&subject);
+    let (w, h) = subject.sized(p, p * 2.2)?;
+    let (across, up) = reach(&subject);
     // A thing's box is wider than what it paints; a building's is what
     // it paints.
-    Some(if subject.boxed() { w } else { w * across })
+    Some((
+        if subject.boxed() { w } else { w * across },
+        if subject.boxed() { h } else { h * up },
+    ))
 }
 
 /// What a drawing paints when it is painted by `paint` standing on the

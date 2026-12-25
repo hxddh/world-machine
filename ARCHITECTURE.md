@@ -4,7 +4,7 @@
 
 A `.world` is a persistent software object with state, history, rules, actions, intelligence, time, projections, capabilities, and branches.
 
-Tiny Society is the first reference product. Pocket Universe is the long-term architecture constraint, not the current feature target.
+Tiny Society is the first reference product. Pocket Universe is the second World, kept in the repository as the architecture constraint and not shipped in the app.
 
 ## Thin waist
 

@@ -47,9 +47,8 @@
 #             began;
 #   year2     a second-year harbour as it opens, on its morning, and the
 #             day begun;
-#   places    each place at noon, dusk and night, its morning put away (the
-#             harbour on day 20, and Ares, Maple Street and Icebridge as
-#             Pocket Universe's start cards begin them).
+#   places    the harbour on day 20 at noon, dusk and night, its morning
+#             put away.
 #
 # Environment: SKIP_BUILD=1 reuses the last build; BIN=<dir> runs the
 # binaries in another release directory (its examples/ included); JOBS=N
@@ -85,11 +84,9 @@ if [ -z "${SKIP_BUILD:-}" ]; then
         set -e
         cd "$ROOT_DIR"
         cargo build --locked --release -j "${JOBS:-4}" -p world-machine-desktop \
-            --features world-machine-desktop/linux-window \
-            -p pocket-universe-pack -p tiny-society-pack
+            --features world-machine-desktop/linux-window
         cargo build --locked --release -j "${JOBS:-4}" -p tiny-society --example harness_world
         cargo build --locked --release -j "${JOBS:-4}" -p world-library --example pretend_away
-        cargo build --locked --release -j "${JOBS:-4}" -p pocket-universe --example harness_place
     ) || { echo "release-shots: the release build failed" >&2; exit 1; }
 fi
 

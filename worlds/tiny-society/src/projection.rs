@@ -838,7 +838,6 @@ fn told_timeline(world: &World) -> world_projection::TimelineProjection {
     let year = lives::year_length(&crate::life::cast());
     let mut timeline = world_projection::timeline_of(world, |event| {
         !calendar::is_day_begun(event)
-            && !crate::upgrade::is_upgrade(event)
             && (event.world_time == now
                 || !matches!(
                     event.kind.as_str(),
@@ -1412,9 +1411,9 @@ fn workplace(world: &World, person: EntityId) -> Option<EntityId> {
         .filter(|place| world.state().entity(*place).is_some())
 }
 
-/// What the harbour town keeps score of: how many of its working people
-/// have work, how much money its people hold against what they started
-/// with, and whether the bakery at its heart is open.
+/// What the harbour keeps score of: what is in its fund, how much more its
+/// people can give, and their spirits; and, while anyone is out of work,
+/// how many have it.
 pub(crate) fn gauges(world: &World) -> Vec<world_projection::Gauge> {
     use world_projection::Gauge;
     // Everyone who lives here, those working away on the mainland too: a
@@ -1436,47 +1435,51 @@ pub(crate) fn gauges(world: &World) -> Vec<world_projection::Gauge> {
         .filter(|id| component_text(world, **id, JOB).as_deref() == Some("unemployed"))
         .count();
     let working = workforce - out_of_work;
-    // The whole town's money, its people's and its places': wages and bread
-    // only move it about, and what comes and goes is the mainland trade.
-    let town = people.iter().chain(&[HARBOR, BAKERY, SCHOOL, PUB]);
-    let money: i64 = town
-        .clone()
-        .filter_map(|id| component_integer(world, *id, CASH))
-        .sum();
-    let started_with: i64 = town
-        .filter_map(
-            |id| match world_projection::component_at(world, 0, *id, CASH) {
-                Some(Value::Integer(cash)) => Some(cash),
-                _ => None,
-            },
-        )
-        .sum();
-    let started_with = started_with.max(1);
-    vec![
-        Gauge {
+    let fund = component_integer(world, HARBOR, CASH).unwrap_or(0);
+    let weekly = crate::keep::weekly(world.state()).max(1);
+    let rested = crate::keep::WORN_OUT - crate::keep::tired(world.state());
+    let mut gauges = Vec::new();
+    // Everyone having work is how things should be, and not worth a line.
+    if out_of_work > 0 {
+        gauges.push(Gauge {
             id: "work".into(),
             label: "In work".into(),
             value: working as f32 / workforce.max(1) as f32,
             reading: format!("{working} of {workforce}"),
             tone: match out_of_work {
-                0 => Tone::Good,
                 1 => Tone::Warning,
                 _ => Tone::Bad,
             },
-        },
+        });
+    }
+    gauges.extend([
         Gauge {
             id: "money".into(),
-            label: "Money in town".into(),
-            // Half full is what the town started with; empty is 40% less,
-            // and full 40% more.
-            value: ((money as f32 / started_with as f32 - 0.6) / 0.8).clamp(0.0, 1.0),
-            reading: with_thousands(money),
-            tone: if money * 10 < started_with * 7 {
-                Tone::Bad
-            } else if money < started_with {
-                Tone::Warning
-            } else {
-                Tone::Good
+            label: "Harbour fund".into(),
+            value: (fund as f32 / 1_000.0).clamp(0.0, 1.0),
+            reading: with_thousands(fund),
+            // Whether it covers the weeks ahead.
+            tone: match fund / weekly {
+                ..=0 => Tone::Bad,
+                1..=3 => Tone::Warning,
+                _ => Tone::Good,
+            },
+        },
+        Gauge {
+            id: "hands".into(),
+            label: "Hands free".into(),
+            value: rested as f32 / crate::keep::WORN_OUT as f32,
+            reading: match rested {
+                8.. => "Plenty",
+                5..=7 => "Enough",
+                3..=4 => "Few",
+                _ => "Worn out",
+            }
+            .into(),
+            tone: match rested {
+                5.. => Tone::Good,
+                3..=4 => Tone::Warning,
+                _ => Tone::Bad,
             },
         },
         Gauge {
@@ -1497,7 +1500,8 @@ pub(crate) fn gauges(world: &World) -> Vec<world_projection::Gauge> {
                 _ => Tone::Bad,
             },
         },
-    ]
+    ]);
+    gauges
 }
 
 #[cfg(test)]
@@ -1846,6 +1850,9 @@ mod work_gauge_tests {
             let mut state = world_core::WorldState::default();
             for entity in seeded.entities() {
                 let mut entity = entity.clone();
+                if entity.id == SOFIA {
+                    entity = entity.with_component(JOB, "unemployed");
+                }
                 if away && entity.id == EVAN {
                     entity = entity.with_component(crate::story::AWAY, "mainland");
                 }
@@ -1866,8 +1873,8 @@ mod work_gauge_tests {
                 .map(|gauge| gauge.reading)
                 .unwrap()
         };
-        assert_eq!(reading(false), "7 of 7");
-        assert_eq!(reading(true), "7 of 7");
+        assert_eq!(reading(false), "6 of 7");
+        assert_eq!(reading(true), "6 of 7");
     }
 }
 

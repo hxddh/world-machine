@@ -197,13 +197,9 @@ jobs:
       - name: Test release-critical macOS paths
         run: |
           cargo test --locked -p world-library
-          cargo test --locked -p pocket-universe-pack
           cargo test --locked -p tiny-society-pack
           cargo test --locked -p world-machine-desktop
           cargo test --locked -p world-machine-desktop --features demo
-
-      - name: Install universal build targets
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
       # Signing and notarization switch on by adding repository secrets; the
       # pipeline is otherwise identical. See docs/RELEASE_SIGNING.md.
@@ -258,9 +254,10 @@ jobs:
           fi
           echo "enabled=true" >> "$GITHUB_OUTPUT"
 
-      - name: Build and validate universal World Machine.app
+      # Apple silicon only, as the runner is: 2.0.0 was the last release with
+      # an Intel build in it. validate_release_package.py holds to it.
+      - name: Build and validate World Machine.app
         env:
-          WORLD_MACHINE_UNIVERSAL: "1"
           WORLD_MACHINE_RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: bash apps/world-machine-desktop/macos/build-app.sh
 
@@ -291,9 +288,8 @@ jobs:
       # published beside it. Its wishlist card's link is the repository
       # variable WORLD_MACHINE_WISHLIST_URL (the Steam store page, once there
       # is one), else Steam's front page as a placeholder.
-      - name: Build and validate universal World Machine Demo.app
+      - name: Build and validate World Machine Demo.app
         env:
-          WORLD_MACHINE_UNIVERSAL: "1"
           WORLD_MACHINE_RELEASE_TAG: ${{ steps.release.outputs.tag }}
           WORLD_MACHINE_DEMO: "1"
           WORLD_MACHINE_WISHLIST_URL: ${{ vars.WORLD_MACHINE_WISHLIST_URL }}
@@ -330,7 +326,6 @@ jobs:
           assert demo.get("edition") == "demo", demo
           for field in ("tag", "commit", "app_version", "signing", "notarized", "architectures"):
               assert full[field] == demo[field], (field, full[field], demo[field])
-          assert demo["included_packs"] == [], demo["included_packs"]
           PY
           cp target/release-package-demo/World-Machine-Demo-* target/release-package/
           cp target/release-package-demo/release-manifest.json target/release-package/release-manifest-demo.json
@@ -364,8 +359,8 @@ jobs:
   # Windows, for every stable release (1.1.0 went out without it, and told
   # Windows players of an update they could not install), and behind a flag
   # for the rest (the `windows` input, or the repository variable
-  # WORLD_MACHINE_WINDOWS_RELEASE for tag pushes): the app, its two included
-  # Packs, an Inno Setup installer and a zip, unsigned. Signing is a hook:
+  # WORLD_MACHINE_WINDOWS_RELEASE for tag pushes): the app, as an Inno
+  # Setup installer and a zip, unsigned. Signing is a hook:
   # set WORLD_MACHINE_WINDOWS_SIGN (see docs/RELEASE_SIGNING.md, "Windows")
   # once a certificate exists; nothing here requires one.
   windows-release:

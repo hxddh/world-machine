@@ -1,5 +1,4 @@
-//! Each place's quiet days: two letters a week at most, and on the other
-//! quiet days a small first. Someone speaks of something they have never
+//! Each place's quiet days: on each a small first. Someone speaks of something they have never
 //! mentioned, or shows the player a corner of the place they have not
 //! seen: an observation blister on Ares, the high-score wall on Maple
 //! Street, the chick crèche on Icebridge. The mechanics are the `lives`
@@ -8,14 +7,6 @@
 use crate::{SLOT_A, SLOT_C, SLOT_D, UNIVERSE};
 use lives::{Corner, QuietDays, Subject};
 use world_core::{Value, WorldState};
-
-/// The most letters in any week, in every place.
-pub(crate) const LETTERS_A_WEEK: usize = 2;
-
-/// How many letters a week may bring, taken week by week in a mixed
-/// order: two some weeks, one most, and now and then none (about one and
-/// a quarter a week).
-const LETTER_WEEKS: &[usize] = &[2, 1, 1, 0, 2, 1, 1, 2];
 
 /// One day in this many is left quiet, with nothing new at all: fewer
 /// than the harbour's, since a place left to itself (Icebridge above all)
@@ -465,8 +456,6 @@ pub(crate) fn quiet_days(state: &WorldState) -> QuietDays {
         None => (corners, subjects),
     };
     QuietDays {
-        letters_a_week: Some(LETTERS_A_WEEK),
-        letter_weeks: LETTER_WEEKS,
         still_every: Some(STILL_EVERY),
         corners,
         subjects,

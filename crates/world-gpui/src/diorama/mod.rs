@@ -24,6 +24,7 @@
 //! and the living stage.
 
 mod apart;
+mod composition;
 mod ground;
 mod hillside;
 mod interface;
@@ -34,14 +35,18 @@ mod lived;
 pub mod living_stage;
 mod names;
 pub mod passers;
+mod pavement;
 mod people;
 mod scene;
+mod sprite;
 pub mod stage_view;
 pub mod staging;
+mod town_plan;
 pub mod turn;
 mod works;
 mod yards;
 
+use composition::*;
 pub use interface::*;
 pub use light::*;
 pub use names::*;
@@ -111,6 +116,9 @@ pub struct Frame {
     /// A nearer row of a folded postcard: its ground fades in at the top,
     /// running on from the row behind without a seam.
     blend_top: bool,
+    /// A row of a folded postcard whose front, and all along it, lies
+    /// behind the row in front.
+    quay_hidden: bool,
     buildings: Vec<BuildingPaint>,
     things: Vec<ThingPaint>,
     pub people: Vec<PersonPaint>,
@@ -130,6 +138,9 @@ pub struct Frame {
     /// beat, Find, a card closing): the living stage bakes the look it
     /// will see there ahead of it.
     heading: Option<Camera>,
+    /// Where the camera is known to go next, once the player says so (what
+    /// the morning tells of, when the day is begun): baked while they read.
+    next: Option<Camera>,
     /// Every building on the stage with the zoom it shows from (0 for
     /// always): what the composition holds back for a closer look comes
     /// into the frame the camera is heading for.
@@ -231,6 +242,17 @@ impl Frame {
     /// Where the camera is going, if it is on its way somewhere else.
     pub(crate) fn heading(&self) -> Option<Camera> {
         self.heading.filter(|to| *to != self.camera)
+    }
+
+    /// The same frame, the camera to go to `camera` next.
+    pub fn going_next(mut self, camera: Camera) -> Self {
+        self.next = Some(camera);
+        self
+    }
+
+    /// Where the camera goes next, if that is somewhere else.
+    pub(crate) fn next(&self) -> Option<Camera> {
+        self.next.filter(|to| *to != self.camera)
     }
 
     /// The same frame `seconds` into looking, for the boil.
@@ -805,6 +827,7 @@ pub fn frame(
         goals,
         patches: ground::patches(snapshot, stage),
         blend_top: false,
+        quay_hidden: false,
         buildings,
         things,
         passers: passers::passers(snapshot, stage, camera, seconds),
@@ -828,6 +851,7 @@ pub fn frame(
         pictures: BTreeMap::new(),
         garlands: Vec::new(),
         heading: None,
+        next: None,
         standing: std::sync::Arc::new(standing),
         things_key,
         scene: None,

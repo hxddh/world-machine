@@ -27,6 +27,7 @@ mod handwork;
 mod hardship;
 mod host;
 mod interventions;
+mod keep;
 mod keeper;
 mod kin;
 mod legends;
@@ -58,12 +59,12 @@ mod staffing;
 mod story;
 mod talk;
 mod town;
-pub mod upgrade;
 #[cfg(test)]
 mod voice_tests;
 mod voices;
 #[cfg(test)]
 mod words_tests;
+mod written;
 mod years;
 
 use std::error::Error;
@@ -393,7 +394,7 @@ impl TinySocietyBranch {
         let why = told.map(|(_, told)| format!("{told}.")).unwrap_or_default();
         let actions = build_action_registry()?;
         let left = following(&mut self.world, cause, |world| {
-            lives::welcome_back(world, actions, &life::cast(), &why, &firsts::quiet_days())
+            lives::welcome_back(world, actions, &life::cast(), &why)
         })?;
         Ok(left.into_iter().collect())
     }
@@ -1052,7 +1053,6 @@ fn make_action_registry() -> Result<ActionRegistry, Box<dyn Error>> {
     social::register_actions(&mut actions)?;
     staffing::register_actions(&mut actions)?;
     story::register_actions(&mut actions)?;
-    upgrade::register_actions(&mut actions)?;
     years::register_actions(&mut actions)?;
     ritual::register_actions(&mut actions, life::rite())?;
     Ok(actions)

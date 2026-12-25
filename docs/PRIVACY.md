@@ -4,9 +4,9 @@ World Machine runs entirely on your Mac.
 
 ## What stays local
 
-- **Your Worlds** are `.world` files in `~/Library/Application Support/World Machine/Worlds`. Installed World Packs live next to them under `Packs`. Nothing is uploaded.
+- **Your Worlds** are `.world` files in `~/Library/Application Support/World Machine/Worlds`. World Packs you add yourself live next to them under `Installed Packs`. Nothing is uploaded.
 - **The log** at `~/Library/Logs/World Machine/world-machine.log` records what the app observed: startup facts, error messages you also saw on screen, and crashes. It rotates at 1 MiB and is never sent anywhere by the app.
-- **Diagnostics** (**Help → Copy Diagnostics**) put the build label, your macOS version, the paths above, the names of included Packs, and the last lines of the log on your clipboard. You decide where to paste it.
+- **Diagnostics** (**Help → Copy Diagnostics**) put the build label, your macOS version, the paths above, and the last lines of the log on your clipboard. You decide where to paste it.
 
 ## The update check
 

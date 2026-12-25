@@ -531,7 +531,6 @@ Resident	住人
 asset · {condition}	資産 · {condition}
 In work	働いている人
 {working} of {workforce}	{working} / {workforce}
-Money in town	町のお金
 Spirits	町の空気
 High	上々
 Good	良好
@@ -1022,8 +1021,6 @@ A kind thought.	気持ちのこもった贈り物。
 {name}'s birthday was forgotten	{name}の誕生日は忘れられていた
 The harbour's year	港の一年
 Sofia opened a stall of her own.	ソフィアが自分の屋台を開いた。
-Sofia stayed, and opened her stall after all.	ソフィアは港に残り、結局屋台を開いた。
-Sofia left for a job on the mainland.	ソフィアは本土の仕事に就くため出ていった。
 Mia started helping at Sofia's stall.	ミアがソフィアの屋台を手伝いはじめた。
 The Anchor made its music night a monthly thing.	アンカーでは音楽の夜が毎月の恒例になった。
 Mara's bread went out on the morning ferry.	マーラのパンが朝の連絡船で運ばれるようになった。
@@ -1032,20 +1029,13 @@ Ivo's fishing family came to live in the harbour.	イーヴォの漁師一家が
 Ada the traveller made the harbour her home.	旅人のエイダが港を自分の家に決めた。
 A lamp was lit on the point.	岬に灯りがともった。
 The school planted a garden.	学校に菜園ができた。
-The school roof was mended.	学校の屋根が直った。
-Lessons moved into the pub.	授業の場所が酒場に移った。
-Mara got her new oven.	マーラが新しいオーブンを手に入れた。
-Sea Finch won the regatta.	シーフィンチ号がレガッタで優勝した。
-The harbour held a fête.	港でお祭りが開かれた。
 The pub started a quiz night.	酒場でクイズ大会が始まった。
 Harbor Bakery closed its doors.	港のパン屋が店を閉めた。
 Harbour Bakery closed its doors.	港のパン屋が店を閉めた。
 Mara reopened the bakery.	マーラがパン屋を再開した。
-Jonas sold Sea Finch.	ジョナスがシーフィンチ号を売った。
 Sea Finch went back to sea.	シーフィンチ号がまた海に出た。
 The {season_name} {}	{season_name}の{}
 {title}, {season_name} of year {}	{title}、{}年目の{season_name}
-The bakery stayed shut.	パン屋は閉まったままだった。
 The harbour kept its bakery.	港はパン屋を守った。
 {} hasn't forgotten being let down.	{}は裏切られたことを忘れていない。
 The autumn	その秋
@@ -1070,7 +1060,6 @@ When the great storm came, the harbour boarded up and held.	大嵐が来たと�
 The storm we boarded up against	板を打ちつけて迎えた嵐
 The great storm caught the harbour unready	大嵐が備えのない港を襲った
 Nobody was ready for that.	あんなの、誰も備えられなかったよ。
-The great storm caught the harbour unready.	大嵐は備えのない港を襲った。
 The storm that caught us	不意を突かれた嵐
 Noah called a town meeting	ノアが町の寄り合いを開いた
 Money's tight everywhere.	どこもお金が苦しいんだ。
@@ -1086,12 +1075,10 @@ Everyone for themselves	それぞれ自分のことは自分で
 Every house looks after its own.	どの家も自分の家のことは自分で面倒を見る。
 The harbour agreed every house would look after its own	港は、どの家も自分の家のことは自分で面倒を見ると決めた
 We all have our own to feed.	みんな、自分の家族を食べさせなきゃいけないからね。
-When times were hard, everyone looked after their own.	苦しい時、みんなは自分の家のことだけを考えた。
 Every house for itself	それぞれの家は自分のために
 Nobody came to Noah's meeting	ノアの寄り合いには誰も来なかった
 An empty hall.	空っぽの集会所。
 Well.	やれやれ。
-When times were hard, nobody came to the meeting.	苦しい時、寄り合いには誰も来なかった。
 The lean season	苦しい季節
 The mainland inspector is coming	本土の視察官がやって来る
 The inspector comes tomorrow.	明日、視察官が来るのよ。
@@ -1107,12 +1094,10 @@ As we are	ありのままで
 No fuss, no paint.	大騒ぎもペンキ塗りもなし。
 The inspector saw the school just as it is	視察官はありのままの学校を見た
 Honest, at least.	少なくとも正直ではあるわね。
-The inspector saw the school just as it is.	視察官はありのままの学校を見た。
 The school as it is	ありのままの学校
 The inspector came before anyone was ready	誰の準備も整わないうちに視察官が来た
 Today?	今日？
 I thought it was tomorrow!	明日だと思ってた！
-The inspector caught the school unawares.	視察官は不意打ちで学校にやって来た。
 The unexpected inspector	思いがけない視察官
 Here we are again.	またこの話だね。
 It's come round again.	また巡ってきたよ。
@@ -4213,9 +4198,7 @@ They let {row} go at last.	ふたりはようやく{row}のことを水に流し
 Time mended it.	時が解決してくれた。
 They stopped making time for each other.	ふたりはお互いのために時間を作らなくなった。
 {a} and {b} kept finding each other's company.	{a}と{b}は、いつの間にか一緒にいることが増えた。
-Not much news, only this: {told}.	たいした知らせはないよ。これくらい：{told}。
 Life goes on here: {told}.	こっちはいつもどおり：{told}。
-All quiet this week. Only that {told}.	今週は静かだったよ。あったのは、{told}ことくらい。
 {told} again	また、{told}
 {told} once more	もう一度、{told}
 # v0.22 lives: births, growing up, growing old, and remembering. Whole sentences with named slots.
@@ -4284,7 +4267,6 @@ We know the drill	手順はわかってる
 Everyone did this last time. Nothing spent.	前回もみんなでこうした。出費はなし。
 The harbour knew what to do, having weathered a great storm before	前にも大嵐を乗りきった港は、何をすべきかわかっていた
 Same as last time. Boats up, shutters down.	前と同じ。船を上げて、雨戸を閉める。
-The harbour met the great storm like old hands.	港は慣れた手つきで大嵐を迎えた。
 The storm we were ready for	備えができていた嵐
 # v0.22: moments named with who and what.
 A lamp stayed lit in {b}'s window until morning.	{b}の窓には朝までランプが灯っていた。
@@ -4944,23 +4926,6 @@ a dart with a bent tip	先の曲がったダーツの矢
 a pie dish	パイ皿
 a paper star for the window	窓に飾る紙の星
 # Chapters told in full, and a catch told in turn (1.0 P4).
-You found {a} for your book.	{a}を見つけて、本に加えた。
-You found {a} and {b} for your book.	{a}と{b}を見つけて、本に加えた。
-{a} wrote to you.	{a}から手紙が届いた。
-{a} and {b} wrote to you.	{a}と{b}から手紙が届いた。
-The harbour was home to {n} people by the end of it.	この章の終わりには、港には{n}人が暮らしていた。
-Spring came in with blossom on every path.	春が来て、どの道にも花が咲いた。
-The days drew out, and the boats went out early.	日が長くなり、船は朝早くから出ていった。
-There was washing on every line and lambs on the hill.	どの物干しにも洗濯物がはためき、丘には子羊がいた。
-The evenings were long and warm.	夕暮れは長く、あたたかかった。
-Summer brought visitors off every ferry.	夏になると、どのフェリーからも客がやってきた。
-Everyone ate outside when they could.	みんな、できるときは外でごはんを食べた。
-The leaves turned, and the nights drew in.	木の葉が色づき、夜が長くなった。
-There were apples to pick and nets to mend.	リンゴを摘み、網をつくろう季節だった。
-The first gales came in off the sea.	海から最初の強風が吹きつけた。
-The frost came, and the lamps were lit early.	霜がおり、ランプは早くから灯された。
-The harbour kept close to its fires.	港の人々は火のそばで身を寄せあった。
-There was snow on the rooftops and smoke from every chimney.	屋根には雪が積もり、どの煙突からも煙が上がっていた。
 Jonas's fish went over on the ferry	ジョナスの魚がフェリーで運ばれていった
 The mainland market took Jonas's catch	本土の市場がジョナスの魚を引き取った
 Jonas sold his catch on the mainland	ジョナスは本土で魚を売った
@@ -5471,3 +5436,714 @@ Nobody spoke about the north ground	誰も北の漁場の話をしなかった
 Nobody said anything. We all know.	誰も何も言わん。みんな分かってる。
 There's nothing on the north ground	北の漁場には何もいない
 Hauled six times. Weed. That's ours, that is. We did that.	六度引いた。海藻だけだ。俺たちのせいだ。俺たちがやった。
+Harbour fund	港の基金
+Hands free	動ける人手
+Plenty	十分
+Enough	足りている
+Few	少ない
+Worn out	へとへと
+Everyone's worn out. Give them a few days	みんな疲れきっています。数日休ませてあげてください
+The harbour fund couldn't cover the week's upkeep	港の基金では今週の維持費をまかなえなかった
+The upkeep went unpaid again, and weeds are coming up on the quay	維持費はまた払えず、岸壁に草が生えてきた
+Nobody has paid for the quay's upkeep in weeks	岸壁の維持費は何週間も払われていない
+Weeds between the quay stones	岸壁の石の間の雑草
+{} took work on the mainland, tired of being told no	{}は断られてばかりで、本土へ働きに出た
+I'll go where I'm some use.	必要とされる所へ行くよ。
+{} is back from the mainland	{}が本土から戻ってきた
+Well. It's still here, then.	ふうん。ここは相変わらずだね。
+Keep Unpaid	維持費の未払い
+Keep Paid	維持費の支払い
+Harbour Rested	みんなが休んだ
+Left Fed Up	嫌気がさして去る
+Came Back	戻ってきた
+The fund ran low, and everyone put something in	基金が底をつきかけ、みんなで少しずつ出し合った
+Hat Passed	みんなで出し合った
+{cost} from the fund, and long evenings for all.	基金から{cost}、それにみんなの長い夜。
+# Letters and chapters, written by hand (data/letters.tsv, data/chapters.tsv)
+The bucket has retired. We keep chalk in it now. It rained all Tuesday and I heard every word anyone said, which was a mixed blessing.	バケツは引退しました。今はチョーク入れです。火曜日は一日じゅう雨だったのに、みんなの話が全部聞こえたの。いいことばかりとは言えないわね。
+Your bucket is doing its best. Two of the children have a wager on how long it takes to fill: forty-one minutes, in a north-easterly. I have made it into a sum, but I am still cross.	あなたの言ったバケツは、がんばっています。何分でいっぱいになるか、子どもが二人で賭けをしたの。北東の風で四十一分。算数の問題にはしたけれど、まだ怒っていますからね。
+We had sums under the open sky this week, whether we liked it or not. The ceiling missed everyone and landed on the globe. Australia is flat now.	今週は青空の下で算数をしました。好むと好まざるとにかかわらず。天井は誰にも当たらず、地球儀に落ちたの。オーストラリアがぺしゃんこです。
+Did the school roof on Sunday. Nobody had got round to it. Found a bird's nest, two tennis balls and a tile with my dad's thumbprint in it. Put the tile back.	日曜に学校の屋根をやった。誰も手をつけてなかったからな。鳥の巣が一つ、テニスボールが二つ、それと親父の親指の跡がついた瓦が一枚出てきた。瓦は戻しておいた。
+Still finding hats from the music night. Four so far, and one left shoe. The fiddler ate two pies and slept on the settle. Whoever sang the third verse of the whale song, I want them back.	音楽の夜の忘れ物の帽子がまだ出てくる。今のところ四つと、左の靴が片方。バイオリン弾きはパイを二つ食って、長椅子で寝ちまった。鯨の歌の三番を歌ったやつ、また来てくれよな。
+Quiet Friday, like you said. I dusted the piano. Then I played it a bit, since nobody was in. Turns out I know one and a half tunes.	あんたの言うとおり、静かな金曜だった。ピアノのほこりを払ってさ、誰もいないから少し弾いてみた。俺のレパートリー、一曲半だったよ。
+We had the music night after all. I'd given up on it, then somebody booked the fiddler behind my back. Noah tapped his foot. I've three witnesses.	結局、音楽の夜はやったんだ。俺はあきらめてたのに、誰かが黙ってバイオリン弾きを呼んでた。ノアが足で拍子を取ってた。証人が三人いる。
+The new oven's in, love, and it's quicker than I am. First batch was charcoal. Second batch I sat in front of it on a stool and we came to terms.	新しい窯が入ったのよ。これが私より手が早くてね。一窯目は炭。二窯目は前に椅子を置いて座って、よく話し合ったわ。
+The old oven's holding, pet, on Evan's wire and my language. It burns on the left now instead of the right. I've turned the trays round and told nobody.	古い窯はもってるわよ。エヴァンの針金と、私の悪態でね。前は右が焦げたのに、今度は左。天板の向きを変えて、誰にも言ってないの。
+Well, she's gone, that oven. Went out with a cough in the middle of the rolls. I've had my hand on that door every morning for nineteen years. I made toast on a fork and had a little cry.	あの窯、とうとう逝っちゃった。丸パンの途中で、こほんと言ってね。十九年、毎朝あの扉に手をかけてきたのよ。フォークでパンをあぶって、ちょっと泣いたわ。
+New nets. Eleven days, not one hole. Don't know what to do with my evenings. Whittled a duck.	新しい網。十一日で、穴ひとつなし。夜にすることがない。木で鴨を彫った。
+Mended the nets myself, as told. Three nights. Sofia's string, my father's knots. They'll hold herring. Not opinions.	言われたとおり、網は自分で繕った。三晩だ。糸はソフィアの、結び方は親父の。ニシンなら持つ。小言は持たん。
+Net went at the point. Watched half a week's pay swim off. Looked pleased with themselves, the fish.	岬で網が破れた。半週分の稼ぎが泳いでいくのを見てた。得意そうな顔してたぞ、魚のやつら。
+Fourteen foot more of pier, and I only dropped one hammer. Jonas says it's a good height for his bad knee. Best thing anyone's said about my work all year.	桟橋が十四フィート伸びた。落とした金づちは一本だけ。ジョナスが、痛む膝にちょうどいい高さだってさ。今年もらったいちばんのほめ言葉だ。
+Counted how often we've said next month about the pier. Six times. I've chalked the shape of it on the shed floor so I don't forget. The cat walks up and down it.	「桟橋は来月」って何回言ったか数えてみたら、六回だ。忘れないように、小屋の床にチョークで形を描いた。猫が行ったり来たりしてる。
+The pier timber's gone soft where it sat. Pushed my thumb into it up to the nail. Sawed the good ends off for shelves, so if you want a shelf, I've eleven.	桟橋の材木、置きっぱなしでふやけてた。親指が爪まで入ったよ。傷んでない端を切って棚板にした。棚が欲しけりゃ、十一枚ある。
+First month at the stall, in case you wondered whether you were right. Forty-one jars sold, two broken, one swapped for a herring by a man I shall not name. I'm three shillings up, and I've bought myself a chair.	屋台の最初のひと月よ。あなたの見立てが正しかったかどうか、報告しておくわ。四十一瓶売れて、二瓶割れて、一瓶は名前は言わないけど、ある男の人がニシンと取り換えていった。三シリングの黒字。椅子を買ったの。
+Still behind the bar. I have worked out what a stall would have made on Saturday: nine shillings and a bit. I've written it on a slip of paper and I look at it when it's slow.	まだカウンターの内側よ。屋台があったら土曜にいくら稼げたか、計算したの。九シリングと少し。紙に書いて、暇なときに眺めてるわ。
+Sold the awning cloth I'd bought for the stall. A penny less than I paid. That's what the idea cost me, all in. I've known dearer ones.	屋台用に買ってあった日よけの布、売ったわ。買値より一ペニー安く。あの思いつきにかかったのは、それで全部。もっと高くついたのも知ってるもの。
+I've a stall. I stopped waiting for a yes, and somebody else turned up with a trestle. We opened in the rain. I sold a jar to a gull, more or less.	屋台を持ったの。いい返事を待つのをやめたら、別の人が台を担いできてくれて。開店は雨の中。一瓶はほとんどカモメに売ったようなものね。
+My new book has a WHOLE PAGE about squid. Did you know they've got three hearts?! I told Jonas and he said "greedy". I've read it four times and nobody's drawn a moustache in it. Yet.	新しい本、まるまる一ページ、イカのことが書いてあるの！心臓が三つあるって知ってた？！ジョナスに教えたら「欲ばりだな」だって。もう四回読んだよ。まだ誰もひげを描いてない。今のところは。
+Sharing books is all right, except I read faster, so I get to the bottom of the page and wait. I counted the ceiling. It's got ninety-four boards!	本をいっしょに使うのは、まあいいんだけど、わたしのほうが読むの速いから、ページの下で待つの。天井の板、数えちゃった。九十四枚！
+My book still says there are nine planets in one place and eight in another. Emma says to pick whichever I like. I picked ten.	わたしの本、惑星が九つって書いてあるとこと、八つって書いてあるとこがあるの。エマが、好きなほうにしなさいって。だから十にした。
+The lamp glass arrived in eleven layers of newspaper, some of it older than I am. Not a chip. I read the newspaper afterwards. There was a harbour vote in it, also adjourned.	灯のガラスは新聞紙十一枚にくるまれて届きました。私より年上の新聞もありました。欠けひとつなし。あとで新聞を読んだところ、港の採決の記事が載っていました。やはり延会でした。
+Walked out to the point after supper with a hand lantern, to see how it would look. It looked like a man with a lantern. I shall raise the matter again in due course.	夕食のあと、手提げランプを持って岬まで歩いてみました。灯がともればどう見えるかと。ランプを持った男に見えました。この件は、いずれ改めて。
+The lamp glass has been found, in a manner of speaking. It went to another harbour and they have put a fern in it. I have written to them. They sent a photograph of the fern.	灯のガラスは、ある意味では見つかりました。よその港に届いて、シダが植わっているそうです。手紙を出したら、シダの写真が送られてきました。
+Came in late, Thursday. Dark, bit of a swell. Saw the lamp from past the wreck. Never had that before. Turned the engine down and looked at it a while.	木曜は帰りが遅くなった。暗くて、少しうねりがあった。沈没船の向こうから灯が見えた。こんなことは初めてだ。エンジンを絞って、しばらく見てた。
+I have lit the lamp nine nights running, by myself, at ten past eight. On the fourth night somebody had left a flask of tea on the step. I have not been able to establish who.	九晩続けて、八時十分に一人で灯をともしました。四日目の晩、石段に魔法瓶のお茶が置いてありました。どなたの仕業かは、まだ判明しておりません。
+Eleven boats up the slip in an hour and ten. Leo pulled. Wrong direction at first. Sea came over the steps after, right where they'd been. Good call, that.	十一艘を一時間十分で引き上げた。レオも引いた。はじめは逆向きに。そのあと、舟のあった場所に波が乗り上げてきた。いい判断だったな。
+That storm took nine slates, the quay ladder and Noah's hat. Got the ladder back. The hat's on the church roof and I've told him it's staying till spring.	あの嵐で、屋根のスレート九枚と岸壁のはしごとノアの帽子が飛んだ。はしごは戻ってきた。帽子は教会の屋根の上だ。春までそのままだって言ってある。
+Storm damage, itemised. Two shutters, one awning, my good umbrella, and eleven jars of plum that floated off down the lane like ducklings. I got nine back. One had been opened.	嵐の被害、内訳。雨戸二枚、日よけ一張り、上等の傘一本、それとプラムの瓶詰め十一個。子ガモみたいに小道を流れていったの。九個は取り戻したわ。一個は開いてた。
+That traveller you gave the room to paid in stories, mostly. There's one about a camel I've told twice already as my own. She left the bed made and a coin under the pillow from somewhere with a hole in its money.	あんたが部屋をやった旅の人、宿代はほとんど話で払っていったよ。ラクダの話なんか、もう二回も俺の話としてしゃべっちまった。寝床はきちんと整えて、枕の下に、どこの国だか穴のあいた硬貨が一枚。
+I keep thinking about that traveller we sent on. She thanked me for the full-up sign. Who thanks a sign? The room stood empty all night with the lamp lit. That was me. I lit it.	断ったあの旅の人のこと、つい考えてしまうの。「満室」の札にお礼を言ったのよ。札にお礼なんて、誰が言う？部屋は一晩空いてて、明かりがついてた。私がつけたの。
+Mia is up. The first thing she asked for was a pencil, and the second was whether the doctor's bag had been full of frogs. He told her it had been, once. She has decided to be a doctor until Friday.	ミアが起きました。まずほしがったのは鉛筆で、次に聞いたのは、お医者さまの鞄にカエルが詰まっていたかどうか。一度はそうだったよ、ですって。金曜まではお医者さんになるそうです。
+I'm better! I slept for two days and I dreamed the pier was made of bread and Jonas was cross about it. Emma sat there the whole time. She pretended she was marking.	もう元気！二日も寝て、桟橋がパンでできてる夢を見たの。ジョナスがぷんぷんしてた。エマはずっとそばにいたよ。採点してるふりして。
+Mia is sitting up and has eaten half an egg. I have learned the sound of every board in that house between midnight and four. Send for someone sooner, next time I dither. That is an instruction.	ミアは起き上がって、卵を半分食べました。真夜中から四時まで、あの家の床板の音は全部覚えたわ。今度わたしが迷っていたら、早く人を呼んで。これは指示です。
+The hotel sent my baskets back, love, and one had a note in it from a kitchen girl. She'd like to know what I do to the crust. I wrote "wait". I hope she doesn't think I was being short.	ホテルから籠が返ってきてね、台所の女の子の手紙が入ってたの。皮をどうしたらああなるんですかって。「待つ」とだけ書いたわ。つっけんどんだと思われてなきゃいいけど。
+Slept till five the week I'd have been baking for that hotel. Five! I didn't know what to do with it. I washed the step twice. Thank you, pet, I think.	あのホテルのために焼くはずだった週、五時まで寝たのよ。五時！何をしたらいいか分からなくて、入口の段を二回も洗っちゃった。ありがとう、たぶんね。
+Had one of the hotel's rolls on the mainland, the ones they got instead of mine. I've used softer to prop a door. I bought a second, love, to be fair to them. No.	本土で、あのホテルの丸パンを食べてみたの。うちのをやめて、よそに頼んだやつ。うちの戸のつっかえのほうがまだ柔らかいわ。公平にと思って、もう一つ買った。だめね。
+Evan paid me. All in coppers, in one of my own glasses, and he'd counted it twice. Then he bought a pint with his last sixpence, so I'm holding most of it on both sides of the bar.	エヴァンが金を返しに来た。全部銅貨で、うちのグラスに入れて、二回数えたってさ。で、最後の六ペンスで一杯やってった。だからカウンターのどっち側も俺の金だ。
+Leo's let the debt go, thanks to you, and he's being nice about it, which is worse. So I fixed his cellar step, and the cellar door, and the thing on the wall he said was fine.	あんたのおかげで、レオは借金をちゃらにしてくれた。しかも愛想がいいんだ。そのほうがこたえる。だから地下室の段と扉と、本人は平気だって言ってた壁のあれも直しといた。
+Leo and Evan now order through me. "Tell him it's half past." I'm charging them a farthing a message. I've made four pence, and I'm in no hurry for them to talk.	レオとエヴァンは今、私を通して口をきいてるの。「半だって言っといてくれ」。伝言一回につき一ファージング取ることにしたわ。もう四ペンスよ。急いで仲直りしなくていいわ。
+The fête accounts have closed eleven pence up, chiefly on the coconut stall, where I am told the coconuts were glued. I have asked who glued them. Four people confessed.	お祭りの会計は十一ペンスの黒字で締まりました。主にココナツ落としの屋台です。ココナツは糊づけしてあったと聞いています。誰がやったのか尋ねたところ、四人が名乗り出ました。
+I put the bunting back in its box. Forty yards of it, and a mouse has eaten half a word off the banner. When we do hold a fête, it will be a smaller one.	飾り旗は箱に戻しました。四十ヤードあります。横断幕の「祭」の字を、ネズミが下半分かじっていました。次に催すときは、少し小ぶりのお祭りになるでしょう。
+I practised for the sack race for TWO WEEKS and then there wasn't one. So I raced Leo's cat. The cat didn't have a sack. I came second.	袋とびの練習、二週間もしたのに、お祭りがなかったの。だからレオの猫と競走した。猫は袋なしで。わたし、二位だった。
+Piles are in. Eighteen of them, and the last one hit rock and rang like a bell. Every dog on the quay answered it. She'll outlast me, that pier.	杭は打ち終わった。十八本。最後の一本が岩に当たって、鐘みたいに鳴ってさ。岸壁の犬がみんな返事したよ。あの桟橋、俺より長生きするな。
+Went along the beach after the pier piles washed out. Found five. The other three are halfway to Norway, and Norway's welcome to them. I'll cut a different point on the next lot.	桟橋の杭が流されたあと、浜を歩いて探した。見つかったのは五本。残りの三本は今ごろノルウェーまで半分だ。くれてやるよ。次の杭は、先の削り方を変える。
+Mackerel money's in the tin. Bought rope. Bought a pear. Never had one. Bit like an apple that's given up.	サバの金は缶に入れた。ロープを買った。洋梨も一つ買った。初めて食った。あきらめたリンゴみたいな味だ。
+Jonas has given a mackerel to every door, and every door has cooked it with the window open. I've had to move the ribbon stock upstairs. It was a good supper. I'm only saying about the ribbon.	ジョナスが一軒に一匹ずつサバを配って、一軒残らず窓を開けて焼いたの。リボンの在庫は二階へ避難。おいしい夕食だったわよ。リボンの話をしてるだけ。
+Evan's new chimney draws so hard it had the evening paper off the bar. In the old one he found a boot, a bottle and a jackdaw's nest with one of my spoons in it. I'd blamed Noah for that spoon.	エヴァンの新しい煙突、吸い込みがよすぎて夕刊まで持っていきやがった。古いほうからはブーツと瓶と、コクマルガラスの巣が出てきてさ、巣の中にうちのスプーンが一本。ずっとノアのせいにしてたよ。
+The chimney patch holds as long as the wind's not in the west. It's been in the west since Monday. Everyone looks like they've had bad news.	煙突の継ぎは、西風さえ吹かなきゃもつんだ。月曜からずっと西風でね。客がみんな、悪い知らせでも聞いたような顔をしてるよ。
+Washed the bar down four times since the chimney went, and it still smells like a kipper's funeral. A lad off the ferry asked what we smoke in here. "Customers," I said.	煙突が焼けてから、カウンターを四回拭いた。それでも燻製ニシンの葬式みたいな匂いだ。船で来た若いのに、何を燻してるのかって聞かれてさ。「客」って答えといた。
+Back off the mainland. Their timber's lovely and nobody talks to you. One fella asked where I was from, and I went on for twenty minutes. He only wanted to know who to send the bill to.	本土から戻った。向こうの材木は上等だけど、誰も口をきいてくれない。どこから来たって一人に聞かれて、二十分しゃべっちまった。請求書の送り先を知りたかっただけらしい。
+Glad you kept Evan home, love. He's done my shutter, the step, and a thing on the back door I hadn't noticed was broken. He wouldn't take money. He took a loaf, a second loaf, and the end of the ham.	エヴァンを引き止めてくれてよかったわ。雨戸と段と、裏口の壊れてるのに気づきもしなかった何かを直してくれたの。お金はいらないって。パンを一斤と、もう一斤と、ハムの端っこは持ってったけど。
+Market-day jam: sold out by ten to twelve. A woman bought six jars and wouldn't say what for. I lay awake over it. Nobody needs six.	市の日のジャム、十二時十分前に売り切れ。六瓶買っていった女の人がいて、何に使うのか教えてくれないの。気になって眠れなかった。六瓶いる人なんていないわよ。
+Thirty-two pies for market day, love, and Noah paid for the lot without asking for a receipt. I'd have framed it. He went home with gravy on his chain.	市の日にパイを三十二個。全部ノアのおごりで、領収書もいらないって。あったら額に入れたのに。帰るとき、町長の鎖に肉汁がついてたわ。
+Won the race. Prize is a cup. Holds about a pint. Checked.	競走に勝った。賞品はカップだ。一パイントほど入る。確かめた。
+My dinghy beat the school raft by a nose, and I'd like it known the raft had nine rowers and a dog. Mia's asked for a rematch. She's also asked how you take a rudder off someone else's boat.	俺の小舟が学校のいかだに鼻の差で勝った。言っとくけど、いかだは漕ぎ手九人と犬一匹だぞ。ミアが再戦したいってさ。人の舟の舵はどうやって外すのかとも聞かれた。
+I weighed in for the harvest feast with one pie and carried nine home. People eat like gulls and then bring you more. There's a marrow behind my bar with a face on it, and I can't be the one to cook him.	収穫の宴に、パイを一つ持っていって九つ持って帰った。みんなカモメみたいに食うくせに、もっと持ってくるんだ。カウンターの裏に顔の描いてあるズッキーニがいてさ、俺には煮られない。
+Seven people brought turnip to the harvest supper. Seven. I've made a list for next year, with names against dishes, and I'm leaving it where they'll find it.	収穫の夕食に、カブを持ってきた人が七人。七人よ。来年用に、名前と料理の表を作ったから、みんなの目につくところに置いておくわ。
+The stove is lit and the ink has thawed. The children have worked out that whoever sits nearest gets asked first, so there is now a polite circle of empty desks round it.	ストーブに火が入って、インクも解けました。いちばん近くの席の子から当てられると子どもたちが気づいたので、今はストーブのまわりだけ、お行儀よく机が空いています。
+We write in mittens now. It has improved Mia's capital letters, which had been getting above themselves. I read them the desert chapter twice, slowly.	今は手袋をしたまま書いています。ミアの字は、かえって落ち着きました。前は威張りすぎていたの。砂漠の章を二回読んであげました。ゆっくりとね。
+We held Thursday's lessons in Mara's back room, between the ovens. Nobody learned the kings, but every one of them can now plait a loaf. I'm not sure who has the better of it.	木曜の授業はマーラの店の奥、窯のあいだでやりました。王様の名前は誰も覚えなかったけれど、全員パンを編めるようになったの。どちらが得なのか、わたしにも分かりません。
+Mia on Saturdays: she gives every customer the jar's life story. It takes four times as long and we sell twice as much. I've done the sum three ways and I still can't tell if I'm winning.	土曜のミアはね、お客さん一人ひとりに瓶の生い立ちを語るの。時間は四倍かかって、売り上げは倍。三通りに計算したけど、得なのか損なのか、まだ分からないわ。
+Small stall, small troubles. I had all of Saturday's takings in one apron pocket and my feet up by three. Mia went past twice, very slowly, looking at the jars. I gave her one.	小さな屋台は、苦労も小さいの。土曜の売り上げはエプロンのポケット一つに収まって、三時には足を伸ばしてた。ミアが二回、すごくゆっくり通って瓶を見てたから、一つあげたわ。
+Quiz night's a riot. Question nine was "How many steps on the quay?", and the whole pub went out in the dark to count. Twenty-three. Noah says twenty-four, and he's put it in writing.	クイズの夜は大騒ぎだよ。九問目が「岸壁の石段は何段か」でさ、店じゅうで真っ暗な外へ数えに行った。二十三段。ノアは二十四だって言い張って、文書まで出してきた。
+There's a gap on my shelf where Sofia's jar sat. She used to count my change back to me, love, as if I'd cheat myself. I caught myself short-changing the till this morning just to hear it.	棚に隙間があるの。ソフィアの瓶があったところ。あの子、私のお釣りをいつも数え直してくれたのよ、私が自分をごまかすとでもいうように。今朝、わざと少なく数えちゃった。あの声が聞きたくて。
+I wrote to the mainland to say no, thank you. It took one sheet and a stamp. Then I put a nail in the wall by the stall for my coat. I've never had my own nail.	本土には、お断りしますと手紙を書いたの。便箋一枚と切手一枚。それから、屋台の横の壁に釘を一本打ったわ、コート用に。自分の釘なんて、初めて。
+Leo read Sofia's letter out in her voice, and by the second page nobody was laughing at the voice. She prices everything over there twice. She asked who's got her stool.	レオがソフィアの声色で手紙を読んだの。二枚目には、もう誰も声色を笑っていませんでした。向こうでも、何でも値段を二回確かめるそうよ。わたしの椅子は今誰が使ってるの、ですって。
+It's in the calendar now: music, first Friday. I've written it on the wall in paint so nobody can wriggle out. Mostly me.	決まりになったぞ。毎月最初の金曜は音楽。誰も逃げられないように、ペンキで壁に書いた。主に俺がな。
+The fiddler's back. He says the mainland pub has carpets and it swallowed the low notes. I told him we've never owned a carpet. "I know," he says. "I could hear it."	バイオリン弾きが戻ってきた。本土の店は絨毯敷きで、低い音が吸われちまうんだと。うちは絨毯なんて持ったこともないって言ったら、「知ってるよ、音で分かった」ってさ。
+Six crates on the morning ferry, love, and the crew have started meeting me with cups. They say it's to help me carry. Nobody carries anything in a cup.	朝の船に六箱よ。このごろ船員さんたちが、カップを持って迎えに来るの。運ぶのを手伝うって。カップで何を運ぶっていうのかしらね。
+Ferry's eating somebody else's bread and we're eating mine. Jonas said nothing, bought two loaves instead of one, and nodded at me. That's practically a parade.	船はよその店のパンを食べて、港は私のを食べてる。ジョナスがね、何も言わずに、いつも一斤のところを二斤買って、うなずいたの。あの人にしたらパレードみたいなものよ。
+The pier passed its inspection. Twenty-six children jumped on it at once, on my count, and Evan had to go and stand behind the shed. It held. He came back out looking taller.	桟橋は検査に合格しました。わたしの合図で二十六人の子どもがいっせいに跳んだの。エヴァンは小屋の裏へ行ってしまいました。びくともしなかったわ。出てきた彼は、背が伸びて見えました。
+Tied up at the new pier. No fuss, no ribbon. Cleat's in the right place. Told Evan. He had to sit down.	新しい桟橋に舟をつけた。騒ぎもリボンもなし。係留金具の位置がいい。エヴァンにそう言ったら、座り込んだ。
+We've a berth. My youngest slept through the bells, the first time in any harbour. Jonas moved his boat over two foot, and said it was the tide.	泊まる場所ができた。末っ子が、鐘が鳴っても起きなかった。港で眠れたのは初めてだ。ジョナスが舟を二フィートずらしてくれた。潮のせいだと言っていた。
+I've unpacked. That's three words, but I haven't said them in six years. There's a drawer in the room over the pub, and I put my socks in it, and then I stood and looked at them.	荷ほどきをしたの。短い言葉だけど、六年ぶりに言ったわ。酒場の上の部屋に引き出しがあってね、靴下をしまって、しばらく立ったまま眺めてた。
+The room upstairs still smells of that traveller's oranges. I let it to a man in rope on Monday and he asked who'd been so cheerful in there.	上の部屋、あの旅の人のオレンジの匂いがまだする。月曜にロープ売りの男に貸したら、ここには誰かよっぽど陽気な人がいたのかって聞かれたよ。
+Lessons in the Anchor, second week. They can all subtract from three hundred and one. I would like it recorded that I taught them the dartboard, and that Leo taught them the rest.	酒場での授業、二週目です。三百一からの引き算は、もう全員できます。ダーツの的を教えたのはわたし、残りを教えたのはレオだと、記録に残しておいてね。
+I've got nine beans up!!! One came up with its hat still on. I'm not allowed to pull them to see how they're doing, because I did that already and now it's nine and not ten.	豆の芽が九つ出たよ！！！一つは帽子をかぶったまま出てきたの。どうなってるか抜いて見ちゃだめって言われてる。もう一回やっちゃって、だから十じゃなくて九なんだ。
+No garden this year, but there was a bean in my pocket already, so I put it in Noah's flower pot. He doesn't know. It's THIS tall. He keeps telling people he's good with geraniums.	今年は菜園なしだって。でもポケットにもう豆が一つ入ってたから、ノアの植木鉢に植えちゃった。ノアは知らないの。もうこーんなに伸びてる。自分はゼラニウムを育てるのがうまいって、みんなに言ってるよ。
+A bag of beans on every step, including mine, with a label in crayon: "FOR SOUP OR THROWING". I've entered them at nil. They were good beans.	どの家の段にも豆が一袋、うちにも。クレヨンの札つきで「スープ用、または投げる用」。帳簿にはゼロでつけたわ。いい豆だった。
+The beans made TWENTY and we're going to the mainland on a trip! Emma asked where we want to go. I said the zoo, the twins said a different ferry.	豆が二十で売れたから、みんなで本土に遠足だよ！エマにどこへ行きたいって聞かれて、わたしは動物園、ふたごは「べつの船に乗りたい」だって。
+Paid the mooring, the coal and Sofia, all in a morning. Sat in the boat after. Nothing owed. Odd feeling. Like stepping off a stair that isn't there.	係留料と石炭代とソフィアへの払い、朝のうちに全部済ませた。そのあと舟に座ってた。借りはなし。妙な気分だ。ない段を踏んだみたいな。
+You should have seen Jonas doing the doors with that catch, love. Knock, fish, gone. By the time I'd said thank you I was saying it to the cat.	ジョナスがあの大漁を一軒ずつ配って回るところ、見せたかったわ。とんとん、魚、もういない。ありがとうを言ったときには、相手は猫だった。
+Some of that catch went over. Buried it on the hill. Good for the ground, Emma says. Dear way to feed a hill.	あの大漁、いくらか傷ませた。丘に埋めた。土にはいいとエマが言う。丘のめしにしては高い。
+Finished the nets at ten to five. Mara's light came on. She put a roll on the sill and shut the window. We didn't discuss it.	網は五時十分前に終わった。マーラの明かりがついた。窓台に丸パンを一つ置いて、窓を閉めた。その話はしてない。
+Mia read to the whole class and did all the voices. The whale was Jonas. I looked round, and Jonas was at the window with his cap off, being the whale very quietly.	ミアが教室のみんなに読んで聞かせて、声も全部演じ分けたの。鯨はジョナスの声でした。ふと見ると、窓の外で本人が帽子を脱いで、そっと鯨になっていたわ。
+I read my book to Gerald instead. That's my crab. He stayed for two whole chapters, which is longer than Leo.	本はかわりにジェラルドに読んであげたの。わたしのカニ。二章もちゃんと聞いてたよ。レオより長い。
+Eleven books out on the lending shelf and twelve back. The twelfth is called "Drains of the Northern Counties". I suspect Noah, and I suspect he's hoping someone will want to talk about it.	貸し出しの棚から十一冊出て、十二冊返ってきました。十二冊目の題は『北部諸州の下水道』。ノアだと思うの。それで、誰かが話しに来るのを待っているんだと思います。
+Forty loaves, every Tuesday, love. I've started naming them to stay awake. Last week the hotel ate a Gerald, two Dorothys and a Reverend Pike.	毎週火曜に四十斤。眠気ざましに、一斤ずつ名前をつけることにしたの。先週ホテルが食べたのは、ジェラルドが一人、ドロシーが二人、それとパイク牧師。
+Evan bought the round and I let him. We sat there like two lads outside a headmaster's door. Then he said the bar wobbled. It's never wobbled. He's coming Thursday to fix it.	エヴァンがおごって、俺もおごらせた。二人して、校長室の前の悪ガキみたいに座ってたよ。そしたらあいつ、カウンターがぐらつくって言うんだ。ぐらついたことなんかない。木曜に直しに来るってさ。
+Left it with Leo, like you said. He nodded at me across the quay on Monday. I nodded back. Wednesday he left a pie on my bench with no note. I reckon we're done.	あんたの言うとおり、レオとはそのままにしといた。月曜に岸壁の向こうからうなずいてきたから、うなずき返した。水曜、作業台にパイが置いてあった。書き置きなし。これで終わりだな。
+Mended the harbour wall and put a penny in the mortar with the year on it. My dad did that. I found his while I was in there. Put them side by side.	護岸を直して、漆喰に今年の一ペニーを埋めた。親父がよくやってたんだ。作業してたら親父のが出てきた。並べて埋めといたよ。
+Crack in the wall's a hand wide. Put my hand in to see. Wren's nesting there now, so that's that till summer.	護岸の割れ目、手の幅だ。入れてみた。ミソサザイが巣をかけてる。夏までは触れんな。
+Wrote to the yard and said I'm stopping here. Then I hung my tools up in order, longest to shortest. They've been in a sack nine years in case I left.	造船所に、ここに残るって手紙を書いた。それから道具を長い順に壁にかけた。九年間、袋に入れっぱなしだったんだ。出ていくときのために。
+Evan's stool wobbles. It always wobbled, and he always said he'd see to it. I've put a beer mat under it. I'm leaving it just like that.	エヴァンの椅子、がたつくんだ。前からずっとで、あいつはずっと「そのうち直す」って言ってた。脚の下にコースターをかました。このままにしとくよ。
+Boats back in, all hands. Noah pushed. Got his good shoes wet and said a word. Didn't know he had it.	舟は全部水に戻した。総出で。ノアも押した。上等の靴を濡らして、ひとこと言った。あの人があんな言葉を知ってるとはな。
+The snug's open. Two armchairs and a rule: whoever's in there, you can't talk to them unless they put their book down. Jonas has been in since four. He hasn't got a book.	奥の間を開けたよ。肘掛け椅子が二つに、決まりが一つ。中のやつが本を置くまでは話しかけないこと。ジョナスが四時からいる。本は持ってない。
+Four benches on the quay. I wanted them a hand apart from each other, and Mara said no, further, so people can talk about whoever's on the next one. She was right. They're full.	岸壁にベンチを四つ。くっつけて並べるつもりだったら、マーラが、もっと離せって。隣のベンチの人の噂ができるように、だと。そのとおりだった。満席だ。
+No benches, right. So they're sitting on my timber pile. All of them, in a row, on oak I paid for. I've started sanding it where they sit.	ベンチはなし。わかった。で、みんな俺の材木の山に座ってる。ずらっと並んで、俺が金を出したオークの上に。座るところだけ、やすりをかけはじめたよ。
+The doctor's sent the cake tin back with a bottle of something for my knee in it. I never told him about my knee. He must have watched me go down his steps.	お医者さんから、ケーキの缶が返ってきたの。膝の薬がひと瓶入ってたのよ。膝のことなんて話してないのに。石段を下りるところを見てたのね。
+The doctor wrote BACK! He says my handwriting is better than his, and Emma says that isn't a compliment, but it IS. He drew a frog.	お医者さんから返事が来た！わたしの字のほうが上手だって。エマは、それはほめ言葉じゃないって言うけど、ほめ言葉だもん。カエルの絵もかいてあった。
+Mara's baking on my range, and I've had to hide. She's alphabetised the pans. She's thrown out a cheese I was fond of. The regulars come in at six in the morning now and order toast.	マーラがうちの竈で焼いてて、俺は隠れてる。鍋は名前順に並べ替えられた。かわいがってたチーズも捨てられた。常連が朝の六時に来て、トーストを注文するんだ。
+Mia's fever broke at ten past three. I know because the clock had stopped being a noise and gone back to being a clock. She asked why I was holding her foot. I hadn't noticed I was.	ミアの熱が下がったのは三時十分でした。時計が、うるさい音ではなくて、また時計に戻ったから分かったの。どうして足を持ってるのって聞かれたわ。気づいていませんでした。
+The quay picnic. Noah's lemonade ran out at two, and by three there were eleven people in the water in their clothes. Nobody pushed anybody, they all say. I counted eleven pairs of dry shoes, lined up.	岸壁のピクニックね。ノアのレモネードは二時に売り切れ、三時には服のまま海に入ってる人が十一人。誰も押してないって、みんな言うの。乾いた靴が十一足、きちんと並んでたわ。
+Did you know it's never dark enough to not see your hand? I checked all night. The pup snores. In the morning Emma brought cocoa and said nothing, and that was the bit I nearly cried at.	知ってた？どんなに暗くても、自分の手は見えるんだよ。一晩じゅう確かめたもん。あの子、いびきかくの。朝になってエマがココアを持ってきて、なんにも言わなくて、泣きそうになったのはそこ。
+Sat with that pup for Mia till it got light. It's got a face like my uncle. I told it a few things. It's a good listener, till it bites you.	ミアのかわりに、明るくなるまであの子についてた。俺の叔父貴にそっくりな顔だ。いくつか話を聞かせた。聞き上手だよ、噛むまでは。
+Saw a young seal off the point. Came right up to the boat and looked in the bucket. Didn't tell the lass. Then I told her.	岬の沖で若いアザラシを見た。舟のそばまで来て、バケツをのぞいた。あの子には黙ってた。それから、言った。
+Mia came in on time with wet shoes and did all her sums, and at the end she asked if a seal can remember a voice. I said I would find out. Would you find out?	ミアは時間どおりに、濡れた靴で来て、算数を全部やって、最後に、アザラシは声を覚えていられるのって聞きました。調べておくわ、と言ったの。あなた、調べてくれる？
+Worked on the boat every night since you told me to finish her for myself. Found I'd put a shelf in. For a cup. Nobody orders a boat with a shelf for a cup.	自分のために仕上げろってあんたに言われてから、毎晩やってる。気がついたら棚をつけてた。カップを置く棚だ。カップの棚つきで舟を注文するやつなんか、いない。
+That yard fella left a pencil behind when he came to look at the boat. Good one. I've not sharpened it. It's sitting there like he's still thinking.	舟を見に来た造船所の人、鉛筆を忘れていった。いいやつだ。削らずに置いてある。まだあの人がそこで考えてるみたいでさ。
+Went and did Evan's garboard. Tidy boat. He's cut the stem like my father did. Never showed him that. Must be in the water.	エヴァンの舟の、竜骨きわの継ぎ目をやってきた。いい舟だ。船首の切り方が親父と同じだった。教えたことはない。水のせいだろう。
+Been out in the Wren every morning since. She pulls a bit to the left. I could fix it. I've decided that's just her opinion.	あれから毎朝、ミソサザイ号で出てる。少し左へ寄るんだ。直そうと思えば直せる。でもまあ、あれはあいつの意見ってことにした。
+Nobody's mentioned the Wren, so I thought we'd got away with it. Then Mara gave me two rolls this morning and said the second one was for "her". She sees everything, that woman.	誰もミソサザイ号のことを言わないから、ばれてないと思ってた。そしたら今朝マーラが丸パンを二つよこして、一つは「あの子」の分だと。何でも見てるんだ、あの人は。
+Seven suppers at seven tables, thanks to you. I've learned Jonas salts everything twice, Emma reads at table, and Noah has a good chair and never says "sit" so you have to guess. I slept Sunday. All of it.	あんたのおかげで、七つの食卓で七回の晩めし。ジョナスは何にでも二回塩をふる。エマは食べながら本を読む。ノアの家にはいい椅子があるのに「どうぞ」と言わないから、察するしかない。日曜は一日、寝たよ。
+The three o'clock club's up to five. We've a kettle and no conversation before half past. Mara brings the ends of things. I still don't sleep, but I've stopped minding who knows it.	三時の会は五人になった。やかんが一つ、三時半までは会話なし。マーラが何かの切れ端を持ってくる。相変わらず眠れないけど、人に知られるのは平気になった。
+Finn's gone back on the ferry with his pockets full of Mara. Bread, I mean. He's coming at midwinter. He took one of my glasses, and I watched him do it. Nine years ago I'd have said something.	フィンは船で帰ったよ、ポケットにマーラを詰めて。パンのことな。真冬にまた来る。うちのグラスを一つ持っていくのを、黙って見てた。九年前なら、何か言ってたな。
+Two brothers, one lamp, and by morning six bottles, a cribbage board and a drawing of a goat on my clean slate. I haven't wiped the goat. Leo looks at it when he thinks I'm in the cellar.	兄弟二人に明かりが一つ。朝には瓶が六本、トランプ、それに私がきれいに拭いた石板にヤギの絵。ヤギは消してないわ。レオったら、私が地下室にいると思うと眺めてるの。
+I have been through the ledgers as far as my third year. It is as I feared, and also rather smaller. Thank you for shutting the door behind you that day. People leave doors.	帳簿は、就任三年目のところまで調べました。恐れていたとおりで、恐れていたよりずっと小さなものでした。あの日、扉を閉めてくださってありがとう。閉めない人が多いのです。
+Noah paid me back. Read it out in front of everybody. Ears like beetroot. Took him some cod after. A man who'll do that wants feeding.	ノアが金を返してきた。みんなの前で読み上げた。耳がビーツみたいだった。あとで鱈を持っていった。ああいうことができる男には、食わせんとな。
+Noah came down and told me about the fees. I'd known. Didn't need the money. Wanted to see if he'd come. He came in the rain.	ノアが係留料のことを言いに来た。知ってた。金はいらん。来るかどうか見たかった。雨の中を来た。
+Everyone wants to know who drew Noah as a gull. I have taught that hand to hold a pencil, so I know perfectly well, and I am saying nothing except that the feet were very good.	ノアをカモメに描いたのは誰か、みんな知りたがっています。あの手に鉛筆の持ち方を教えたのはわたしですから、もちろん分かっているの。何も言いません。ただ、足がとても上手でした。
+I pushed eleven answers under eleven doors, guessing. By Friday I had had nine replies, one of which was meant for Sofia. It appears I have correspondents.	見当をつけて、十一の扉の下に十一通の返事を入れました。金曜までに九通の返事が来ました。うち一通はソフィア宛てでした。どうやら私には文通相手がいるようです。
+Noah burned his resignation and then asked for the ashes back, to file. He's got two more years. I've given him credit on blotting paper, and I don't give credit.	ノアは辞表を燃やして、それから灰を返してくれって。綴じておくんですって。あと二年よ。吸い取り紙をつけで売ってあげたわ。つけなんて、しないのに。
+I take the minutes now. Noah watches my pen the way you'd watch someone carrying your vase. Last night's meeting fits on one page, and he folded it up and put it in his breast pocket.	議事録は、今はわたしが取っています。ノアは、自分の花瓶を運んでいる人を見るような目でペンを見るの。ゆうべの会議は一枚に収まりました。彼はそれを畳んで、胸ポケットに入れたわ。
+You said feed him and ask nothing, so I'm asking nothing. He likes the crusts. He folds the napkin after. Somebody taught him that, and I'd like a word with whoever stopped.	食べさせて、何も聞くなって言ったでしょう。だから聞いてないわ。パンの耳が好きなの。食べ終わるとナプキンを畳むのよ。誰かが教えたのね。それをやめた人に、ひとこと言いたいわ。
+He swept behind the scales. Nobody sweeps behind the scales. He found a sixpence and three buttons there, and lined them up on the counter in order of size, and waited.	あの子、秤の裏まで掃いたの。秤の裏なんて誰も掃かないのに。六ペンス一枚とボタンが三つ出てきて、それを大きさの順にカウンターに並べて、待ってるのよ。
+Sofia's boy, love. I put a bun in his pocket Tuesday, and there was already a bun in it, and a sausage, and a pair of Jonas's socks. He rattles when he walks.	ソフィアのところのあの子ね。火曜にポケットへ丸パンを入れてあげたら、もう一つ入ってたの。ソーセージと、ジョナスの靴下も。歩くとごろごろいうのよ。
+Nobody's asked me about the till. Leo put two shillings in it when he thought I was counting tins. You didn't tell him. You didn't, did you? Then he worked it out, and so have I.	レジのこと、誰も聞いてこないわ。私が缶を数えてると思って、レオが二シリング入れてった。あなた、話してないわよね？じゃあ自分で気づいたのね。私も気づいた。
+Pim has a desk by the window. He corrected my long division this morning, and then apologised to it. I have never had to order a harder book before. It is the nicest nuisance.	ピムの席は窓ぎわです。今朝はわたしの割り算の間違いを直して、それから割り算に謝っていました。もっと難しい本を取り寄せるなんて初めて。こんなにうれしい面倒はないわ。
+First wages: Pim asked for pennies, then asked if I had a tin. He's put it on the shelf next to mine. Two tins. His rattles more.	初めてのお給金。ピムは一ペニー玉でほしいって。それから、缶はないかって聞くの。私の缶の隣に置いたわ。二つ並んで。あの子のほうがよく鳴る。
+The "Old stock" shelf empties itself every ferry day. Somebody left a jar of brambles on it last week, with no price. It's catching. I could be ruined by Easter.	「古い品」の棚は、船の日ごとに空になるの。先週は誰かがキイチゴの瓶を置いてった、値札なしで。うつるのね、これ。復活祭までに破産しそう。
+I said it once to a stranger and now it won't go back in. I told Mara about being that hungry. She didn't say a thing. She put the kettle on and gave me the heel of the loaf, buttered both sides.	知らない人に一度話したら、もう引っ込まないの。あんなにお腹をすかせてたこと、マーラにも話したわ。マーラは何も言わないで、やかんをかけて、パンの端をくれた。両面にバターを塗って。
+You asked, and I said. About Father, and the buoy. Thought it'd feel worse. Went past Thursday at a distance. Took my cap off. Felt daft. Did it anyway.	あんたが聞いて、俺が言った。親父のこと、ブイのこと。もっとこたえると思ってた。木曜、遠くから通った。帽子を脱いだ。ばかみたいだと思った。それでも脱いだ。
+You coil rope wrong. Left it how you did it. Boat's looked emptier since.	あんた、ロープの巻き方が違う。そのままにしてある。あれから舟が広く見える。
+Jonas floated for TWENTY-ONE seconds! I counted out loud and he said not to, so I counted in a whisper. He looked at the sky the whole time like he'd never seen one from the front.	ジョナス、二十一秒も浮いたんだよ！大きな声で数えてたらやめろって言うから、ひそひそ声で数えた。ずっと空を見てた。空を正面から見るの、初めてみたいに。
+Been going in on my own, after dark. Up to the neck. Then lie back. Leo's lamp's the only light. Told him I've been checking moorings. He's left a towel out.	暗くなってから、一人で入ってる。首まで。それから寝そべる。明かりはレオの店のだけだ。係留を見回ってると言っといた。タオルが出してあった。
+Went back out by the buoy. Hands were all right. Said morning to him, and told him the price of cod. He'd have been livid.	またブイのとこへ行った。手は平気だった。親父におはようと言って、今の鱈の値段を教えた。生きてたら怒り狂ってるな。
+You rowed me home and never brought it up. Saw you nearly bring it up, outside the bakery. Obliged to you. I'm learning to float.	あんたに漕いで帰してもらった。そのことを一度も言わないな。パン屋の前で言いかけたのは見た。恩に着る。浮くのを習ってる。
+Jonas came in for his loaf like any morning, love, and the whole queue stood back to let him through. He looked behind him to see who was coming.	ジョナスがいつもの朝みたいにパンを買いに来たらね、並んでた人がみんな下がって道を空けたの。あの人ったら、誰が来るのかと思って後ろを振り返ったのよ。
+Those two we pulled out of the fog sent a ham. Half's yours. It's in Mara's cold room with your name on it. Spelled wrong. Mine as well.	霧の中で引き上げたあの二人が、ハムを送ってきた。半分はあんたのだ。マーラの冷室に、名前をつけて置いてある。綴りが違う。俺のも違う。
+The primer came back with my note still in it, turned over, and a pencil line under "page nine is hard for everyone". Whoever it is presses very hard. I sharpened a pencil and left it in the spine.	読本が返ってきました。わたしのメモは裏返しにはさんであって、「九ページは誰にとっても難しい」の下に鉛筆の線が引いてあったの。誰にせよ、筆圧がとても強いわ。鉛筆を一本削って、背のところに入れておきました。
+Rolf read a whole page last night without his finger under it. Then he read it again to check it was still true. I went and rearranged the chalk for a while.	ゆうべロルフが、指でたどらずに一ページ全部読みました。それから、まだ本当かどうか確かめるみたいに、もう一度。わたしは向こうへ行って、しばらくチョークを並べ直していたわ。
+Evening class, third week. Seven now. Rolf saves the big desk for a woman from the net loft, and they do not speak, and they both arrive early.	夜の教室、三週目。今は七人です。ロルフは網倉の女の人のために、いつも大きい机を取っておくの。二人とも口はきかないのに、二人とも早く来るのよ。
+Rolf is back at his bench. He brought me a page he'd copied out, and at the bottom he had written, on his own account, BIGGER HOW. I have pinned it where I can see it when I'm tired.	ロルフが席に戻ってきました。書き写した一枚を持ってきて、いちばん下に、自分の言葉で「もっと大きいって、どう大きい」と書いてあったの。疲れたときに見えるところに留めてあります。
+I pretended I couldn't read "lighthouse" and Rolf helped me. Then I pretended I couldn't read "the". I think I went too far. He laughed so much the ferry was late.	「灯台」が読めないふりをしたら、ロルフが教えてくれたの。それから「の」が読めないふりをした。ちょっとやりすぎたかも。ロルフが笑いすぎて、船が遅れちゃった。
+Rolf has framed his captain's paper and hung it in the wheelhouse upside down, to see who would say. I am the only one who has, so far. He was delighted.	ロルフは船長の免状を額に入れて、操舵室にさかさまに掛けたの。誰が気づくかと思って。今のところ、言ったのはわたしだけ。大喜びでした。
+Rolf's a CAPTAIN! He's got my card in the wheelhouse, and he put the missing C in with a red pen. He says it's the only thing in there that's wrong and he wouldn't swap it.	ロルフは船長さん！操舵室にわたしのカードがはってあるの。まちがえた字は、赤いペンで直してあった。あの部屋でまちがってるのはこれだけだけど、何とも取り換えないって。
+That buyer man takes four sugars, love. I heard him out. Then I looked at Gran's rye on the shelf and thought, you'd put sugar in that too. I haven't slept, but I've baked beautifully.	あの買い手さん、お砂糖を四つ入れるの。話は最後まで聞いたわ。それから棚のおばあちゃんのライ麦パンを見て、あれにもお砂糖を入れる気ねって思った。眠れなかったけど、パンはきれいに焼けた。
+I told them all, like you said. Leo went out and came back with the bakery sign and a pot of paint. He's gone over every letter, twice as thick. It drips a bit. I'm not touching it.	あなたの言うとおり、みんなに話したわ。そしたらレオが出てって、うちの看板とペンキの缶を持って戻ってきたの。一字ずつ、倍の太さでなぞってくれた。ちょっと垂れてる。触らないでおくわ。
+Up at three, same as ever, and I found I was humming. I'd torn up twice the money, love, and still I hummed. I burned a tray over it.	いつもどおり三時に起きたら、鼻歌を歌ってたの。倍のお金を破り捨てたのに、鼻歌よ。おかげで一枚焦がしたわ。
+A tin of my biscuits came on the ferry. That's my name and somebody's waist. I ate one, for the look of the thing, and fed the rest to the gulls. They left two.	船で「私の」ビスケットの缶が届いたの。名前は私で、腰は誰かさん。一枚は義理で食べて、残りはカモメにやったわ。二枚残してった。
+Mara brought me a loaf and an apology. I accepted the loaf. I explained that no apology was in order, at some length, and when I looked up she was four doors down.	マーラがパンと謝罪を持ってきました。パンは頂戴しました。謝罪には及ばない旨を、やや長めにご説明し、顔を上げると、もう四軒先におられました。
+Mara gave us a day to come round, and the harbour held out till ten past seven. I'd had one of my own scones for breakfast. That's how proud a man can be.	マーラは一日待つって言ったけど、港がもったのは七時十分までだ。俺はその朝、自分で焼いたスコーンを食った。男の意地ってのは、そこまでいくんだよ。
+I can do Gran's rye!!! Well, she isn't my gran. You have to put your hands in and wait till it stops arguing. Mine came out shaped like a seal, and Mara cried, but the good sort.	おばあちゃんのライ麦パン、作れるようになったよ！！！わたしのおばあちゃんじゃないけど。手を入れて、生地が文句を言わなくなるまで待つの。アザラシの形になっちゃって、マーラが泣いた。うれしいほうの涙。
+Mara has asked me to check her book for spelling. There is very little of it. There is a thumbprint in butter on nearly every page, and I have marked those correct.	マーラに、本の綴りを見てほしいと頼まれました。字はほんの少し。ほとんどのページにバターの親指の跡があって、それには全部、丸をつけておいたわ。
+The ferry company's money is in the box. So is a petition for the steps, in crayon, with a paw print. I have counted the signatures. I have decided to count the paw.	船会社のお金は金庫に入りました。石段を返してほしいという嘆願書も入りました。クレヨン書きで、足跡が一つ押してあります。署名を数えました。足跡も数えることにしました。
+You kept us the quay steps, and it's cost me tenpence more in freight. So I went and sat on them for a bit, to get my money's worth. I got about sevenpence.	岸壁の石段、残してくれたわね。おかげで運賃が十ペンス上がったの。だから元を取りに、しばらく座ってきた。七ペンス分くらいは取れたかしら。
+Beans are up again. Carried nine buckets. Cheap fish, dear beans. The lass gave me one. A bean. Ate it on the spot.	豆がまた立った。バケツで九杯運んだ。魚は安く、豆は高くついた。あの子が一つくれた。豆を一粒。その場で食った。
+The garden is quite brown. We measured it anyway, because it was Thursday and we measure on Thursdays. Mia wrote "0 cm" eleven times, very neatly. The fish went off cold, I hear.	菜園はすっかり茶色です。それでも測りました。木曜は測る日ですから。ミアは「0センチ」を十一回、とても丁寧に書きました。魚はよく冷えて出荷されたそうね。
+Jonas took me to HEAR the herring we didn't catch. You put your ear on the bottom of the boat. It's like rain, but underneath!	ジョナスがね、獲らなかったニシンの音を聞きに連れてってくれたの。舟の底に耳をつけるんだよ。雨みたいなの、下から降ってくる雨！
+Bought the lass a coat with the herring money. She says thank you. She asked where they went, the herring. Said I'd tell her when she's older.	ニシンの金で、あの子にコートを買った。ありがとうと言われた。ニシンはどこへ行ったのと聞かれた。大きくなったら話すと言った。
+Anchor's dark, so I've been going round with a flask and a pack of cards. Cribbage in four coats is a different game. Tell the children they owe me one song each.	アンカーは真っ暗だから、水筒とトランプを持って家を回ってるよ。コートを四枚着てやるカードは、別の遊びだな。子どもたちに言っといてくれ、一人一曲ずつ貸しだって。
+I taught in the Anchor all week, from the end of the bar. Nobody has ever listened to me so well, and I am trying not to think it was the crisps. The school pipes are Evan's problem till spring.	一週間、アンカーのカウンターの端で教えました。あんなによく話を聞いてもらえたのは初めて。ポテトチップスのおかげだとは思わないようにしています。学校の配管は、春までエヴァンの悩みです。
+Out past the headland at three now, back at dark. Long days. Every boat's kept off the north ground. I looked. They looked to see if I had.	今は三時に岬を越えて、戻るのは暗くなってから。長い一日だ。北の漁場には一艘も入ってない。見てきた。向こうも、俺が入ってないか見てた。
+Fished out where the bottom goes. You can feel it, there being nothing under you. Good cod. Had my supper standing up when I got in.	底のなくなるところで獲ってきた。下に何もないってのは、体で分かる。いい鱈だ。帰って、晩めしは立って食った。
+In the storm I held the lantern, and Jonas says a boat came up the slip by MY light. It was the small one. It still counts! My arm's still wobbly.	嵐の夜、わたし灯りの係だったの。ジョナスが、一艘はわたしの明かりで上がったんだって言ってた！小さい舟だけど。でも一艘は一艘だもん。腕、まだぷるぷるしてる。
+Two hundred and six nails in the shutters, one night. Took them all out again this week and I've straightened them in a jar. Mara's window has a new pane, because of me and the last nail.	一晩で、雨戸に釘を二百六本。今週それを全部抜いて、まっすぐに直して瓶に入れた。マーラの窓は一枚新しくなった。俺と、最後の一本のせいだ。
+I have drawn up a storm rota, there being no storm at present. Everyone has a rope and a number. I am number one, which only means that I am to be woken first.	嵐のないうちに、嵐の当番表を作りました。一人に綱一本と番号一つ。私は一番です。最初に起こされる、というだけのことですが。
+The share-out, since you'd want to know it works: eleven parcels, no names on them. I packed them. Three people have thanked me for somebody else's kindness, and I've let them.	分け合いの件、うまくいってるか知りたいでしょう。包みが十一個、名前はなし。詰めたのは私。三人が、誰かの親切のお礼を私に言ってきたの。訂正はしなかったわ。
+Every house for itself, we said. Well, somebody's been leaving kindling on my step, love, and I've been leaving bread on four of theirs, and not one of us has said a word at the shop.	それぞれの家でやっていこうって決めたでしょう。なのにうちの段に焚きつけが置いてあるの。私は四軒の段にパンを置いてる。店ではみんな、そのことをひとことも言わないのよ。
+The inspector's report has come. "A cheerful school, freshly painted." The paint was still wet, and he went home with a green elbow. I have not mentioned the elbow.	視学官の報告書が届きました。「明るい学校、塗りたてで清潔」。本当に塗りたてで、あの方、緑色の肘で帰られたの。肘のことは黙っています。
+The inspector wrote that our floor slopes, our map is out of date, and that no child wished to go home. He underlined the last one. I have read the rest of it only once.	視学官の報告にはこうありました。床が傾いている、地図が古い、家に帰りたがる児童が一人もいない。最後のところには下線が引いてあったの。ほかのところは、一度しか読んでいません。
+Saturday on the bandstand: a cornet, two fiddles and a man with a saw. I charged for the chairs. Not for the ones in front, those were for people who'd clap.	土曜の野外ステージは、コルネットが一本、バイオリンが二本、それとのこぎりを弾く人。椅子は有料にしたわ。前の列だけはただ。拍手してくれる人の席だから。
+Big sea Tuesday. Went and stood behind the wall. Dry. Stood there longer than I needed.	火曜は波が高かった。防波堤の裏に立ってみた。濡れない。用もないのに長く立ってた。
+The school garden has produced one radish. It was cut into twenty-six pieces with a ruler and a great sense of occasion. I had the leaf.	学校の菜園で、ラディッシュが一つ採れました。定規で測って、おごそかに二十六等分しました。わたしは葉っぱをいただいたわ。
+The clock is correct. I have set my watch by it, and have discovered that for thirty-one years I have been four minutes early for everything. I had thought other people were late.	時計は正確です。懐中時計を合わせてみて、三十一年間、何事にも四分早く着いていたことが分かりました。皆さんが遅いのだとばかり思っておりました。
+First boat in the boathouse is Jonas's, and the first thing he did was hang his kettle up. So that's a boathouse with a kitchen, then. I've put him a shelf in.	舟小屋に最初に入ったのはジョナスの舟だ。で、最初にやったのが、やかんを吊るすこと。台所つきの舟小屋になっちまった。棚をつけてやったよ。
+The fish spits! It spits a bit to the left, so if you sit there you get wet. I'm not telling anyone. I'm telling YOU.	魚がちゃんと水を吹くよ！ちょっと左に吹くから、そっちに座るとぬれるの。誰にも言わない。あなたにだけ言うね。
+There was a mackerel left on the statue's foot this morning, love. Fresh. I asked round, and nobody knows a thing about it, and four people went pink.	今朝ね、像の足もとにサバが一匹お供えしてあったの。とれたてよ。聞いて回ったけど誰も知らないって。四人、顔が赤くなったわ。
+Did a tasting. New well against old well, blindfold, tuppence a go. Everybody picked the new one except Jonas, who says water ought to taste of something.	飲み比べをやったんだ。新しい井戸と古い井戸、目隠しで一回二ペンス。みんな新しいほうを選んだけど、ジョナスだけは別。水は何かの味がするもんだってさ。
+The postbox was full by noon. Nineteen letters, eleven of them to the person standing next to the writer. I consider it a complete success.	郵便ポストは昼までにいっぱいになりました。手紙が十九通、そのうち十一通は、書いた人の隣に立っていた人あて。大成功だと思っています。
+Nine birdhouses up the lane, eight with birds in. The ninth's got a wasp the size of my thumb. I knocked before I looked, thank God.	小道に巣箱が九つ、うち八つに鳥が入った。九つ目には親指くらいのスズメバチ。のぞく前にノックしといてよかったよ。
+Somebody's turned the signpost round. Two coaches' worth of visitors walked to my stall looking for the lighthouse. I'm outraged. I've sold out of jam, and I'm outraged.	誰かが道しるべの向きを変えたの。灯台を探すお客さんが馬車二台分、うちの屋台に来たわ。腹が立つったら。ジャムは売り切れ。でも腹は立ってるの。
+The tubs on the quay are out, love, all red. Jonas has been seen watering one. He said he was emptying a bucket. Three times?	岸壁の鉢、咲いたわよ、みんな赤。ジョナスが水をやってるのを見た人がいるの。本人はバケツを空けてただけだって。三回も？
+We have a rota for the swings, a waiting list, and one appeal. I had a turn after everyone had gone home. I went rather high.	ぶらんこには当番表と順番待ちの名簿と、異議申し立てが一件あります。みんなが帰ったあと、わたしも乗ってみたの。けっこう高くまで。
+Lighthouse is white again. Can see it from the outer marks. Got paint on my boots. White. Look like a bride.	灯台がまた白くなった。沖の目印からでも見える。長靴にペンキがついた。白だ。花嫁みたいだ。
+Red and gold, two coats. The gold was dear, and I'd like it known I argued for one coat and was wrong. You can see it from the ferry. I've been out on the ferry to check.	赤と金の二度塗りよ。金は高かったわ。一度でいいって言い張った私が間違ってました、と記しておく。船からでも見えるの。確かめに船に乗ったもの。
+Steps down the wall. Forty-one. Went down to see the bottom one. Seal on it. Went back up.	防波堤の石段、四十一段。いちばん下を見に下りた。アザラシがいた。戻ってきた。
+The garden shed is up and I have my classroom back. I found nine trowels, a dibber, and a sandwich that had taken root. I am not being fanciful.	菜園の物置が建って、教室が戻ってきました。出てきたのは移植ごてが九本、穴あけ棒が一本、それと根を張ったサンドイッチ。たとえ話ではありませんよ。
+The clock now strikes. It struck thirteen on its first night, and there was cheering. I have had it adjusted, and I have had complaints about the adjustment.	時計が鐘を打つようになりました。最初の夜は十三回打ち、歓声が上がりました。調整いたしましたところ、調整への苦情が届いております。
+Slipway's done. Sent a hull down it for the first time and forgot to let go of the rope. I've been further into that harbour than I meant to, and quicker.	斜路ができたよ。最初の舟を下ろすとき、綱を離すのを忘れてさ。思ってたより遠くまで、思ってたより速く海に入った。
+They've put a stone rim round the fountain, and I sat on it with my shoes off, love, at my age. Emma came by. I thought she'd say something. She took hers off.	噴水に石の縁がついたの。靴を脱いで座っちゃったわ、この年で。エマが来て、何か言われるかと思ったら、あの人も脱いだのよ。
+The hall has been open a fortnight. It has been booked for two dances, a christening and a dispute about a hedge. My own meeting could not be fitted in.	集会所が開いて二週間です。予約は踊りの会が二つ、洗礼式が一つ、生け垣をめぐる争いが一件。私の会議は入りませんでした。
+Lifeboat's in her shed. Hope she rusts there. Went and greased her anyway.	救命艇が小屋に入った。使わずに錆びてくれりゃいい。それでも油は差してきた。
+The footbridge is up. Dry boots, both of them, all week. Folk have started stopping in the middle to talk, so now there's a queue at each end. Should've made it wider.	小川の橋ができた。今週は両方の長靴が乾いてる。みんな真ん中で立ち話をするもんだから、両側に行列だ。もっと広くすりゃよかった。
+Twenty apple whips in the ground on the hill. They look like twenty sticks. I have told everyone what they are and been met with great politeness.	丘にリンゴの苗木を二十本植えました。見た目は棒が二十本です。何の木なのか皆さんに説明したら、とても礼儀正しく聞いてくださったわ。
+That driftwood bench has a list to port. Jonas says it's restful, like being at anchor. I offered to level it and he sat down on it so I couldn't.	流木のベンチ、左に傾いてるんだ。ジョナスは、錨を下ろしてるみたいで落ち着くって。直そうかって言ったら、座り込んで直させてくれない。
+Tested the rope swing. Fourteen stone, me, so if it held, it'd hold anyone. It held. The branch has had a think about it since, and I've moved the rope to a better branch.	ロープのブランコ、試しに乗ってみた。俺が九十キロだから、俺でもつなら誰でももつ。もった。ただ枝のほうがあとで考え込んでたんで、もっと太い枝に替えといた。
+The painted stones run all the way to the gate now. There are eleven suns, nine fish and one very accurate portrait of me being cross. I have put it where I can step over it.	色を塗った石が、門のところまで並びました。太陽が十一、魚が九つ、それから、怒っているわたしのそっくりな似顔絵が一つ。またいで通れる場所に置いたわ。
+First notice on the new board: "Lost, one glove." Next day: "Found, one glove." Next day: "Different glove." I could watch that board all week. I have.	新しい掲示板の一枚目が「手袋を片方なくしました」。次の日「手袋を片方拾いました」。その次の日「それじゃない」。一週間でも見てられるな。見てたよ。
+The thyme's taken, the sage is sulking, and something's come up in the middle that neither of us planted, love. Emma's looked it up. It's a weed. It's a lovely one, so it's staying.	タイムは根づいて、セージはふてくされてて、真ん中に、どっちも植えてない何かが生えてきたの。エマが調べたら雑草ですって。きれいだから、置いとくわ。
+Cairn's chest high. A stone for every boat that came home. Took a small one up for the dory. She came home sideways. Counts.	石塚は胸の高さになった。帰ってきた舟一艘に石一つ。小さい平底舟の分も、小さいのを運んだ。横向きで帰ってきたやつだ。数に入る。
+Window boxes: nine, out of old fish crates, cost nothing. They still smell of haddock when the sun's on them. I've put mint in. It's now minty haddock.	窓辺の花箱が九つ。古い魚箱で作ったから、費用はゼロ。日が当たるとまだタラの匂いがするの。ミントを植えてみた。今はミント味のタラね。
+Bait shed's up. Door faces the sea, back to the houses. Mara asked for that. Politely, holding her nose.	餌小屋ができた。戸は海向き、家のほうには背中。マーラの頼みだ。丁寧だったが、鼻をつまんでた。
+The bird table is in use. I observed eleven species before breakfast, and one cat, which I have not recorded as a species but have spoken to.	餌台は利用されています。朝食前に十一種を確認しました。ほかに猫が一匹。種数には入れておりませんが、話はしておきました。
+Went over the stepping stones first, to show it could be done. It can be done. It can be done as far as the fourth one.	飛び石を最初に渡って見せたんだ、ちゃんと渡れるってところをさ。渡れたよ。四つ目までは。
+The book box took in thirty books in a week and sent out thirty-one. One of them was my own diary, from when I was eleven. It has come back with a kind note.	本の交換箱には、一週間で三十冊入って、三十一冊出ていきました。一冊は、わたしが十一歳のときの日記。やさしいメモつきで戻ってきたわ。
+If you see a flag on the lane with a pocket on it, that's my best shirt. I said old shirts. I said it clearly. It does look grand up there, mind.	小道の旗にポケットのついたのがあったら、俺のいちばんいいシャツだ。古いシャツって言ったのに。はっきり言ったのにさ。まあ、似合ってるけどな。
+My back wall's my own again, love. Six years of nets on it. There's a clean patch the exact shape of a herring net, and I find I don't want to paint over it.	裏の壁が、やっと私のものに戻ったわ。六年も網が掛かってたの。ニシン網の形そのままに、きれいな跡が残っててね。塗りつぶす気になれないの。
+The cliff path has come up in poppies, exactly where Mara threw the seed, and in a neat row, where I did. She says you can tell. One can.	崖の小道にポピーが咲きました。マーラが種をまいた所は一面に、私がまいた所は一列に。見れば分かると言われました。分かります。
+Fire pit's a success. Jonas brought six herring and one sentence. It was a good sentence. I'll tell you it when you're down.	焚き火の穴は上出来だ。ジョナスがニシンを六匹と、ひとことを持ってきた。いいひとことだったよ。こっちに来たら教える。
+Six hens behind the school and I get the eggs, love, that's the arrangement. Four on Monday. The fifth hen had been in at sums and laid on the register.	学校の裏にニワトリが六羽、卵は私がもらう約束なの。月曜は四つ。五羽目は算数の授業に出てて、出席簿の上に産んだんですって。
+The lookout seat holds two. I had supposed one would sit there alone, looking out. In a week I have not once managed it.	見張りの腰掛けは二人掛けです。一人で座って海を眺めるものと思っておりました。この一週間、一人になれた試しがありません。
+Forty jars up the lane with candles in. Those are my jars. I'll want them back at jam time, and I've written that on a card, and I've not hung the card up.	小道に蝋燭入りの瓶が四十個。あれ、うちの瓶なの。ジャムの季節には返してもらいます、ってカードに書いたわ。書いたけど、掛けてない。
+The shell path crunches. You can hear who's going to chapel, how fast, and who's going past it to the pub. I'd call that worth a week of sore knees.	貝殻の小道はざくざく鳴るの。誰が礼拝堂に行くか、どのくらい急いでるか、誰が素通りして酒場に行くかも分かる。一週間膝を痛めたかいはあったわね。
+Old boat's full of flowers. Fished out of her for twenty years. Never once looked that pleased.	古い舟が花でいっぱいだ。二十年あれで漁をした。あんなうれしそうな顔は一度も見たことがない。
+Skittles, first week. Evan built the alley with a slope in it, and he won't say which way. I've worked it out. I'm keeping it to myself till there's money on it.	九柱戯、最初の週。レーンはエヴァンが敷いたんだが、傾きがあって、どっち向きか言わないんだ。俺にはもう分かった。賭けが始まるまで黙っとく。
+The tin fish turns very well. It was pointing at my house all Wednesday. I went out in the evening to see whether there was a wind. There was not.	ブリキの魚はよく回ります。水曜は一日じゅう私の家を指していました。夕方、風があるのか確かめに出てみました。ありませんでした。
+Whoever sits in the new chair must tell a story, that's the rule. Jonas sat in it by mistake. We had eleven minutes about a lobster. No one breathed.	新しい椅子に座ったら、お話をする決まりです。ジョナスがうっかり座ってしまったの。ロブスターの話を十一分。みんな息もしませんでした。
+The bees have found Jonas's hat, love. He stood there covered in them and said "well, they've got to be somewhere". I've had one spoon of the honey. It tastes of the whole hill.	蜂がね、ジョナスの帽子を気に入っちゃって。体じゅう蜂だらけで立ったまま、「どこかにはいなきゃならんだろ」ですって。蜜を一匙なめたら、丘がまるごと入ってる味がしたわ。
+Lost: four kites, one mitten, and Noah's dignity, which was last seen going downhill after a string. He'd do it again tomorrow. He's asked me what brown paper costs.	紛失したもの。凧四枚、手袋片方、それとノアの威厳。最後に見たときは糸を追って丘を下ってたわ。明日もやる気よ。茶色の紙はいくらか聞かれたもの。
+Rock pools have got names now. On boards. One's called Jonas. It's the one with nothing in it. Looked again Friday. There's a blenny.	潮だまりに名前がついた。札が立ってる。一つはジョナスだ。何もいないやつ。金曜にもう一度見た。ギンポが一匹いた。
+The pebble fish is done. Sofia picked every stone and handed me them in order. We had one over at the end, and we're both walking round with it, turn about.	小石の魚ができた。石は全部ソフィアが選んで、順番に渡してくれた。最後に一つ余ってさ、二人で代わりばんこに持ち歩いてる。
+The band has its shed, at last, a full field away. On a still evening one can only just make out that they are improving.	楽団にようやく小屋ができました、畑一枚ぶん離れたところに。風のない夕方は、上達しているのがかすかに分かります。
+The apple press has made its first eleven pints. I minuted the tasting. The later entries are not in my best handwriting.	リンゴ絞り器で、最初の十一パイントができました。試飲の記録をつけました。後半の記述は、字がよろしくありません。
+Every child now comes in from the sandpit carrying about a pound of it. By my reckoning the pit will be in my classroom by midsummer, and we can start again.	砂場から戻る子は一人残らず、五百グラムほどの砂を連れてきます。計算では、夏至には砂場がそっくり教室に移るので、そこからまた始めればいいわ。
+Moved the nets into your store. One hook each. Been in twice just to look. You don't trip on anything.	あんたの建てた網倉庫に網を移した。鉤は一枚に一つ。用もないのに二回見に行った。つまずくものがない。
+Your flag is up. I am asked whether it should be lowered at dusk. I have looked for a regulation and there is none, so I go down and do it myself.	あなたの旗が揚がっています。日暮れに降ろすべきかと尋ねられました。規則を調べましたが見当たらず、毎日自分で降ろしに行っております。
+Your lamp shows the third step. The green one. I've gone over on that step since I was nine.	あんたの立てた灯で、三段目が見える。苔の生えたやつだ。九つのときから、あそこで滑ってる。
+There's a cheese in your shop's window with a price on it I had to read twice. I bought it. I'm not made of stone. I've been charging Leo to smell it.	あなたの建てたチーズ屋の窓に、値札を二度見したチーズがあったの。買ったわ。私だって石でできてるわけじゃないもの。レオには、匂いを嗅ぐのに料金を取ってる。
+Your study hut has been full every evening, and utterly silent. I looked in to see what was wrong. They were reading. I backed out on tiptoe.	あなたの勉強小屋、毎晩いっぱいなのに、しんとしているの。何かあったのかとのぞいたら、みんな本を読んでいました。つま先立ちで下がってきたわ。
+Stood on your bandstand after closing with nobody about, and sang one. A window went up. Somebody shouted for another. I've not been so happy in years, and I ran.	店を閉めたあと、誰もいないから、あんたの野外ステージで一曲歌ったんだ。窓が開いて、誰かが「もう一曲」って叫んだ。何年ぶりかってくらいうれしくて、走って逃げたよ。
+There's honey from your bee garden on my counter, love, six jars, and a sign saying mind the bee, because one of them came with it. He's no trouble. He likes the window.	あなたのミツバチの庭の蜂蜜、うちのカウンターに六瓶並んでるわ。「蜂に注意」の札つきで。一匹ついてきちゃったの。おとなしいのよ。窓が好きみたい。
+Cloth off your weaving shed: I had it at my stall by ten and it was gone by eleven. I kept back a yard. I don't sew. I just like knowing it's there.	あなたの機織り小屋の布、十時に屋台に並べたら十一時にはなくなってたわ。一ヤードだけ取っておいたの。縫い物はしないけど、あると思うといい気分なの。
+Your ice house works. Cod kept four days. Leo keeps his beer in there. Thinks I haven't seen. I've had one. Now he thinks he's miscounted.	あんたの氷室はいい。タラが四日もった。レオがビールを隠してる。気づかれてないと思ってる。一本飲んだ。数え間違えたと思ってるらしい。
+Everybody's smalls are out on your line for all to see, love, and we've learned a good deal. I'll say only this. Noah. Anchors. Little ones, all over.	あなたの張った物干し、みんなの下着が丸見えでね、いろいろ勉強になったわ。一つだけ言うと、ノア。錨の柄。ちっちゃいのが、一面に。
+Eleven sheep in your fold and one in my cellar. I don't know how. There are steps. She'd found the crisps.	あんたの羊の囲いに羊が十一匹、うちの地下室に一匹。どうやったんだか。階段があるのにさ。ポテトチップスを見つけてた。
+That sail loft of yours has the best floor in the harbour. You could cut a mainsail on it. We've had two dances and a mainsail.	あんたの帆の工房、床が港でいちばんいい。メインセールだって裁てる。今のところ、踊りの会が二回、メインセールが一枚だ。
+Your crab shack's killing my lunches, and I'd be sore about it, only I'm in there every day at noon. They keep me a stool. By the door, so I can say I was passing.	あんたのカニ小屋のせいで、うちの昼の客が減ったよ。怒りたいところだけど、俺も毎日昼に行ってるんだ。椅子を取っておいてくれる。戸口の横にな、通りがかりって言えるように。
+Your boathouse got through its first blow. I'd have put another brace on the north end, so I went to put one on, and somebody already had. You, was it? Neat job.	あんたの舟小屋、最初の大風を越えたな。俺なら北側に筋交いをもう一本入れるなと思って行ってみたら、もう入ってた。あんたか？いい仕事だ。
+Your radio hut has received a ship. It asked for our name and I gave it in full. There was a pause, and then it said, "Good evening, all of that."	あなたの無線小屋に、船から通信が入りました。当方の名称を尋ねられ、正式名称でお答えしました。しばらく間があって、「こんばんは、その長いところ」とのことでした。
+I went into your bookshop for a dictionary and came out with a dictionary, four novels and a map of Peru. I have never wanted to go to Peru. I now have views about it.	あなたの本屋へ辞書を買いに行って、辞書と小説四冊とペルーの地図を持って出てきました。ペルーに行きたいと思ったことはなかったのに、今は一家言あるの。
+Spring Clean turned up eleven odd gloves, a tortoise nobody owns, and the ladle I accused Leo of taking in the year of the floods. I've apologised to him. I did it quickly.	大掃除で出てきたもの。片方だけの手袋十一枚、飼い主のいない亀一匹、それとお玉。洪水の年に、レオが取ったって私が言い張ったやつ。謝ったわ。早口で。
+I did my step for Spring Clean, love, and the one next door, and then I thought, that's how it starts, and went in. There's a line down the lane where the clean stops.	大掃除の日、うちの段と隣の段を掃いてね、きりがないと思って中に入ったの。小道に線がついてるわ。きれいなのはそこまで。
+Boats are blessed. Holy water got in my tea. Drank it. Good week since.	舟は祝福してもらった。聖水が茶に入った。飲んだ。それから一週間、よく獲れる。
+The Fair: I took more in one day than in the whole of March. A child paid me for a toffee apple in shells. I gave change in shells. We both checked it.	夏至の市は、一日で三月まるまる分より売れたわ。りんご飴の代金を貝殻で払った子がいてね、お釣りも貝殻で渡したの。二人とも数えて確かめたわ。
+Three stalls at the Fair, and one was mine, and I bought a cake off Mara and she bought a pie off me. The money went round four times. It looked quite busy if you squinted.	市の屋台は三つ、一つは俺のだ。俺がマーラのケーキを買って、マーラが俺のパイを買って、同じ金が四周した。目を細めりゃ、にぎわって見えたよ。
+Lantern Night, I was still up when the milk came. I counted the lanterns in at the end, forty out and forty-one back. We've one from somewhere else. It's a nice one. I'm keeping quiet.	ランタンの夜は、牛乳屋が来るまで起きてた。終わってから数えたら、出したのが四十、戻ったのが四十一。よそのが一つ混じってる。いいやつなんだ。黙っとこう。
+Harvest Home, love: I baked for sixty and they ate for ninety. Jonas had thirds. He looked at the plate after as if it had said something kind.	収穫祭ね、六十人分焼いたら九十人分食べられちゃった。ジョナスは三皿よ。食べ終わって、お皿に優しいことでも言われたみたいな顔してたわ。
+Eleven barrels from the Pressing. Evan danced on the lid of the last one to shut it. It's shut. It's also got two boot prints in it and we've called it the Evan.	りんご搾りで十一樽。最後の樽の蓋は、エヴァンが上で踊って閉めた。閉まったけど靴跡が二つついてさ、「エヴァン」って名前にしたよ。
+Took three days to build that bonfire and forty minutes to burn it, and I've still got one eyebrow, which is plenty. Next year I'll stand further back and build it taller.	あの焚き火、組むのに三日、燃えるのは四十分だった。眉毛は片方残ってる。十分だ。来年はもっと離れて、もっと高く組む。
+Bonfire Night, and I couldn't get it lit. Six boxes of matches. It went up by itself on the Thursday, with nobody there but a dog. He said it was very good.	かがり火の夜、どうしても火がつかなかった。マッチを六箱使ってさ。木曜になって勝手に燃えたよ。見てたのは犬一匹だ。すごくよかったってさ。
+At the school play the moon fell down in the second act, and the smallest shepherd said, clear as a bell, "That's all right, we've got another." They got more applause for that than for Shakespeare.	学校の劇の二幕目で月が落ちて、いちばん小さい羊飼いが、よく通る声で言いました。「だいじょうぶ、もう一個あるから」。シェイクスピアより拍手をもらっていたわ。
+There were nine of you at the school play, and thirty-one chairs. The children had counted. They bowed to the chairs as well. I thought you might like to know that.	学校の劇のお客は九人、椅子は三十一脚。子どもたちは数えていました。最後のお辞儀は、椅子にもしたの。お伝えしておこうと思って。
+At the Feast I sat between Jonas and a goose. I had prepared some remarks. Mara took the paper out of my hand and gave me a potato. It was the right decision.	冬至の宴では、ジョナスとガチョウの間の席でした。挨拶を用意しておりました。マーラが原稿を取り上げ、代わりにジャガイモをくれました。正しい判断でした。
+Six of us at the Feast, love, and one pie, and the pie was cold in the middle. We put on all our coats and sang. It wasn't a bad night. It wasn't a full one either.	冬至の宴は六人きり。パイは一つで、真ん中が冷たくてね。コートを全部着込んで歌ったわ。悪い晩じゃなかった。いっぱいの晩でもなかったけど。
+Year's end. Half the harbour ran in shouting. Ran out quieter. Held the towels. Someone has to.	年の終わり。港の半分がわめきながら海へ走り込んだ。出てくるときは静かだった。俺はタオル係だ。誰かがやらんとな。
+Builders' Day, they walked round everything we've put up this year, and clapped each one. The privy as well. I didn't know where to look, so I looked at the joints. Good joints.	建てる人の日、今年建てたものをみんなで見て回って、一つずつ拍手してくれた。便所にもだ。目のやり場に困って、継ぎ目を見てた。いい継ぎ目だったよ。
+I judged the marrows at the Garden Fair. There were nine, and nine growers watching my face. I have awarded nine firsts. I regard it as the bravest thing I did not do.	庭の品評会でズッキーニの審査をしました。九本あり、九人が私の顔を見ておりました。一等を九つ出しました。勇気がなくてできなかったことの中では、いちばん立派でした。
+The Garden Fair was three marrows and a lettuce. The lettuce won. I'd like to say it was close.	庭の品評会は、ズッキーニ三本とレタス一玉。優勝はレタスよ。接戦だったって言いたいところだけど。
+The Neighbours' Supper ran out of chairs, love, so Evan sat on the flour bin and Noah sat on the coal. He'd a white behind and he'd a black one, and they walked home together.	ご近所の夕食会、椅子が足りなくてね、エヴァンは粉の樽に、ノアは石炭の上に座ったの。片方はお尻が真っ白、片方は真っ黒。二人並んで帰っていったわ。
+Regatta: I led for most of it. Then I looked round to see how far ahead I was. Never look round. Jonas went by eating a sandwich.	レガッタ、ほとんどずっと先頭だった。どのくらい離したか、振り返ったんだ。振り返っちゃいけない。ジョナスがサンドイッチを食いながら抜いていった。
+I've knitted {baby} a hat, love, and it would fit a turnip, or two of {baby}. They all grow. I sat with the cradle an hour so {a} could wash and dress like a person.	{baby}に帽子を編んだの。カブにかぶせられる大きさでね、{baby}なら二人入るわ。まあ、すぐ大きくなるもの。一時間ゆりかごの番をして、{a}に髪を洗いに行かせてあげた。
+{a} and {b} were in on Friday, at the same table, on purpose. They'd that business about {topic} out again, only this time they were laughing. You had a hand in that.	金曜に{a}と{b}が来て、わざわざ同じ席に座ったよ。{topic}の件をまた持ち出してたけど、今度は笑いながらだ。あんたのおかげもあるな。
+{a} crosses the lane so as not to pass {b}, and {b} crosses back. All over {topic}. I've moved my stall to the middle, where they both have to go round me.	{a}は{b}とすれ違わないように道を渡って、{b}も渡り返すの。原因は{topic}。屋台を道の真ん中に移したわ。二人とも私をよけて通るしかないように。
+{a} came in at seven and {b} at ten past, and they used to come together. It was {topic}, I'm told. I put the two loaves side by side on the shelf and said nothing, love.	{a}は七時、{b}は七時十分に来るの。前は一緒だったのにね。{topic}のことでもめたんですって。二人のパンを棚に並べて置いて、何も言わなかったわ。
+{a} was at it with {b} till the light went on Wednesday. I looked over the wall. {b} had said the same thing four times, and never once got loud.	水曜、{a}は日が暮れるまで{b}に教わってた。塀越しにのぞいたら、{b}は同じことを四回言って、一度も声を荒らげなかったよ。
+I've had {a} in by the fire since that evening out. Doesn't say a lot. Moves the chair a bit nearer the others each time. I've been measuring it against the floorboards.	あの晩から、{a}が暖炉のそばに来るようになった。口数は少ない。来るたびに椅子を少しだけみんなのほうへ寄せるんだ。床板の目で測ってるよ。
+{a} took the day off, as you said, and slept through all of it, including my knocking to ask what was needed. I left the soup on the step. The bowl came back washed.	{a}はあなたの言うとおり一日休んで、ずっと眠っていました。何か要るかとわたしが戸を叩いても起きないくらい。スープを段に置いてきたら、お椀が洗って返ってきたわ。
+{a} fell asleep at my counter, love, standing up, holding the change. I took the money away and put a bun there instead. I do think a day off would have been cheaper.	{a}がうちのカウンターで眠っちゃったの、立ったまま、お釣りを握って。お金を抜いて、代わりに丸パンを握らせておいたわ。一日休んだほうが安くついたと思うけど。
+Still sweeping up after {a} and {b}'s party. There's rice in the piano. I didn't do it, and I know who did, and it was Noah.	{a}と{b}の宴の片づけがまだ終わらない。ピアノの中から米が出てくる。俺じゃないぞ。誰だか知ってる。ノアだ。
+Only a few of us for {a} and {b}, the way they wanted it. One cake, love, small enough to carry in one hand. There wasn't a crumb left, and nobody made a speech.	{a}と{b}のお祝いは数人だけ、望みどおりにね。ケーキは片手で運べる大きさのを一つ。かけらも残らなかったし、演説する人もいなかったわ。
+{a}'s room is let, and the new people have asked what the pencil marks on the door frame are. I said the tide. It was {a}, measuring how much there was to stay for.	{a}の部屋には新しい人が入りました。戸枠の鉛筆の印は何ですかと聞かれて、潮の記録ですと答えたの。ほんとうは、ここに残りたい気持ちを{a}が測っていた跡です。
+{a}'s stopped work. Came down to the quay at six regardless. Gave {a} a rope to hold. Didn't need holding.	{a}が仕事を退いた。それでも六時に岸壁へ来る。綱を持たせといた。持たなくていい綱だ。
+Mia's first week at the bench. She holds a chisel right without being told, and she's rearranged my nails by size. I can't find a thing. I daren't say so.	ミアが作業台に来て一週間。教えてもいないのに鑿の持ち方が正しい。釘を大きさ順に並べ直してくれて、おかげで何も見つからない。言えないけどな。
+Leo gave me the pub keys on a Tuesday, no fuss, like handing over a mop. Then he sat down on the wrong side of the bar and asked what was good. I said nothing was. He's proud of me.	レオが火曜に店の鍵をくれたの。モップでも渡すみたいに、あっさりと。それからカウンターの外側に座って、何がうまいんだって聞くの。何も、って答えたわ。誇らしいみたいよ、私のこと。
+There are two of us at the school now. I heard laughter through the wall on Monday and went to see to it. Nothing was wrong. I had forgotten that is what it can sound like.	学校の先生は二人になりました。月曜に壁の向こうから笑い声がして、注意しに行ったの。何も起きていませんでした。学校がああいう音を立てることもあるのを、忘れていたわ。
+Leo's retired to the quay. Talks all morning. Mended one net. Backwards. Quieter when he's not there. Don't care for it.	レオが隠居して岸壁に来るようになった。朝じゅうしゃべってる。網を一枚繕った。裏返しに。いないと静かだ。好かん。
+The beans went all hard and rattly. Nobody picked them. I've got a sock full and it makes a brilliant noise. I'm not cross. I did water them, though.	豆、かたくなってカラカラいうの。誰も摘まなかったから。靴下に詰めたら、すっごくいい音がするよ。怒ってない。でも、水はちゃんとやってたんだよ。
+I had my best book ready, with the page marked with a feather. It's still marked. I read the page to myself every night so it doesn't feel left out.	いちばん好きな本を用意して、羽根をはさんでおいたの。まだはさんだまま。そのページ、毎晩自分で読んでる。仲間はずれだと思わないように。
+Six yards of harbour wall went in Tuesday's tide, right where I'd chalked a cross. The cross is on a stone on the beach now, if anyone wants to see it. Lovely cross.	火曜の潮で護岸が六ヤード落ちた。俺がチョークでバツをつけたところだ。バツの石は今、浜に転がってる。見たけりゃどうぞ。いいバツだよ。
+Fiddler's settled on the mainland. He left his spare strings here in a tobacco tin. I pluck one, some nights, when I'm locking up. It's an A. That's all I know about it.	バイオリン弾きは本土に落ち着いたよ。予備の弦を煙草の缶に入れたまま置いてった。店を閉めるとき、たまに一本はじくんだ。ラの音だ。分かるのはそれだけ。
+Let the fiddler go, and wished him well, and meant most of it. Friday I put the wireless on. Mara said it was very nice. Nobody's ever said "very nice" about a fiddler.	バイオリン弾きは行かせてやった。達者でなって言って、だいたいは本気だったよ。金曜はラジオをつけた。マーラが「なかなかいいわね」って。バイオリンに「なかなか」なんて言ったやつはいない。
+One morning without bread, love, and you'd think I'd shut the sea. I'd overslept, that's all, the once. There was a queue, and they'd brought me tea.	一朝パンがないだけで、海を閉めたみたいな騒ぎよ。寝坊しただけ、たった一度の。戸口に行列ができてて、みんなが私にお茶を持ってきてくれてたの。
+That family sailed on. Four berths empty this side. Watched them round the head. The little one waved. Waved back.	あの一家は行っちまった。こっち側の泊まりは四つ空いてる。岬を回るまで見てた。いちばん小さいのが手を振った。振り返した。
+The pup went when I was at school. There was a dent in the sand, exactly seal shaped. I got in it for a bit. It was still warm, or I was.	学校に行ってるあいだに、あの子、行っちゃった。砂にくぼみがあって、ぴったりアザラシの形なの。ちょっと入ってみた。まだあったかかった。わたしがあったかいだけかも。
+Somebody spent Tuesday night on the beach with a seal, and came to school with sand in her plaits and answered every question. I have decided to be told about it when she is ready.	火曜の夜、誰かさんがアザラシと浜で過ごして、おさげに砂をつけたまま登校して、質問に全部答えました。話してくれる気になるまで、待つことにしたわ。
+Keep walking past the boat I wouldn't sell. That yard man's number is on the door in chalk. I've not rubbed it out. I've not rung it. It's a good clear seven.	売らなかった舟の横を、つい何度も通っちまう。造船所の男の番号が、チョークで戸に残ってる。消してないし、かけてもいない。きれいな七だ。
+Evan put his boat in on his own. Tuesday, he says. I'd have held the rope. Told him so. He said next time. There's no next time for a first launch.	エヴァンが一人で舟を下ろした。火曜だと言う。綱くらい持ってやったのに。そう言ったら、次は頼むとさ。初めての進水に次はない。
+My night behind Leo's bar was a Tuesday. I balanced the till to the penny, and he looked at it as if I'd tidied his face. He's got Tuesdays off now. He comes in and sits there.	レオの代わりにカウンターに立つ番は火曜だったの。レジを一ペニーまで合わせたら、顔を片づけられたみたいな目で見てたわ。今は火曜がお休み。休みの日も来て座ってる。
+I sent Leo to bed at four in the afternoon, love, and he went, which frightened me. I minded the bar. I sold nine pints and one of them was to a man who hadn't asked for it.	午後四時にレオを寝かせたの。素直に行くもんだから、かえって怖くなったわ。店番は私。九杯売って、そのうち一杯は頼んでもいない人に売っちゃった。
+The letter remains under "pending". I open the drawer each morning to see that it is still there. It has begun to look at home beside the sealing wax.	あの手紙はまだ「保留」にあります。毎朝引き出しを開けて、あるかどうか確かめています。封蝋の隣に、すっかり落ち着いてしまいました。
+You asked for a meeting, and one was held. I read them the letter myself. I had allowed an hour for questions. There was one, from Jonas: "You stopping, then?"	ご提案どおり、会を開きました。手紙は自分で読み上げました。質疑に一時間取ってありました。質問は一つ、ジョナスからです。「で、残るのか」
+Thirty chairs were set out for the meeting. I addressed the matter of the hard winter to all thirty, for completeness, and then put them away again. The motion was carried.	会議のために椅子を三十脚並べました。念のため、三十脚に向かって苦しい時期の件をご説明し、また片づけました。動議は可決されました。
+Sat out there an hour with no engine on. Didn't mean to. Thought about my father, then about supper. Came in. That's all it was.	沖で一時間、エンジンも掛けずに座ってた。そのつもりはなかった。親父のことを考えて、それから晩めしのことを考えた。帰ってきた。それだけだ。
+Jonas rang that bell till his hands bled, love, and those two rowed in to the sound of it. I bandaged him at the counter. He asked me not to use the good tape.	ジョナスは手から血が出るまで鐘を鳴らし続けてね、あの二人はその音を頼りに漕いで戻ってきたの。カウンターで包帯を巻いてあげたら、上等のテープは使うなですって。
+Rolf has finished the second primer without telling anyone. I found it on my desk with the last page turned down, and an apple on it with one bite out. I take that as his signature.	ロルフが誰にも言わずに二冊目の読本を終えていました。最後のページの角を折って、わたしの机に。上に一口かじったリンゴが乗っていたの。署名だと思うことにします。
+Rolf's got his captain's ticket. He walked in, put it on the bar, read it to me, and ordered a lemonade. I've known that man fifteen years and never knew he couldn't.	ロルフが船長の免状を取ったよ。店に入ってきて、カウンターに置いて、俺に読んで聞かせて、レモネードを頼んだ。十五年の付き合いで、読めなかったなんて知らなかった。
+I've been watching Mara make the bread through the window. She KNOWS. This morning there was a stool under the window. It wasn't there yesterday.	マーラがパンを作るとこ、窓からずっと見てたの。ばれてた！今朝、窓の下に踏み台が置いてあったんだ。きのうはなかったのに。
+We did not answer the ferry company, and they have answered for us. The sum is smaller, and the yellow line on the quay is very straight. I walk on it, a little, when no one is about.	船会社に返事をしなかったところ、先方が決めてしまいました。額は減り、岸壁には黄色い線がまっすぐ引かれました。誰もいないとき、その上を少しだけ歩いております。
+Half a bucket each from the well. I measured it with a jam jar so there'd be no argument, and there was an argument about the jar.	井戸の水は一軒にバケツ半分ずつ。もめないようにジャムの瓶で量ったの。そしたら瓶のことでもめたわ。
+Shoal went in the night. Three days it sat there while we talked. Sea's empty and flat. Looks like nothing ever happened.	群れは夜のうちに行った。三日もいたのに、こっちは話してばかりだった。海は空っぽで平らだ。何もなかったみたいな顔をしてる。
+The inspector came on the one day we were doing volcanoes. He was very good about the vinegar. He has asked for the recipe, and for a clean collar.	視学官が、よりによって火山の実験の日にいらしたの。お酢のことは寛大でした。作り方を教えてほしいそうです。それと、きれいな襟を一枚。
+That music night never came off. I'd put the good candles out and everything. I've still got them. They've gone a bit bent, being near the fire, waiting.	音楽の夜は、とうとうやらずじまいだ。上等の蝋燭まで出してたのにさ。まだ取ってある。暖炉のそばで待たせすぎて、ちょっと曲がっちまった。
+That traveller waited an hour in the doorway for somebody to say yes. I was down the cellar. I found a wet patch the shape of two boots. You'd be surprised how long that takes to dry.	あの旅の人、誰かがいいよって言うのを、戸口で一時間待ってたらしい。俺は地下室にいた。長靴二つの形に床が濡れててさ。あれ、乾くのに意外と時間がかかるんだな。
+No harvest supper this year, love. I'd put the big pot out on the step, in case. It rained, and next morning a wren was having a bath in it. So it got used.	今年は収穫の夕食会、なかったでしょう。もしやと思って、大鍋を段に出しておいたの。雨が降って、翌朝ミソサザイが水浴びしてたわ。だから、無駄にはならなかった。
+Sofia went. She left the bar cloths folded and a list. Number nine on the list is "smile at the ferry people". I've been doing it. They keep asking what's wrong.	ソフィアが行っちまった。布巾をきちんと畳んで、書き置きの表を残してさ。九番目が「船の人には笑顔で」。やってるんだけど、何かあったのかって聞かれるんだ。
+Storm came, and nobody said a word, they just turned up and took a rope each. Boats up, shutters down, forty minutes. Leo had soup on. I nearly enjoyed it.	嵐が来た。誰も何も言わずに集まって、一人一本ずつ綱を取った。舟を上げて雨戸を閉めて四十分。レオがスープを作ってた。ちょっと楽しいくらいだったよ。
+Oven's lit again, love. I'd forgotten the noise the shop bell makes. First through the door was Noah, for one roll, and he held it a good while before he bit it.	また窯に火が入ったの。店の鈴がどんな音だったか、忘れてたわ。最初のお客はノアで、丸パンを一つ。かじる前に、しばらく手に持ってた。
+I'm open again, on half the flour and no buns. I write what there is on the slate, and it doesn't take long. Jonas read it and said, "Same as I'd have picked."	また店を開けたの。粉は半分、甘いパンはなし。あるものを石板に書くんだけど、すぐ書き終わっちゃう。ジョナスが読んで、「どうせそれを選んでた」ですって。
+The school roof was mended before the rain could teach anyone else a lesson.	学校の屋根は、次の雨が来る前に直った。
+The school was given a bucket instead of a roof, and learned its sums to the sound of it filling.	学校がもらったのは屋根ではなくバケツで、子どもたちは水のたまる音を聞きながら計算をした。
+Nobody saw to the school roof, and one wet morning half the ceiling came down on the desks.	誰も学校の屋根に手をつけず、ある雨の朝、天井の半分が机の上に落ちた。
+Evan got tired of waiting and mended the school roof on a Sunday.	エヴァンは待ちくたびれて、日曜日に学校の屋根を直してしまった。
+Leo hired a fiddler for one night, and the Anchor sang until the lamps ran dry.	レオが一晩だけバイオリン弾きを雇い、アンカーは灯油が切れるまで歌った。
+Leo gave up his music night and dusted the piano instead.	レオは音楽の夜をあきらめ、かわりにピアノのほこりを払った。
+Mara spent her savings on a new oven, burned the first batch, and never looked back.	マーラは蓄えをはたいて新しい窯を買い、最初の一窯を焦がして、あとはもう迷わなかった。
+Mara's old oven was wired together for one more season.	マーラの古い窯は、針金で縛ってもう一季節もたせることになった。
+Mara's oven died in the middle of a batch of rolls, after nineteen years.	十九年働いたマーラの窯が、丸パンを焼いている途中で息を引き取った。
+Jonas got new nets and, for the first time in years, an evening off.	ジョナスは新しい網と、何年ぶりかの暇な夜を手に入れた。
+Jonas was told to mend his own nets, and sat up three nights doing it.	ジョナスは網を自分で繕えと言われ、三晩かけて繕った。
+Jonas's nets went unmended until they split, and half a week's catch swam away.	ジョナスの網は繕われないまま裂け、半週分の魚が泳いで逃げた。
+The harbour paid for timber, and the pier went out another fourteen feet.	港が材木代を出し、桟橋は海へもう十四フィート伸びた。
+The pier was put off again, and lived on only as a chalk drawing on Evan's floor.	桟橋はまた先延ばしになり、エヴァンの小屋の床にチョークの線だけが残った。
+The timber for the pier lay on the quay so long that it rotted where it was.	桟橋の材木は、岸壁に置かれたまま腐ってしまった。
+Sofia asked for a stall of her own and got one, with forty jars, a chair and her name on the awning.	ソフィアは自分の屋台が欲しいと言い、手に入れた。瓶が四十、椅子が一つ、日よけには自分の名前。
+Sofia asked for a stall, was told no, and went back behind the bar with the figures in her pocket.	ソフィアは屋台を願い出て断られ、計算書きをポケットに入れてカウンターの中へ戻った。
+Sofia waited for an answer about her stall until she stopped asking.	ソフィアは屋台の返事を待ち続け、やがて聞くのをやめた。
+Nobody said yes to Sofia's stall, so she opened it anyway, in the rain.	誰もいいと言わないので、ソフィアは雨の中、勝手に屋台を開いた。
+The school got new books, and Mia read the page about squid aloud to anyone who stood still.	学校に新しい本が届き、ミアは立ち止まった人をつかまえてはイカのページを読んで聞かせた。
+There was one book between two that term, and Mia spent it waiting at the bottom of the page.	その学期は二人で一冊の本を使い、ミアはいつもページの下で待っていた。
+No new books came, and the school went on teaching ten planets.	新しい本は来ず、学校は惑星が十あると教え続けた。
+The lamp on the point was lit with everyone there, and Jonas saw it from past the wreck.	岬の灯がみんなの前でともり、ジョナスは沈没船の向こうからそれを見た。
+Noah lit the lamp on the point by himself, and found a flask of tea on the step.	ノアは一人で岬の灯をともし、石段に置かれた魔法瓶のお茶を見つけた。
+The glass for the lamp was left to find its own way and ended up in another harbour, with a fern in it.	灯のガラスは迎えに行く人もなく、よその港でシダの鉢になった。
+The point stayed dark, because the lamp could wait.	灯は急がないということになり、岬は暗いままだった。
+Noah stopped mentioning the lamp, and the point stayed dark.	ノアは灯の話をしなくなり、岬は暗いままだった。
+The boats were hauled up in time, and the sea broke over the steps where they had been.	舟は間に合って引き上げられ、さっきまで舟のあった石段に波が砕けた。
+The harbour decided to ride out a storm and lost nine slates, a ladder and the mayor's hat.	港は嵐をやり過ごすことにして、スレート九枚とはしごと町長の帽子を失った。
+A storm came while everyone was still talking about it, and took the shutters off the stall.	みんながまだ相談しているうちに嵐が来て、雨戸をはがしていった。
+A traveller was given the room over the pub and paid for it with a story about a camel.	旅人が酒場の上の部屋をもらい、ラクダの話で宿代を払った。
+A traveller was told the pub was full, and the empty room kept its lamp lit all night.	旅人は満室だと断られ、空いた部屋の明かりが一晩じゅうともっていた。
+Mia fell ill, the mainland doctor was fetched, and she was up by the week's end asking about frogs.	ミアが病気になり、本土の医者が呼ばれ、週末には起き出してカエルのことを尋ねていた。
+Mia had a fever and slept it off, while Emma pretended to mark books beside her.	ミアは熱を出して眠って治し、エマはその横で採点をするふりをしていた。
+No doctor was sent for, and Mia's fever hung on until everyone was frightened.	医者は呼ばれず、ミアの熱は長引いて、誰もが怖くなった。
+Emma sat up with Mia until the fever broke, at ten past three one morning.	エマはミアのそばで夜を明かし、熱は明け方の三時十分に下がった。
+Mara baked for a mainland hotel until there was flour on the ceiling, and was paid for all of it.	マーラは天井に粉がつくまで本土のホテルのパンを焼き、代金もきちんともらった。
+Mara turned the hotel down and, not knowing what to do with a lie-in, washed her step twice.	マーラはホテルの注文を断り、寝坊の使い道が分からず、入口の段を二度洗った。
+The hotel got no answer from the bakery and bought worse rolls somewhere else.	ホテルは返事をもらえず、よそでもっとまずい丸パンを買った。
+The hotel wanted forty loaves every Tuesday, and Mara said yes and began giving them names.	ホテルは毎週火曜に四十斤ほしいと言い、マーラは引き受けて、一斤ずつ名前をつけはじめた。
+Leo and Evan's quarrel over money ended when Evan paid up, in coppers, and bought a drink with the last one.	レオとエヴァンの金のいさかいは、エヴァンが銅貨で払い、最後の一枚で一杯やって終わった。
+Leo was talked into forgetting what Evan owed him, and Evan mended half the pub out of guilt.	レオはエヴァンの借金を忘れるよう説き伏せられ、エヴァンは気がとがめて酒場を半分直した。
+Leo and Evan's quarrel was left alone, and soon they were ordering drinks through Sofia.	レオとエヴァンのけんかは放っておかれ、二人はじきにソフィアを通して話すようになった。
+Evan stood Leo a drink, and an old quarrel ended with somebody mending a bar that didn't wobble.	エヴァンがレオに一杯おごり、古いけんかは、ぐらついてもいないカウンターを直して終わった。
+Evan and Leo were left to sort it out, which they did with two nods and a pie.	エヴァンとレオのことは二人に任され、うなずき二つとパイ一つで片がついた。
+The fête went ahead, and four people confessed to gluing the coconuts.	お祭りは開かれ、ココナツを糊づけしたと四人が白状した。
+There was no fête, and a mouse ate part of the banner.	お祭りは取りやめになり、ネズミが横断幕を少しかじった。
+The fête was talked about until the day for it had gone by.	お祭りの話ばかりしているうちに、その日は過ぎてしまった。
+The tide took the new pier's piles, and Evan walked the beach collecting what was left.	潮が新しい桟橋の杭をさらい、エヴァンは残りを拾いに浜を歩いた。
+The pier was finished at last, and twenty-six children jumped on it at once to make sure.	桟橋がとうとうでき上がり、二十六人の子どもがいっせいに跳んで確かめた。
+The new pier went into use without a ribbon, and Jonas said the cleat was in the right place.	新しい桟橋はリボンもなく使われはじめ、ジョナスは係留金具の位置がいいと言った。
+Jonas had more mackerel than he could carry, sold the lot, and bought his first pear.	ジョナスは持ちきれないほどのサバを全部売り、生まれて初めて洋梨を買った。
+Jonas left a mackerel at every door, and the whole lane smelled of supper.	ジョナスは一軒ごとにサバを置いて回り、小道じゅうが夕飯の匂いになった。
+Evan rebuilt the pub chimney and found one of Leo's spoons in a jackdaw's nest.	エヴァンは酒場の煙突を建て直し、鳥の巣からレオのスプーンを見つけた。
+The pub chimney was patched, which worked in every wind but the usual one.	酒場の煙突は継ぎを当てられ、いつもの風のとき以外はよく働いた。
+The pub chimney caught fire, and the beer tasted of kippers for a month.	酒場の煙突が火を噴き、ひと月のあいだビールは燻製の味がした。
+Evan went to the mainland for a week's wages and came back having talked to nobody.	エヴァンは本土へ一週間稼ぎに行き、誰とも話さずに帰ってきた。
+Evan was asked to stay instead of taking mainland work, and mended Mara's shutters for a loaf.	本土の仕事を断って残ったエヴァンは、パン一斤でマーラの雨戸を直した。
+Sofia's jam sold out before noon on market day, six jars of it to a woman who wouldn't say why.	市の日、ソフィアのジャムは昼前に売り切れ、わけを言わずに六瓶買った女の人がいた。
+Noah stood the whole market its lunch and went home with gravy on his chain.	ノアは市に来たみんなに昼をごちそうし、鎖に肉汁をつけて帰った。
+Sea Finch won the regatta, and Jonas drank a pint out of the cup.	シーフィンチ号がレガッタに勝ち、ジョナスは賞杯で一杯やった。
+Evan's dinghy beat a school raft by a nose, and the raft has asked for a rematch.	エヴァンの小舟が学校のいかだに鼻の差で勝ち、いかだは再戦を申し込んだ。
+The harbour held a proper harvest feast, and Leo went home with nine pies and a marrow with a face.	港は本式の収穫の宴を開き、レオはパイ九つと顔つきのズッキーニを持ち帰った。
+Everyone brought a dish to the harvest supper, and seven of the dishes were turnip.	収穫の夕食会にはみんなが一品ずつ持ち寄り、そのうち七品がカブだった。
+The school got its stove going, and the ink thawed.	学校のストーブに火が入り、インクが解けた。
+The school saved its coal and learned to write in mittens.	学校は石炭を節約し、手袋のまま字を書くことを覚えた。
+The school grew too cold to hold a pen, so lessons moved in between Mara's ovens.	学校は鉛筆も握れないほど冷え、授業はマーラの窯のあいだに移った。
+Mia took on Saturdays at Sofia's stall, and every jar got a life story.	ミアが土曜にソフィアの屋台を手伝うようになり、どの瓶にも生い立ちがついた。
+Leo started a quiz night, and the whole pub went out in the dark to count the quay steps.	レオがクイズの夜を始め、店じゅうが暗い中へ岸壁の石段を数えに出た。
+Sofia took a job on the mainland, and her jar left a gap on Mara's shelf.	ソフィアは本土の仕事に就き、マーラの棚に瓶一つ分の隙間が残った。
+Nobody asked Sofia to stay, so she folded the bar cloths, left a list, and went.	誰も引き止めなかったので、ソフィアは布巾を畳み、書き置きを残して行ってしまった。
+Sofia was asked to stay, wrote a polite no to the mainland, and put a nail in the wall for her coat.	引き止められたソフィアは本土に丁寧な断りを書き、コートを掛ける釘を壁に打った。
+Music night became the first Friday of every month, and Leo painted it on the wall so nobody could get out of it.	音楽の夜は毎月最初の金曜と決まり、レオは誰も逃げられないよう壁にペンキで書いた。
+Leo won the fiddler back from a mainland pub with carpets.	レオは、絨毯敷きの本土の店からバイオリン弾きを取り戻した。
+The fiddler was let go, and Friday nights went over to the wireless.	バイオリン弾きは去り、金曜の夜はラジオになった。
+The fiddler was never asked back, and left his spare strings in a tobacco tin.	バイオリン弾きは呼び戻されず、予備の弦だけが煙草の缶に残った。
+Mara's bread began going out on the morning ferry, six crates at a time.	マーラのパンが、一度に六箱ずつ朝の船で出ていくようになった。
+Mara kept her bread for the harbour, and Jonas took to buying two loaves.	マーラはパンを港のために取っておき、ジョナスは二斤買うようになった。
+Ivo's family were told there was room, tied up next to Jonas, and slept through the bells.	イーヴォの一家は場所があると言われ、ジョナスの隣に舟をつないで、鐘も聞こえないほど眠った。
+A fishing family asked for a berth and was turned away, and the smallest of them waved.	漁師の一家が泊まる場所を求めて断られ、いちばん小さい子が手を振っていった。
+Ada was asked to stay on over the pub, and unpacked for the first time in six years.	エイダは酒場の上に残るよう誘われ、六年ぶりに荷をほどいた。
+Ada moved on with the ferry and left the room smelling of oranges.	エイダは船で去り、部屋にオレンジの匂いを残した。
+Lessons moved into the Anchor, and everyone learned to subtract from three hundred and one.	授業はアンカーに移り、全員が三百一からの引き算を覚えた。
+The school planted a garden, and nine of ten beans came up, the tenth having been checked too often.	学校が菜園を作り、豆は十のうち九つが芽を出した。残る一つは、抜いて確かめられすぎた。
+The school garden was put off, though one bean found its way into the mayor's flower pot.	学校の菜園は先送りになったが、豆が一粒だけ町長の植木鉢にもぐり込んだ。
+The school garden was forgotten, and the seeds went back in the drawer.	学校の菜園は忘れられ、種は引き出しに戻された。
+The school's beans were left on every step in the harbour, labelled for soup or throwing.	学校の豆が港じゅうの段に置かれ、「スープ用、または投げる用」と札がついていた。
+The school's beans fetched twenty at market, and the class went to the mainland on them.	学校の豆は市で二十になり、そのお金でみんなは本土へ遠足に行った。
+The school's beans were left on the vine until they rattled.	学校の豆は、カラカラ鳴るまで蔓に残された。
+Jonas sold the catch of his life and paid off everyone he owed in one morning.	ジョナスは生涯一の大漁を売り、朝のうちに借りをすべて返した。
+Jonas gave away the catch of his life, door by door, before anyone could thank him.	ジョナスは生涯一の大漁を、礼も言わせずに一軒ずつ配ってしまった。
+Jonas had the catch of his life and nobody to say what to do with it, and some of it went to feed the hill.	ジョナスは生涯一の大漁をしたが、どうするか誰も決めず、いくらかは丘の肥やしになった。
+Jonas mended nets until ten to five one morning, and Mara left a roll on the sill for him.	ジョナスは朝の五時十分前まで網を繕い、マーラは窓台に丸パンを置いてやった。
+Mia read to the whole class, and Jonas stood at the window being the whale.	ミアが教室のみんなに本を読み、ジョナスは窓の外で鯨になっていた。
+The school began lending its books and got back one more than it lent.	学校が本の貸し出しを始めると、貸したより一冊多く返ってきた。
+Evan mended the harbour wall and laid a penny in it next to his father's.	エヴァンは護岸を直し、父親の埋めた一ペニーの隣に自分のを並べた。
+The crack in the harbour wall was left, and a wren moved in.	護岸の割れ目は放っておかれ、ミソサザイが引っ越してきた。
+The crack in the harbour wall was left until six yards of it went in one tide.	護岸の割れ目は放っておかれ、ある潮で六ヤードが崩れ落ちた。
+Evan turned the shipyard down for good and hung up tools that had been in a sack for nine years.	エヴァンは造船所をきっぱり断り、九年間袋に入れていた道具を壁に掛けた。
+Evan went to the shipyard for good, and Leo left the stool he'd meant to mend just as it was.	エヴァンは造船所へ行ってしまい、直すと言っていた椅子を、レオはそのままにしておいた。
+The boats went back in the water with everyone pushing, the mayor in his good shoes.	総出で舟を水に戻し、町長は上等の靴のまま押した。
+Leo opened the old snug, where nobody may be spoken to until they put their book down.	レオは古い奥の間を開け、本を置くまで話しかけないという決まりを作った。
+Four benches went up along the quay, just far enough apart to talk about the people on the next one.	岸壁にベンチが四つ並んだ。隣のベンチの噂話ができるだけの間をあけて。
+The quay was refused its benches, so everyone sat on Evan's timber.	岸壁のベンチは断られ、みんなはエヴァンの材木に腰を下ろした。
+The harbour thanked the doctor with a cake, and the tin came back with something for Mara's knee.	港は医者にケーキでお礼をし、返ってきた缶にはマーラの膝の薬が入っていた。
+Mara baked on the pub's range while her own oven was down, and the regulars began coming in at six for toast.	窯が使えないマーラは酒場の竈で焼き、常連が朝の六時にトーストを食べに来るようになった。
+There was a morning without bread, and people stood outside the bakery not knowing where else to stand.	パンのない朝があり、人々はほかに立つ場所も知らず、パン屋の前に立っていた。
+Mia sat out a whole night on the shingle with a seal pup, and Emma brought cocoa and asked nothing.	ミアはアザラシの子と浜で一晩を明かし、エマは何も聞かずにココアを運んだ。
+Mia crept out to guard a seal pup by herself, and came to school with sand in her plaits.	ミアはこっそり抜け出して一人でアザラシの子を守り、おさげに砂をつけて学校へ来た。
+The whole harbour walked the seal pup down to the water, and it looked back.	港じゅうがアザラシの子を水辺まで見送り、その子は振り返った。
+Mia let the seal pup go at first light, told it a secret, and was at her desk by nine.	ミアは明け方にアザラシの子を放し、秘密を一つ話して、九時には席についていた。
+The seal pup Mia had been guarding was gone one morning, leaving a seal-shaped dent in the sand.	ミアが守っていたアザラシの子はある朝いなくなり、砂にアザラシの形のくぼみが残った。
+Evan was told to finish the boat for himself, and found he had built in a shelf for a cup.	自分のために舟を仕上げろと言われたエヴァンは、気づけばカップの棚をつけていた。
+A mainland yard man came to look over Evan's boat, said nothing for a long while, and forgot his pencil.	本土の造船所の男がエヴァンの舟を見に来て、長いこと黙り、鉛筆を忘れて帰った。
+A mainland yard offered for Evan's boat and was sent home, and its number stayed on the door in chalk.	本土の造船所がエヴァンの舟を買いたいと言って断られ、番号だけがチョークで戸に残った。
+After four winters Evan's boat, the Wren, went down the slip with the whole harbour watching, and floated.	四度の冬を越えて、エヴァンのミソサザイ号は港じゅうの見守る中で水に入り、浮いた。
+Evan slipped the Wren into the water at first light, and thought nobody knew.	エヴァンは夜明けにそっとミソサザイ号を下ろし、誰にも気づかれていないと思っていた。
+Evan launched the Wren by himself on a Tuesday, and Jonas minded not being asked to hold the rope.	エヴァンは火曜に一人でミソサザイ号を下ろし、ジョナスは綱を頼まれなかったことを気にした。
+Leo hadn't sat down to a meal in years, so seven kitchens laid a place for him, one each night.	何年もまともに食卓についていなかったレオに、七軒の台所が一晩ずつ席を用意した。
+Leo couldn't sleep, so the Anchor stayed open till three, and it turned out he wasn't the only one.	眠れないレオはアンカーを三時まで開け、眠れないのは自分だけではないと知った。
+The harbour took Leo's late nights in turns, and he wrote to his brother from the wrong side of his own bar.	港のみんながレオの遅番を代わり、レオは自分の店の客席から弟に手紙を書いた。
+Leo carried on until Mara sent him to bed at four in the afternoon.	レオは無理を続け、とうとう午後四時にマーラに寝かしつけられた。
+Leo's brother came back after nine years and told the goat story to a full table.	レオの弟が九年ぶりに帰ってきて、満席の食卓でヤギの話をした。
+Leo's brother came back after nine years, and the two of them had the Anchor to themselves till morning.	レオの弟が九年ぶりに帰ってきて、二人は朝までアンカーを貸し切りにした。
+Leo and his brother met on the quay after nine years, and stood there a long while before either spoke.	レオと弟は九年ぶりに岸壁で会い、長いこと、どちらも口をきかなかった。
+Noah meant to resign over something in the old ledgers, and was talked into looking at them again first.	ノアは古い帳簿のことで辞めるつもりだったが、まずもう一度調べるよう説得された。
+Noah read his resignation out to the harbour, and not one hand went up.	ノアは港のみんなの前で辞表を読み上げ、手は一つも挙がらなかった。
+Noah found he had overcharged Jonas for years, and the harbour paid it back in front of everyone.	ノアは長年ジョナスから取りすぎていたことに気づき、港はみんなの前で返した。
+Noah walked down in the rain to tell Jonas he had overcharged him, and Jonas had known for years.	ノアは雨の中、取りすぎを打ち明けにジョナスを訪ね、ジョナスはとうに知っていた。
+Noah was sent eleven unsigned notes, and answered all of them.	ノアのもとに名のない手紙が十一通届き、彼はすべてに返事を書いた。
+Noah burned his resignation in the pub grate and asked for the ashes, to file.	ノアは酒場の暖炉で辞表を燃やし、綴じるからと灰をもらって帰った。
+Noah stayed on as mayor with Emma to share the work, and the minutes came down to one page.	ノアはエマと仕事を分け合って町長を続け、議事録は一枚になった。
+Nobody said anything about Noah's letter in time, so he went on being mayor.	ノアの辞表に誰も間に合って何も言わず、彼はそのまま町長を続けた。
+A boy was caught with a loaf at Sofia's stall, and she gave him his dinner and wrote it down as spoilage.	ソフィアの屋台でパンを取った子が見つかり、彼女は食事をさせて、帳簿には「傷み」と書いた。
+Sofia told the harbour about the hungry boy, and by night he had three coats.	ソフィアがお腹をすかせた子のことを話すと、夜までに上着が三枚集まった。
+Pim, who had come to steal, got a desk by the school window and corrected the teacher's sums.	盗みに来ていたピムは、学校の窓ぎわに席をもらい、先生の計算を直した。
+Pim, who had come to steal, was given a job at the stall and a tin of his own.	盗みに来ていたピムは、屋台で仕事と自分の缶をもらった。
+Sofia began a shelf where everything goes at cost, and lied about why.	ソフィアは何でも元値で売る棚を作り、そのわけについては嘘をついた。
+Sofia told someone, for once, how hungry she had been as a girl.	ソフィアは初めて、子どものころどれほど空腹だったかを人に話した。
+Asked why he kept clear of the north buoy, Jonas said his father had drowned there and he couldn't swim.	なぜ北のブイを避けるのかと聞かれ、ジョナスは父がそこで沈み、自分は泳げないのだと言った。
+Jonas took someone out in the boat with him, for the first time in years.	ジョナスは何年ぶりかで、舟に人を乗せた。
+Mia held up Jonas's head in the shallows until he floated, for twenty-one seconds.	ミアが浅瀬でジョナスの頭を支え、彼は二十一秒間浮いた。
+Jonas began going into the sea after dark, where he thought nobody would see.	ジョナスは、誰にも見られないつもりで、暗くなってから海に入るようになった。
+Jonas took the boat back out to the north buoy and told his father the price of cod.	ジョナスは舟でもう一度北のブイへ行き、父に鱈の値段を教えた。
+Jonas's hands locked at the north buoy, and he was rowed home and never teased about it.	北のブイでジョナスの手が動かなくなり、漕いで連れ帰られたが、誰もからかわなかった。
+Two people were lost in fog, and Jonas, who couldn't swim in spring, went in to his neck for the rope.	霧で二人が迷い、ついこの前まで泳げなかったジョナスが、綱を取りに首まで海に入った。
+Two people were lost in fog, and Sea Finch went out with one crew and came home with four aboard.	霧で二人が迷い、シーフィンチ号は二人で出て、四人を乗せて帰ってきた。
+Two people were lost in fog, and Jonas rang his bell all night until they found the shore.	霧で二人が迷い、ジョナスは二人が岸に着くまで一晩じゅう鐘を鳴らした。
+School primers kept vanishing overnight, and Emma left an encouraging note in the next one.	学校の読本が夜ごとに消えるので、エマは次の一冊に励ましのメモをはさんだ。
+The person borrowing school primers at night turned out to be Rolf, off the ferry, who had never learned to read.	夜に読本を借りていたのは船のロルフで、彼は字を習ったことがなかった。
+Emma taught Rolf by lamplight, on an infants' bench, with his knees by his ears.	エマはランプの下でロルフに字を教え、彼は膝が耳に届く小さな椅子に座っていた。
+Mia pretended not to know the long words so that Rolf could teach them to her.	ミアは長い単語を知らないふりをして、ロルフに教えさせてやった。
+Emma waited on the mainland steps while Rolf sat his captain's paper, and he read her the certificate all the way home.	ロルフが船長の試験を受けるあいだエマは石段で待ち、彼は帰り道ずっと免状を読んで聞かせた。
+Rolf passed for captain with the children's card in his pocket, and corrected its spelling.	ロルフは子どもたちのカードをポケットに船長の試験に通り、カードの字の間違いを直した。
+Rolf passed for captain and told Leo first, then the gulls.	ロルフは船長の試験に通り、まずレオに、それからカモメに報告した。
+A man offered to buy the bakery, its name and Gran's rye, and Mara gave him tea and slept badly.	パン屋と名前とおばあちゃんのライ麦パンを買いたいという男に、マーラはお茶を出し、その晩よく眠れなかった。
+Mara told everyone she had nearly sold the bakery, and Leo repainted her sign twice as thick.	マーラが店を売りかけたと打ち明けると、レオは看板の字を倍の太さに塗り直した。
+Mara tore up the buyer's paper and gave him a loaf to eat on the ferry.	マーラは買い手の書類を破り、船で食べるようにとパンを一斤持たせた。
+Mara sold her name to go on biscuit tins, and the tins came with somebody else's waist.	マーラは名前をビスケット缶に売り、届いた缶には誰か別人の腰が描いてあった。
+The queue at the bakery thinned out, Mara gave it a day, and Jonas was back for his rye at ten past seven.	パン屋の列が途切れ、マーラが一日待つと、七時十分にはジョナスがライ麦パンを買いに戻った。
+Mara taught Gran's rye to anyone willing to be up at dawn, and Mia's came out shaped like seals.	マーラは夜明けに起きる者なら誰にでもライ麦パンを教え、ミアのはアザラシの形になった。
+Mara wrote down her gran's baking, and "till it feels right" is on every page.	マーラは祖母のパンを本に書きとめ、どのページにも「いい手ざわりになるまで」と書いてある。
+Mara went on baking Gran's rye, and put a stool under the window for whoever was watching.	マーラは祖母のライ麦パンを焼き続け、のぞいている誰かのために窓の下に踏み台を置いた。
+Half the quay was let to the ferry company, and people learned to eat their lunch standing up.	岸壁の半分が船会社に貸され、人々は立って昼を食べることを覚えた。
+The harbour turned down the ferry company's rent and kept its steps to sit on.	港は船会社の賃料を断り、腰を下ろす石段を守った。
+Nobody answered the ferry company, so it painted its own line on the quay and paid less.	誰も返事をしないので、船会社は岸壁に勝手に線を引き、払いを減らした。
+In a dry spell the well went to the gardens, and Jonas, whose fish it cost, carried the buckets.	日照りに井戸の水は畑へ回され、損をしたジョナスがバケツを運んだ。
+In a dry spell the well went to ice the fish, and the school measured nothing, neatly, on its brown beans.	日照りに井戸の水は魚を冷やすのに使われ、学校では枯れた豆の丈をきちんとゼロと記した。
+In a dry spell the well was shared out at half a bucket a house, and people argued about the jar it was measured with.	日照りに井戸の水は一軒に半分ずつ分けられ、人々は量る瓶のことでもめた。
+The boats left the last big shoal alone, and Mia was taken out to hear it.	舟は最後の大きな群れに手をつけず、ミアはその音を聞きに連れていってもらった。
+The boats fished the north ground until there was nothing on it, and nobody talked on the way home.	舟は北の漁場を空になるまで獲り、帰り道は誰も口をきかなかった。
+The big shoal waited off the north ground for three days while everyone talked, and then moved on.	大きな群れは三日間北の漁場にいたが、みんなが話しているうちに行ってしまった。
+With the north ground empty, the boats went out past the buoy, where there is no bottom.	北の漁場が空になり、舟はブイを越えて底なしの海へ出ていった。
+The boats agreed to leave the north ground shut, and watched each other to see that it stayed so.	舟は北の漁場を閉じると決め、守られているか互いに見張った。
+There was coal for the school or for the pub, and the school got it.	石炭は学校か酒場のどちらかの分しかなく、学校がもらった。
+There was coal for the school or for the pub, and lessons were held at the end of the bar.	石炭は学校か酒場のどちらかの分しかなく、授業はカウンターの端で行われた。
+The great storm came in the night, and every boat was up the slip before it, the last by a child's lantern.	大嵐は夜に来たが、舟はすべて先に上がっていた。最後の一艘は子どもの灯りを頼りに。
+The harbour nailed itself shut against the great storm, two hundred and six nails, and it held.	港は大嵐に備えて二百六本の釘で戸を打ちつけ、持ちこたえた。
+The great storm found nobody ready, and in the morning people walked about picking up each other's things.	大嵐に備えていた者はなく、朝になると人々は互いの物を拾って歩いた。
+Another great storm came, and this time everyone took a rope without being told.	また大嵐が来たが、今度は言われるまでもなく全員が綱を取った。
+Money ran short, and the harbour agreed to share: eleven parcels, and no names on them.	金が足りなくなり、港は分け合うことに決めた。包みが十一個、名前はなし。
+Money ran short and every house was to look after its own, though bread kept turning up on doorsteps.	金が足りなくなり、それぞれの家でしのぐと決めたが、戸口にはパンが置かれ続けた。
+Money ran short, and Noah called a meeting and explained it to thirty empty chairs.	金が足りなくなり、ノアは会議を開いて三十脚の空の椅子に説明した。
+The inspector came to a school painted that morning, and left with a green elbow.	視学官はその朝塗ったばかりの学校を訪れ、緑色の肘で帰った。
+The inspector was shown the school as it was, sloping floor and all, and noted that no child wanted to go home.	視学官は床の傾きまでありのままに見せられ、家に帰りたがる児童はいないと書きとめた。
+The inspector arrived in the middle of a volcano and went home smelling of vinegar.	視学官は火山の実験の真っ最中に着き、お酢の匂いをさせて帰った。
+The bakery ran out of money to pay for flour, and one morning its door stayed shut.	パン屋は粉を買う金がなくなり、ある朝、戸が開かなかった。
+The bakery lit its oven again, and Noah held the first roll a good while before he ate it.	パン屋の窯にまた火が入り、ノアは最初の丸パンをしばらく手に持っていた。
+Mara opened the bakery again on half the flour, with a very short list on the slate.	マーラは半分の粉で店を開け直し、石板の品書きはとても短かった。
+Jonas sold Sea Finch and went on walking down to the quay at five every morning.	ジョナスはシーフィンチ号を売り、それでも毎朝五時に岸壁へ下りていった。
+Sea Finch was mended and went back to sea, with Jonas saying it was nothing.	シーフィンチ号は直って海へ戻り、ジョナスは何でもないという顔をしていた。
+Leo set out the good candles for a music night that nobody got round to.	レオは音楽の夜のために上等の蝋燭を並べたが、誰も手をつけなかった。
+A traveller stood an hour in the pub doorway waiting for a yes, and left on the morning ferry.	旅人が酒場の戸口で一時間返事を待ち、朝の船で去った。
+There was no harvest supper that year, and the big pot was used by a wren.	その年は収穫の夕食会がなく、大鍋はミソサザイの水浴び場になった。
+Spring Clean turned the whole lane out of doors, chairs and all.	春の大掃除で、小道じゅうの家が椅子ごと外に出された。
+At Spring Clean things were found that had been blamed on other people for years.	春の大掃除では、長年ほかの人のせいにされていた物がいくつも出てきた。
+Spring Clean stopped halfway down the lane, and you could see where.	春の大掃除は小道の途中で終わり、どこまでかは見れば分かった。
+The swallows came back to the net loft and found last year's nests swept but not removed.	ツバメが網倉に戻ると、去年の巣は掃除されただけで残してあった。
+The swallows were back before the boats were painted, and got the blame for the spots.	舟を塗り終える前にツバメが戻り、しみは全部そのせいにされた。
+The children led the Blossom Walk, and the grown-ups wore whatever they were handed.	花の行進は子どもたちが先頭で、大人は渡されたものを何でも身につけて歩いた。
+The wind got into the Blossom Walk, and paper flowers were found in the rigging for a week.	花の行進に風が吹き込み、紙の花が一週間も帆綱に引っかかっていた。
+The Blossom Walk was a few children in the drizzle, and they walked it twice.	花の行進は霧雨の中の子ども数人だけで、それでも二周した。
+Every boat was blessed at the quay, and so, by accident, was Jonas's tea.	岸壁ですべての舟が祝福を受け、うっかりジョナスのお茶も受けた。
+The boats were blessed in fresh paint, and half the harbour went home with blue hands.	塗りたての舟が祝福され、港の半分が青い手で帰った。
+The Boat Blessing was said quietly over the water, to the boats and a dog.	船の祝福祭は水の上で静かに唱えられ、聞いていたのは舟と犬一匹だった。
+The mackerel came in off the point, and for three days nobody ate anything else.	サバが岬の沖に押し寄せ、三日のあいだ誰もほかの物を食べなかった。
+The mackerel ran so thick off the point that children were catching them with buckets.	岬の沖のサバはびっしりで、子どもたちがバケツですくっていた。
+The Midsummer Fair sold out by noon, and the afternoon went on sitting in the sun.	夏至の市は昼には売り切れ、午後はみんな日なたに座って過ごした。
+At the Midsummer Fair a gull took a whole pie, and was applauded.	夏至の市でカモメがパイを丸ごとさらい、拍手を浴びた。
+The Midsummer Fair was three stalls buying from each other.	夏至の市は屋台が三つ、互いに買い合っていた。
+On Lantern Night the quay was brighter than the sky, and the milk came before anyone went home.	ランタンの夜、岸壁は空より明るく、牛乳が届くまで誰も帰らなかった。
+Forty lanterns went out on Lantern Night, and forty-one came back.	ランタンの夜に四十の灯が出ていき、四十一が帰ってきた。
+Lantern Night was a few lamps on the quay and an early bed.	ランタンの夜は岸壁に灯がいくつかともっただけで、みんな早く寝た。
+The geese went over one evening, and people came out of their doors to count them.	ある夕方ガンの群れが渡り、人々は戸口に出て数えた。
+The geese flew south in the night, loud enough to wake the baker.	ガンは夜のうちに南へ渡り、その声でパン屋が目を覚ました。
+The autumn gale blew for a night and a day, and moved a rowing boat into the school yard.	秋の大風が一昼夜吹き、小舟を一艘、学校の庭に運んだ。
+The autumn gale took a few slates, and gave back somebody's hat from the year before.	秋の大風は瓦を何枚か持っていき、去年の誰かの帽子を返してよこした。
+Harvest Home was held on one long table, and it bowed in the middle.	収穫祭は長い食卓一つで開かれ、真ん中がたわんだ。
+At Harvest Home there was a marrow so big that it was given a chair.	収穫祭には、椅子を一つもらうほど大きなズッキーニが来た。
+Harvest Home came round with little to bring in, and it fitted on one plate.	収穫祭が来たが実りは少なく、皿一枚に収まった。
+The Apple Pressing went on into the dark, by which time nobody was pressing apples.	りんご搾りは暗くなるまで続き、そのころにはもう誰もリンゴを絞っていなかった。
+The Apple Pressing filled every barrel, then the jugs, then a boot.	りんご搾りの汁は樽を満たし、水差しを満たし、長靴まで満たした。
+The Apple Pressing was one sack of apples, and sour ones.	りんご搾りのリンゴは一袋だけ、しかも酸っぱかった。
+The fire on Bonfire Night could be seen from the next bay, and the next bay rang to ask.	かがり火の夜の火は隣の湾からも見え、隣の湾が電話で尋ねてきた。
+Bonfire Night cost the harbour one eyebrow and somebody's back gate.	かがり火の夜の損害は、眉毛が片方と、誰かの家の裏木戸だった。
+Bonfire Night wouldn't light, and the wood burned by itself two days later.	かがり火の夜は火がつかず、薪は二日後に勝手に燃えた。
+The first frost silvered the nets, and the kettle on the quay was never off the boil.	初霜で網が銀色になり、岸壁のやかんは一日じゅう沸いていた。
+The first frost came early, and wrote on every window in the lane.	初霜は早く来て、小道じゅうの窓に模様を描いた。
+At the school play the moon fell down, and a shepherd said there was another.	学校の劇で月が落ち、羊飼いの一人が、もう一つあると言った。
+The school play ran an hour over, because nobody would let the dragon die.	学校の劇は一時間延びた。誰も竜を死なせたがらなかったからだ。
+The school play went on to half a room, and the cast bowed to the empty chairs as well.	学校の劇は半分の入りで、出演者は空の椅子にもお辞儀をした。
+The Midwinter Feast got everyone round one table, and the mayor's speech was swapped for a potato.	冬至の宴は全員が一つの食卓を囲み、町長の挨拶はジャガイモと取り換えられた。
+At the Midwinter Feast the goose ran out before the songs did.	冬至の宴では、歌より先にガチョウがなくなった。
+The Midwinter Feast was a few people in their coats, sharing a pie.	冬至の宴は、コートを着た数人がパイを一つ分け合った。
+For the Winter Lights there was a lantern in every window, even the empty house's.	冬の灯りには、空き家も含めてどの窓にもランタンがともった。
+The Winter Lights were left burning until the ferry had gone past to look.	冬の灯りは、船が見物に寄っていくまでともされていた。
+The Winter Lights were a few lanterns, and they were lit all the same.	冬の灯りはほんの数個だったが、それでもともされた。
+Half the harbour ran into the sea at the year's end, and ran out faster.	年の終わりに港の半分が海へ駆け込み、もっと速く駆け出してきた。
+The year ended with a swim, blue knees, and soup handed out of the back of a cart.	その年は寒中水泳と青い膝と、荷車の後ろで配られるスープで終わった。
+Hardly anyone went in for the swim at the year's end, and the towels stayed dry.	年の終わりに泳いだ者はほとんどなく、タオルは乾いたままだった。
+On Builders' Day everything put up that year was walked round and clapped, one thing at a time.	建てる人の日、その年に建てたものをみんなで回り、一つずつ拍手した。
+There were nine marrows at the Garden Fair and nine first prizes.	庭の品評会にはズッキーニが九本出て、一等賞も九つ出た。
+The Garden Fair was three marrows and a lettuce, and the lettuce won.	庭の品評会はズッキーニ三本とレタス一玉で、レタスが勝った。
+The Neighbours' Supper ran out of chairs, and people ate sitting on flour and coal.	ご近所の夕食会は椅子が足りず、粉の樽や石炭に座って食べた。
+At the Neighbours' Supper everyone brought the dish they were famous for, and nobody would say who made the grey one.	ご近所の夕食会には自慢の一皿が並び、灰色の一皿だけは誰も名乗り出なかった。
+The Neighbours' Supper had more chairs than neighbours.	ご近所の夕食会は、ご近所さんより椅子のほうが多かった。
+The Regatta was won by a boat whose skipper was eating a sandwich.	レガッタに勝ったのは、船頭がサンドイッチを食べている舟だった。
+The bandstand went up on the square, and on Saturday a man played the saw on it.	広場に野外ステージが建ち、土曜にはのこぎりを弾く人が立った。
+The sea wall was finished before the storms, and Jonas stood behind it to see if it was dry.	嵐の前に防波堤ができ、ジョナスは濡れないかどうか裏に立ってみた。
+The school got its garden, and its first radish was cut twenty-six ways.	学校に菜園ができ、最初のラディッシュは二十六等分された。
+The harbour clock went again after a lifetime at ten past four, and everyone turned out to have been early.	四時十分で止まっていた港の時計がまた動き、誰もがこれまで早すぎたと知った。
+The boathouse was up in time for winter, and Jonas hung his kettle in it.	舟小屋は冬に間に合い、ジョナスがさっそくやかんを吊るした。
+The square got its fountain, with a fish that spits slightly to the left.	広場に噴水ができ、魚は少し左へ水を吹いた。
+A statue of the first fishers was put up, and somebody leaves it a mackerel.	最初の漁師たちの像が立ち、誰かがときどきサバを供えている。
+The new well was dug, and won a tasting against the old one by everyone's vote but one.	新しい井戸が掘られ、古い井戸との飲み比べに一票差を除いて全員一致で勝った。
+The harbour got a postbox, and people wrote to whoever was standing next to them.	港にポストが立ち、人々は隣にいる人へ手紙を書いた。
+Nine birdhouses went up along the lane, and eight had birds in by the week's end.	小道に巣箱が九つ並び、週末には八つに鳥が入った。
+Signposts went up for the visitors, and one was turned to point at the jam.	お客のための道しるべが立ち、一本はジャムの屋台を指すよう回された。
+The quay was planted with red flowers, and Jonas was seen near them with a bucket three times.	岸壁に赤い花が植えられ、バケツを持ったジョナスが三度目撃された。
+The school got proper swings, and a teacher was seen on them after hours.	学校にちゃんとしたぶらんこができ、放課後、先生が乗っているのが見られた。
+The lighthouse was painted white again and could be seen from the outer marks.	灯台がまた白く塗られ、沖の目印からも見えるようになった。
+The bandstand was painted red and gold, two coats, and can be seen from the ferry.	野外ステージが赤と金に二度塗りされ、船からも見えるようになった。
+Forty-one steps were cut down the sea wall, and a seal took the bottom one.	防波堤に四十一段の石段がつき、いちばん下はアザラシのものになった。
+The school garden got a shed, and the classroom got its floor back.	菜園に物置が建ち、教室は床を取り戻した。
+The harbour clock was given a chime, and struck thirteen on its first night to cheers.	港の時計が鐘を打つようになり、最初の夜は歓声の中で十三回鳴った。
+A slipway was laid from the boathouse, and the first boat went down it with Evan still holding the rope.	舟小屋から斜路ができ、最初の舟は綱を握ったままのエヴァンを連れて下りた。
+The fountain got a stone rim, and respectable people sat on it with their shoes off.	噴水に石の縁がつき、立派な大人が靴を脱いで腰かけた。
+Two neighbours made a bench out of driftwood, and it leans, and nobody will have it straightened.	近所の二人が流木でベンチを作り、傾いているのに誰も直させない。
+A rope swing was hung on the old oak and tested by the heaviest man available.	古い樫の木にロープのブランコが下がり、いちばん重い男が試し乗りをした。
+The school painted stones for the path, one of them a portrait of the teacher being cross.	学校が小道の石に絵を描き、一つは怒った先生の似顔絵だった。
+A notice board went up outside the pub and was at once used to argue about a glove.	酒場の前に掲示板が立ち、さっそく手袋をめぐる言い合いに使われた。
+A herb bed was dug behind the bakery, and a weed in the middle was voted the best of it.	パン屋の裏に香草の畑ができ、真ん中の雑草がいちばんの出来と認められた。
+A cairn was raised on the point, a stone for every boat that came home.	岬に石塚が積まれた。帰ってきた舟一艘に石一つ。
+Fish crates were turned into window boxes, and the lane smelled of mint and haddock.	魚箱が窓辺の花箱になり、小道はミントとタラの匂いがした。
+A bait shed was built with its back to the houses, by request.	餌小屋は、頼まれたとおり家々に背を向けて建てられた。
+A bird table was made for the green, and eleven kinds of bird came to it, and a cat.	草地に餌台が置かれ、十一種類の鳥と一匹の猫が来た。
+Stepping stones were laid over the stream, and the first man across got as far as the fourth.	小川に飛び石が置かれ、最初に渡った男は四つ目まで行った。
+A book box was set by the quay, and gave out one more book than it was given.	岸壁のそばに本の箱が置かれ、入ったより一冊多く出ていった。
+Old shirts were sewn into flags for the lane, not all of them old.	古いシャツが小道の旗に縫われたが、全部が古かったわけではない。
+A rack was built for the nets, and the bakery got its back wall again.	網を干す棚ができ、パン屋の裏壁が帰ってきた。
+Poppies came up along the cliff path, half of them wild and half in a straight line.	崖の小道にポピーが咲き、半分は気ままに、半分は一直線だった。
+A fire pit was dug on the beach, and Jonas brought six herring and a sentence.	浜に焚き火の穴が掘られ、ジョナスがニシン六匹とひとことを持ってきた。
+The school got six hens, and one of them laid on the register.	学校がニワトリを六羽もらい、一羽は出席簿の上に卵を産んだ。
+A seat was built on the headland for watching the boats, and is never empty long enough to sit there alone.	岬に舟を眺める腰掛けができたが、一人で座れるほど空いたことがない。
+Forty of the jam stall's jars were hung up the lane with candles in, on loan.	ジャムの瓶が四十個、蝋燭を入れて小道に吊るされた。貸し出し中である。
+A path of shells was laid to the chapel, and now everyone can hear who goes past it.	礼拝堂まで貝殻の道が敷かれ、素通りする人が音で分かるようになった。
+An old boat past mending was filled with flowers.	もう直らない古い舟が、花でいっぱいになった。
+A skittle alley was laid behind the pub, with a slope that only its builder knows.	酒場の裏に九柱戯のレーンが敷かれ、傾きは敷いた者しか知らない。
+A tin fish was put up on the net loft to show the wind, and points at the mayor's house.	網倉の上にブリキの魚の風見がつき、町長の家ばかり指している。
+The school got a chair that you may only sit in to tell a story, and Jonas sat in it by mistake.	学校に、お話をする人しか座れない椅子ができ、ジョナスがうっかり座った。
+You built a net store by the harbour, and every net in the place found a hook.	あなたが港のそばに網倉庫を建て、どの網にも鉤が一つずつできた。
+You gave the harbour a flag, and the mayor goes down every evening to lower it.	あなたが港に旗を立て、町長が毎晩降ろしに行くようになった。
+You put up a lamp on the quay, just above the step where everyone slips.	あなたが岸壁に灯を立て、誰もが滑る段がちょうど照らされた。
+You built a cheese shop on the square, and Sofia charged people to smell what she'd bought there.	あなたが広場にチーズ屋を建て、ソフィアは買ったチーズの匂いで料金を取った。
+You built a study hut by the school, and it was full and silent every evening.	あなたが学校のそばに勉強小屋を建て、毎晩いっぱいで、しかも静かだった。
+You built a bandstand, and Leo was heard singing on it after closing time.	あなたが野外ステージを建て、閉店後にレオの歌うのが聞こえた。
+You planted a bee garden up the hill, and the first honey was sold with a bee.	あなたが丘にミツバチの庭を作り、最初の蜂蜜は蜂つきで売られた。
+You built a weaving shed, and its first cloth was gone from the stall within the hour.	あなたが機織り小屋を建て、最初の布は一時間で屋台から消えた。
+You built an ice house by the harbour, and somebody's beer moved in with the cod.	あなたが港のそばに氷室を建て、誰かのビールがタラと同居しはじめた。
+You put up a washing line by the bakery, and the harbour learned a good deal about its mayor.	あなたがパン屋のそばに物干しを張り、港は町長についていろいろ知った。
+You built a sheepfold up the hill, and one of the flock was found in the pub cellar.	あなたが丘に羊の囲いを建て、羊の一匹が酒場の地下室で見つかった。
+You built a sail loft with the best floor in the harbour, and it was danced on before a sail was cut.	あなたの建てた帆の工房は港一の床で、帆を裁つより先に踊りに使われた。
+You built a crab shack on the quay, and it took the pub's lunch trade, landlord included.	あなたが岸壁にカニ小屋を建て、酒場の昼の客を店主ごと奪った。
+You built a boathouse on the quay, and it stood its first blow without losing a board.	あなたが岸壁に舟小屋を建て、最初の大風に板一枚失わなかった。
+You built a radio hut, and a passing ship was told the harbour's full name.	あなたが無線小屋を建て、通りがかりの船が港の正式名称を聞かされた。
+You opened a bookshop on the square, and Emma came out with a map of Peru.	あなたが広場に本屋を開き、エマはペルーの地図を持って出てきた。
+{who} heard there was a net store at last, came to see it, and stayed to mend nets.	{who}は、ようやく網倉庫ができたと聞いて見に来て、そのまま網を繕うことになった。
+{who} came for the bandstand with one bag and three instruments.	{who}は野外ステージを目当てに、鞄一つと楽器三つでやって来た。
+{who} came to work in the cheese shop, and brought a cheese older than the school's stove.	{who}がチーズ屋で働きに来て、学校のストーブより古いチーズを持ち込んだ。
+{who} came because of the study hut, to teach whoever stayed late.	{who}は勉強小屋のために来て、遅くまで残る者に教えはじめた。
+{who} came for the weaving shed, looked at the loom, and sent for the rest of the luggage.	{who}は機織り小屋を見に来て、機を一目見ると、残りの荷物を取り寄せた。
+{who} walked in with a dog and asked where the sheepfold was.	{who}が犬を連れて現れ、羊の囲いはどこかと尋ねた。
+{who} came about the sail loft, and measured the floor before saying hello.	{who}は帆の工房のことで来て、挨拶より先に床を測った。
+{who} came to cook at the crab shack, and there was a queue by the second day.	{who}がカニ小屋で料理をしに来て、二日目には行列ができた。
+{who} came to build boats in the boathouse, and got on with Evan by not talking.	{who}が舟小屋で舟を造りに来て、黙っていることでエヴァンと気が合った。
+{who} came to work the pottery, and the pub's cups began to match.	{who}が焼き物の工房に来て、酒場のカップがそろいはじめた。
+{who} came to the bookshop, and the school's books stopped falling apart.	{who}が本屋に来て、学校の本がばらばらにならなくなった。
+{who} came to run the surgery, and half the harbour remembered an old knee.	{who}が診療所に来ると、港の半分が古い膝の痛みを思い出した。
+{who} came to work the radio hut, and the harbour began getting the weather a day early.	{who}が無線小屋に来て、港は天気を一日早く知るようになった。
+{who} came to look after the clock tower, and wound it before unpacking.	{who}が時計塔の番に来て、荷をほどくより先にねじを巻いた。
+{baby} was born to {a} and {b} in the small hours, and the bakery lit up early to wait for news.	{a}と{b}に{baby}が夜中に生まれ、パン屋は知らせを待って早くから明かりをつけた。
+{a} and {b} had a baby, {baby}, and a week of casseroles.	{a}と{b}に赤ん坊の{baby}と、一週間分の煮込み料理が届いた。
+The cradle came down from the loft again, for {a} and {b}'s {baby}.	{a}と{b}の{baby}のために、ゆりかごがまた屋根裏から下ろされた。
+{a} stopped working, and turned up at the usual time all the same.	{a}は仕事を退き、それでもいつもの時間に現れた。
+Mia finished school, hung up her satchel, and started with Evan the next morning.	ミアは学校を終えて鞄を掛け、翌朝からエヴァンのもとで働きはじめた。
+Leo gave Sofia the keys of the Anchor on a Tuesday, and sat down on the other side of the bar.	レオは火曜にアンカーの鍵をソフィアに渡し、カウンターの反対側に座った。
+{a} began teaching beside Emma, and laughter was heard through the schoolroom wall.	{a}がエマと並んで教えはじめ、教室の壁越しに笑い声が聞こえるようになった。
+Leo retired to the quay, and his boat went to Mia.	レオは隠居して岸壁に移り、舟はミアのものになった。
+{a} and {b} had stopped speaking over {topic}, until you sat them down at one table.	{a}と{b}は{topic}のことで口をきかなくなっていたが、あなたが一つの卓に座らせた。
+You got {a} and {b} to talk about {topic}, and it took one pot of tea and most of an evening.	あなたが{a}と{b}に{topic}の件を話し合わせ、お茶一杯分の急須と、ほぼ一晩がかかった。
+It was {topic} that {a} and {b} had quarrelled over, and by the time you had heard both sides they were laughing.	{a}と{b}のけんかの種は{topic}で、あなたが両方の言い分を聞き終えるころには二人とも笑っていた。
+{a} and {b} argued about {topic}, you left them to it, and they took to crossing the lane.	{a}と{b}が{topic}のことで言い争い、あなたは口を出さず、二人は道を渡って避け合うようになった。
+Over {topic}, {a} said a thing that {b} still repeats, and you thought it best to stay out of it.	{topic}をめぐって{a}の言ったひとことを{b}は今も繰り返しており、あなたは関わらないことにした。
+You asked {b} to take {a} on, and there was a light in the window until late.	あなたは{b}に{a}の面倒を頼み、窓の明かりは夜更けまでついていた。
+{a} wanted to learn a second trade, and at your word {b} cleared half a bench.	{a}はもう一つ仕事を覚えたがり、あなたのひとことで{b}が作業台を半分空けた。
+{a} asked to learn from {b}, was told not this year, and has been watching from the doorway.	{a}は{b}に習いたがったが今年は無理と言われ、戸口からじっと見ている。
+{a} was sent home for a day at your word, and slept through all of it.	あなたのひとことで{a}は一日家に帰され、まる一日眠り通した。
+{a} was tired and carried on regardless, and fell asleep standing at the bakery counter.	{a}は疲れたまま働き続け、パン屋のカウンターで立ったまま眠ってしまった。
+You asked {a} along to the pub one evening, and the chair by the fire has been kept since.	ある晩あなたが{a}を酒場に誘い、それから暖炉のそばの椅子が取っておかれるようになった。
+{a} and {b} had the whole harbour to their party, and there was rice in the piano for a month.	{a}と{b}の宴には港じゅうが来て、ピアノからはひと月も米が出てきた。
+{a} and {b} wanted it small, so there was one cake and no speeches.	{a}と{b}はささやかに済ませたいと言い、ケーキは一つ、演説はなしになった。
+{a} thought about leaving, nobody said anything, and the room over the lane was to let.	{a}は出ていこうかと考え、誰も何も言わず、小道の上の部屋が空いた。
+{a} had packed to leave, and unpacked again when you asked.	{a}は荷造りまでしていたが、あなたに頼まれてまたほどいた。
+Washing went up on every line, and the lambs got into the chapel.	どの家も洗濯物を干し、子羊が礼拝堂に入り込んだ。
+It rained until people began naming the puddles.	雨が続き、人々は水たまりに名前をつけはじめた。
+The evenings drew out, and the boats went out before the bakery lit its oven.	日が長くなり、舟はパン屋が窯に火を入れるより早く出ていった。
+There was blossom on the cliff path, and mud on everything else.	崖の小道には花が、ほかのすべてには泥がついた。
+It was warm enough that the pub door was propped open with a crab pot and left.	暑さで酒場の戸はカニ籠でつっかえをされ、そのまま開け放しになった。
+Every ferry brought visitors, and every visitor asked the way to the pub.	船が着くたびに客が来て、客は一人残らず酒場への道を尋ねた。
+Supper moved out of doors, and so did the wasps.	夕食は外に移り、スズメバチもついてきた。
+There were nights so still that you could hear someone laughing on the far quay.	向こう岸の誰かの笑い声が聞こえるほど、静かな夜があった。
+The leaves came down in one night, and it took a week to agree whose they were.	葉は一晩で落ち、誰の葉なのか決めるのに一週間かかった。
+The nights drew in, and lamps were carried home from the pub and not returned.	夜が早くなり、酒場から借りた灯は戻ってこなかった。
+There were apples on every sill, and wasps drunk in the lane.	どの窓台にもリンゴが並び、小道ではスズメバチが酔っていた。
+The first real wind came in off the sea and shut every door in the harbour at once.	最初の本物の風が海から吹き、港じゅうの戸をいっぺんに閉めた。
+Snow lay on the quay for three days, and nobody wanted to be first to walk on it.	雪が三日のあいだ岸壁に積もり、誰も最初の足跡をつけたがらなかった。
+It was dark by four, and people went to the pub to look at each other.	四時には暗くなり、人々は互いの顔を見に酒場へ行った。
+The fires were kept in all night, and the whole lane smelled of somebody's driftwood.	火は夜通し絶やされず、小道じゅうに誰かの流木の匂いがした。
+The well froze, and for a week the harbour made its tea with snow.	井戸が凍り、港は一週間、雪でお茶をいれた。
+The first ferry of the year brought the post, a piano stool and somebody's aunt.	今年最初のフェリーが、郵便と、ピアノの椅子と、誰かのおばさんを運んできた。
+Doors were painted all down the lane, and for a week nobody could knock.	小道のドアがみんな塗り替えられ、一週間は誰もノックできなかった。
+The gulls nested on the pub sign, and the pub was called The Gulls until they left.	カモメが酒場の看板に巣をかけ、飛び立つまで店の名前もカモメということになった。
+It was light at six again, and people were seen being pleasant before breakfast.	朝六時がまた明るくなり、朝食前から愛想のいい人が見かけられた。
+Nobody could find a cool place but the chapel, and the sermons were very well attended.	涼しい場所は礼拝堂しかなく、説教はたいへんな盛況だった。
+The tide went out further than anyone remembered, and gave back a bicycle.	潮が誰も覚えがないほど遠くまで引いて、自転車を一台返してよこした。
+The children lived in the water, and were counted at supper by their wet footprints.	子どもたちは水に入りっぱなしで、夕食のときは濡れた足跡で人数を数えた。
+It didn't rain for three weeks, and then it rained on the washing.	三週間ひと粒も降らず、降ったと思えば洗濯物の上だった。
+Fog sat on the harbour for four days, and people found their way home by the smell of bread.	霧が四日も港に居すわり、みんなパンの匂いをたよりに家へ帰った。
+Everyone's chimney was swept in one week, and nobody's washing forgave it.	どの家も同じ週に煙突を掃除し、どの家の洗濯物も無事ではすまなかった。
+There was jam on in every kitchen, and one saucepan went round the whole lane.	どの台所でもジャムを煮ていて、鍋がひとつ、小道じゅうを回った。
+The last visitors went home on the ferry, and the harbour had its benches back.	最後の観光客がフェリーで帰り、港のベンチが地元の手に戻った。
+The ferry didn't run for six days, and somebody ate the emergency biscuits on the second.	フェリーが六日止まり、非常用のビスケットは二日目に誰かが食べていた。
+Everyone had the same cold, one after another, in the order they sat at the bar.	みんなが同じ風邪を順ぐりにひいた。カウンターに座る順番どおりに。
+Socks were knitted, and given to people who had knitted socks.	みんなが靴下を編み、靴下を編んだ人に贈り合った。
+Ice hung off the harbour rail as long as an arm, and the children fenced with it.	港の手すりに腕ほどもあるつららが下がり、子どもたちはそれで剣術ごっこをした。

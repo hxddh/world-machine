@@ -5,34 +5,40 @@ use world_host::{HostError, WorldPackSource, WorldRegistration, WorldRegistry};
 pub struct BuiltinWorlds;
 
 /// The Simplified Chinese the built-in Worlds are shown in: the Systems'
-/// words every World shares, Tiny Society's own and Pocket Universe's.
-pub const ZH_HANS: [&str; 3] = [
+/// words every World shares, and Tiny Society's own.
+pub const ZH_HANS: [&str; 2] = [
     include_str!("../locales/systems.zh-Hans.tsv"),
     tiny_society::ZH_HANS,
-    include_str!("../../../worlds/pocket-universe/locales/zh-Hans.tsv"),
 ];
 
 /// The Japanese the built-in Worlds are shown in, the same way.
-pub const JA: [&str; 3] = [
-    include_str!("../locales/systems.ja.tsv"),
-    tiny_society::JA,
-    include_str!("../../../worlds/pocket-universe/locales/ja.tsv"),
-];
+pub const JA: [&str; 2] = [include_str!("../locales/systems.ja.tsv"), tiny_society::JA];
 
-/// Every line the core residents of Tiny Society and Pocket Universe can
-/// say of their own, in Simplified Chinese: their templates filled in
-/// every way, each word translated. Worked out from `ZH_HANS`, to install
-/// beside it.
+/// Every line the core residents of Tiny Society can say of their own, in
+/// Simplified Chinese: their templates filled in every way, each word
+/// translated. Worked out from `ZH_HANS`, to install beside it.
 pub fn zh_hans_voices() -> String {
-    voices(&ZH_HANS)
+    voice_lines(&ZH_HANS, tiny_society::voice_templates())
 }
 
 /// The same lines in Japanese, worked out from `JA`.
 pub fn ja_voices() -> String {
-    voices(&JA)
+    voice_lines(&JA, tiny_society::voice_templates())
 }
 
-fn voices(catalogs: &[&str]) -> String {
+/// Residents' lines as templates (each line's sentences), and what fills
+/// each of their slots.
+type VoiceTemplate = (
+    &'static [&'static str],
+    &'static [(&'static str, &'static [&'static str])],
+);
+
+/// Every way of filling in `templates`, each word translated by
+/// `catalogs`: English, a tab and the translation, one a line.
+pub fn voice_lines(
+    catalogs: &[&str],
+    templates: impl IntoIterator<Item = VoiceTemplate>,
+) -> String {
     let catalog = catalogs
         .iter()
         .fold(world_i18n::Catalog::default(), |mut all, text| {
@@ -40,9 +46,6 @@ fn voices(catalogs: &[&str]) -> String {
             all
         });
     let mut out = String::new();
-    let templates = tiny_society::voice_templates()
-        .into_iter()
-        .chain(pocket_universe::voice_templates());
     for (lines, slots) in templates {
         // A line is shown a sentence at a time, so each of its sentences
         // is filled in on its own.
@@ -144,8 +147,12 @@ mod tests {
                 .collect()
         }
         let mut wrong = Vec::new();
-        for (language, catalogs) in [("zh-Hans", ZH_HANS), ("ja", JA)] {
-            for catalog in catalogs {
+        // The second World's own catalogs too, which the app does not carry.
+        let pocket_zh = include_str!("../../../worlds/pocket-universe/locales/zh-Hans.tsv");
+        let pocket_ja = include_str!("../../../worlds/pocket-universe/locales/ja.tsv");
+        for (language, catalogs, pocket) in [("zh-Hans", ZH_HANS, pocket_zh), ("ja", JA, pocket_ja)]
+        {
+            for catalog in catalogs.into_iter().chain([pocket]) {
                 for line in catalog.lines().filter(|line| !line.starts_with('#')) {
                     let Some((from, to)) = line.split_once('\t') else {
                         continue;

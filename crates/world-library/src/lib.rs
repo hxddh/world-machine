@@ -30,7 +30,7 @@ use world_document::{
 use world_host::{HostError, WorldRegistry, WorldSession};
 use world_persistence::{
     ArchivedCheckpoint, PersistenceError, WorldArchive, WorldPackRef, NEWER_SAVE_MESSAGE,
-    PREVIEW_SAVE_MESSAGE,
+    OLDER_SAVE_MESSAGE,
 };
 use world_projection::{ProjectionIntent, ProjectionSnapshot};
 
@@ -42,10 +42,7 @@ pub use world_code::{
 };
 
 pub(crate) use backups::*;
-pub use backups::{
-    backup_path, day_backup_path, has_good_backup, restore_backup, upgrade_backup_path,
-    DAMAGED_SUFFIX,
-};
+pub use backups::{backup_path, day_backup_path, has_good_backup, restore_backup, DAMAGED_SUFFIX};
 pub use lock::lock_path;
 pub use world_persistence::FormatAge;
 pub use writer::{files_written, flush_all as flush_all_writes};
@@ -151,7 +148,7 @@ pub struct WorldDocumentSummary {
 pub struct UnreadableWorldFile {
     pub file_name: String,
     pub reason: String,
-    /// Whether the 1.0 save contract refused it (a preview's or a newer
+    /// Whether the save contract refused it (a preview's or a newer
     /// World Machine's), rather than it being damaged: `reason` is then the
     /// contract's sentence for the player.
     pub age: FormatAge,
@@ -248,7 +245,7 @@ impl WorldLibrary {
     }
 
     /// What a list of Worlds shows of one, read from the summary its file
-    /// begins with. A file the 1.0 save contract refuses (a preview's, or
+    /// begins with. A file the save contract refuses (a preview's, or
     /// a newer World Machine's) is an error, which the list shows as the
     /// reason it cannot be opened.
     fn load_summary(&self, id: &WorldDocumentId) -> Result<Option<DocumentSummary>, LibraryError> {
@@ -641,10 +638,6 @@ pub struct DurableWorldSession {
     /// from save to save, so each change replays only the season since.
     checkpoint: Option<ArchivedCheckpoint>,
     session: Box<dyn WorldSession>,
-    /// The earlier Pack version the file was written by, when the World was
-    /// taken over from it and is not yet saved: the file is kept aside
-    /// before it is first written over.
-    upgraded_from: Option<String>,
     /// What the World calls itself as it last showed itself, which is what
     /// its name follows (see [`next_display_title`]).
     own_title: RefCell<Option<Option<String>>>,
@@ -679,7 +672,6 @@ impl DurableWorldSession {
             metadata: document.metadata,
             checkpoint: document.archive.checkpoint,
             session,
-            upgraded_from: None,
             own_title: RefCell::new(None),
             opened_from: RefCell::new(None),
         })
@@ -722,17 +714,11 @@ impl DurableWorldSession {
             history,
         } = file;
         let checkpoint = archive.checkpoint.clone();
-        let written_by = archive.pack.clone();
         let kept = history.and_then(|history| Saved::kept(&archive, history));
         let (session, lent) =
             registry.open_owned_archive_deflated(archive, WorldDocument::deflated_json(&bytes))?;
-        // Taken over from an earlier version of the Pack: the World holds
-        // more than its file does, so its next change writes the file whole.
-        let upgraded = session.pack() != written_by;
-        let kept = kept.filter(|_| !upgraded);
         Ok(Self {
             file: WorldFile::kept(target, revision, lock, kept),
-            upgraded_from: upgraded.then_some(written_by.version),
             metadata,
             checkpoint,
             session,
@@ -749,7 +735,6 @@ impl DurableWorldSession {
         } = document;
         Self {
             file,
-            upgraded_from: None,
             metadata,
             checkpoint: archive.checkpoint.take(),
             session,
@@ -1003,14 +988,9 @@ impl DurableWorldSession {
         export_read_file(file, destination, replace)
     }
 
-    /// Before a change: see [`WorldFile::ready_to_change`]. A World taken
-    /// over from an earlier version has its file kept aside first.
+    /// Before a change: see [`WorldFile::ready_to_change`].
     pub(crate) fn ready_to_change(&mut self, library: &WorldLibrary) -> Result<(), LibraryError> {
-        self.file.ready_to_change(library)?;
-        if let Some(from) = self.upgraded_from.take() {
-            backups::keep_upgrade_backup(&self.file.path(library), &from);
-        }
-        Ok(())
+        self.file.ready_to_change(library)
     }
 
     pub fn reload(
@@ -1562,10 +1542,10 @@ pub enum LibraryError {
     Document(DocumentError),
     Persistence(PersistenceError),
     Host(HostError),
-    /// The 1.0 save contract: the World's file was saved by a v0.x
-    /// preview, so it is not opened.
-    PreviewSave,
-    /// The 1.0 save contract: the World's file, or its Pack version, is a
+    /// The save contract: the World's file was saved by an earlier
+    /// version, so it is not opened.
+    OlderSave,
+    /// The save contract: the World's file, or its Pack version, is a
     /// newer World Machine's, so it is not opened, nor written over.
     NewerSave,
     /// Another session holds the World's file (see [`lock_path`]): in
@@ -1594,7 +1574,7 @@ impl fmt::Display for LibraryError {
             Self::Document(error) => error.fmt(f),
             Self::Persistence(error) => error.fmt(f),
             Self::Host(error) => error.fmt(f),
-            Self::PreviewSave => f.write_str(PREVIEW_SAVE_MESSAGE),
+            Self::OlderSave => f.write_str(OLDER_SAVE_MESSAGE),
             Self::NewerSave => f.write_str(NEWER_SAVE_MESSAGE),
             Self::InUse(path) => write!(
                 f,
@@ -1618,7 +1598,7 @@ impl Error for LibraryError {
             | Self::ExportDestinationExists(_)
             | Self::DocumentChanged(_)
             | Self::ArchiveUnsupported(_)
-            | Self::PreviewSave
+            | Self::OlderSave
             | Self::NewerSave
             | Self::InUse(_) => None,
         }
@@ -1632,12 +1612,12 @@ impl From<io::Error> for LibraryError {
 }
 
 impl LibraryError {
-    /// Whether the 1.0 save contract refused the World, and why: a
+    /// Whether the save contract refused the World, and why: a
     /// preview's save or a newer World Machine's. `Current` for any other
     /// error.
     pub fn save_age(&self) -> FormatAge {
         match self {
-            Self::PreviewSave => FormatAge::Preview,
+            Self::OlderSave => FormatAge::Older,
             Self::NewerSave => FormatAge::Newer,
             _ => FormatAge::Current,
         }
@@ -1647,7 +1627,7 @@ impl LibraryError {
 impl From<DocumentError> for LibraryError {
     fn from(error: DocumentError) -> Self {
         match error.age() {
-            FormatAge::Preview => Self::PreviewSave,
+            FormatAge::Older => Self::OlderSave,
             FormatAge::Newer => Self::NewerSave,
             FormatAge::Current => Self::Document(error),
         }
@@ -1663,12 +1643,12 @@ impl From<PersistenceError> for LibraryError {
 impl From<HostError> for LibraryError {
     fn from(error: HostError) -> Self {
         // A save whose Pack version is no longer installed: a newer one's
-        // (refused until this app is updated), or a preview's (from before
-        // 1.0's Packs). Any other version mismatch is said as it is.
+        // (refused until this app is updated), or an earlier one's (never
+        // opened). Any other version mismatch is said as it is.
         if let HostError::VersionMismatch { expected, found } = &error {
             match pack_version_age(&expected.version, &found.version) {
                 FormatAge::Newer => return Self::NewerSave,
-                FormatAge::Preview => return Self::PreviewSave,
+                FormatAge::Older => return Self::OlderSave,
                 FormatAge::Current => {}
             }
         }
@@ -1676,15 +1656,10 @@ impl From<HostError> for LibraryError {
     }
 }
 
-/// The first Pack version of World Machine 1.0's own save format: a save
-/// a Pack of an earlier version wrote is a v0.x preview's.
-pub const FIRST_PACK_VERSION: &str = "1.0.0";
-
 /// How a save's Pack version (`saved`) stands to the installed Pack's
-/// (`installed`): newer than the installed one, a preview's (before
-/// [`FIRST_PACK_VERSION`]), or neither. Versions are compared as dotted
-/// numbers (`1.10.0` after `1.9.2`); one that does not read as such is
-/// neither.
+/// (`installed`): a World opens only under the version that wrote it.
+/// Versions are compared as dotted numbers (`1.10.0` after `1.9.2`); ones
+/// that do not read as such are neither older nor newer.
 pub fn pack_version_age(installed: &str, saved: &str) -> FormatAge {
     fn parts(version: &str) -> Option<Vec<u64>> {
         version
@@ -1693,17 +1668,13 @@ pub fn pack_version_age(installed: &str, saved: &str) -> FormatAge {
             .map(|part| part.parse().ok())
             .collect()
     }
-    let (Some(installed), Some(saved), Some(first)) =
-        (parts(installed), parts(saved), parts(FIRST_PACK_VERSION))
-    else {
-        return FormatAge::Current;
-    };
-    if saved > installed {
-        FormatAge::Newer
-    } else if saved < first {
-        FormatAge::Preview
-    } else {
-        FormatAge::Current
+    match (parts(saved), parts(installed)) {
+        (Some(saved), Some(installed)) => match saved.cmp(&installed) {
+            std::cmp::Ordering::Less => FormatAge::Older,
+            std::cmp::Ordering::Equal => FormatAge::Current,
+            std::cmp::Ordering::Greater => FormatAge::Newer,
+        },
+        _ => FormatAge::Current,
     }
 }
 
@@ -2052,7 +2023,7 @@ mod tests {
 
     /// A list of Worlds reads what it shows from the summary a file begins
     /// with, the same as from the whole file; a file written before there
-    /// was a summary (a v0.x preview's) is named as one that cannot be
+    /// was a summary (an earlier version's) is named as one that cannot be
     /// opened.
     #[test]
     fn a_list_of_worlds_reads_summaries_as_it_would_whole_files() {
@@ -2082,8 +2053,8 @@ mod tests {
             listing.unreadable,
             vec![UnreadableWorldFile {
                 file_name: "old.world".into(),
-                reason: "This World is from a preview version and can't be opened.".into(),
-                age: FormatAge::Preview,
+                reason: "This World is from an earlier version and can't be opened.".into(),
+                age: FormatAge::Older,
                 restorable: false,
             }]
         );
@@ -2978,7 +2949,7 @@ mod tests {
         let _ = fs::remove_dir_all(root);
     }
 
-    /// The 1.0 save contract: a World a newer World Machine saved (a newer
+    /// The save contract: a World a newer World Machine saved (a newer
     /// file schema, archive version or Pack version) is refused whole, with
     /// the player's sentence. A newer file is never written over: opened,
     /// listed, renamed, saved, exported or imported. (One whose only newer
@@ -3074,12 +3045,12 @@ mod tests {
         let _ = fs::remove_dir_all(root);
     }
 
-    /// The 1.0 save contract: a World a v0.x preview saved (with no file
+    /// The save contract: a World an earlier version saved (with no file
     /// summary, as before v0.25; a preview's schema, as v0.25 to v0.30; a
     /// preview's archive version; or a Pack version from before 1.0) is
     /// refused cleanly, with the player's sentence, and never crashes.
     #[test]
-    fn a_file_from_a_preview_is_refused_cleanly() {
+    fn a_file_from_an_earlier_version_is_refused_cleanly() {
         let root = temp_root("preview");
         let library = WorldLibrary::new(root.clone());
         let registry = registry();
@@ -3116,32 +3087,32 @@ mod tests {
             let refused = DurableWorldSession::open(id.clone(), &registry, &library)
                 .err()
                 .expect("refused");
-            assert!(matches!(refused, LibraryError::PreviewSave), "{refused:?}");
+            assert!(matches!(refused, LibraryError::OlderSave), "{refused:?}");
             assert_eq!(
                 refused.to_string(),
-                "This World is from a preview version and can't be opened."
+                "This World is from an earlier version and can't be opened."
             );
             if listed {
                 let listing = library.listing().unwrap();
                 assert!(listing.documents.is_empty());
                 assert_eq!(
                     listing.unreadable[0].reason,
-                    "This World is from a preview version and can't be opened."
+                    "This World is from an earlier version and can't be opened."
                 );
             }
         }
-        // A Pack version from before 1.0, which the installed Pack is not.
-        assert_eq!(pack_version_age("1.0.0", "0.13.0"), FormatAge::Preview);
+        // A Pack version before, or after, the installed one.
+        assert_eq!(pack_version_age("1.0.0", "0.13.0"), FormatAge::Older);
         assert_eq!(pack_version_age("1.0.0", "1.0.1"), FormatAge::Newer);
         assert_eq!(pack_version_age("1.2.0", "1.10.0"), FormatAge::Newer);
-        assert_eq!(pack_version_age("1.10.0", "1.2.0"), FormatAge::Current);
+        assert_eq!(pack_version_age("1.10.0", "1.2.0"), FormatAge::Older);
         assert_eq!(pack_version_age("one", "two"), FormatAge::Current);
         let refused: LibraryError = HostError::VersionMismatch {
             expected: WorldPackRef::new(MOCK_PACK, "1.0.0"),
             found: WorldPackRef::new(MOCK_PACK, "0.13.0"),
         }
         .into();
-        assert!(matches!(refused, LibraryError::PreviewSave));
+        assert!(matches!(refused, LibraryError::OlderSave));
         let _ = fs::remove_dir_all(root);
     }
 

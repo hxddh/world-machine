@@ -105,7 +105,7 @@ fn a_world_the_save_contract_refuses_is_not_offered_its_backup() {
     drop(session);
     let path = library.path(&id);
     assert!(world_library::has_good_backup(&path));
-    for refused in [LibraryError::PreviewSave, LibraryError::NewerSave] {
+    for refused in [LibraryError::OlderSave, LibraryError::NewerSave] {
         assert!(!offers_restore(&refused, &path), "{refused}");
     }
     // Nothing wrong but a missing backup: not offered either.
@@ -131,7 +131,7 @@ fn the_refusals_read_in_the_players_language() {
         world_i18n::set_thread_language(Some(language));
         for line in [
             LibraryError::NewerSave.to_string(),
-            LibraryError::PreviewSave.to_string(),
+            LibraryError::OlderSave.to_string(),
             RESTORE_LABEL.to_string(),
             world_machine_desktop::restore::restored_message("Tiny Society"),
         ] {

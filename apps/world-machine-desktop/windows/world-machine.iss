@@ -60,7 +60,6 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#StageDir}\World Machine.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\World Machine.ico"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#StageDir}\World Packs\*"; DestDir: "{app}\World Packs"; Flags: ignoreversion recursesubdirs
 Source: "{#StageDir}\READ ME FIRST.txt"; DestDir: "{app}"; Flags: ignoreversion isreadme
 Source: "{#StageDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 

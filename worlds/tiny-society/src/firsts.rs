@@ -1,18 +1,9 @@
-//! The harbour's quiet days: at most two letters a week and often fewer, and on the other
-//! quiet days a small first. Someone speaks of something they have never
+//! The harbour's quiet days: on each a small first. Someone speaks of something they have never
 //! mentioned, or shows the player a corner of the harbour they have not
 //! seen.
 
 use crate::{BAKERY, HARBOR, PUB, SCHOOL};
 use lives::{Corner, QuietDays, Subject};
-
-/// The most letters in any week.
-pub(crate) const LETTERS_A_WEEK: usize = 2;
-
-/// How many letters a week may bring, taken week by week in a mixed
-/// order: two some weeks, one most, and now and then none (about one and
-/// a quarter a week).
-const LETTER_WEEKS: &[usize] = &[2, 1, 1, 0, 2, 1, 1, 2];
 
 /// One day in this many is left quiet, with nothing new at all. Not 40: a
 /// chapter that nothing closes sooner is over after 40 days, so for a
@@ -1850,8 +1841,6 @@ fn subjects() -> &'static [Subject] {
 /// How the harbour keeps its quiet days.
 pub(crate) fn quiet_days() -> QuietDays {
     QuietDays {
-        letters_a_week: Some(LETTERS_A_WEEK),
-        letter_weeks: LETTER_WEEKS,
         still_every: Some(STILL_EVERY),
         corners: CORNERS,
         subjects: subjects(),

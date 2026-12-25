@@ -1,6 +1,6 @@
 //! Home's title screen: the town at dusk, drawn by the World's own
 //! renderer from the World Continue would open (or, before there is one,
-//! from a new World of the featured Pack, made in memory and never saved),
+//! from a new World of the app's own, made in memory and never saved),
 //! the game's one-line promise, and Continue, New and Settings, walked
 //! with the arrows and chosen with Enter. My Worlds and the rest are one
 //! step away. The in-window app menu opens from its top right on either
@@ -39,9 +39,9 @@ impl Showcase {
         })
     }
 
-    /// A new World of the first built-in World (the featured one), made
-    /// in memory: the same Pack and the same renderer as a
-    /// real one, never saved and never shown as a World of the player's.
+    /// A new World of the app's own, made in memory: the same World and the
+    /// same renderer as a real one, never saved and never shown as a World
+    /// of the player's.
     fn fresh() -> Option<Self> {
         let registry = world_builtins::registry().ok()?;
         let pack = registry.descriptors().first()?.pack.id.clone();
@@ -62,9 +62,12 @@ impl Showcase {
 
 impl WorldMachineHome {
     /// The World Continue opens: the most recently played World that has
-    /// begun (the Library lists the most recent first).
+    /// begun (the Library lists the most recent first), of those this app
+    /// can open. One an earlier version saved is only on My Worlds.
     pub(crate) fn continue_world(&self) -> Option<&WorldDocumentSummary> {
-        self.documents.iter().find(|document| has_begun(document))
+        self.documents
+            .iter()
+            .find(|document| has_begun(document) && opens_here(document, &self.registry))
     }
 
     /// The title screen's choices now.
@@ -82,50 +85,13 @@ impl WorldMachineHome {
         }
     }
 
-    /// The included Pack Home features, which New starts a World of.
-    pub(crate) fn featured_pack(&self) -> Option<WorldPackRef> {
-        self.included_packs
-            .iter()
-            .find(|pack| pack.featured)
-            .filter(|pack| !demo::ENABLED || demo::offers_pack(&pack.pack.id))
-            .map(|pack| pack.pack.clone())
-    }
-
-    /// New: a World of the featured Pack, or of the first World the app
-    /// can start when none is featured. While the featured Pack is still
-    /// getting ready on a first launch, its World starts the moment it is.
+    /// New: a World of the one the app runs itself, at once.
     pub(crate) fn new_world(&mut self, cx: &mut Context<Self>) {
-        let first = self.continue_world().is_none();
-        if let Some(pack) = self.featured_pack() {
-            if self.is_pack_probing(&pack) {
-                self.new_when_ready = true;
-                self.step_aside_for_first_world |= first;
-                let title = self.included_pack_title(&pack).unwrap_or("World");
-                self.status = Some(HomeStatus::info(format!(
-                    "Preparing {title} for its first launch…"
-                )));
-                cx.notify();
-                return;
-            }
-        }
-        let pack_id = self
-            .featured_pack()
-            .map(|pack| pack.id)
-            .filter(|id| self.registry.descriptor(id).is_some())
-            .or_else(|| {
-                self.registry
-                    .descriptors()
-                    .into_iter()
-                    .map(|descriptor| descriptor.pack.id.clone())
-                    .find(|id| !demo::ENABLED || demo::offers_pack(id))
-            });
-        let Some(pack_id) = pack_id else {
-            self.view = HomeView::Library;
-            cx.notify();
+        let Some(pack_id) = builtin_pack_ids().first() else {
             return;
         };
-        self.step_aside_for_first_world |= first;
-        self.create_world(pack_id, cx);
+        self.step_aside_for_first_world |= self.continue_world().is_none();
+        self.create_world(pack_id.clone(), cx);
     }
 
     /// Back to the title screen, with the keyboard on it.
@@ -266,13 +232,7 @@ impl WorldMachineHome {
         let choices = self.title_choices();
         let focused = self.focused_choice(&choices);
         let continuing = self.continue_world().map(|document| {
-            let pack_title = self
-                .registry
-                .descriptor_for(&document.pack)
-                .map(|descriptor| descriptor.title.clone())
-                .or_else(|| self.included_pack_title(&document.pack).map(str::to_string))
-                // Never a Pack's id.
-                .unwrap_or_else(|| "World".to_string());
+            let pack_title = self.pack_title(&document.pack);
             let title = world_summary_title(document, &pack_title);
             // The same day My Worlds and the World's window say: asleep,
             // the day the player said goodnight to.

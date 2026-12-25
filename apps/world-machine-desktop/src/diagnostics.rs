@@ -294,7 +294,6 @@ pub fn host_description() -> String {
 pub struct Environment {
     pub library_dir: Option<PathBuf>,
     pub pack_catalog_path: Option<PathBuf>,
-    pub included_packs: Vec<String>,
 }
 
 static ENVIRONMENT: OnceLock<Environment> = OnceLock::new();
@@ -350,15 +349,6 @@ fn render_report(
             .as_ref()
             .map(|path| path.display().to_string())
             .unwrap_or_else(|| "unknown".to_string())
-    );
-    let _ = writeln!(
-        report,
-        "Included Packs: {}",
-        if environment.included_packs.is_empty() {
-            "none found".to_string()
-        } else {
-            environment.included_packs.join(", ")
-        }
     );
     let _ = writeln!(
         report,
@@ -563,7 +553,6 @@ mod tests {
         let environment = Environment {
             library_dir: Some(PathBuf::from("/tmp/Worlds")),
             pack_catalog_path: Some(PathBuf::from("/tmp/Packs/catalog.json")),
-            included_packs: vec!["pocket-universe 0.20.0".into()],
         };
         let report = render_report(
             "World Machine 0.1.0 · build abc · aarch64",
@@ -575,13 +564,12 @@ mod tests {
         assert!(report.contains("Build: World Machine 0.1.0 · build abc · aarch64"));
         assert!(report.contains("Signing: ad-hoc, not notarized"));
         assert!(report.contains("Worlds: /tmp/Worlds"));
-        assert!(report.contains("Included Packs: pocket-universe 0.20.0"));
+        assert!(report.contains("Packs catalog: /tmp/Packs/catalog.json"));
         assert!(report.ends_with("line 97\nline 98\nline 99\n"));
         assert!(!report.contains("line 96\n"));
 
         let empty = render_report("b", "h", &Environment::default(), None, "");
         assert!(empty.contains("Log: unavailable"));
-        assert!(empty.contains("Included Packs: none found"));
         assert!(empty.ends_with("(none)\n"));
         fs::remove_dir_all(dir).unwrap();
     }

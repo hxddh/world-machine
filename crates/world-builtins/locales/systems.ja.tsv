@@ -676,6 +676,7 @@ You made your peace with {a}	{a}と和解した
 {a} kept their distance from you	{a}はあなたと距離を置いた
 Suits me.	それでいいよ。
 A {thing}!	{thing}だ！
+A {thing}! Just what {place} needed.	{thing}だ！{place}にちょうど必要だったものだね。
 Just what {place} needed.	{place}にちょうど必要だったものだね。
 You built that?	あれ、あなたが建てたの？
 Well, look at it.	いやあ、見てよ。
@@ -1754,13 +1755,10 @@ Couldn't find you, so here's a letter.	見つからなかったから、手紙�
 A quiet day.	静かな一日だったよ。
 I thought of you.	あなたのことを思い出したんだ。
 Come by soon.	近いうちに寄ってね。
-Yours, {name}.	{name}より。
-See you around the {settlement}.	{settlement}のどこかでまた会おうね。
 That's all.	それじゃ。
 Take care.	気をつけてね。
 Write back, if you like.	よかったら返事ちょうだい。
 More when I see you.	続きは会ったときに。
-Best, {name}.	{name}より、心をこめて。
 Mind how you go.	気をつけて行きなよ。
 a letter from {name}	{name}からの手紙
 {} wrote to you	{}から手紙が届いた
@@ -1856,11 +1854,6 @@ From {guest}, of {home}: {letter}	{home}の{guest}より：{letter}
 a postcard of {place}	{place}の絵はがき
 Suggest	提案する
 The news here is that {told}.	こっちの知らせはね、{told}。
-In case nobody told you, {told}.	誰も言ってなかったらと思って。{told}。
-Big news round here: {told}.	このへんじゃ大ニュースだよ。{told}。
-You'll have heard, but {told}.	もう聞いてるだろうけど、{told}。
-I was thinking today about when {told}.	今日、{told}ときのことを考えてたんだ。
-I still smile about the time {told}.	{told}ときのこと、今でも思い出すと笑っちゃう。
 Do you remember when {told}?	{told}ときのこと、覚えてる？
 I do.	私は覚えてるよ。
 Funny what stays with you.	不思議と心に残るものってあるよね。
@@ -2024,40 +2017,41 @@ It was {at} that did it.	{at}のおかげだよ。
 # who was new and what the player made there, is one sentence with named
 # slots, not a sentence with pieces glued on.
 {told}, around the {made} you made	あなたが作った{made}のまわりで、{told}
-{told}, with a new face among them	新しい顔をひとり迎えて、{told}
 {told}, with a new face among them, around the {made} you made	新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
-{told}, with {new} new faces among them	新しい顔を{new}人迎えて、{told}
 {told}, with {new} new faces among them, around the {made} you made	新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
-{told}, bigger than last year	去年よりにぎやかに、{told}
 {told}, bigger than last year, around the {made} you made	去年よりにぎやかに、あなたが作った{made}のまわりで、{told}
-{told}, bigger than last year, with a new face among them	去年よりにぎやかに、新しい顔をひとり迎えて、{told}
 {told}, bigger than last year, with a new face among them, around the {made} you made	去年よりにぎやかに、新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
-{told}, bigger than last year, with {new} new faces among them	去年よりにぎやかに、新しい顔を{new}人迎えて、{told}
 {told}, bigger than last year, with {new} new faces among them, around the {made} you made	去年よりにぎやかに、新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
-{told}, nothing like last year	去年とは打って変わって、{told}
 {told}, nothing like last year, around the {made} you made	去年とは打って変わって、あなたが作った{made}のまわりで、{told}
-{told}, nothing like last year, with a new face among them	去年とは打って変わって、新しい顔をひとり迎えて、{told}
 {told}, nothing like last year, with a new face among them, around the {made} you made	去年とは打って変わって、新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
-{told}, nothing like last year, with {new} new faces among them	去年とは打って変わって、新しい顔を{new}人迎えて、{told}
 {told}, nothing like last year, with {new} new faces among them, around the {made} you made	去年とは打って変わって、新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
-{told}, as good as last year	去年に負けないくらい盛大に、{told}
 {told}, as good as last year, around the {made} you made	去年に負けないくらい盛大に、あなたが作った{made}のまわりで、{told}
-{told}, as good as last year, with a new face among them	去年に負けないくらい盛大に、新しい顔をひとり迎えて、{told}
 {told}, as good as last year, with a new face among them, around the {made} you made	去年に負けないくらい盛大に、新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
-{told}, as good as last year, with {new} new faces among them	去年に負けないくらい盛大に、新しい顔を{new}人迎えて、{told}
 {told}, as good as last year, with {new} new faces among them, around the {made} you made	去年に負けないくらい盛大に、新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
-{told}, much as it was last year	去年とほとんど同じように、{told}
 {told}, much as it was last year, around the {made} you made	去年とほとんど同じように、あなたが作った{made}のまわりで、{told}
-{told}, much as it was last year, with a new face among them	去年とほとんど同じように、新しい顔をひとり迎えて、{told}
 {told}, much as it was last year, with a new face among them, around the {made} you made	去年とほとんど同じように、新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
-{told}, much as it was last year, with {new} new faces among them	去年とほとんど同じように、新しい顔を{new}人迎えて、{told}
 {told}, much as it was last year, with {new} new faces among them, around the {made} you made	去年とほとんど同じように、新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
-{told}, thin again this year	今年も人はまばらだったが、{told}
 {told}, thin again this year, around the {made} you made	今年も人はまばらだったが、あなたが作った{made}のまわりで、{told}
-{told}, thin again this year, with a new face among them	今年も人はまばらだったが、新しい顔をひとり迎えて、{told}
 {told}, thin again this year, with a new face among them, around the {made} you made	今年も人はまばらだったが、新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
-{told}, thin again this year, with {new} new faces among them	今年も人はまばらだったが、新しい顔を{new}人迎えて、{told}
 {told}, thin again this year, with {new} new faces among them, around the {made} you made	今年も人はまばらだったが、新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
+{told} again	今年も、{told}
+{told}, with a new face among them	新しい顔をひとり迎えて、{told}
+{told}, with {new} new faces among them	新しい顔を{new}人迎えて、{told}
+{told}, bigger than last year	去年よりにぎやかに、{told}
+{told}, bigger than last year, with a new face among them	去年よりにぎやかに、新しい顔をひとり迎えて、{told}
+{told}, bigger than last year, with {new} new faces among them	去年よりにぎやかに、新しい顔を{new}人迎えて、{told}
+{told}, nothing like last year	去年とは打って変わって、{told}
+{told}, nothing like last year, with a new face among them	去年とは打って変わって、新しい顔をひとり迎えて、{told}
+{told}, nothing like last year, with {new} new faces among them	去年とは打って変わって、新しい顔を{new}人迎えて、{told}
+{told}, as good as last year	去年に負けないくらい盛大に、{told}
+{told}, as good as last year, with a new face among them	去年に負けないくらい盛大に、新しい顔をひとり迎えて、{told}
+{told}, as good as last year, with {new} new faces among them	去年に負けないくらい盛大に、新しい顔を{new}人迎えて、{told}
+{told}, much as it was last year	去年とほとんど同じように、{told}
+{told}, much as it was last year, with a new face among them	去年とほとんど同じように、新しい顔をひとり迎えて、{told}
+{told}, much as it was last year, with {new} new faces among them	去年とほとんど同じように、新しい顔を{new}人迎えて、{told}
+{told}, thin again this year	今年も人はまばらだったが、{told}
+{told}, thin again this year, with a new face among them	今年も人はまばらだったが、新しい顔をひとり迎えて、{told}
+{told}, thin again this year, with {new} new faces among them	今年も人はまばらだったが、新しい顔を{new}人迎えて、{told}
 You began a {} by {at_name}	{at_name}のそばで{}を造りはじめた
 You began an {} by {at_name}	{at_name}のそばで{}を造りはじめた
 The {} you began by {at} was finished	{at}のそばで造りはじめた{}が完成した
@@ -2162,10 +2156,6 @@ Oh, it doesn't matter now.	ああ、もういいんだ。
 I'll save it for a quieter day.	もっと落ち着いた日に話すよ。
 {title} in year {year}	{year}年目の{title}
 I left home for a place of my own	家を出て、自分の住まいに移った
-All because {act}.	それも、{act}からなんだよ。
-And to think it started when {act}.	思えば、きっかけは{act}ことだったね。
-All because you said “{words}”.	それも、あなたが「{words}」と言ってくれたからなんだよ。
-And to think it started when you said “{words}”.	思えば、きっかけはあなたの「{words}」のひと言だったね。
 {a} confided he was sweet on {b}	{a}は{b}に想いを寄せていると打ち明けた
 {a} confided she was sweet on {b}	{a}は{b}に想いを寄せていると打ち明けた
 Would you ask him?	頼んでみてくれない？
@@ -2180,7 +2170,6 @@ Could I learn from her?	教えてもらえないかな？
 {a} went on her own	{a}はひとりで出かけた
 {a} told you a secret, and you told him to share it	{a}は秘密を打ち明け、あなたはみんなに話してみたらと勧めた
 {a} told you a secret, and you told her to share it	{a}は秘密を打ち明け、あなたはみんなに話してみたらと勧めた
-I told you a secret, and you told me to share it	私は秘密を打ち明け、あなたはみんなに話してみたらと勧めてくれた
 {a} kept his distance from you	{a}はあなたと距離を置いた
 {a} kept her distance from you	{a}はあなたと距離を置いた
 {a} took his time, and {a} and {b} started walking out together	{a}はゆっくり時間をかけ、{a}と{b}はつきあいはじめた
@@ -2224,7 +2213,6 @@ Overnight, {who} straightened your {thing}.	夜のうちに、{who}があなた�
 Overnight, {who} dusted off your {thing}.	夜のうちに、{who}があなたの{thing}のほこりを払ってくれた。
 Overnight, {who} tied your {thing} back up.	夜のうちに、{who}があなたの{thing}を結び直してくれた。
 Something to tell you.	伝えたいことがあるの。
-Hope the day is kind to you.	今日がいい一日になりますように。
 We keep crossing paths, and I never said.	よく行き会うのに、ちゃんと言ってなかったね。
 Hello again!	また会ったね！
 I'm {name}, in case nobody said.	{name}だよ。だれも言ってなかったら、ね。
@@ -2397,54 +2385,10 @@ Overnight, {who} hung a wreath on the door of {place}.	夜のうちに、{who}�
 Down by {place}, you found {what}.	{place}のあたりで、{what}を見つけた。
 You came across {what} near {place}.	{place}の近くで、ふと{what}に出会った。
 By {place}, {what} turned up for your book.	{place}のそばで{what}が見つかった。本に加えよう。
-It's been a while since I wrote.	しばらく手紙を書いてなかったね。
-I've a minute, so here's a note.	ちょっと時間ができたから、ひとこと書くね。
-Pen in hand at last.	やっとペンを取ったよ。
-The kettle's on, so I'm writing.	お湯をわかしてる間に書いてるよ。
-A short one, I promise.	短い手紙だよ、約束する。
-I meant to write sooner.	もっと早く書くつもりだったんだ。
-Here's a little news.	ちょっとした知らせだよ。
 Hello again.	また私だよ。
-Sitting by the window, thinking of you.	窓辺に座って、あなたのことを考えてたよ。
-A note before the day gets going.	一日が始まる前に、ひとこと。
-Warmly, {name}.	心をこめて、{name}より。
-Look after yourself.	体に気をつけてね。
-Until next time.	じゃあ、また今度。
-Fondly, {name}.	親愛をこめて、{name}より。
 Keep well.	元気でね。
-With love from the {settlement}.	{settlement}から愛をこめて。
-Don't be a stranger.	たまには顔を見せてね。
-All the best, {name}.	ではまた、{name}より。
-Did you hear that {told}?	聞いた？{told}んだって。
-Guess what: {told}.	ねえ聞いて、{told}んだよ。
-Word is that {told}.	うわさでは、{told}らしいよ。
-Here's a thing: {told}.	ひとつ知らせがあるの。{told}。
-Nothing much to report, except that {told}.	特に知らせはないけど、{told}くらいかな。
-As for me, {told}.	私はというと、{told}。
-The days roll on: {told}.	毎日はいつもどおり。{told}。
-My news is small: {told}.	ささやかな知らせだけど、{told}。
-Same as ever here, except that {told}.	こっちは相変わらずだよ。ただ、{told}。
-I was remembering the time {told}.	{told}ときのことを思い出してたんだ。
-Out of nowhere I thought of when {told}.	ふと、{told}ときのことを思い出したよ。
 Do you know what I keep coming back to?	何度も思い出すことがあるんだ。
 The day {told}.	{told}日のこと。
-It made me smile to think of when {told}.	{told}ときのことを思い出して、笑っちゃった。
-I keep thinking about the day {act}.	{act}日のことを、よく思い出すんだ。
-People are still talking about how {act}.	{act}こと、みんな今でも話してるよ。
-I walked past this morning and thought of the day {act}.	今朝そばを通って、{act}日のことを思い出したよ。
-I never thanked you properly for the day {act}.	{act}日のこと、ちゃんとお礼を言えてなかったね。
-It's the little things, like the day {act}.	うれしいのは小さなことなんだ。{act}日みたいなね。
-A visitor asked me about the day {act}, and I told them all of it.	{act}日のことをお客さんに聞かれて、全部話してあげたよ。
-It still warms me to think of the day {act}.	{act}日のことを思うと、今でも心があたたかくなるよ。
-Not everyone would have bothered, but {act}.	誰もがそこまでしてくれるわけじゃないのに、{act}よね。
-I keep coming back to what you said: “{words}”.	あなたが言った「{words}」って言葉、何度も思い返してるんだ。
-You said “{words}”, and you were right.	「{words}」ってあなたは言ったよね。その通りだった。
-What you said has stayed with me: “{words}”.	あなたの言葉がずっと心に残ってる。「{words}」って。
-Whenever things get muddled, I think of you saying “{words}”.	ややこしくなるたびに、あなたの「{words}」を思い出すの。
-I'm glad you said “{words}” when you did.	あのとき「{words}」と言ってくれて、よかった。
-People still bring up the time you said “{words}”.	あなたが「{words}」と言ったときのこと、みんな今でも話題にするよ。
-you did {name} a favour	{name}の頼みを聞いてくれた
-you did me a favour	私の頼みを聞いてくれた
 {first} sat a while on the {what} by {place}	{first}は{place}のそばの{what}にしばらく腰かけていた
 {first} watched the world go by from the {what} by {place}	{first}は{place}のそばの{what}から行き交う人をながめていた
 {first} ate lunch on the {what} by {place}	{first}は{place}のそばの{what}でお昼を食べた

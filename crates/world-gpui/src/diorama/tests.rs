@@ -607,9 +607,11 @@ fn a_three_year_harbour_composes_without_overlaps() {
                     for b in people[n + 1..].iter().filter(|b| lane(b) == lane(a)) {
                         assert!(
                             (a.x - b.x).abs() >= stage.figure_h * 0.6,
-                            "{} on {}",
+                            "{hour}h {width}: {} at {:.0} on {} at {:.0}",
                             a.index,
-                            b.index
+                            a.x,
+                            b.index,
+                            b.x
                         );
                     }
                     if lane(a) {

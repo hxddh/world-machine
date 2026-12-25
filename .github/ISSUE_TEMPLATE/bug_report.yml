@@ -44,8 +44,8 @@ body:
   - type: textarea
     id: world
     attributes:
-      label: Which World and Pack?
-      description: For example "Pocket Universe, Mars colony seed, after about 20 generations".
+      label: Which World?
+      description: For example "a harbour in its second summer, begun in 2.1.0".
   - type: textarea
     id: diagnostics
     attributes:

@@ -29,7 +29,6 @@ pub use generations::{
     looks_at, looks_of, memorial_request, parents, Kin, KinWords, Memorial, Stage,
 };
 
-mod about;
 mod answers;
 pub use answers::answer_label;
 mod drawn;
@@ -42,21 +41,18 @@ mod pronouns;
 mod retold;
 pub use pronouns::{pronouns, they_all, Pronouns, A_SLOTS, B_SLOTS, PRONOUNS};
 use retold::TOLD_NTH;
-pub use retold::{cited, player_act, told_enough, year_length, Act, MOST_TOLD_A_YEAR};
+pub use retold::{told_enough, year_length, MOST_TOLD_A_YEAR};
 mod quiet;
 #[cfg(any(test, feature = "scan-reference"))]
 #[doc(hidden)]
 pub mod scanned;
 pub mod shown;
 mod suggest;
-pub use about::about_you_lines;
 pub use host::{
     guests_staying, host_guest, host_guest_with, GuestWords, Staying, GUEST_STAY_PERIODS,
     MOST_GUEST_TEXT,
 };
-pub use quiet::{
-    firsts, firsts_count, letter_leads, morning_letter, welcome_back, Corner, QuietDays, Subject,
-};
+pub use quiet::{firsts, firsts_count, Corner, QuietDays, Subject};
 mod bonds;
 mod days;
 mod letters;
@@ -64,14 +60,15 @@ mod outcomes;
 mod reactions;
 mod situations;
 mod strangers;
+mod written;
 pub use bonds::ROW;
 use bonds::*;
 pub use days::ASKED_APART_PERIODS;
 use days::*;
 use letters::*;
 pub use letters::{
-    daily, daily_with, keepsakes, letter_name, letter_writers, letters, possible_keepsakes,
-    room_for_keepsake, Keepsake, Letter, KEEPSAKES_A_WEEK,
+    keepsakes, letter_name, letter_writers, letters, possible_keepsakes, room_for_keepsake,
+    welcome_back, Keepsake, Letter, KEEPSAKES_A_WEEK,
 };
 use outcomes::*;
 use reactions::*;
@@ -90,6 +87,8 @@ use world_core::{
     Action, ActionError, ActionRegistry, ActionRequest, Entity, EntityId, Event, EventDraft,
     EventId, StateChange, Value, World, WorldError, WorldState,
 };
+pub use written::{about, morning_letter, words_of, LetterBook, Written, LETTER_GAP};
+use written::{next_letter, Writes};
 
 /// What someone can be short of.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -244,6 +243,8 @@ pub struct Cast {
     /// Pack already knows of them; [`they_all`] for a Pack that says no
     /// more. Someone's own [`PRONOUNS`] come first.
     pub pronouns: fn(&WorldState, EntityId) -> Pronouns,
+    /// The letters its people may write the player; `None`: nobody writes.
+    pub letters: Option<LetterBook>,
 }
 
 /// No kind days: for [`Cast::kind`].
@@ -544,6 +545,7 @@ pub fn register_actions(
     registry.register(Forgets(cast))?;
     registry.register(Reacts(cast))?;
     registry.register(LeavesKeepsake(cast))?;
+    registry.register(Writes)?;
     registry.register(Greets(cast))?;
     registry.register(Warms(cast))?;
     registry.register(Matches(cast))?;
@@ -703,7 +705,7 @@ pub fn tick_with(
     // Births and deaths, growing up and growing old.
     events.extend(generations::tick(world, actions, cast)?);
     if away {
-        events.extend(daily_with(world, actions, cast, true, quiet)?);
+        events.extend(daily(world, actions, cast, true, quiet));
         return Ok(events);
     }
     let now = period(world.state(), cast) as i64;
@@ -744,7 +746,7 @@ pub fn tick_with(
         }
     }
     if !hold {
-        events.extend(daily_with(world, actions, cast, false, quiet)?);
+        events.extend(daily(world, actions, cast, false, quiet));
     }
     Ok(events)
 }

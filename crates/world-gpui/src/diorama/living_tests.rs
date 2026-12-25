@@ -377,7 +377,7 @@ fn the_next_light_is_baked_before_its_fade_begins() {
         fold: 0.0,
     };
     let lights = |hour: f32| {
-        sv::wants(1, (1000.0, 1000.0), camera, None, hour)
+        sv::wants(1, (1000.0, 1000.0), camera, (None, None), hour)
             .into_iter()
             .map(|want| (want.light, want.shown))
             .collect::<Vec<_>>()
@@ -839,6 +839,7 @@ fn bake_over(
         span,
         people: false,
         fold_land: false,
+        land: 0.5,
     };
     let world = sv::bake_key(&frame);
     ls::bake_look(

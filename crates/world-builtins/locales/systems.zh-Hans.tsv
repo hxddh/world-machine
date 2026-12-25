@@ -676,6 +676,7 @@ You made your peace with {a}	你和{a}和解了
 {a} kept their distance from you	{a}和你保持着距离
 Suits me.	我无所谓。
 A {thing}!	一个{thing}!
+A {thing}! Just what {place} needed.	{thing}！{place}正需要这个呢。
 Just what {place} needed.	{place}正需要这个呢。
 You built that?	这是你造的？
 Well, look at it.	瞧瞧这个。
@@ -1754,13 +1755,10 @@ Couldn't find you, so here's a letter.	没找到你，就写了这封信。
 A quiet day.	安静的一天。
 I thought of you.	我想起了你。
 Come by soon.	早点过来坐坐。
-Yours, {name}.	{name}上。
-See you around the {settlement}.	{settlement}见。
 That's all.	就这些。
 Take care.	保重。
 Write back, if you like.	愿意的话，给我回信吧。
 More when I see you.	见面再细说。
-Best, {name}.	祝好，{name}。
 Mind how you go.	路上小心。
 a letter from {name}	{name}的一封信
 {} wrote to you	{}给你写了信
@@ -1856,11 +1854,6 @@ From {guest}, of {home}: {letter}	来自{home}的{guest}：{letter}
 a postcard of {place}	一张{place}的明信片
 Suggest	提议
 The news here is that {told}.	这边的消息是：{told}。
-In case nobody told you, {told}.	怕没人告诉你：{told}。
-Big news round here: {told}.	这儿的大新闻：{told}。
-You'll have heard, but {told}.	你大概听说了，不过：{told}。
-I was thinking today about when {told}.	今天我想起了那时候：{told}。
-I still smile about the time {told}.	想起那回{told}，我到现在还会笑。
 Do you remember when {told}?	你还记得{told}的时候吗？
 I do.	我记得。
 Funny what stays with you.	有些事就是忘不掉。
@@ -2024,40 +2017,41 @@ It was {at} that did it.	都是{at}的功劳。
 # who was new and what the player made there, is one sentence with named
 # slots, not a sentence with pieces glued on.
 {told}, around the {made} you made	{told}，就在你做的{made}旁边
-{told}, with a new face among them	{told}，还多了一张新面孔
 {told}, with a new face among them, around the {made} you made	{told}，还多了一张新面孔，就在你做的{made}旁边
-{told}, with {new} new faces among them	{told}，还多了{new}张新面孔
 {told}, with {new} new faces among them, around the {made} you made	{told}，还多了{new}张新面孔，就在你做的{made}旁边
-{told}, bigger than last year	{told}，比去年更热闹
 {told}, bigger than last year, around the {made} you made	{told}，比去年更热闹，就在你做的{made}旁边
-{told}, bigger than last year, with a new face among them	{told}，比去年更热闹，还多了一张新面孔
 {told}, bigger than last year, with a new face among them, around the {made} you made	{told}，比去年更热闹，还多了一张新面孔，就在你做的{made}旁边
-{told}, bigger than last year, with {new} new faces among them	{told}，比去年更热闹，还多了{new}张新面孔
 {told}, bigger than last year, with {new} new faces among them, around the {made} you made	{told}，比去年更热闹，还多了{new}张新面孔，就在你做的{made}旁边
-{told}, nothing like last year	{told}，远不如去年
 {told}, nothing like last year, around the {made} you made	{told}，远不如去年，就在你做的{made}旁边
-{told}, nothing like last year, with a new face among them	{told}，远不如去年，还多了一张新面孔
 {told}, nothing like last year, with a new face among them, around the {made} you made	{told}，远不如去年，还多了一张新面孔，就在你做的{made}旁边
-{told}, nothing like last year, with {new} new faces among them	{told}，远不如去年，还多了{new}张新面孔
 {told}, nothing like last year, with {new} new faces among them, around the {made} you made	{told}，远不如去年，还多了{new}张新面孔，就在你做的{made}旁边
-{told}, as good as last year	{told}，和去年一样好
 {told}, as good as last year, around the {made} you made	{told}，和去年一样好，就在你做的{made}旁边
-{told}, as good as last year, with a new face among them	{told}，和去年一样好，还多了一张新面孔
 {told}, as good as last year, with a new face among them, around the {made} you made	{told}，和去年一样好，还多了一张新面孔，就在你做的{made}旁边
-{told}, as good as last year, with {new} new faces among them	{told}，和去年一样好，还多了{new}张新面孔
 {told}, as good as last year, with {new} new faces among them, around the {made} you made	{told}，和去年一样好，还多了{new}张新面孔，就在你做的{made}旁边
-{told}, much as it was last year	{told}，和去年差不多
 {told}, much as it was last year, around the {made} you made	{told}，和去年差不多，就在你做的{made}旁边
-{told}, much as it was last year, with a new face among them	{told}，和去年差不多，还多了一张新面孔
 {told}, much as it was last year, with a new face among them, around the {made} you made	{told}，和去年差不多，还多了一张新面孔，就在你做的{made}旁边
-{told}, much as it was last year, with {new} new faces among them	{told}，和去年差不多，还多了{new}张新面孔
 {told}, much as it was last year, with {new} new faces among them, around the {made} you made	{told}，和去年差不多，还多了{new}张新面孔，就在你做的{made}旁边
-{told}, thin again this year	{told}，今年又很冷清
 {told}, thin again this year, around the {made} you made	{told}，今年又很冷清，就在你做的{made}旁边
-{told}, thin again this year, with a new face among them	{told}，今年又很冷清，还多了一张新面孔
 {told}, thin again this year, with a new face among them, around the {made} you made	{told}，今年又很冷清，还多了一张新面孔，就在你做的{made}旁边
-{told}, thin again this year, with {new} new faces among them	{told}，今年又很冷清，还多了{new}张新面孔
 {told}, thin again this year, with {new} new faces among them, around the {made} you made	{told}，今年又很冷清，还多了{new}张新面孔，就在你做的{made}旁边
+{told} again	又一次，{told}
+{told}, with a new face among them	{told}，还多了一张新面孔
+{told}, with {new} new faces among them	{told}，还多了{new}张新面孔
+{told}, bigger than last year	{told}，比去年更热闹
+{told}, bigger than last year, with a new face among them	{told}，比去年更热闹，还多了一张新面孔
+{told}, bigger than last year, with {new} new faces among them	{told}，比去年更热闹，还多了{new}张新面孔
+{told}, nothing like last year	{told}，远不如去年
+{told}, nothing like last year, with a new face among them	{told}，远不如去年，还多了一张新面孔
+{told}, nothing like last year, with {new} new faces among them	{told}，远不如去年，还多了{new}张新面孔
+{told}, as good as last year	{told}，和去年一样好
+{told}, as good as last year, with a new face among them	{told}，和去年一样好，还多了一张新面孔
+{told}, as good as last year, with {new} new faces among them	{told}，和去年一样好，还多了{new}张新面孔
+{told}, much as it was last year	{told}，和去年差不多
+{told}, much as it was last year, with a new face among them	{told}，和去年差不多，还多了一张新面孔
+{told}, much as it was last year, with {new} new faces among them	{told}，和去年差不多，还多了{new}张新面孔
+{told}, thin again this year	{told}，今年又很冷清
+{told}, thin again this year, with a new face among them	{told}，今年又很冷清，还多了一张新面孔
+{told}, thin again this year, with {new} new faces among them	{told}，今年又很冷清，还多了{new}张新面孔
 You began a {} by {at_name}	你在{at_name}旁开始建一座{}
 You began an {} by {at_name}	你在{at_name}旁开始建一座{}
 The {} you began by {at} was finished	你在{at}旁开始建的{}完工了
@@ -2162,10 +2156,6 @@ Oh, it doesn't matter now.	哦，现在已经无所谓了。
 I'll save it for a quieter day.	等哪天清静了再说吧。
 {title} in year {year}	第{year}年的{title}
 I left home for a place of my own	我离开家，有了自己的住处
-All because {act}.	这都是因为{act}。
-And to think it started when {act}.	想想看，这一切都始于{act}。
-All because you said “{words}”.	这都是因为你说了“{words}”。
-And to think it started when you said “{words}”.	想想看，这一切都始于你那句“{words}”。
 {a} confided he was sweet on {b}	{a}悄悄说自己喜欢上了{b}
 {a} confided she was sweet on {b}	{a}悄悄说自己喜欢上了{b}
 Would you ask him?	你能帮我问问他吗？
@@ -2180,7 +2170,6 @@ Could I learn from her?	我能跟她学吗？
 {a} went on her own	{a}自己一个人去了
 {a} told you a secret, and you told him to share it	{a}告诉了你一个秘密，你让他说出去
 {a} told you a secret, and you told her to share it	{a}告诉了你一个秘密，你让她说出去
-I told you a secret, and you told me to share it	我告诉了你一个秘密，你让我说出去
 {a} kept his distance from you	{a}和你保持着距离
 {a} kept her distance from you	{a}和你保持着距离
 {a} took his time, and {a} and {b} started walking out together	{a}慢慢来，最后{a}和{b}开始交往了
@@ -2224,7 +2213,6 @@ Overnight, {who} straightened your {thing}.	夜里，{who}把你的{thing}扶正
 Overnight, {who} dusted off your {thing}.	夜里，{who}掸掉了你的{thing}上的灰。
 Overnight, {who} tied your {thing} back up.	夜里，{who}把你的{thing}重新系好了。
 Something to tell you.	有件事想告诉你。
-Hope the day is kind to you.	愿今天待你温柔。
 We keep crossing paths, and I never said.	我们老是碰到，我却一直没说。
 Hello again!	又见面啦！
 I'm {name}, in case nobody said.	我是{name}，怕没人跟你说过。
@@ -2397,54 +2385,10 @@ Overnight, {who} hung a wreath on the door of {place}.	夜里，{who}在{place}�
 Down by {place}, you found {what}.	在{place}那边，你找到了{what}。
 You came across {what} near {place}.	你在{place}附近碰巧发现了{what}。
 By {place}, {what} turned up for your book.	在{place}旁，{what}出现了，正好收进你的本子。
-It's been a while since I wrote.	好久没给你写信了。
-I've a minute, so here's a note.	我有一会儿空，就写几句。
-Pen in hand at last.	终于提起笔来了。
-The kettle's on, so I'm writing.	水壶在烧着，我就趁空写信。
-A short one, I promise.	就写几句，保证不长。
-I meant to write sooner.	早就想给你写信了。
-Here's a little news.	有点小消息。
 Hello again.	又是我。
-Sitting by the window, thinking of you.	坐在窗边，想起了你。
-A note before the day gets going.	趁一天还没忙起来，写几句。
-Warmly, {name}.	{name}，致以温暖的问候。
-Look after yourself.	照顾好自己。
-Until next time.	下回再聊。
-Fondly, {name}.	惦记你的{name}。
 Keep well.	保重。
-With love from the {settlement}.	来自{settlement}的问候。
-Don't be a stranger.	常联系啊。
-All the best, {name}.	祝一切都好，{name}。
-Did you hear that {told}?	你听说了吗？{told}。
-Guess what: {told}.	你猜怎么着：{told}。
-Word is that {told}.	听说{told}。
-Here's a thing: {told}.	跟你说件事：{told}。
-Nothing much to report, except that {told}.	没什么可说的，除了{told}。
-As for me, {told}.	至于我嘛，{told}。
-The days roll on: {told}.	日子照样过：{told}。
-My news is small: {told}.	我的消息不大：{told}。
-Same as ever here, except that {told}.	这边还是老样子，只是{told}。
-I was remembering the time {told}.	我想起了那一回：{told}。
-Out of nowhere I thought of when {told}.	不知怎么，我忽然想起{told}的时候。
 Do you know what I keep coming back to?	你知道我老想起什么吗？
 The day {told}.	就是{told}的那天。
-It made me smile to think of when {told}.	想起{told}的时候，我笑了。
-I keep thinking about the day {act}.	我总想起{act}的那天。
-People are still talking about how {act}.	大家到现在还在说{act}的事。
-I walked past this morning and thought of the day {act}.	今早路过时，我想起了{act}的那天。
-I never thanked you properly for the day {act}.	{act}的那天，我一直没好好谢谢你。
-It's the little things, like the day {act}.	暖人心的都是小事，比如{act}的那天。
-A visitor asked me about the day {act}, and I told them all of it.	有位客人问起{act}的那天，我把来龙去脉都讲了。
-It still warms me to think of the day {act}.	一想到{act}的那天，我心里还是暖暖的。
-Not everyone would have bothered, but {act}.	不是谁都愿意费这个心，可是{act}。
-I keep coming back to what you said: “{words}”.	我总想起你说的那句：“{words}”。
-You said “{words}”, and you were right.	你说“{words}”，你说得对。
-What you said has stayed with me: “{words}”.	你的话一直留在我心里：“{words}”。
-Whenever things get muddled, I think of you saying “{words}”.	每当事情乱成一团，我就想起你说的“{words}”。
-I'm glad you said “{words}” when you did.	真高兴你当时说了“{words}”。
-People still bring up the time you said “{words}”.	大家现在还会提起你说“{words}”的那回。
-you did {name} a favour	你帮了{name}一个忙
-you did me a favour	你帮了我一个忙
 {first} sat a while on the {what} by {place}	{first}在{place}旁的{what}上坐了一会儿
 {first} watched the world go by from the {what} by {place}	{first}坐在{place}旁的{what}上看人来人往
 {first} ate lunch on the {what} by {place}	{first}在{place}旁的{what}上吃了午饭

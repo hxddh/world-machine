@@ -243,14 +243,16 @@ fn what_you_made_is_named_as_yours() {
     );
 }
 
-/// Every return ends on something someone left or wrote for the player.
+/// Most returns end on something someone left or wrote for the player; the
+/// rest on the harbour's own news, for nobody writes with nothing to tell.
 #[test]
-fn every_return_brings_a_keepsake_or_a_letter() {
+fn most_returns_bring_a_keepsake_or_a_letter() {
     let mut registry = world_host::WorldRegistry::new();
     registry
         .register(crate::tiny_society_registration())
         .unwrap();
     let mut session = registry.create(crate::TINY_SOCIETY_PACK_ID).unwrap();
+    let mut brought = Vec::new();
     for periods in 1..=7 {
         let snapshot = session.advance_background(periods).unwrap();
         let beats = snapshot
@@ -266,11 +268,12 @@ fn every_return_brings_a_keepsake_or_a_letter() {
             })
             .unwrap_or_default();
         let last = beats.last().cloned().unwrap_or_default();
-        assert!(
-            last.contains(" left you ") || last.contains(" wrote to you"),
-            "a return of {periods} ended on {last:?}: {beats:?}"
-        );
+        assert!(!last.is_empty(), "a return of {periods} told nothing");
+        if last.contains(" left you ") || last.contains(" wrote to you") {
+            brought.push(periods);
+        }
     }
+    assert!(brought.len() >= 4, "only the returns of {brought:?}");
 }
 
 /// A suggestion's outcome follows from the people and the weather: a

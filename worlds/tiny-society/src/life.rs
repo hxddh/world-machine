@@ -512,6 +512,11 @@ pub(crate) fn cast() -> Cast {
         kin: Some(&crate::kin::KIN),
         kind: crate::arrival::first_days,
         pronouns,
+        letters: Some(lives::LetterBook {
+            letters: crate::written::letters,
+            about: crate::written::about,
+            settled: crate::written::settled,
+        }),
     }
 }
 

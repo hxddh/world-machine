@@ -99,8 +99,6 @@ jobs:
         with:
           shared-key: lint
       - run: bash ./scripts/check-boundaries.sh
-      - name: Check included World Packs agree about their identity
-        run: python3 ./scripts/check-included-packs.py
       - name: Check the desktop apps render text
         run: python3 ./scripts/check-desktop-fonts.py
       - name: Check the workflow files
