@@ -42,10 +42,7 @@ pub use world_code::{
 };
 
 pub(crate) use backups::*;
-pub use backups::{
-    backup_path, day_backup_path, has_good_backup, restore_backup,
-    DAMAGED_SUFFIX,
-};
+pub use backups::{backup_path, day_backup_path, has_good_backup, restore_backup, DAMAGED_SUFFIX};
 pub use lock::lock_path;
 pub use world_persistence::FormatAge;
 pub use writer::{files_written, flush_all as flush_all_writes};
