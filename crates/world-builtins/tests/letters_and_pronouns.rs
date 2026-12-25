@@ -15,9 +15,9 @@ fn catalog(texts: &[&str]) -> world_i18n::Catalog {
 const LINES: &[(&str, &str, &str)] = &[
     // A letter with people in it, and one without.
     (
-        "Jonas and Mia are speaking again. Mostly about you, and how you made them.",
-        "乔纳斯和米娅又说话了。聊的多半是你，还有你怎么逼他们和好的。",
-        "ジョナスとミアがまた口をきいています。話題はだいたい、仲直りさせたあなたのこと。",
+        "Still sweeping up after Evan and Sofia's party. There's rice in the piano. I didn't do it, and I know who did, and it was Noah.",
+        "埃文和索菲亚的喜宴，到现在还没扫干净。钢琴里有米。不是我撒的，我知道是谁，是诺亚。",
+        "エヴァンとソフィアの宴の片づけがまだ終わらない。ピアノの中から米が出てくる。俺じゃないぞ。誰だか知ってる。ノアだ。",
     ),
     (
         "The bucket has retired. We keep chalk in it now. It rained all Tuesday and I heard every word anyone said, which was a mixed blessing.",
