@@ -178,6 +178,23 @@ wait_home() { # wait_home <seconds>
     return 1
 }
 
+# Waits until the title window shows more than <colours> colours, seen
+# small; false if it does not within <seconds>. A window not painted yet is
+# one flat black.
+painted_title() { # painted_title <colours> <seconds>
+    local until=$((SECONDS + $2)) w seen
+    while [ $SECONDS -lt $until ]; do
+        need_display
+        w=$(home_window)
+        seen=$(timeout 10 xwd -id "$w" -silent 2>/dev/null |
+            convert xwd:- -alpha off -resize '38x38!' -depth 8 -format '%k' info: 2>/dev/null)
+        [ "${seen:-0}" -gt "$1" ] && return 0
+        sleep 0.2
+    done
+    echo "  the title window shows ${seen:-no} colours after $2 s, wanted over $1"
+    return 1
+}
+
 # Chooses the title screen's first choice with Enter until a World window
 # is there: Continue (the most recent World) when there is one, New on a
 # first launch. Home may still be loading on a busy machine, so Enter is
@@ -448,7 +465,13 @@ scenario_first() {
     fresh_state
     start_app 12
     wait_home 60 || { echo "  no Home window"; FAILED=1; SUMMARY+=("first: FAILED (no Home window)"); return; }
-    sleep 4
+    # The window opens on its sky at once and the town comes when it is
+    # painted: a title that is still one flat colour, or never gets its
+    # town, fails the scenario.
+    painted_title 1 15 || { FAILED=1; SUMMARY+=("first: FAILED (the title opened unpainted)"); }
+    shot title-opening "$(home_window)"
+    painted_title 200 30 || { FAILED=1; SUMMARY+=("first: FAILED (the title never showed its town)"); }
+    sleep 1
     shot title "$(home_window)"
     enter_from_title 60 || { echo "  no World window"; FAILED=1; SUMMARY+=("first: FAILED (no World window)"); return; }
     focus
