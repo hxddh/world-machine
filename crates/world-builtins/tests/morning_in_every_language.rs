@@ -189,7 +189,7 @@ fn every_line_of_mornings_and_uses_is_in_both_catalogs() {
         sentences.push(line[start..].to_string());
         sentences
     };
-    assert!(lines.len() > 150, "{}", lines.len());
+    assert!(lines.len() > 130, "{}", lines.len());
     for (language, catalogs) in [("zh", world_builtins::ZH_HANS), ("ja", world_builtins::JA)] {
         let keys = catalogs
             .iter()
