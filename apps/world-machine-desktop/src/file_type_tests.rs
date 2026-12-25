@@ -534,17 +534,34 @@ fn document_window_title_carries_what_the_world_is_called() {
     );
 }
 
+/// Continue and New lead only to a World this app can open: one an earlier
+/// version saved, or one of a Pack the app does not have, does not.
 #[test]
-fn start_intent_is_bound_to_exact_pack_identity() {
-    let pocket_010 = WorldPackRef::new("pocket-universe", "0.10.0");
-    let same = WorldPackRef::new("pocket-universe", "0.10.0");
-    let newer = WorldPackRef::new("pocket-universe", "0.11.0");
-    let other = WorldPackRef::new("micro-company", "0.10.0");
-
-    assert!(start_after_install_matches(Some(&pocket_010), &same));
-    assert!(!start_after_install_matches(Some(&pocket_010), &newer));
-    assert!(!start_after_install_matches(Some(&pocket_010), &other));
-    assert!(!start_after_install_matches(None, &pocket_010));
+fn only_a_world_of_this_version_opens_here() {
+    let registry = build_registry(None).unwrap();
+    let own = registry.descriptors()[0].pack.clone();
+    let saved_by = |id: &str, version: &str| {
+        let document = WorldDocumentSummary {
+            id: WorldDocumentId::new("a-world").unwrap(),
+            pack: WorldPackRef::new(id, version),
+            display_title: None,
+            display_summary: None,
+            display_scenery: None,
+            display_calendar: None,
+            display_marks: Vec::new(),
+            display_moves_alone: false,
+            display_cast: Vec::new(),
+            display_drawings: Vec::new(),
+            host_sittings: None,
+            world_time: 9,
+            event_count: 9,
+        };
+        opens_here(&document, &registry)
+    };
+    assert!(saved_by(&own.id, &own.version));
+    assert!(!saved_by(&own.id, "2.0.0"), "an earlier version's");
+    assert!(!saved_by("world-machine.pocket-universe", "1.0.0"));
+    assert_eq!(builtin_pack_ids().first(), Some(&own.id), "New's World");
 }
 
 #[test]

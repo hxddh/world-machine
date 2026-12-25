@@ -159,15 +159,6 @@ pub fn title_choices(can_continue: bool) -> Vec<TitleChoice> {
     choices
 }
 
-/// Whether the title screen shows Home's status line. A note (`info`) said
-/// while a World is getting ready behind the title screen (`preparing`) is
-/// not shown until the player chooses New and waits on it
-/// (`new_chosen`): a first launch opens on the game, not on "Preparing…".
-/// Anything else (an error, a World ready) is shown as it comes.
-pub fn title_shows_status(info: bool, preparing: bool, new_chosen: bool) -> bool {
-    !(info && preparing && !new_chosen)
-}
-
 /// Which way a key moves the focus through a list.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Step {
@@ -487,17 +478,6 @@ mod tests {
                 TitleChoice::MyWorlds
             ]
         );
-    }
-
-    #[test]
-    fn a_first_launch_title_is_not_covered_by_preparing() {
-        // Preparing behind the title, New not chosen: not shown.
-        assert!(!title_shows_status(true, true, false));
-        // New chosen and waiting: shown, so the wait is explained.
-        assert!(title_shows_status(true, true, true));
-        // Nothing preparing, or an error: shown.
-        assert!(title_shows_status(true, false, false));
-        assert!(title_shows_status(false, true, false));
     }
 
     #[test]

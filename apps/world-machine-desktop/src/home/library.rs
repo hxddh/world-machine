@@ -115,7 +115,11 @@ impl WorldMachineHome {
         if let Some(unbegun) = self
             .documents
             .iter()
-            .find(|document| document.pack.id == pack_id && !has_begun(document))
+            .find(|document| {
+                document.pack.id == pack_id
+                    && !has_begun(document)
+                    && opens_here(document, &self.registry)
+            })
             .map(|document| document.id.clone())
         {
             self.open_document(unbegun, cx);
@@ -252,7 +256,7 @@ impl WorldMachineHome {
             return;
         }
         if is_world_pack_file(&source) {
-            self.review_pack_path(source, None, false, cx);
+            self.review_pack_path(source, cx);
             return;
         }
         if let Some(document_id) = library_document_id_for_path(&source, &self.library) {
@@ -537,30 +541,22 @@ impl WorldMachineHome {
         cx.notify();
     }
 
-    pub(crate) fn pack_filter_title(&self, pack_id: &str) -> String {
+    /// What a kind of World is called: its Pack's title, whichever of its
+    /// versions is here, or "World" for one the app does not have. Never a
+    /// Pack's id.
+    pub(crate) fn pack_title(&self, pack: &WorldPackRef) -> String {
         self.registry
-            .descriptor(pack_id)
+            .descriptor_for(pack)
+            .or_else(|| self.registry.descriptor(&pack.id))
             .map(|descriptor| descriptor.title.clone())
-            .or_else(|| {
-                self.documents
-                    .iter()
-                    .find(|document| document.pack.id == pack_id)
-                    .and_then(|document| self.registry.descriptor_for(&document.pack))
-                    .map(|descriptor| descriptor.title.clone())
-            })
-            .unwrap_or_else(|| pack_id.to_owned())
+            .unwrap_or_else(|| "World".into())
     }
 
     pub(crate) fn document_pack_title(&self, document_id: &WorldDocumentId) -> String {
         self.documents
             .iter()
             .find(|document| &document.id == document_id)
-            .map(|document| {
-                self.registry
-                    .descriptor_for(&document.pack)
-                    .map(|descriptor| descriptor.title.clone())
-                    .unwrap_or_else(|| document.pack.id.clone())
-            })
+            .map(|document| self.pack_title(&document.pack))
             .unwrap_or_else(|| document_id.to_string())
     }
 
@@ -685,14 +681,7 @@ impl WorldMachineHome {
         self.documents
             .iter()
             .find(|document| &document.id == document_id)
-            .map(|document| {
-                let pack_title = self
-                    .registry
-                    .descriptor_for(&document.pack)
-                    .map(|descriptor| descriptor.title.clone())
-                    .unwrap_or_else(|| document.pack.id.clone());
-                self.distinct_title(document, &pack_title)
-            })
+            .map(|document| self.distinct_title(document, &self.pack_title(&document.pack)))
     }
 
     /// A World's name on Home, told apart from any other of the same name:
@@ -704,12 +693,7 @@ impl WorldMachineHome {
     ) -> String {
         let title = world_summary_title(document, pack_title);
         let titled = |other: &WorldDocumentSummary| {
-            let other_pack = self
-                .registry
-                .descriptor_for(&other.pack)
-                .map(|descriptor| descriptor.title.clone())
-                .unwrap_or_else(|| other.pack.id.clone());
-            world_summary_title(other, &other_pack)
+            world_summary_title(other, &self.pack_title(&other.pack))
         };
         let mut same = self
             .documents
@@ -910,6 +894,16 @@ pub(crate) fn has_begun(document: &WorldDocumentSummary) -> bool {
     document.event_count > 0 || document.world_time > 0
 }
 
+/// Whether this app can open a World: it has the Pack that saved it, at
+/// the very version that did. Every other World stays on My Worlds and
+/// says why when it is opened; Continue and New never lead to one.
+pub(crate) fn opens_here(
+    document: &WorldDocumentSummary,
+    registry: &world_host::WorldRegistry,
+) -> bool {
+    registry.descriptor_for(&document.pack).is_some()
+}
+
 /// How tall a World's cover stands on Home.
 pub(crate) const WORLD_COVER_HEIGHT: f32 = 196.0;
 
@@ -1004,13 +998,6 @@ pub(crate) fn session_display_name(session: &DurableWorldSession) -> String {
 
 pub(crate) fn document_window_title(document_label: &str) -> String {
     format!("{document_label} — World Machine")
-}
-
-pub(crate) fn start_after_install_matches(
-    pending: Option<&WorldPackRef>,
-    pack: &WorldPackRef,
-) -> bool {
-    pending == Some(pack)
 }
 
 pub(crate) fn format_program_size(bytes: u64) -> String {

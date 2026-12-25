@@ -47,7 +47,6 @@ def validate(package_dir: Path, *, publishing: bool, require_signed: bool = Fals
         "notarized",
         "artifact",
         "sha256",
-        "included_packs",
     }
     missing = sorted(required.difference(manifest))
     if missing:
@@ -118,10 +117,6 @@ def validate(package_dir: Path, *, publishing: bool, require_signed: bool = Fals
         raise ValueError(
             f"a published Mac package is for Apple silicon alone, not {architectures}"
         )
-    packs = manifest["included_packs"]
-    # A demo plays only the World the app runs itself, and ships no Pack.
-    if not isinstance(packs, list) or (not packs and manifest.get("edition") != "demo"):
-        raise ValueError("release manifest must contain included World Packs")
 
     return manifest
 
@@ -141,7 +136,6 @@ def main() -> int:
                 "sha256": manifest["sha256"],
                 "signing": manifest["signing"],
                 "notarized": manifest["notarized"],
-                "included_packs": manifest["included_packs"],
             },
             indent=2,
             sort_keys=True,

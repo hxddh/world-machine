@@ -132,13 +132,7 @@ impl WorldMachineHome {
         let export_id = document.id.clone();
         let rename_id = document.id.clone();
         let remove_id = document.id.clone();
-        let pack_title = self
-            .registry
-            .descriptor_for(&document.pack)
-            .map(|descriptor| descriptor.title.clone())
-            .or_else(|| self.included_pack_title(&document.pack).map(str::to_string))
-            // Never a Pack's id.
-            .unwrap_or_else(|| "World".to_string());
+        let pack_title = self.pack_title(&document.pack);
         let title = self.distinct_title(&document, &pack_title);
         let document_label = document.id.to_string();
 
@@ -564,11 +558,7 @@ impl WorldMachineHome {
             .iter()
             .filter(|document| world_matches_pack_filter(document, selected_world_pack.as_deref()))
             .map(|document| {
-                let pack_title = self
-                    .registry
-                    .descriptor_for(&document.pack)
-                    .map(|descriptor| descriptor.title.clone())
-                    .unwrap_or_else(|| document.pack.id.clone());
+                let pack_title = self.pack_title(&document.pack);
                 let title = world_summary_title(document, &pack_title);
                 (title, pack_title, document.clone())
             })
@@ -583,29 +573,6 @@ impl WorldMachineHome {
             .map(|(_title, document)| document)
             .collect::<Vec<_>>();
         let visible_document_count = visible_documents.len();
-        let descriptors = self
-            .registry
-            .descriptors()
-            .into_iter()
-            .cloned()
-            .collect::<Vec<_>>();
-        let first_run = !has_documents;
-        let featured_included = self
-            .included_packs
-            .iter()
-            .find(|pack| pack.featured && !self.included_pack_is_installed(&pack.pack))
-            .filter(|pack| !demo::ENABLED || demo::offers_pack(&pack.pack.id))
-            .cloned();
-        let featured_review_pending = self
-            .pending_pack_install
-            .as_ref()
-            .zip(featured_included.as_ref())
-            .is_some_and(|(preview, featured)| preview.pack() == &featured.pack);
-        let show_featured = first_run
-            && self.pending_pack_install.is_none()
-            && self.ready_pack_to_create.is_none()
-            && featured_included.is_some();
-
         let mut saved = div().w_full().flex().flex_col().gap_3();
         if !has_documents {
             saved = saved.child(
@@ -697,7 +664,7 @@ impl WorldMachineHome {
                     )
                 };
                 let filter_pack = pack_id.clone();
-                let filter_title = self.pack_filter_title(pack_id);
+                let filter_title = self.pack_title(&WorldPackRef::new(pack_id.as_str(), ""));
                 world_filters = world_filters.child(
                     div()
                         .id(SharedString::from(format!("world-pack-filter-{pack_id}")))
@@ -717,24 +684,6 @@ impl WorldMachineHome {
             }
         }
 
-        let visible_included_packs = self
-            .included_packs
-            .iter()
-            .filter(|included| !self.included_pack_is_installed(&included.pack))
-            .filter(|included| included.featured)
-            .filter(|included| !demo::ENABLED || demo::offers_pack(&included.pack.id))
-            .filter(|included| {
-                featured_included.as_ref().is_none_or(|featured| {
-                    featured.pack != included.pack || (!show_featured && !featured_review_pending)
-                })
-            })
-            .cloned()
-            .collect::<Vec<_>>();
-        let mut included = div().w_full().flex().flex_col().gap_3();
-        for pack in visible_included_packs.iter().cloned() {
-            included = included.child(self.included_pack_card(pack, cx));
-        }
-
         // The demo has no Packs to show beyond its own.
         let installed_packs = self
             .pack_catalog
@@ -748,27 +697,17 @@ impl WorldMachineHome {
         }
 
         let mut available = div().w_full().flex().flex_wrap().gap_3();
-        // The World a newcomer should try first leads the list.
-        let mut descriptors = descriptors;
-        descriptors.sort_by_key(|descriptor| {
-            !self
-                .included_packs
-                .iter()
-                .any(|included| included.featured && included.pack.id == descriptor.pack.id)
-        });
-        // The demo offers its one Pack, and no other. An included Pack that
-        // is not featured is not part of this release:
-        // its Worlds still open, but New does not offer it.
-        for descriptor in descriptors
+        // The app's own World, then any other Pack's; the demo has its own
+        // alone.
+        let mut descriptors = self
+            .registry
+            .descriptors()
             .into_iter()
             .filter(|descriptor| !demo::ENABLED || demo::offers_pack(&descriptor.pack.id))
-            .filter(|descriptor| {
-                !self
-                    .included_packs
-                    .iter()
-                    .any(|included| !included.featured && included.pack.id == descriptor.pack.id)
-            })
-        {
+            .cloned()
+            .collect::<Vec<_>>();
+        descriptors.sort_by_key(|descriptor| !builtin_pack_ids().contains(&descriptor.pack.id));
+        for descriptor in descriptors {
             available = available.child(self.new_world_card(descriptor, cx));
         }
 
@@ -811,47 +750,22 @@ impl WorldMachineHome {
             body = body.child(self.ready_pack_card(descriptor, cx));
         }
 
-        if show_featured {
-            let featured = featured_included.expect("show_featured requires a featured Pack");
-            body = body
-                .child(home_section_title("Start here"))
-                .child(self.featured_included_pack_card(featured, cx));
+        body = body.child(home_section_title(my_worlds_title(
+            visible_document_count,
+            documents.len(),
+        )));
+        if show_world_controls {
+            body = body.child(self.world_controls(cx));
         }
-
         // Shown whether or not any World can be listed: a folder of only
         // refused or damaged files must still say what happened to them.
-        let mut unreadable_notice = self.unreadable_documents_notice(cx);
-        if has_documents || self.included_packs.is_empty() {
-            body = body.child(home_section_title(my_worlds_title(
-                visible_document_count,
-                documents.len(),
-            )));
-            if show_world_controls {
-                body = body.child(self.world_controls(cx));
-            }
-            if let Some(notice) = unreadable_notice.take() {
-                body = body.child(notice);
-            }
-            if show_world_controls && pack_filters.len() > 1 {
-                body = body.child(world_filters);
-            }
-            body = body.child(saved);
+        if let Some(notice) = self.unreadable_documents_notice(cx) {
+            body = body.child(notice);
         }
-        if let Some(notice) = unreadable_notice {
-            body = body
-                .child(home_section_title(my_worlds_title(0, 0)))
-                .child(notice);
+        if show_world_controls && pack_filters.len() > 1 {
+            body = body.child(world_filters);
         }
-
-        if !visible_included_packs.is_empty() {
-            body = body
-                .child(home_section_title(if first_run {
-                    "More worlds"
-                } else {
-                    "Included Worlds"
-                }))
-                .child(included);
-        }
+        body = body.child(saved);
 
         body = body
             .child(home_section_title("Start a new World"))
@@ -905,18 +819,6 @@ impl WorldMachineHome {
         cx: &mut Context<Self>,
     ) -> Option<gpui::Stateful<gpui::Div>> {
         let status = self.status.as_ref()?;
-        // The title screen of a first launch is the game's, not a note
-        // that an included World is getting ready behind it: that is said
-        // only once New has been chosen and waits for it.
-        if self.view == HomeView::Title
-            && !shell::title_shows_status(
-                status.tone == HomeStatusTone::Info,
-                !self.probing_packs.is_empty(),
-                self.new_when_ready,
-            )
-        {
-            return None;
-        }
         let tone = match status.tone {
             HomeStatusTone::Info => tokens::ACCENT_TEXT,
             HomeStatusTone::Success => tokens::SUCCESS,

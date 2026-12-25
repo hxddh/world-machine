@@ -1,5 +1,5 @@
-//! Both built-in Packs in Chinese and in Japanese, as a player sees
-//! them, read against the catalogs the app installs: Tiny Society's
+//! Both Worlds in Chinese and in Japanese, as a player sees
+//! them, read against the catalogs: Tiny Society's
 //! harbour, and each of Pocket Universe's three places, played once and
 //! read in both languages. A line is left partly untranslated when,
 //! translated, it still has a word of two or more Latin letters that the
@@ -19,6 +19,8 @@
 //! place it came from, and `WORLD_MACHINE_SENTENCES` as well to add each
 //! of its sentences that is not translated on its own, marked `#`.
 
+mod both_worlds;
+
 use std::collections::BTreeSet;
 use world_projection::{CanvasItemKind, ProjectionIntent::InvokeCommand, ProjectionSnapshot};
 
@@ -26,28 +28,36 @@ use world_projection::{CanvasItemKind, ProjectionIntent::InvokeCommand, Projecti
 /// partly untranslated.
 const BAR: f64 = 0.9995;
 
-fn catalog() -> world_i18n::Catalog {
-    let mut catalog =
-        world_builtins::ZH_HANS
-            .iter()
-            .fold(world_i18n::Catalog::default(), |mut all, text| {
-                all.extend(text);
-                all
-            });
-    catalog.extend(&world_builtins::zh_hans_voices());
-    catalog
+/// Each World's catalogs in Chinese and in Japanese: the harbour's as the
+/// app installs them, and Pocket Universe's own.
+fn harbour() -> [world_i18n::Catalog; 2] {
+    use world_builtins::{ja_voices, zh_hans_voices, JA, ZH_HANS};
+    [
+        both_worlds::catalog(&ZH_HANS, &zh_hans_voices()),
+        both_worlds::catalog(&JA, &ja_voices()),
+    ]
 }
 
-fn japanese_catalog() -> world_i18n::Catalog {
-    let mut catalog =
-        world_builtins::JA
-            .iter()
-            .fold(world_i18n::Catalog::default(), |mut all, text| {
-                all.extend(text);
-                all
-            });
-    catalog.extend(&world_builtins::ja_voices());
-    catalog
+fn pocket() -> [world_i18n::Catalog; 2] {
+    use both_worlds::{pocket_ja_voices, pocket_zh_hans_voices, POCKET_JA, POCKET_ZH_HANS};
+    [
+        both_worlds::catalog(&POCKET_ZH_HANS, &pocket_zh_hans_voices()),
+        both_worlds::catalog(&POCKET_JA, &pocket_ja_voices()),
+    ]
+}
+
+/// Every name in each World, with that World's catalogs.
+fn named() -> [(Vec<&'static str>, [world_i18n::Catalog; 2]); 2] {
+    [
+        (
+            tiny_society::people_names().into_iter().collect(),
+            harbour(),
+        ),
+        (
+            pocket_universe::people_names().into_iter().collect(),
+            pocket(),
+        ),
+    ]
 }
 
 /// Words Japanese itself writes in Latin letters.
@@ -364,8 +374,7 @@ fn a_year_of_both_packs_is_shown_in_chinese_and_japanese() {
             ("Penguin Civilization", penguins.join().unwrap()),
         ]
     });
-    let chinese = catalog();
-    let japanese = japanese_catalog();
+    let (harbour, pocket) = (harbour(), pocket());
     // No name stays in Latin letters, in either language: only what the
     // language itself writes that way.
     let latin_in_japanese = LATIN_IN_JAPANESE
@@ -378,8 +387,12 @@ fn a_year_of_both_packs_is_shown_in_chinese_and_japanese() {
         .collect::<BTreeSet<_>>();
     let mut report = String::new();
     let mut short = Vec::new();
-    for (language, catalog, is_japanese) in [("zh", &chinese, false), ("ja", &japanese, true)] {
+    for (at, language, is_japanese) in [(0, "zh", false), (1, "ja", true)] {
         for (place, (shown, _names, told, letters)) in &places {
+            let catalog = match *place {
+                "Tiny Society" => &harbour[at],
+                _ => &pocket[at],
+            };
             let allowed = if is_japanese {
                 &latin_in_japanese
             } else {
@@ -465,14 +478,15 @@ fn a_year_of_both_packs_is_shown_in_chinese_and_japanese() {
     );
 }
 
-/// How the catalogs show each line of a file, for translating:
+/// How the catalogs show each line of a file (the harbour's, or else Pocket
+/// Universe's), for translating:
 /// `WORLD_MACHINE_LINES=lines.txt cargo test --release -p world-builtins --test chinese_years show_lines -- --ignored --nocapture`
 /// prints each line, what it is shown as, and "BAD" if any of it is left
 /// in English.
 #[test]
 #[ignore]
 fn show_lines() {
-    let catalog = catalog();
+    let ([harbour, _], [pocket, _]) = (harbour(), pocket());
     let lines = match std::env::var("WORLD_MACHINE_LINES") {
         Ok(path) => std::fs::read_to_string(path).unwrap(),
         Err(_) => return,
@@ -482,7 +496,7 @@ fn show_lines() {
         .map(|word| word.to_string())
         .collect::<BTreeSet<_>>();
     for line in lines.lines().filter(|line| !line.is_empty()) {
-        let shown = catalog.translate(line);
+        let shown = harbour.translate(line).or_else(|| pocket.translate(line));
         let bad = shown.as_deref().is_none_or(|shown| english(&names, shown));
         eprintln!(
             "{}\t{line}\t{}",
@@ -497,11 +511,11 @@ fn show_lines() {
 /// catalogs, and none keeps a Latin letter.
 #[test]
 fn people_have_their_names_in_chinese_characters() {
-    let catalog = catalog();
     let mut missing = Vec::new();
-    for name in tiny_society::people_names()
-        .into_iter()
-        .chain(pocket_universe::people_names())
+    let named = named();
+    for (name, catalog) in named
+        .iter()
+        .flat_map(|(names, [chinese, _])| names.iter().map(move |name| (*name, chinese)))
     {
         let first = name.split_whitespace().next().unwrap_or(name);
         for name in [name, first] {
@@ -524,20 +538,14 @@ fn people_have_their_names_in_chinese_characters() {
 /// the same in every line: every name has one in the Japanese catalogs.
 #[test]
 fn people_have_their_names_in_katakana_in_japanese() {
-    let catalog =
-        world_builtins::JA
-            .iter()
-            .fold(world_i18n::Catalog::default(), |mut all, text| {
-                all.extend(text);
-                all
-            });
     let katakana = |text: &str| {
         text.chars()
             .all(|c| ('\u{30a0}'..='\u{30ff}').contains(&c) || "じいさんばあさん".contains(c))
     };
-    for name in tiny_society::people_names()
-        .into_iter()
-        .chain(pocket_universe::people_names())
+    let named = named();
+    for (name, catalog) in named
+        .iter()
+        .flat_map(|(names, [_, japanese])| names.iter().map(move |name| (*name, japanese)))
     {
         let first = name.split_whitespace().next().unwrap_or(name);
         for name in [name, first] {
@@ -555,8 +563,12 @@ fn people_have_their_names_in_katakana_in_japanese() {
 /// and their one katakana name in Japanese, never another way.
 #[test]
 fn one_name_rule_in_each_language() {
-    let japanese = japanese_catalog();
-    let chinese = catalog();
+    // The lines and names of both Worlds together.
+    let texts = |[systems, tiny]: [&'static str; 2], [_, pocket]: [&'static str; 2]| {
+        [systems, tiny, pocket]
+    };
+    let zh = texts(world_builtins::ZH_HANS, both_worlds::POCKET_ZH_HANS);
+    let ja = texts(world_builtins::JA, both_worlds::POCKET_JA);
     let names = tiny_society::people_names()
         .into_iter()
         .chain(pocket_universe::people_names())
@@ -573,7 +585,8 @@ fn one_name_rule_in_each_language() {
         })
         .collect::<BTreeSet<_>>();
     let mut broken = Vec::new();
-    for (language, texts) in [("zh", world_builtins::ZH_HANS), ("ja", world_builtins::JA)] {
+    for (language, texts) in [("zh", zh), ("ja", ja)] {
+        let catalog = both_worlds::catalog(&texts, "");
         for line in texts.iter().flat_map(|text| text.lines()) {
             let Some((from, to)) = line.split_once('\t') else {
                 continue;
@@ -585,11 +598,10 @@ fn one_name_rule_in_each_language() {
                 .split(|c: char| !c.is_alphanumeric())
                 .collect::<BTreeSet<_>>();
             for name in names.iter().filter(|name| words.contains(*name)) {
-                let written = match language {
-                    "zh" => chinese.exact(name).map(str::to_string),
-                    _ => japanese.exact(name).map(str::to_string),
-                };
-                if written.is_some_and(|written| !to.contains(&written)) {
+                if catalog
+                    .exact(name)
+                    .is_some_and(|written| !to.contains(written))
+                {
                     broken.push(format!("{language}: {name} in {from:?} => {to:?}"));
                 }
             }

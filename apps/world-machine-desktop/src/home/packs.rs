@@ -1,6 +1,6 @@
-//! World Packs on Home: reviewing and installing a Pack, the Packs this
-//! app ships, probing and activating them, turning them on and off, and
-//! their cards.
+//! World Packs on Home. The app ships none: its own World runs inside it.
+//! A `.worldpack` file opened with the app is reviewed, installed and
+//! tested here, and what is installed is turned on and off.
 
 #[allow(unused_imports)]
 use super::*;
@@ -12,14 +12,9 @@ impl WorldMachineHome {
         Ok(())
     }
 
-    pub(crate) fn review_pack_path(
-        &mut self,
-        source: PathBuf,
-        expected_pack: Option<WorldPackRef>,
-        start_after_install: bool,
-        cx: &mut Context<Self>,
-    ) {
-        self.pending_start_after_install = None;
+    pub(crate) fn review_pack_path(&mut self, source: PathBuf, cx: &mut Context<Self>) {
+        // The review is a card on the library page.
+        self.view = HomeView::Library;
         if self.pack_catalog.is_none() {
             match PackCatalog::open(&self.pack_catalog_path) {
                 Ok(catalog) => self.pack_catalog = Some(catalog),
@@ -37,29 +32,11 @@ impl WorldMachineHome {
         let catalog = self.pack_catalog.as_ref().unwrap();
         match catalog.inspect_install(&source) {
             Ok(preview) => {
-                if expected_pack
-                    .as_ref()
-                    .is_some_and(|expected| preview.pack() != expected)
-                {
-                    let expected = expected_pack.unwrap();
-                    self.pending_pack_install = None;
-                    self.status = Some(HomeStatus::error(format!(
-                        "Included Pack identity mismatch: expected {} @ {}, found {} @ {}",
-                        expected.id,
-                        expected.version,
-                        preview.pack().id,
-                        preview.pack().version
-                    )));
-                    cx.notify();
-                    return;
-                }
                 self.status = Some(HomeStatus::info(format!(
                     "Review {} @ {} before trusting its executable bytes",
                     preview.pack().id,
                     preview.pack().version
                 )));
-                self.pending_start_after_install =
-                    start_after_install.then(|| preview.pack().clone());
                 self.pending_pack_install = Some(preview);
             }
             Err(error) => {
@@ -73,132 +50,19 @@ impl WorldMachineHome {
         cx.notify();
     }
 
-    pub(crate) fn review_included_pack(
-        &mut self,
-        pack: included_packs::IncludedPack,
-        start_after_install: bool,
-        cx: &mut Context<Self>,
-    ) {
-        self.review_pack_path(pack.path, Some(pack.pack), start_after_install, cx);
-    }
-
-    /// Install, probe, and activate the World Packs shipped inside this app
-    /// bundle so a fresh install reaches a living World without a review
-    /// dialog. The bundle is one code-signed unit, so these Packs carry the
-    /// same trust as the app binary; the catalog still pins their exact
-    /// content on install and the durable probe still runs before activation.
-    /// User-supplied `.worldpack` files keep the explicit review flow.
-    /// Packs that are already in the catalog, enabled or not, keep that state;
-    /// only their program is brought up to the one this app ships.
-    pub(crate) fn activate_included_packs(&mut self, cx: &mut Context<Self>) {
-        let packs = self.included_packs.clone();
-        let builtin = crate::library_setup::builtin_pack_ids();
-        for pack in packs {
-            // The app runs these Worlds itself: no Pack to install, test or
-            // launch, and nothing to wait for before New.
-            if builtin.contains(&pack.pack.id) {
-                continue;
-            }
-            if self.included_pack_is_installed(&pack.pack) {
-                self.refresh_included_pack(&pack);
-                continue;
-            }
-            let Some(catalog) = self.pack_catalog.as_mut() else {
-                return;
-            };
-            let preview = match catalog.inspect_install(&pack.path) {
-                Ok(preview) => preview,
-                Err(error) => {
-                    self.status = Some(HomeStatus::error(format!(
-                        "Could not prepare {}: {error}",
-                        pack.title
-                    )));
-                    continue;
-                }
-            };
-            if preview.pack() != &pack.pack {
-                self.status = Some(HomeStatus::error(format!(
-                    "Could not prepare {}: bundle contains {} @ {}, expected {} @ {}",
-                    pack.title,
-                    preview.pack().id,
-                    preview.pack().version,
-                    pack.pack.id,
-                    pack.pack.version
-                )));
-                continue;
-            }
-            match catalog.install_reviewed_pending_probe(&preview) {
-                Ok(installed) => {
-                    // A fresh install opens on the title screen, with New
-                    // first: the featured Pack gets ready behind it, and
-                    // its first World starts when the player chooses New
-                    // (at once if it is ready by then). My Worlds offers
-                    // the Create handoff too.
-                    self.start_pack_probe(installed.pack, true, false, pack.featured, cx);
-                    self.status = Some(HomeStatus::info(format!(
-                        "Preparing {} for its first launch…",
-                        pack.title
-                    )));
-                }
-                Err(error) => {
-                    self.status = Some(HomeStatus::error(format!(
-                        "Could not prepare {}: {error}",
-                        pack.title
-                    )));
-                }
-            }
-        }
-        cx.notify();
-    }
-
-    /// An included Pack keeps its version when its program is fixed (the
-    /// Worlds made with it are stamped with that version), so a catalog that
-    /// installed it from an earlier copy of the app would keep the earlier
-    /// program. Where the program or manifest this app ships differs, it
-    /// replaces the installed one, which stays enabled and active as it was.
-    pub(crate) fn refresh_included_pack(&mut self, pack: &included_packs::IncludedPack) {
-        let Some(catalog) = self.pack_catalog.as_mut() else {
-            return;
-        };
-        match catalog.refresh_bundle(&pack.path) {
-            Ok(PackRefresh::Replaced(installed)) => {
-                diagnostics::info(format!(
-                    "included pack {} @ {} replaced with the program this app ships",
-                    installed.pack.id, installed.pack.version
-                ));
-                if let Err(error) = self.rebuild_registry() {
-                    self.status = Some(HomeStatus::error(format!(
-                        "{} was updated, but could not be loaded: {error}",
-                        pack.title
-                    )));
-                }
-            }
-            Ok(PackRefresh::Unchanged | PackRefresh::NotInstalled) => {}
-            Err(error) => {
-                self.status = Some(HomeStatus::error(format!(
-                    "Could not update {}: {error}",
-                    pack.title
-                )));
-            }
-        }
-    }
-
     pub(crate) fn confirm_pack_install(&mut self, cx: &mut Context<Self>) {
         let Some(preview) = self.pending_pack_install.clone() else {
             return;
         };
-        let start_after_install =
-            start_after_install_matches(self.pending_start_after_install.as_ref(), preview.pack());
         let Some(catalog) = self.pack_catalog.as_mut() else {
             return;
         };
         let result = catalog.install_reviewed_pending_probe(&preview);
         self.pending_pack_install = None;
-        self.pending_start_after_install = None;
         self.ready_pack_to_create = None;
         match result {
             Ok(installed) => {
-                self.start_pack_probe(installed.pack, true, start_after_install, true, cx);
+                self.start_pack_probe(installed.pack, true, cx);
             }
             Err(error) => {
                 self.status = Some(HomeStatus::error(format!(
@@ -213,12 +77,12 @@ impl WorldMachineHome {
         self.probing_packs.iter().any(|candidate| candidate == pack)
     }
 
+    /// Tests an installed Pack and turns it on. One just installed is also
+    /// made the version new Worlds use, and its first World is offered.
     pub(crate) fn start_pack_probe(
         &mut self,
         pack: WorldPackRef,
-        activate_on_success: bool,
-        create_on_success: bool,
-        offer_create_on_success: bool,
+        just_installed: bool,
         cx: &mut Context<Self>,
     ) {
         if self.is_pack_probing(&pack) {
@@ -228,16 +92,10 @@ impl WorldMachineHome {
             return;
         };
         self.probing_packs.push(pack.clone());
-        self.status = Some(HomeStatus::info(if create_on_success {
-            "Testing this World before first launch…".into()
-        } else if let Some(title) = self.included_pack_title(&pack) {
-            format!("Preparing {title} for its first launch…")
-        } else {
-            format!(
-                "Testing trusted Pack {} @ {} · Create → Archive → fresh-process Open…",
-                pack.id, pack.version
-            )
-        }));
+        self.status = Some(HomeStatus::info(format!(
+            "Testing trusted Pack {} @ {} · Create → Archive → fresh-process Open…",
+            pack.id, pack.version
+        )));
         cx.notify();
 
         let probe_pack = pack.clone();
@@ -258,7 +116,7 @@ impl WorldMachineHome {
                                 catalog
                                     .set_enabled(&pack, true)
                                     .map_err(|error| error.to_string())?;
-                                if activate_on_success {
+                                if just_installed {
                                     catalog.activate(&pack).map_err(|error| error.to_string())?;
                                 }
                                 Ok(())
@@ -266,18 +124,7 @@ impl WorldMachineHome {
                         match transition {
                             Ok(()) => match this.rebuild_registry() {
                                 Ok(()) => {
-                                    // New on the title screen waited for this Pack.
-                                    let new_waited = this.new_when_ready
-                                        && this.featured_pack().as_ref() == Some(&pack);
-                                    if new_waited {
-                                        this.new_when_ready = false;
-                                    }
-                                    if activate_on_success && (create_on_success || new_waited) {
-                                        this.ready_pack_to_create = None;
-                                        this.create_world(pack.id.clone(), cx);
-                                        return;
-                                    }
-                                    if activate_on_success && offer_create_on_success {
+                                    if just_installed {
                                         this.ready_pack_to_create = Some(pack.clone());
                                     }
                                     diagnostics::info(format!(
@@ -287,21 +134,10 @@ impl WorldMachineHome {
                                         probe.created_world_time,
                                         probe.reopened_world_time
                                     ));
-                                    // An included Pack getting ready in the background
-                                    // is not news; the log keeps the probe's numbers.
-                                    // A Pack the person installed themselves is.
-                                    this.status = if this.included_pack_title(&pack).is_some() {
-                                        None
-                                    } else {
-                                        let title = this
-                                            .registry
-                                            .descriptor_for(&pack)
-                                            .map(|descriptor| descriptor.title.clone())
-                                            .unwrap_or_else(|| pack.id.clone());
-                                        Some(HomeStatus::success(format!(
-                                            "{title} is installed and ready."
-                                        )))
-                                    };
+                                    let title = this.pack_title(&pack);
+                                    this.status = Some(HomeStatus::success(format!(
+                                        "{title} is installed and ready."
+                                    )));
                                 }
                                 Err(error) => {
                                     this.status = Some(HomeStatus::error(format!(
@@ -322,9 +158,6 @@ impl WorldMachineHome {
                         if this.ready_pack_to_create.as_ref() == Some(&pack) {
                             this.ready_pack_to_create = None;
                         }
-                        if this.featured_pack().as_ref() == Some(&pack) {
-                            this.new_when_ready = false;
-                        }
                         let _ = this.rebuild_registry();
                         this.status = Some(HomeStatus::error(format!(
                             "{} @ {} was installed, but did not pass its check, so it stays off: {error}",
@@ -336,13 +169,6 @@ impl WorldMachineHome {
             });
         })
         .detach();
-    }
-
-    pub(crate) fn included_pack_title(&self, pack: &WorldPackRef) -> Option<&'static str> {
-        self.included_packs
-            .iter()
-            .find(|included| &included.pack == pack)
-            .map(|included| included.title)
     }
 
     pub(crate) fn ready_pack_descriptor(&self) -> Option<world_host::WorldDescriptor> {
@@ -373,7 +199,6 @@ impl WorldMachineHome {
 
     pub(crate) fn cancel_pack_install(&mut self, cx: &mut Context<Self>) {
         self.pending_pack_install = None;
-        self.pending_start_after_install = None;
         self.status = Some(HomeStatus::info(
             "Pack installation cancelled; no external code was installed.",
         ));
@@ -483,155 +308,10 @@ impl WorldMachineHome {
                 installed_versions.join(", ")
             ),
             PackAvailability::NotInstalled => format!(
-                "Could not open World: it requires {} @ {}, which is not installed. Open that exact version’s .worldpack file to add it.",
+                "This World needs a World Pack this World Machine does not have: {} {}.",
                 pack.id, pack.version
             ),
         }
-    }
-
-    pub(crate) fn included_pack_is_installed(&self, pack: &WorldPackRef) -> bool {
-        // A World the app runs itself needs no Pack installed.
-        if crate::library_setup::builtin_pack_ids().contains(&pack.id) {
-            return true;
-        }
-        self.pack_catalog.as_ref().is_some_and(|catalog| {
-            catalog
-                .entries()
-                .iter()
-                .any(|installed| &installed.pack == pack)
-        })
-    }
-
-    pub(crate) fn featured_included_pack_card(
-        &self,
-        pack: included_packs::IncludedPack,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement {
-        let review_pack = pack.clone();
-        let identity = format!("{} @ {}", pack.pack.id, pack.pack.version);
-        div()
-            .id("featured-included-world")
-            .w_full()
-            .p_4()
-            .rounded_md()
-            .border_1()
-            .border_color(ui::color(tokens::BORDER_STRONG))
-            .bg(ui::color(tokens::ACCENT_SOFT))
-            .flex()
-            .justify_between()
-            .items_center()
-            .gap_3()
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap_2()
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(ui::color(tokens::ACCENT_TEXT))
-                            .child(ui::t("START HERE · A WORLD THAT GROWS A DAY AT A TIME")),
-                    )
-                    .child(div().text_lg().child(pack.title))
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_color(ui::color(tokens::TEXT_SECONDARY))
-                            .child(pack.description),
-                    )
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_color(ui::color(tokens::ACCENT_TEXT))
-                            .child(pack.experience),
-                    )
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(ui::color(tokens::ACCENT_TEXT))
-                            .child(format!(
-                                "{identity} · Included external World · reviewed before it runs"
-                            )),
-                    ),
-            )
-            .child(
-                ui::button(
-                    "review-featured-included-world",
-                    "Review & Start",
-                    ui::ButtonKind::Secondary,
-                )
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.review_included_pack(review_pack.clone(), true, cx)
-                })),
-            )
-    }
-
-    pub(crate) fn included_pack_card(
-        &self,
-        pack: included_packs::IncludedPack,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement {
-        let review_pack = pack.clone();
-        let identity = format!("{} @ {}", pack.pack.id, pack.pack.version);
-        div()
-            .id(SharedString::from(format!(
-                "included-pack-{}-{}",
-                pack.pack.id, pack.pack.version
-            )))
-            .w_full()
-            .p_4()
-            .rounded_md()
-            .border_1()
-            .border_color(ui::color(tokens::BORDER_STRONG))
-            .bg(ui::color(tokens::SUCCESS_SOFT))
-            .flex()
-            .justify_between()
-            .items_center()
-            .gap_3()
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap_1()
-                    .child(div().text_lg().child(pack.title))
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_color(ui::color(tokens::TEXT_SECONDARY))
-                            .child(pack.description),
-                    )
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(ui::color(tokens::TEXT_SECONDARY))
-                            .child(pack.experience),
-                    )
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(ui::color(tokens::TEXT_TERTIARY))
-                            .child(format!(
-                                "{identity} · Included external Pack · review required"
-                            )),
-                    ),
-            )
-            .child(
-                div()
-                    .id(SharedString::from(format!(
-                        "review-included-pack-{}-{}",
-                        pack.pack.id, pack.pack.version
-                    )))
-                    .cursor_pointer()
-                    .p_2()
-                    .rounded_md()
-                    .border_1()
-                    .border_color(ui::color(tokens::BORDER_STRONG))
-                    .text_sm()
-                    .child(ui::t("Review & Install"))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.review_included_pack(review_pack.clone(), false, cx)
-                    })),
-            )
     }
 
     pub(crate) fn ready_pack_card(
@@ -697,18 +377,6 @@ impl WorldMachineHome {
         preview: PackInstallPreview,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        let start_after_install =
-            start_after_install_matches(self.pending_start_after_install.as_ref(), preview.pack());
-        let review_title = if start_after_install {
-            "Before this World starts"
-        } else {
-            "A new Pack wants to install"
-        };
-        let confirm_title = if start_after_install {
-            "Trust & Start"
-        } else {
-            "Install & Trust"
-        };
         let format = preview.kind().label();
         let size = format_program_size(preview.program_bytes());
         let source = preview.source_path();
@@ -771,7 +439,7 @@ impl WorldMachineHome {
                             .flex()
                             .flex_col()
                             .gap_1()
-                            .child(ui::section_label(review_title))
+                            .child(ui::section_label("A new Pack wants to install"))
                             .child(ui::heading(preview.title().to_owned()))
                             .child(ui::caption(preview.description().to_owned())),
                     ),
@@ -802,11 +470,9 @@ impl WorldMachineHome {
                             .rounded_full()
                             .bg(ui::color(tokens::WARNING)),
                     )
-                    .child(ui::body(if start_after_install {
-                        "Nothing from this Pack has run yet. Trusting it approves exactly these bytes, then your World opens once its self-test passes."
-                    } else {
-                        "Nothing from this Pack has run yet. Trusting it approves exactly these bytes; any other version is refused."
-                    })),
+                    .child(ui::body(
+                        "Nothing from this Pack has run yet. Trusting it approves exactly these bytes; any other version is refused.",
+                    )),
             )
             .child(
                 div()
@@ -818,7 +484,7 @@ impl WorldMachineHome {
                             .on_click(cx.listener(|this, _, _, cx| this.cancel_pack_install(cx))),
                     )
                     .child(
-                        ui::button("confirm-pack-install", confirm_title, ui::ButtonKind::Primary)
+                        ui::button("confirm-pack-install", "Install & Trust", ui::ButtonKind::Primary)
                             .on_click(cx.listener(|this, _, _, cx| this.confirm_pack_install(cx))),
                     ),
             )
@@ -908,7 +574,7 @@ impl WorldMachineHome {
                     .text_sm()
                     .child(ui::t("Test & Enable"))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.start_pack_probe(test_pack.clone(), false, false, false, cx)
+                        this.start_pack_probe(test_pack.clone(), false, cx)
                     })),
             );
         }

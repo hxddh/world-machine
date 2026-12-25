@@ -13,8 +13,6 @@ mod crash_window;
 #[cfg(gui)]
 mod diagnostics;
 #[cfg(gui)]
-mod included_packs;
-#[cfg(gui)]
 mod notes_window;
 #[cfg(gui)]
 mod observer;
@@ -109,9 +107,7 @@ use world_machine_desktop::window_state::{self, StoredWindowBounds};
 #[cfg(gui)]
 use world_pack_bundle::PACK_BUNDLE_SUFFIX;
 #[cfg(gui)]
-use world_pack_catalog::{
-    InstalledPack, PackAvailability, PackCatalog, PackInstallPreview, PackRefresh,
-};
+use world_pack_catalog::{InstalledPack, PackAvailability, PackCatalog, PackInstallPreview};
 #[cfg(gui)]
 use world_persistence::WorldPackRef;
 #[cfg(gui)]
@@ -210,13 +206,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             )),
         ),
     };
-    let (included_packs, included_status) = match included_packs::discover() {
-        Ok(packs) => (packs, None),
-        Err(error) => (
-            Vec::new(),
-            Some(format!("Could not locate included World Packs: {error}")),
-        ),
-    };
     let (documents, unreadable_documents, library_status) = match library.listing() {
         Ok(listing) => (listing.documents, listing.unreadable, None),
         Err(error) => (
@@ -230,21 +219,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     diagnostics::record_environment(diagnostics::Environment {
         library_dir: Some(library.root().to_path_buf()),
         pack_catalog_path: Some(pack_catalog_path.clone()),
-        included_packs: included_packs
-            .iter()
-            .map(|pack| format!("{} {}", pack.pack.id, pack.pack.version))
-            .collect(),
     });
-    diagnostics::info(format!(
-        "{} saved World(s) · {} included Pack(s)",
-        documents.len(),
-        included_packs.len()
-    ));
+    diagnostics::info(format!("{} saved World(s)", documents.len()));
 
-    let status = pack_status
-        .or(library_status)
-        .or(included_status)
-        .map(HomeStatus::error);
+    let status = pack_status.or(library_status).map(HomeStatus::error);
 
     // Clicking the Dock icon after the last window was closed brings Home
     // back, the way a document-based Mac app behaves.
@@ -281,9 +259,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 pack_catalog_path,
                 documents,
                 selected_world_pack: None,
-                included_packs,
                 pending_pack_install: None,
-                pending_start_after_install: None,
                 ready_pack_to_create: None,
                 probing_packs: Vec::new(),
                 status,
@@ -301,11 +277,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 menu_open: false,
                 menu_focus: 0,
                 focus: cx.focus_handle(),
-                new_when_ready: false,
                 showcase: None,
             };
             home.start_system_open_listener(cx);
-            home.activate_included_packs(cx);
             home.start_update_check(cx);
             home
         });
@@ -347,7 +321,7 @@ fn install_pointers(saved: Option<&world_machine_desktop::app_settings::AppSetti
 }
 
 /// The one Home entity, kept alive across window closes so the library
-/// listener and Pack activation state survive Cmd-W.
+/// listener and what Home was doing survive Cmd-W.
 #[cfg(gui)]
 struct HomeEntity(Entity<WorldMachineHome>);
 

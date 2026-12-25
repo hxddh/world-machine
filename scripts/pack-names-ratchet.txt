@@ -14,7 +14,7 @@ crates/world-library 26
 crates/world-observer 0
 crates/world-pack-process 1
 crates/world-pack-protocol 2
-crates/world-pack-testkit 11
+crates/world-pack-testkit 10
 crates/world-projection 31
 crates/world-sound 14
 crates/world-voice 8
@@ -24,4 +24,4 @@ systems/days 24
 systems/hands 23
 systems/lives 19
 systems/storylets 2
-apps/world-machine-desktop 139
+apps/world-machine-desktop 120

@@ -1,4 +1,4 @@
-//! A hero palette per place (1.0 P5): every place the shipped Packs make
+//! A hero palette per place (1.0 P5): every place the two Worlds make
 //! (the harbour, and each of Pocket Universe's three) is its own to look
 //! at, at noon, at dusk and at night: its sky, its land, its spine and its
 //! lamplight, as the scene lights them, far from every other place's.
@@ -9,7 +9,7 @@ use world_gpui::diorama::{self, Camera, Clock};
 use world_gpui::scene::Daylight;
 use world_projection::ProjectionSnapshot;
 
-/// Each shipped place as a player first opens it.
+/// Each place as a player first opens it.
 fn places() -> Vec<(&'static str, ProjectionSnapshot)> {
     let mut registry = world_builtins::registry().unwrap();
     registry

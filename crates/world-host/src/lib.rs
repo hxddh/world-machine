@@ -346,7 +346,6 @@ impl WorldFamily {
     fn version(&self, version: &str) -> Option<&WorldRegistration> {
         self.registrations.get(version)
     }
-
 }
 
 #[derive(Default)]
