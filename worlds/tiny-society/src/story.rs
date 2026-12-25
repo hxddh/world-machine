@@ -397,7 +397,7 @@ fn spec(
         })
         .count();
     if free_and_changing < 2 {
-        let paid = answers.iter().position(|answer| costs_money(answer));
+        let paid = answers.iter().position(costs_money);
         if let Some(paid) = paid {
             let turn = text_hash(id) as usize;
             let together = together(&answers[paid], turn);
