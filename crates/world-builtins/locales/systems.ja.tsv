@@ -676,6 +676,7 @@ You made your peace with {a}	{a}と和解した
 {a} kept their distance from you	{a}はあなたと距離を置いた
 Suits me.	それでいいよ。
 A {thing}!	{thing}だ！
+A {thing}! Just what {place} needed.	{thing}だ！{place}にちょうど必要だったものだね。
 Just what {place} needed.	{place}にちょうど必要だったものだね。
 You built that?	あれ、あなたが建てたの？
 Well, look at it.	いやあ、見てよ。
@@ -2015,6 +2016,24 @@ It was {at} that did it.	{at}のおかげだよ。
 # v0.21: a festival as it is told, with how it went against last year,
 # who was new and what the player made there, is one sentence with named
 # slots, not a sentence with pieces glued on.
+{told}, around the {made} you made	あなたが作った{made}のまわりで、{told}
+{told}, with a new face among them, around the {made} you made	新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
+{told}, with {new} new faces among them, around the {made} you made	新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
+{told}, bigger than last year, around the {made} you made	去年よりにぎやかに、あなたが作った{made}のまわりで、{told}
+{told}, bigger than last year, with a new face among them, around the {made} you made	去年よりにぎやかに、新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
+{told}, bigger than last year, with {new} new faces among them, around the {made} you made	去年よりにぎやかに、新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
+{told}, nothing like last year, around the {made} you made	去年とは打って変わって、あなたが作った{made}のまわりで、{told}
+{told}, nothing like last year, with a new face among them, around the {made} you made	去年とは打って変わって、新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
+{told}, nothing like last year, with {new} new faces among them, around the {made} you made	去年とは打って変わって、新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
+{told}, as good as last year, around the {made} you made	去年に負けないくらい盛大に、あなたが作った{made}のまわりで、{told}
+{told}, as good as last year, with a new face among them, around the {made} you made	去年に負けないくらい盛大に、新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
+{told}, as good as last year, with {new} new faces among them, around the {made} you made	去年に負けないくらい盛大に、新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
+{told}, much as it was last year, around the {made} you made	去年とほとんど同じように、あなたが作った{made}のまわりで、{told}
+{told}, much as it was last year, with a new face among them, around the {made} you made	去年とほとんど同じように、新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
+{told}, much as it was last year, with {new} new faces among them, around the {made} you made	去年とほとんど同じように、新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
+{told}, thin again this year, around the {made} you made	今年も人はまばらだったが、あなたが作った{made}のまわりで、{told}
+{told}, thin again this year, with a new face among them, around the {made} you made	今年も人はまばらだったが、新しい顔をひとり迎えて、あなたが作った{made}のまわりで、{told}
+{told}, thin again this year, with {new} new faces among them, around the {made} you made	今年も人はまばらだったが、新しい顔を{new}人迎えて、あなたが作った{made}のまわりで、{told}
 {told} again	今年も、{told}
 {told}, with a new face among them	新しい顔をひとり迎えて、{told}
 {told}, with {new} new faces among them	新しい顔を{new}人迎えて、{told}

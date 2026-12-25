@@ -676,6 +676,7 @@ You made your peace with {a}	你和{a}和解了
 {a} kept their distance from you	{a}和你保持着距离
 Suits me.	我无所谓。
 A {thing}!	一个{thing}!
+A {thing}! Just what {place} needed.	{thing}！{place}正需要这个呢。
 Just what {place} needed.	{place}正需要这个呢。
 You built that?	这是你造的？
 Well, look at it.	瞧瞧这个。
@@ -2015,6 +2016,24 @@ It was {at} that did it.	都是{at}的功劳。
 # v0.21: a festival as it is told, with how it went against last year,
 # who was new and what the player made there, is one sentence with named
 # slots, not a sentence with pieces glued on.
+{told}, around the {made} you made	{told}，就在你做的{made}旁边
+{told}, with a new face among them, around the {made} you made	{told}，还多了一张新面孔，就在你做的{made}旁边
+{told}, with {new} new faces among them, around the {made} you made	{told}，还多了{new}张新面孔，就在你做的{made}旁边
+{told}, bigger than last year, around the {made} you made	{told}，比去年更热闹，就在你做的{made}旁边
+{told}, bigger than last year, with a new face among them, around the {made} you made	{told}，比去年更热闹，还多了一张新面孔，就在你做的{made}旁边
+{told}, bigger than last year, with {new} new faces among them, around the {made} you made	{told}，比去年更热闹，还多了{new}张新面孔，就在你做的{made}旁边
+{told}, nothing like last year, around the {made} you made	{told}，远不如去年，就在你做的{made}旁边
+{told}, nothing like last year, with a new face among them, around the {made} you made	{told}，远不如去年，还多了一张新面孔，就在你做的{made}旁边
+{told}, nothing like last year, with {new} new faces among them, around the {made} you made	{told}，远不如去年，还多了{new}张新面孔，就在你做的{made}旁边
+{told}, as good as last year, around the {made} you made	{told}，和去年一样好，就在你做的{made}旁边
+{told}, as good as last year, with a new face among them, around the {made} you made	{told}，和去年一样好，还多了一张新面孔，就在你做的{made}旁边
+{told}, as good as last year, with {new} new faces among them, around the {made} you made	{told}，和去年一样好，还多了{new}张新面孔，就在你做的{made}旁边
+{told}, much as it was last year, around the {made} you made	{told}，和去年差不多，就在你做的{made}旁边
+{told}, much as it was last year, with a new face among them, around the {made} you made	{told}，和去年差不多，还多了一张新面孔，就在你做的{made}旁边
+{told}, much as it was last year, with {new} new faces among them, around the {made} you made	{told}，和去年差不多，还多了{new}张新面孔，就在你做的{made}旁边
+{told}, thin again this year, around the {made} you made	{told}，今年又很冷清，就在你做的{made}旁边
+{told}, thin again this year, with a new face among them, around the {made} you made	{told}，今年又很冷清，还多了一张新面孔，就在你做的{made}旁边
+{told}, thin again this year, with {new} new faces among them, around the {made} you made	{told}，今年又很冷清，还多了{new}张新面孔，就在你做的{made}旁边
 {told} again	又一次，{told}
 {told}, with a new face among them	{told}，还多了一张新面孔
 {told}, with {new} new faces among them	{told}，还多了{new}张新面孔
