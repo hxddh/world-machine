@@ -152,6 +152,7 @@ fn cast() -> Cast {
         letters: Some(LetterBook {
             letters: test_letters,
             about,
+            settled: |_, _| true,
         }),
     }
 }

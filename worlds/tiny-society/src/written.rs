@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
-use world_core::{EntityId, Event, Value, WorldState};
+use world_core::{EntityId, Event, Value, World, WorldState};
 
 const LETTERS: &str = include_str!("../data/letters.tsv");
 const CHAPTERS: &str = include_str!("../data/chapters.tsv");
@@ -148,6 +148,37 @@ fn under<T>(table: &BTreeMap<&'static str, T>, event: &Event) -> String {
 /// What a letter about this event is kept under.
 pub(crate) fn about(event: &Event) -> String {
     under(letters(), event)
+}
+
+/// Whether what this event is about is over: one of the harbour's own
+/// works is only written of once it stands, after its last part, not at
+/// its first.
+pub(crate) fn settled(world: &World, event: &Event) -> bool {
+    if !event.kind.as_str().starts_with("own_") {
+        return true;
+    }
+    let part = |event: &Event| {
+        let kind = event.kind.as_str();
+        ["_helped", "_by_hand", "_went_on", "_together"]
+            .iter()
+            .any(|done| kind.contains(done))
+            .then(|| {
+                crate::story::OWN_WORKS
+                    .iter()
+                    .find(|work| kind.starts_with(work.id))
+            })
+            .flatten()
+            .map(|work| work.id)
+    };
+    let Some(work) = part(event) else {
+        return true;
+    };
+    let events = world.events();
+    let after = events.partition_point(|other| other.id <= event.id);
+    storylets::finished(world.state(), crate::story::deck(), work)
+        && !events[after..]
+            .iter()
+            .any(|other| part(other) == Some(work))
 }
 
 /// The ways a chapter can tell this event, its people named; none if it

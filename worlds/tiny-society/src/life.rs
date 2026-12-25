@@ -515,6 +515,7 @@ pub(crate) fn cast() -> Cast {
         letters: Some(lives::LetterBook {
             letters: crate::written::letters,
             about: crate::written::about,
+            settled: crate::written::settled,
         }),
     }
 }

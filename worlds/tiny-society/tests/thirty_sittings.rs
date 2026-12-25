@@ -192,32 +192,33 @@ fn thirty_sittings_bring_something_new_every_morning_and_never_a_line_twice() {
         .collect::<BTreeSet<_>>();
     assert!(places.len() >= 4, "finds only at {places:?}");
 
-    // Letters come now and then, each naming what it is about as its
-    // cause, and no two begin or end alike.
-    let letters = mornings
-        .iter()
-        .filter_map(|(morning, _)| morning.letter.as_ref())
+    // Letters come now and then, with the morning or in the day, each
+    // naming what it is about as its cause, and no two begin or end alike.
+    // Ten ticks a day, and up to three days a sitting.
+    let days = (world.world_time() / 10) as usize;
+    let letters = world
+        .events_of_kind(&["letter_written"])
+        .into_iter()
         .collect::<Vec<_>>();
     assert!(
-        letters.len() >= 2 && letters.len() * 8 <= mornings.len() + 8,
-        "{} letters in {} mornings",
-        letters.len(),
-        mornings.len()
+        letters.len() >= 2 && letters.len() * 8 <= days + 8,
+        "{} letters in {days} days",
+        letters.len()
     );
     for letter in &letters {
-        let SelectionId::Event(id) = letter.moment else {
-            panic!("a letter from nowhere: {letter:?}");
-        };
-        let caused = world.event(id).is_some_and(|event| {
-            let causes = &event.caused_by;
-            !causes.is_empty() && causes.iter().all(|cause| world.event(*cause).is_some())
-        });
-        assert!(caused, "a letter about nothing: {letter:?}");
+        let causes = &letter.caused_by;
+        assert!(
+            !causes.is_empty() && causes.iter().all(|cause| world.event(*cause).is_some()),
+            "a letter about nothing: {letter:?}"
+        );
     }
     let alike = |sentence: fn(&str) -> &str| {
         letters
             .iter()
-            .map(|letter| sentence(&letter.note))
+            .map(|letter| match letter.payload.get("said") {
+                Some(world_core::Value::Text(said)) => sentence(said),
+                _ => "",
+            })
             .collect::<BTreeSet<_>>()
             .len()
     };

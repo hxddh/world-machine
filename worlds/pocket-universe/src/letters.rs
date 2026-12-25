@@ -65,4 +65,8 @@ fn about(event: &Event) -> String {
     }
 }
 
-pub(crate) const BOOK: lives::LetterBook = lives::LetterBook { letters, about };
+pub(crate) const BOOK: lives::LetterBook = lives::LetterBook {
+    letters,
+    about,
+    settled: |_, _| true,
+};

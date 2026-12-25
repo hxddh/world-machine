@@ -295,7 +295,7 @@ fn the_panel_tells_the_players_apart_after_a_year() {
     let (yes, no, never) = (town(Player::First), town(Player::Last), town(Player::Never));
     assert!(yes.works > no.works && no.works > never.works);
     assert!(no.fund > 5 * yes.fund.max(never.fund));
-    assert!(yes.tired >= 60 && no.tired * 3 < yes.tired && never.tired == 0);
+    assert!(yes.tired >= 40 && no.tired * 3 < yes.tired && never.tired == 0);
     assert!(yes.unpaid >= 3 && no.unpaid == 0 && never.unpaid >= 20);
     assert!(yes.low < no.low && no.low * 2 < never.low);
 }

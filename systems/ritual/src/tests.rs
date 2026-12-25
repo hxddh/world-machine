@@ -104,6 +104,7 @@ fn cast() -> Cast {
         letters: Some(lives::LetterBook {
             letters,
             about: lives::about,
+            settled: |_, _| true,
         }),
     }
 }

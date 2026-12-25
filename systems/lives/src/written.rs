@@ -24,6 +24,9 @@ pub struct Written {
 pub struct LetterBook {
     pub letters: fn() -> &'static BTreeMap<&'static str, Written>,
     pub about: fn(&Event) -> String,
+    /// Whether there is more to tell of it yet: not while the Pack still
+    /// has it in hand.
+    pub settled: fn(&World, &Event) -> bool,
 }
 
 /// The fewest periods between two letters.
@@ -129,6 +132,7 @@ pub(crate) fn next_letter(world: &World, cast: &Cast) -> Option<ActionRequest> {
             let letter = letters.get(about.as_str())?;
             let said = fill_owned(letter.text, &words_of(state, event));
             let due = event.world_time + letter.after * span <= now
+                && (book.settled)(world, event)
                 && !told.contains(about.as_str())
                 && enrolled(state, letter.from)
                 && !gone(state, letter.from)
