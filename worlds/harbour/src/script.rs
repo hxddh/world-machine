@@ -49,6 +49,13 @@ impl Scene {
             + 8 * usize::from(self.after.is_some())
     }
 
+    /// Who would carry a thing to where it happens: whoever hopes for it, or
+    /// else whoever shows an interest.
+    pub fn carrier(&self) -> Option<usize> {
+        let hopes = self.wish.map(|(who, _)| who);
+        hopes.or_else(|| self.who.first().copied())
+    }
+
     /// Whether `thing`, put at `spot` beside `beside`, sets it off.
     pub fn suits(&self, thing: usize, spot: usize, beside: Option<usize>) -> bool {
         self.things.contains(&thing)

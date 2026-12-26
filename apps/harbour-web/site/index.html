@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>World Machine</title>
+<meta name="description" content="Every day the tide brings three things to a small harbour. Put one somewhere, and see who comes and what happens.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:"WT zh";src:url(fonts/zh.woff2);font-display:swap}
+@font-face{font-family:"WT en";src:url(fonts/en.woff2);font-display:swap}
+@font-face{font-family:"WT ja";src:url(fonts/ja.woff2);font-display:swap}
+:root{--paper:#fbf5e6;--ink:#33292d;--faint:#75686a;--deep:#2c5f68;--red:#d9503f;--linen:#ebdcc0;--k:1;color-scheme:light;
+ --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#b9dfec;color:var(--ink);overscroll-behavior:none}
+body{font:calc(16px*var(--k))/1.45 "WT zh",sans-serif;user-select:none;-webkit-user-select:none}
+html[lang=en] body{font-family:"WT en",sans-serif}html[lang=ja] body{font-family:"WT ja",sans-serif}
+canvas#sea{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+.card{background:var(--paper);border-radius:calc(7px*var(--k));box-shadow:0 2px 4px #4b2f2540}
+button{font:inherit;color:inherit;background:var(--paper);border:2px solid var(--paper);border-radius:calc(7px*var(--k));padding:0 calc(15px*var(--k));min-height:calc(42px*var(--k));box-shadow:0 2px 4px #4b2f2540;cursor:pointer;white-space:nowrap}
+button:hover{background:#fffcf2}button:focus-visible{border-color:#e08a3c;outline:0}
+button.strong{background:var(--deep);border-color:var(--deep);color:var(--paper)}button:disabled{opacity:.35}
+#corner{position:fixed;left:calc(14px + var(--l));top:calc(14px + var(--t));padding:calc(7px*var(--k)) calc(14px*var(--k));pointer-events:none}
+#corner b{display:block;font-weight:400;font-size:1.18em;line-height:1.3}#corner i{font-style:normal;font-size:.82em;color:var(--faint)}
+#top{position:fixed;right:calc(14px + var(--r));top:calc(14px + var(--t));display:flex;gap:8px}
+#skip{position:fixed;right:calc(14px + var(--r));bottom:calc(14px + var(--b))}
+#strip{position:fixed;left:50%;transform:translateX(-50%);padding:calc(7px*var(--k)) calc(16px*var(--k));width:max-content;max-width:min(88vw,560px);pointer-events:none;text-align:center}
+.pin{position:fixed;left:0;top:0;width:max-content;pointer-events:none;white-space:nowrap;padding:1px 9px;font-size:.92em;will-change:transform}
+.pin.red{background:var(--red);color:#fff}.pin.dim{opacity:.55}
+.said{position:fixed;left:0;top:0;width:max-content;max-width:min(330px,80vw);padding:5px 12px;border-radius:12px;font-size:1.06em;pointer-events:none}
+.sheet{position:fixed;inset:0;display:grid;place-items:center;padding:calc(10px + var(--t)) calc(10px + var(--r)) calc(10px + var(--b)) calc(10px + var(--l));background:#2b1f1a59}
+.box{padding:16px;max-width:560px;width:100%;max-height:100%;overflow:auto;box-shadow:0 10px 30px #2b1f1a66}
+.box canvas,.box img{display:block;width:100%;border-radius:4px}.box img{-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.box h2{font-weight:400;font-size:1.45em;margin:12px 0 2px}.box p{margin:4px 0}.box p.why{color:var(--faint);font-size:.86em}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+#card{place-items:end center;background:none;pointer-events:none}#card .box{pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px;max-width:680px}#card h2{margin-top:0}#card .row{margin:0}
+#album{display:flex;flex-direction:column;align-items:stretch;background:#ebdcc0;padding:0}
+#album header{display:flex;gap:10px;align-items:center;padding:calc(14px + var(--t)) calc(18px + var(--r)) 10px calc(18px + var(--l));flex-wrap:wrap}
+#album h1{font-weight:400;font-size:1.6em;margin:0;flex:1}#album header p{order:3;flex-basis:100%;margin:0;color:var(--faint);font-size:.9em}
+#tiles{overflow:auto;flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;grid-auto-rows:max-content;align-items:stretch;align-content:start;padding:6px calc(18px + var(--r)) calc(24px + var(--b)) calc(18px + var(--l));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tile{background:#fff;padding:8px;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:start;white-space:normal;border-color:#fff;border-radius:3px;cursor:default}
+.tile.seen{cursor:pointer}.tile.seen:hover{border-color:#f0c56b}.tile:not(.seen){background:#f8f5ef;border-color:#f8f5ef;box-shadow:0 1px 3px #4b2f2530;color:var(--faint)}
+.tile canvas{display:block;width:100%;aspect-ratio:6/5;background:#e6d5b3}.tile.later canvas{background:#eee0c4}
+.tile b{display:block;font-weight:400;margin-top:6px;line-height:1.3}.tile span{display:block;font-size:.8em;line-height:1.4;color:var(--faint)}
+.set{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align-items:center}.set div{display:flex;gap:6px;flex-wrap:wrap}
+#set a{display:block;margin-top:14px;font-size:.82em;color:var(--faint)}
+[hidden]{display:none!important}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#b9dfec;transition:opacity .5s}#load.gone{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="sea" tabindex="0" role="application"></canvas>
+<div id="pins" aria-hidden="true"></div>
+<div id="corner" class="card"><b></b><i></i></div>
+<nav id="top"><button id="toset"></button><button id="toalbum"></button></nav>
+<div id="strip" class="card" role="status" hidden></div>
+<button id="skip" hidden></button>
+<section id="card" class="sheet" hidden><div class="box card"><div><h2></h2><p></p><p class="why"></p></div><div class="row"><button class="strong"></button></div></div></section>
+<section id="album" class="sheet" hidden><header><h1></h1><button class="strong"></button><p></p></header><div id="tiles"></div></section>
+<section id="look" class="sheet" hidden><div class="box card"><canvas width="1056" height="660"></canvas><img hidden alt=""><h2></h2><p></p><p class="why"></p><div class="row"></div></div></section>
+<section id="set" class="sheet" hidden><div class="box card" style="max-width:440px"><div class="set"></div><div class="row"></div><a href="licences.txt" target="_blank" rel="noopener"></a></div></section>
+<div id="load">⋯</div>
+<script src="wasm.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

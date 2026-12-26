@@ -177,6 +177,17 @@ impl Harbour {
         self.season() % SEASONS == 0
     }
 
+    /// Whether there is nothing left to see.
+    pub fn full(&self) -> bool {
+        full(self.world.state())
+    }
+
+    /// Whether the last page there is was seen today, or on the day whose
+    /// picture is showing: the story ends with it, whatever day it is.
+    pub fn ends(&self) -> bool {
+        ends(self.world.state())
+    }
+
     /// Everything standing, the first put down first.
     pub fn placed(&self) -> Vec<Placed> {
         placed(self.world.state())
@@ -295,15 +306,22 @@ impl Harbour {
     }
 
     /// Where someone who hopes for `thing` takes it, from a spot where
-    /// nothing would come of it: the scene, and its spot.
+    /// nothing would come of it: the scene, and its spot. After a year
+    /// everyone knows their way about, and hoping is not needed.
     pub fn wanted_at(&self, thing: usize) -> Option<(usize, usize)> {
+        let known = |scene: &Scene| self.season() > SEASONS && scene.carrier().is_some();
+        self.taken_to(thing, |scene| scene.wish.is_some())
+            .or_else(|| self.taken_to(thing, known))
+    }
+
+    fn taken_to(&self, thing: usize, by: impl Fn(&Scene) -> bool) -> Option<(usize, usize)> {
         let placed = self.placed();
         let stands = |other: usize| placed.iter().find(|placed| placed.thing == other);
         script::scenes()
             .iter()
             .enumerate()
             .filter(|(index, scene)| {
-                scene.wish.is_some() && scene.things.contains(&thing) && self.awaits(*index)
+                by(scene) && scene.things.contains(&thing) && self.awaits(*index)
             })
             .find_map(|(index, scene)| {
                 let mut with = scene.things.iter().filter(|other| **other != thing);
@@ -386,7 +404,7 @@ impl Harbour {
 
     /// The next morning, or the end of the season.
     pub fn next_day(&mut self) -> Result<(), HarbourError> {
-        if self.day() >= DAYS {
+        if self.day() >= DAYS || self.ends() {
             return self.act(ActionRequest::new("end_season")).map(|_| ());
         }
         let day = self.day() + 1;
@@ -518,7 +536,37 @@ impl Harbour {
             })
             .collect();
         free.sort_by(|a, b| b.0.total_cmp(&a.0));
-        free.into_iter().take(3).map(|(_, thing)| thing).collect()
+        let mut offer: Vec<usize> = free.into_iter().take(3).map(|(_, thing)| thing).collect();
+        // While there is anything left to see, one of the three shows it.
+        let shows = |thing: &usize| {
+            self.wanted_at(*thing).is_some()
+                || (0..SPOTS.len())
+                    .any(|spot| self.room(spot, None) && self.would(*thing, spot).is_some())
+        };
+        if !offer.iter().any(shows) {
+            let from = (dice.unit() * THINGS.len() as f32) as usize;
+            let other = (0..THINGS.len())
+                .map(|step| (from + step) % THINGS.len())
+                .find(|thing| !standing.contains(thing) && shows(thing));
+            if let (Some(other), Some(last)) = (other, offer.last_mut()) {
+                *last = other;
+            } else {
+                // Or else what goes with something still to come.
+                let mut halves: Vec<usize> = script::scenes()
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _)| self.awaits_on(*index, self.season(), day))
+                    .flat_map(|(_, scene)| scene.things.clone())
+                    .filter(|thing| !standing.contains(thing) && !offer.contains(thing))
+                    .collect();
+                halves.sort_unstable();
+                halves.dedup();
+                for (place, thing) in offer.iter_mut().rev().zip(halves) {
+                    *place = thing;
+                }
+            }
+        }
+        offer
     }
 
     /// Something still to be seen, for someone to wonder about aloud: one
@@ -678,6 +726,19 @@ fn follows(state: &WorldState, scene: &Scene, when: i64) -> bool {
             })
             .is_some_and(|seen| when - seen >= 2)
     })
+}
+
+fn full(state: &WorldState) -> bool {
+    (0..script::scenes().len()).all(|scene| state.entity(page_id(scene)).is_some())
+}
+
+fn ends(state: &WorldState) -> bool {
+    let at = |entity, key| number(state, entity, key);
+    let today = (at(HARBOUR, "season"), at(HARBOUR, "day"));
+    full(state)
+        && (0..script::scenes().len())
+            .map(page_id)
+            .any(|page| (at(page, "season"), at(page, "day")) == today)
 }
 
 /// `thing` is no longer standing anywhere.
@@ -965,7 +1026,8 @@ impl Action for EndSeason {
         state: &WorldState,
         request: &ActionRequest,
     ) -> Result<EventDraft, ActionError> {
-        if number(state, HARBOUR, "day") != Some(DAYS) || !flag(state, "done") {
+        let last = number(state, HARBOUR, "day") == Some(DAYS) || ends(state);
+        if !last || !flag(state, "done") {
             return Err(invalid("the season has days left"));
         }
         if flag(state, "over") {

@@ -5,8 +5,8 @@
 #
 #   first   a new harbour's first two days, in each language: something is
 #           put down, a scene plays, its page is shown, the next day comes
-#   pages   each season, the season's picture and the year's, the album, a page of it, an
-#           old page played again, the settings, the licences
+#   pages   each season, the season's picture and the year's, the last night and
+#           its picture, the album, a page of it, the settings
 #   sizes   the harbour and the album in small, wide and tall windows
 #
 # It fails if the app stops, a picture is not painted, or the days do not
@@ -61,6 +61,12 @@ pages() {
     start "$WORK/year" 1440 900
     shot "$OUT/year-over.png"
     stop
+    save "$WORK/last" last zh-Hans
+    start "$WORK/last" 1440 900
+    shot "$OUT/last-night.png"
+    sleep 8
+    shot "$OUT/last-picture.png"
+    stop
     start "$WORK/season-100" 1440 900
     key a
     sleep 5
@@ -68,6 +74,9 @@ pages() {
     key Right
     sleep 5
     shot "$OUT/album-2.png"
+    click 140 200
+    sleep 3
+    shot "$OUT/page.png"
     key Escape
     key Escape
     sleep 1

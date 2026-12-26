@@ -480,7 +480,7 @@ pub fn perform(
 }
 
 /// `scene`, for something let go of at `meant` and not where the scene is:
-/// whoever hopes for it comes and carries it there first.
+/// someone who wants it there comes and carries it first.
 pub fn fetched(
     scene: &Scene,
     meant: usize,
@@ -496,7 +496,7 @@ pub fn fetched(
         .collect();
     let thing = Actor::thing(dropped);
     hand.set_down(dropped, scene, &landed);
-    let who = Actor::resident(scene.wish.ok_or("nobody hopes for it")?.0);
+    let who = Actor::resident(scene.carrier().ok_or("nobody is there to carry it")?);
     let x = hand.stage.x(thing);
     let side = if hand.stage.x(who) < x { -30.0 } else { 30.0 };
     hand.walk(who, x + side, hand.at.y + 4.0, 560.0);
@@ -640,6 +640,49 @@ pub fn gathered(placed: &[(usize, usize)], marks: &[&str]) -> Stage {
     gull[Part::Near as usize] = 1.0;
     gull[Part::Face as usize] = 1.0;
     stage
+}
+
+/// The night the album is full: nobody goes home, and there are fireworks.
+pub fn last_night(placed: &[(usize, usize)], marks: &[&str]) -> Timeline {
+    let mut stage = gathered(placed, marks);
+    stage.night = 1.0;
+    let mut hand = Hand::new(stage, 0);
+    hand.hear(Sound::Music(true));
+    hand.now = 1.0;
+    let rockets = [
+        (330.0, 150.0, "gold"),
+        (1010.0, 120.0, "red"),
+        (620.0, 90.0, "water"),
+        (1180.0, 190.0, "gold"),
+        (230.0, 220.0, "leaf"),
+        (820.0, 130.0, "red"),
+        (480.0, 170.0, "gold"),
+        (1100.0, 100.0, "leaf"),
+        (700.0, 180.0, "water"),
+        (380.0, 110.0, "red"),
+        (930.0, 90.0, "gold"),
+    ];
+    for (index, (x, y, colour)) in rockets.into_iter().enumerate() {
+        let colour = COLOURS.iter().position(|name| *name == colour);
+        hand.burst(x, y, colour.unwrap_or_default(), 90);
+        hand.hear(Sound::Once("pop"));
+        // The picture is of the end of it, when they come thick and fast.
+        hand.now += if index < 5 { 0.8 } else { 0.24 };
+    }
+    for (name, mood) in [
+        ("mara", Mood::Love),
+        ("jonas", Mood::Love),
+        ("mia", Mood::Note),
+    ] {
+        hand.mood(
+            Actor::named(name).expect("someone who lives here"),
+            mood,
+            2.0,
+        );
+    }
+    let end = hand.now;
+    hand.made.photo.at = end;
+    hand.made.finish(end)
 }
 
 /// Something small to do while nothing is happening: someone strolls a few

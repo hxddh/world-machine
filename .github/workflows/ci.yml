@@ -50,6 +50,7 @@ jobs:
               - 'rust-toolchain.toml'
               - '.github/workflows/ci.yml'
               - '.github/workflows/release-shots.yml'
+              - '.github/workflows/web.yml'
 
   # The checks that read the tree, the format and the lints.
   lint:
@@ -106,6 +107,14 @@ jobs:
     uses: ./.github/workflows/release-shots.yml
     with:
       scenarios: first
+
+  # The game in a browser, played there.
+  web:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/web.yml
 
   # What the app may be built from (deny.toml): permissive licences only,
   # no crate with a known vulnerability or yanked, no wildcard versions,

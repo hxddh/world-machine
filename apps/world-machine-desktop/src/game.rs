@@ -6,7 +6,8 @@
 
 use harbour::cast::Actor;
 use harbour::play::{
-    dawn, fetched, gathered, pastime, perform, shrug, Frame, Part, Sound, Stage, Timeline,
+    dawn, fetched, gathered, last_night, pastime, perform, shrug, Frame, Part, Sound, Stage,
+    Timeline,
 };
 use harbour::{scenes, small_talk, Day, Harbour, HarbourError, Page};
 use harbour_art::Season;
@@ -32,6 +33,8 @@ pub enum Phase {
     Page(usize),
     Dusk,
     Dawn,
+    /// The night the album is full, before its picture is taken.
+    Last,
     /// The season's picture.
     Over,
     /// An old page, being played again.
@@ -189,12 +192,15 @@ impl Game {
             Phase::Morning
         };
         let standing = self.harbour.standing();
+        self.morning = 0.0;
+        if phase == Phase::Over && self.harbour.ends() {
+            return self.show(Phase::Last, last_night(&standing, &marks));
+        }
         let stage = if phase == Phase::Over && self.harbour.year_ends() {
             gathered(&standing, &marks)
         } else {
             Stage::morning(&standing, &marks)
         };
-        self.morning = 0.0;
         self.show(phase, Timeline::still(stage));
     }
 
@@ -288,7 +294,7 @@ impl Game {
     pub fn go_on(&mut self) {
         match self.phase {
             Phase::Morning => {}
-            Phase::Scene(_) => self.clock = self.clock.max(self.timeline.length),
+            Phase::Scene(_) | Phase::Last => self.clock = self.clock.max(self.timeline.length),
             Phase::Quiet if self.clock < self.timeline.length => self.clock = self.timeline.length,
             Phase::Quiet | Phase::Page(_) => self.dusk(),
             Phase::Again(_) => self.end_again(),
@@ -338,6 +344,11 @@ impl Game {
             }
             Phase::Scene(scene) if over => {
                 self.phase = Phase::Page(scene);
+                heard.push(Sound::Music(false));
+                heard.push(Sound::Once("shutter"));
+            }
+            Phase::Last if over => {
+                self.phase = Phase::Over;
                 heard.push(Sound::Music(false));
                 heard.push(Sound::Once("shutter"));
             }
@@ -505,5 +516,36 @@ mod tests {
             let who = Actor::resident(who);
             assert_eq!(before.get(who).get(Part::X), after.get(who).get(Part::X));
         }
+    }
+
+    /// The night the album is full is seen before its picture is.
+    #[test]
+    fn the_last_night_plays_and_then_its_picture_is_taken() {
+        let mut harbour = Harbour::new(3);
+        while !harbour.full() {
+            if harbour.over() {
+                harbour.begin_season().unwrap();
+            }
+            let choices: Vec<_> = harbour
+                .offer()
+                .into_iter()
+                .flat_map(|thing| (0..SPOTS.len()).map(move |spot| (thing, spot)))
+                .filter(|(thing, spot)| harbour.room(*spot, Some(*thing)))
+                .collect();
+            let comes = |(thing, spot): &&(usize, usize)| harbour.comes_of(*thing, *spot).is_some();
+            let turn = harbour.day() as usize * 7 % choices.len();
+            let (thing, spot) = *choices.iter().find(comes).unwrap_or(&choices[turn]);
+            harbour.put(thing, spot).unwrap();
+            if !harbour.full() {
+                harbour.next_day().unwrap();
+            }
+        }
+        let mut game = Game::new(harbour);
+        assert_eq!(*game.phase(), Phase::Last);
+        assert!(game.frame().stage.night > 0.9);
+        let heard = until(&mut game, |phase| *phase == Phase::Over);
+        assert!(heard.contains(&Sound::Once("shutter")));
+        game.go_on();
+        assert_eq!(*game.phase(), Phase::Morning);
     }
 }

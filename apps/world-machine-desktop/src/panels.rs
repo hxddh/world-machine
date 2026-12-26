@@ -1,13 +1,16 @@
 //! What is laid over the harbour: the card a new page is shown on, the
 //! season's picture, the album and the settings.
 
-use crate::window::{button, measure, shade, HarbourWindow, Over, DEEP, FAINT, INK, PAPER};
+use crate::window::{
+    button, letters, measure, shade, HarbourWindow, Over, DEEP, FAINT, INK, PAPER,
+};
 use gpui::{
     div, hsla, img, prelude::*, px, rgb, AnyElement, ClickEvent, Context, FontWeight, MouseButton,
     ObjectFit, Role, SharedString, Window,
 };
-use harbour::{scenes, Tongue, SEASONS};
+use harbour::{scenes, Tongue, DAYS, SEASONS};
 use world_machine_desktop::album::{self, Picture};
+use world_machine_desktop::film::Film;
 use world_machine_desktop::game::Phase;
 use world_machine_desktop::{platform, release_version, text};
 
@@ -51,8 +54,8 @@ pub fn corner(this: &HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -> 
     if this.over != Over::Nothing {
         return None;
     }
-    let seen = this.game.harbour().pages().len();
-    let playing = matches!(this.game.phase(), Phase::Again(_));
+    let seen = this.table.game.harbour().pages().len();
+    let playing = matches!(this.table.game.phase(), Phase::Again(_));
     let row = div()
         .absolute()
         .top(px(14.0 * k))
@@ -97,7 +100,7 @@ pub fn over(
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     match this.over {
-        Over::Nothing => match *this.game.phase() {
+        Over::Nothing => match *this.table.game.phase() {
             Phase::Page(scene) => new_page(this, scene, k, window, cx),
             // Its photograph is made while it plays, to be there at the end.
             Phase::Scene(scene) => {
@@ -141,7 +144,7 @@ fn new_page(
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     let tongue = this.tongue;
-    let picture = Picture::of(this.game.harbour(), scene);
+    let picture = Picture::of(this.table.game.harbour(), scene);
     let wide = 440.0 * k;
     let photo = photo(this, picture, wide, SHAPE, window, cx);
     let told = &scenes()[scene];
@@ -185,10 +188,12 @@ fn season(
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     let tongue = this.tongue;
-    let harbour = this.game.harbour();
+    let harbour = this.table.game.harbour();
     let (season, seen) = (harbour.season(), harbour.pages().len());
-    let year = harbour.year_ends();
-    let (title, line) = if year {
+    let (year, last) = (harbour.year_ends(), harbour.ends());
+    let (title, line) = if last {
+        text::last(tongue, (season - 1) * DAYS + harbour.day())
+    } else if year {
         let new = album::new_in(harbour, SEASONS);
         text::year(tongue, season / SEASONS, new, seen)
     } else {
@@ -220,7 +225,7 @@ fn season(
                     .flex()
                     .justify_end()
                     .gap(px(10.0 * k))
-                    .when(year, |row| {
+                    .when(year || last, |row| {
                         row.child(button(
                             "over",
                             text::START_OVER.of(tongue),
@@ -239,11 +244,15 @@ fn season(
                         false,
                         k,
                         cx,
-                        move |_, _, cx| save(picture.clone(), &name, (2400, 1504), cx),
+                        move |_, _, cx| {
+                            save(&name, "png", still(picture.clone(), (2400, 1504)), cx)
+                        },
                     ))
                     .child(button(
                         "season",
-                        if year {
+                        if last {
+                            text::STAY
+                        } else if year {
                             text::ANOTHER_YEAR
                         } else {
                             text::NEXT_SEASON
@@ -259,13 +268,26 @@ fn season(
     )
 }
 
-/// Paints a picture large and writes it wherever the player says.
-fn save(picture: Picture, name: &str, size: (u32, u32), cx: &mut Context<HarbourWindow>) {
+/// A picture painted large, as a file.
+fn still(picture: Picture, size: (u32, u32)) -> impl FnOnce() -> Result<Vec<u8>, String> {
+    move || {
+        let painted = picture.paint(size.0, size.1);
+        painted.encode_png().map_err(|error| error.to_string())
+    }
+}
+
+/// Makes a file away from the window, and writes it wherever the player says.
+fn save(
+    name: &str,
+    kind: &str,
+    make: impl FnOnce() -> Result<Vec<u8>, String> + Send + 'static,
+    cx: &mut Context<HarbourWindow>,
+) {
     let name: String = name
         .chars()
         .filter(|letter| !"/\\:*?\"<>|".contains(*letter))
         .collect();
-    let asked = cx.prompt_for_new_path(&platform::pictures_dir(), Some(&format!("{name}.png")));
+    let asked = cx.prompt_for_new_path(&platform::pictures_dir(), Some(&format!("{name}.{kind}")));
     cx.spawn(async move |this, cx| {
         let Ok(Ok(Some(path))) = asked.await else {
             return;
@@ -273,9 +295,8 @@ fn save(picture: Picture, name: &str, size: (u32, u32), cx: &mut Context<Harbour
         let written = cx
             .background_executor()
             .spawn(async move {
-                let png = picture.paint(size.0, size.1).encode_png();
-                png.map_err(|error| error.to_string())
-                    .and_then(|png| std::fs::write(&path, png).map_err(|error| error.to_string()))
+                make()
+                    .and_then(|file| std::fs::write(&path, file).map_err(|error| error.to_string()))
             })
             .await;
         let _ = this.update(cx, |this, _| match written {
@@ -336,7 +357,7 @@ pub fn turned(this: &HarbourWindow, by: isize, window: &Window) -> Option<Over> 
         Over::Picture { scene, from } => {
             let seen: Vec<_> = album::order()
                 .into_iter()
-                .filter(|scene| this.game.harbour().seen(*scene))
+                .filter(|scene| this.table.game.harbour().seen(*scene))
                 .collect();
             let at = seen.iter().position(|other| *other == scene)?;
             let scene = *seen.get(at.checked_add_signed(by)?)?;
@@ -359,7 +380,7 @@ fn pages(
     let order = album::order();
     let last = (order.len() - 1) / each;
     let at = at.min(last);
-    let seen = this.game.harbour().pages().len();
+    let seen = this.table.game.harbour().pages().len();
     let mut tiles = Vec::new();
     for scene in order.into_iter().skip(at * each).take(each) {
         tiles.push(tile(this, scene, at, &grid, k, window, cx));
@@ -447,11 +468,11 @@ fn tile(
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     let tongue = this.tongue;
-    let picture = Picture::of(this.game.harbour(), scene);
+    let picture = Picture::of(this.table.game.harbour(), scene);
     let seen = matches!(picture, Picture::Seen(_));
     let frame = 7.0 * k;
     // What comes after something not seen yet is nobody's to tell.
-    let later = !seen && !this.game.harbour().awaits(scene);
+    let later = !seen && !this.table.game.harbour().awaits(scene);
     let wide = grid.wide - frame * 2.0 - 4.0;
     let photo = if later {
         div()
@@ -539,11 +560,11 @@ fn picture(
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     let tongue = this.tongue;
-    let harbour = this.game.harbour();
+    let harbour = this.table.game.harbour();
     let kept = Picture::of(harbour, scene);
-    let when = this
-        .game
-        .page(scene)
+    let page = this.table.game.page(scene);
+    let when = page
+        .as_ref()
         .map(|page| text::because(tongue, page.season, page.day, &harbour.because(scene)));
     let size = window.viewport_size();
     let wide = ((f32::from(size.height) - 210.0 * k) * SHAPE)
@@ -554,7 +575,7 @@ fn picture(
     let name = told.title.of(tongue);
     // An old page can be played again only from a quiet morning.
     let free = matches!(
-        this.game.phase(),
+        this.table.game.phase(),
         Phase::Morning | Phase::Page(_) | Phase::Over
     );
     div()
@@ -598,7 +619,7 @@ fn picture(
                         cx,
                         move |this, window, cx| {
                             this.show(Over::Nothing, window, cx);
-                            this.game.play_again(scene);
+                            this.table.game.play_again(scene);
                             cx.notify();
                         },
                     ))
@@ -609,8 +630,23 @@ fn picture(
                     false,
                     k,
                     cx,
-                    move |_, _, cx| save(kept.clone(), name, (1800, 1500), cx),
+                    move |_, _, cx| save(name, "png", still(kept.clone(), (1800, 1500)), cx),
                 ))
+                .when_some(page, |side, page| {
+                    side.child(button(
+                        "save-moving",
+                        text::SAVE_MOVING.of(tongue),
+                        false,
+                        k,
+                        cx,
+                        move |_, _, cx| {
+                            let page = page.clone();
+                            let make =
+                                move || Film::new(&page, tongue, letters(tongue), 600)?.finish();
+                            save(name, "gif", make, cx);
+                        },
+                    ))
+                })
                 .child(button(
                     "album-again",
                     text::TO_ALBUM.of(tongue),
