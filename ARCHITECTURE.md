@@ -1,6 +1,6 @@
 # Architecture
 
-World Machine is one app on a small kernel for worlds that are changed only by recorded events.
+World Machine is one game, in a window and in a web page, on a small kernel for worlds that are changed only by recorded events.
 
 ```text
 world-core ──────────── harbour ─────────┐
@@ -19,7 +19,8 @@ world-persistence      harbour-art       ├── world-machine-desktop
 | `crates/world-sound` | The sound as a pure function of commands. | Any world, window or sound device |
 | `worlds/harbour` | The harbour: its rules, its 156 scenes, what each story leaves behind (`marks.rs`) (`scenes/*.txt`), and how a scene plays over time. | How any of it looks |
 | `worlds/harbour-art` | The harbour drawn: place, people, things, weather. | The window |
-| `apps/world-machine-desktop` | The window (GPUI), input, sound output, files, updates. | |
+| `apps/world-machine-desktop` | The library: how a day goes (`game.rs`), what the hand does and everything that moves (`table.rs`), the album, moving pictures, words, files. The program: the window (GPUI), sound output, updates. | |
+| `apps/harbour-web` | The same library behind a web page: a day, a hand and a clock as WebAssembly, and a page that draws the strokes it is given. | The window |
 
 `scripts/check-boundaries.sh` holds the last column.
 
@@ -39,6 +40,8 @@ An old page is played again from its Event. Nothing is decided again, and nothin
 ## Drawing
 
 The place, by day and by night, is rasterised once for a window's size, on the CPU, away from the window. Over it go the living parts, stroke by stroke, as GPU paths: about 0.1 ms to list and 2 ms to paint. The album's photographs are rasterised from the same strokes, so there are no picture files in the app at all.
+
+In a browser the page draws the same strokes on a canvas, and the sound is made by the same code a little ahead of time. A moving picture (`film.rs`) paints the place once and the moving parts for each frame, and keeps only the dots that changed; its words are drawn from the app's own typeface.
 
 ## Adding a scene
 

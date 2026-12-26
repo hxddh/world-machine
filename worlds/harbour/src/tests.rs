@@ -459,3 +459,56 @@ fn a_careless_year_still_reaches_the_end_of_some_stories() {
         assert!(ended >= 5, "seed {seed}: {ended}");
     }
 }
+
+/// Someone who looks at the clues has seen everything before the second year
+/// is out. The story ends that day, and the harbour is still there after it.
+#[test]
+fn the_album_is_full_within_two_years_and_that_is_the_end() {
+    for seed in 0..4 {
+        let mut harbour = Harbour::new(seed);
+        let mut quiet = 0;
+        while !harbour.over() || !harbour.ends() {
+            assert!(harbour.season() <= 2 * SEASONS, "seed {seed}");
+            if harbour.over() {
+                harbour.begin_season().unwrap();
+            }
+            let standing = harbour.standing();
+            let choices: Vec<_> = harbour
+                .offer()
+                .into_iter()
+                .chain(standing.iter().map(|(thing, _)| *thing))
+                .flat_map(|thing| (0..SPOTS.len()).map(move |spot| (thing, spot)))
+                .filter(|(thing, spot)| {
+                    harbour.room(*spot, Some(*thing)) && !standing.contains(&(*thing, *spot))
+                })
+                .collect();
+            let wanted = |(thing, spot): &&(usize, usize)| {
+                scenes().iter().enumerate().any(|(index, scene)| {
+                    let set = |(other, at): &(usize, usize)| {
+                        other == thing && scene.spot.is_none_or(|only| only == *at)
+                    };
+                    scene.things.contains(thing)
+                        && scene.spot.is_none_or(|only| only == *spot)
+                        && harbour.awaits(index)
+                        && !standing.iter().any(set)
+                })
+            };
+            let (thing, spot) = choices
+                .iter()
+                .find(|(thing, spot)| harbour.comes_of(*thing, *spot).is_some())
+                .or_else(|| choices.iter().find(wanted))
+                .copied()
+                .unwrap_or(choices[0]);
+            quiet += usize::from(harbour.put(thing, spot).unwrap() == Day::Quiet);
+            assert_eq!(harbour.ends(), harbour.full());
+            harbour.next_day().unwrap();
+        }
+        assert_eq!(harbour.pages().len(), scenes().len());
+        assert!(harbour.season() > SEASONS && quiet < 45, "{quiet}");
+        harbour.begin_season().unwrap();
+        assert!(harbour.full() && !harbour.ends());
+        assert_eq!((harbour.day(), harbour.offer().len()), (1, 3));
+        season(&mut harbour, false);
+        assert!(harbour.over() && !harbour.ends(), "a season like any other");
+    }
+}

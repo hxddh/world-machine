@@ -2,24 +2,38 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
-## v3.1.0 (2026-12-26)
+## v3.2.0 (2026-12-26)
 
-What happens is no longer over the next day.
+What happens is no longer over the next day, the harbour opens with a click, and it has an ending.
+
+**What happens**
 
 - **Stories.** 156 scenes, and a hundred of them belong to 25 stories of two to seven parts. Noah finds a letter from another harbour master and signs his reply with his full rank. Jonas practises what he wants to say to Mara, and all eleven times it turns out to be about fish. The next part waits at least a night.
 - **What stays.** A story leaves something behind for good: a table outside the bakery, a shop run by a crab, a kite on a roof, a light across the bay, a house drawn in chalk that people duck to enter. After a year no two harbours look alike.
 - **What people hope for.** Now and then somebody has a thing on their mind, and it shows over their head. Nothing asks you to do anything about it. Leave that thing in the wrong place, though, and they come and carry it to the right one, so someone who puts things down anywhere comes across the stories too.
 - **A closer look.** The view moves in on a scene while it plays, and out again when it is over. With motion reduced in the system's settings it stays where it is.
 - **A year.** After four seasons everyone stands together for a picture of the harbour as you left it. Then play on, or start over.
+- **An ending.** When the album is full, nobody goes home that night. Then you take the last picture. You can stay on after it, or start over.
+- **A second year worth having.** While there is anything left to see, one of the three things the tide brings leads to it. And after a year in the harbour, anyone will carry a thing to where it belongs, not only those who had set their hearts on it.
 - **Clues.** A page you have not seen says something about what might happen on it, in place of "in the right place". What follows from something you have not seen says nothing.
 - **Fewer, better.** Twenty of the 3.0 scenes are gone, and 56 are new.
+- **A new icon.** The gull, in its hat.
 - People who walk behind the big tree are behind it.
+
+**Where it goes**
+
+- **In a browser.** The whole game is also a web page, for a telephone as much as for a computer: on a narrow screen you see a part of the quay and drag it along. It is the same game, drawn from the same strokes and decided by the same code, about 1.5 MB to open. Its harbour is kept in that browser, apart from the app's.
+- **Send a scene to someone.** Any page of the album can be saved as a moving picture, a GIF with its title and its line under it, usually under half a megabyte.
 
 Played for 40 years by a script that puts things down anywhere, a year shows about 85 scenes and the end of about 13 of the 25 stories, with four days in the first season and ten in the last on which nothing new comes of it. One that looks at who is interested first sees about 105 scenes and as many endings, with one to three such days in a season.
 
+One that looks at the clues filled the album in the second year in twelve harbours out of twelve, on day 168 to 184, with about three quiet days in that year's first season and twelve in its second. One that puts things down anywhere filled it on day 210 to 307 in most, and in one of twelve had not after three years.
+
+**There is no 3.1.** It was finished but never released, and all of it is here.
+
 **A harbour from 3.0** does not open here; it is set aside in the save folder, and [`v3.0.0`](https://github.com/hxddh/world-machine/releases/tag/v3.0.0) still opens it.
 
-**Not done, and not measured.** As for 3.0: nobody has played it but the machine that built it, and nobody has said whether the stories are funny; it has not been run by hand on a Mac or a Windows PC; the sound has not been listened to; no native reader has gone over the three languages; and the builds are not signed or notarized. See [known issues](docs/KNOWN_ISSUES.md).
+**Not done, and not measured.** Nobody has played it but the machine that built it, and nobody has said whether the stories are funny; it has not been run by hand on a Mac or a Windows PC; the web page has been played by a script in Chrome, at the sizes of a computer and of a telephone held both ways, but not on a real telephone, nor in Safari or Firefox; the sound has not been listened to; no native reader has gone over the three languages; and the builds are not signed or notarized. See [known issues](docs/KNOWN_ISSUES.md).
 
 ## v3.0.0 (2026-12-26)
 

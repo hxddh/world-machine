@@ -33,14 +33,15 @@ links() {
 links world-core ""
 links harbour "world-core"
 links world-sound ""
-for crate in world-persistence world-paint harbour-art; do
+for crate in world-persistence world-paint harbour-art harbour-web; do
   if cargo tree --offline --locked -q -p "$crate" -e normal --prefix none | grep -qE '^(gpui|cpal) '; then
     fail "$crate links the window's toolkit"
   fi
 done
 
-# No `unsafe` code. Every crate root forbids it, but for the app's library,
-# which denies it: its one libc call is in `allocator.rs`.
+# No `unsafe` code. Every crate root forbids it, but for two libraries that
+# deny it: the app's one libc call is in `allocator.rs`, and the web page is
+# handed memory in `door.rs`.
 crate_roots=$(cargo metadata --no-deps --format-version 1 --offline \
   | python3 -c '
 import json, sys
@@ -53,7 +54,7 @@ for package in json.load(sys.stdin)["packages"]:
 while IFS= read -r crate_root; do
   relative="${crate_root#"$ROOT"/}"
   wanted="#![forbid(unsafe_code)]"
-  [[ "$relative" == "apps/world-machine-desktop/src/lib.rs" ]] && wanted="#![deny(unsafe_code)]"
+  [[ "$relative" =~ ^apps/(world-machine-desktop|harbour-web)/src/lib.rs$ ]] && wanted="#![deny(unsafe_code)]"
   grep -qF -- "$wanted" "$crate_root" || fail "$relative does not say $wanted"
 done <<< "$crate_roots"
 

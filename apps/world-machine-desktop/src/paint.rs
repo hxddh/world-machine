@@ -10,71 +10,9 @@ use harbour_art::Season;
 use std::collections::HashMap;
 use std::sync::Arc;
 use world_machine_desktop::album::Picture;
+use world_machine_desktop::table::Fit;
 use world_paint::raster::{draw, Pixmap};
 use world_paint::{Colour, Op, Paint, Path, Pen, Seg};
-
-/// How the harbour sits in the window: all of it, as large as it goes,
-/// with more shore at the sides or more sky and sea where there is room.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Fit {
-    pub scale: f32,
-    /// The harbour's own coordinates at the window's corners.
-    pub left: f32,
-    pub top: f32,
-    pub right: f32,
-    pub foot: f32,
-}
-
-impl Fit {
-    pub fn new(width: f32, height: f32) -> Self {
-        let scale = (width / WIDE).min(height / HIGH).max(0.05);
-        let (wide, high) = (width / scale, height / scale);
-        let left = (WIDE - wide) / 2.0;
-        // Spare height is mostly sky.
-        let top = (HIGH - high) * 0.7;
-        Self {
-            scale,
-            left,
-            top,
-            right: left + wide,
-            foot: top + high,
-        }
-    }
-
-    /// The same window looking at less of the harbour, `zoom` times as near,
-    /// as much around `about` as there is.
-    pub fn closer(&self, zoom: f32, about: (f32, f32)) -> Self {
-        let (wide, high) = (
-            (self.right - self.left) / zoom,
-            (self.foot - self.top) / zoom,
-        );
-        // Heads and what they say want more room than feet.
-        // At no nearer there is no play at all, and rounding must not matter.
-        let left = (about.0 - wide / 2.0).min(self.right - wide).max(self.left);
-        let top = (about.1 - high * 0.55).min(self.foot - high).max(self.top);
-        Self {
-            scale: self.scale * zoom,
-            left,
-            top,
-            right: left + wide,
-            foot: top + high,
-        }
-    }
-
-    pub fn on_screen(&self, (x, y): (f32, f32)) -> Point<Pixels> {
-        point(
-            px((x - self.left) * self.scale),
-            px((y - self.top) * self.scale),
-        )
-    }
-
-    pub fn in_harbour(&self, at: Point<Pixels>) -> (f32, f32) {
-        (
-            f32::from(at.x) / self.scale + self.left,
-            f32::from(at.y) / self.scale + self.top,
-        )
-    }
-}
 
 fn ink(colour: Colour) -> Rgba {
     Rgba {
@@ -109,7 +47,10 @@ pub fn paint(
     window: &mut Window,
     cx: &mut App,
 ) {
-    let at = |place| fit.on_screen(place) + origin;
+    let at = |place| {
+        let (x, y) = fit.on_screen(place);
+        point(px(x), px(y)) + origin
+    };
     let trace = |path: &Path, style: PathStyle| {
         let mut made = PathBuilder::default().with_style(style);
         for seg in &path.0 {
@@ -361,36 +302,5 @@ impl Photos {
         })
         .detach();
         None
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_whole_harbour_is_in_any_window() {
-        for (width, height) in [(1280.0, 800.0), (900.0, 900.0), (2200.0, 700.0)] {
-            let fit = Fit::new(width, height);
-            for corner in [(0.0, 0.0), (WIDE, HIGH)] {
-                let at = fit.on_screen(corner);
-                assert!(f32::from(at.x) > -0.5 && f32::from(at.x) < width + 0.5);
-                assert!(f32::from(at.y) > -0.5 && f32::from(at.y) < height + 0.5);
-                let back = fit.in_harbour(at);
-                assert!((back.0 - corner.0).abs() < 0.1 && (back.1 - corner.1).abs() < 0.1);
-                // However near, nothing beyond the window's edge is shown.
-                let near = fit.closer(1.75, corner);
-                assert!(near.left >= fit.left - 0.1 && near.right <= fit.right + 0.1);
-                assert!(near.top >= fit.top - 0.1 && near.foot <= fit.foot + 0.1);
-                let same = fit.closer(1.0, corner);
-                assert!((same.left - fit.left).abs() < 0.1 && (same.top - fit.top).abs() < 0.1);
-            }
-        }
-        // Any size a window can be dragged to.
-        for width in (760..2600).step_by(7) {
-            for height in [500.0, 777.0, 1131.0] {
-                Fit::new(width as f32, height).closer(1.0, (0.0, 0.0));
-            }
-        }
     }
 }

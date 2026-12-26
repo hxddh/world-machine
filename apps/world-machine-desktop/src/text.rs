@@ -8,6 +8,12 @@ const fn w(zh: &'static str, en: &'static str, ja: &'static str) -> Words {
     Words { zh, en, ja }
 }
 
+/// What the web page is called.
+pub const TITLE: Words = w(
+    "潮水送来三样东西",
+    "The tide brings three things",
+    "潮が運ぶ三つのもの",
+);
 pub const ALBUM: Words = w("画册", "Album", "アルバム");
 pub const SETTINGS: Words = w("设置", "Settings", "設定");
 pub const BACK: Words = w("回港口", "Back to the harbour", "港へもどる");
@@ -16,6 +22,8 @@ pub const NEXT_DAY: Words = w("第二天", "Next day", "次の日へ");
 pub const SKIP: Words = w("跳过", "Skip", "とばす");
 pub const AGAIN: Words = w("再看一遍", "Watch again", "もう一度見る");
 pub const SAVE_PICTURE: Words = w("存成图片", "Save picture", "画像を保存");
+pub const SAVE_MOVING: Words = w("存成动图", "Save moving picture", "動く画像を保存");
+pub const SEND: Words = w("发给朋友", "Send to a friend", "友だちに送る");
 pub const NEXT_SEASON: Words = w("下一季", "Next season", "次の季節へ");
 pub const UNSEEN: Words = w("还没见过", "Not seen yet", "まだ見ていない");
 pub const LATER_ON: Words = w("后来的事", "Later on", "それからのこと");
@@ -58,6 +66,12 @@ pub const ALBUM_NOTE: Words = w(
     "まだ見ていないものは、使うものの形と、うわさ話だけ。",
 );
 pub const ANOTHER_YEAR: Words = w("再过一年", "Another year", "もう一年");
+pub const STAY: Words = w("再住些日子", "Stay a while", "もうしばらくいる");
+pub const LAST_NIGHT: Words = w(
+    "画册满了。今晚谁也不回家。",
+    "The album is full. Nobody is going home tonight.",
+    "アルバムがいっぱいになった。今夜はだれも帰らない。",
+);
 
 pub fn season(season: Season) -> Words {
     match season {
@@ -195,6 +209,28 @@ pub fn year(tongue: Tongue, year: i64, new: usize, seen: usize) -> (String, Stri
         Tongue::Japanese => (
             format!("{year}年目、みんなで"),
             format!("この一年の出来事は{new}。アルバムは{seen}/{all}ページ。港がこうなったのは、あなたが置いたから。"),
+        ),
+    }
+}
+
+/// And for the last picture there is, `days` after the first tide.
+pub fn last(tongue: Tongue, days: i64) -> (String, String) {
+    let all = scenes().len();
+    match tongue {
+        Tongue::Chinese => (
+            "最后一张".into(),
+            format!("{all} 页，一页不少，用了 {days} 天。照片里少了一个人：按快门的是你。"),
+        ),
+        Tongue::English => (
+            "The last picture".into(),
+            format!(
+                "All {all} pages, in {days} days. Someone is missing from this one: \
+                 you were holding the camera."
+            ),
+        ),
+        Tongue::Japanese => (
+            "最後の一枚".into(),
+            format!("{days}日で、全{all}ページ。この写真には一人足りない。シャッターを押した、あなただ。"),
         ),
     }
 }

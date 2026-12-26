@@ -1,0 +1,64 @@
+name: Web
+
+# The game as a web page: built, played in a browser with a mouse and with a
+# finger (apps/harbour-web/try.js), and kept with its pictures. Part of CI
+# and of every release.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: The game in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@ce678459e9fc7500d337468f904b95f1b5c10b5e # 1.98.1
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          shared-key: web
+      - run: python3 -m pip install --disable-pip-version-check fonttools==4.60.1 brotli==1.1.0
+      - run: bash apps/harbour-web/build.sh
+      - name: Make a year's end and the album's
+        run: |
+          cargo build --locked -p world-machine-desktop --example harbour
+          mkdir -p target/saves
+          for save in year:115 last:last; do
+              target/debug/examples/harbour "target/saves/${save%:*}" "${save#*:}" zh-Hans
+              cp "target/saves/${save%:*}/Harbour.world" "target/saves/${save%:*}.json"
+          done
+      - name: Play it
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/browser" playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME="$(command -v google-chrome)"
+          node apps/harbour-web/try.js target/site target/web-shots target/saves
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: web-shots
+          path: target/web-shots
+          retention-days: 14
+      - name: Pack it
+        run: |
+          version="$(cargo metadata --no-deps --format-version 1 --locked \
+            | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "harbour-web"))')"
+          name="World-Machine-v$version-web"
+          mkdir -p target/web-package
+          mv target/site "target/web-package/$name"
+          (cd target/web-package && zip -qr "$name.zip" "$name" && sha256sum "$name.zip" > "$name.zip.sha256")
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: world-machine-web-package
+          path: target/web-package/*.zip*
+          if-no-files-found: error
+          retention-days: 14

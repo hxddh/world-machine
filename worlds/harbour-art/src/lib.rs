@@ -20,7 +20,7 @@ pub use weather::{air, water};
 
 use harbour::cast::{Actor, THINGS};
 use harbour::play::{Being, Frame, Part, Photo};
-use world_paint::raster::{draw, Pixmap};
+use world_paint::raster::{draw, draw_on, Pixmap};
 use world_paint::{hex, mix, Colour, Op, Pen};
 
 pub(crate) fn ink() -> Colour {
@@ -275,31 +275,60 @@ pub fn photograph(
     width: u32,
     height: u32,
 ) -> Pixmap {
-    let k = width as f32 / photo.width;
-    let half = (photo.width / 2.0, height as f32 / k / 2.0);
-    let corner = (photo.x - half.0, photo.y - half.1);
-    let (right, foot) = (photo.x + half.0, photo.y + half.1);
     let night = moment.stage.night > 0.5;
+    let mut sheet = ground(season, night, photo, width, height);
+    figures(&mut sheet, season, moment, photo, 1.0);
+    sheet
+}
+
+/// The place of a photograph, with nobody in it.
+pub fn ground(season: Season, night: bool, photo: &Photo, width: u32, height: u32) -> Pixmap {
+    let (left, top, right, foot) = edges(photo, width, height);
     let mut pen = Pen::new();
     place(
         &mut pen,
         season,
         night,
-        corner.0.min(-60.0),
+        left.min(-60.0),
         right.max(harbour::cast::WIDE + 60.0),
-        corner.1.min(0.0),
+        top.min(0.0),
         foot.max(harbour::cast::HIGH),
     );
-    frame(&mut pen, season, moment, 1.0);
+    let mut sheet = Pixmap::new(width.max(1), height.max(1)).expect("a sheet has a size");
+    expose(&mut sheet, pen, photo);
+    sheet
+}
+
+/// Everyone and everything of `moment`, `t` seconds on, on a photograph's
+/// place.
+pub fn figures(sheet: &mut Pixmap, season: Season, moment: &Frame<'_>, photo: &Photo, t: f32) {
+    let mut pen = Pen::new();
+    frame(&mut pen, season, moment, t);
+    expose(sheet, pen, photo);
+}
+
+fn edges(photo: &Photo, width: u32, height: u32) -> (f32, f32, f32, f32) {
+    let half = (
+        photo.width / 2.0,
+        photo.width * height as f32 / width as f32 / 2.0,
+    );
+    let (left, top) = (photo.x - half.0, photo.y - half.1);
+    (left, top, photo.x + half.0, photo.y + half.1)
+}
+
+/// What of `pen` is within the picture, drawn on it.
+fn expose(sheet: &mut Pixmap, mut pen: Pen, photo: &Photo) {
+    let (left, top, right, foot) = edges(photo, sheet.width(), sheet.height());
     pen.ops.retain(|op| {
         let (l, t, r, b) = match op {
             Op::Fill { path, .. } | Op::Stroke { path, .. } => path.bounds(),
             Op::Glow { x, y, r, .. } => (x - r, y - r, x + r, y + r),
             Op::Text { .. } => return false,
         };
-        r > corner.0 - 8.0 && l < right + 8.0 && b > corner.1 - 8.0 && t < foot + 8.0
+        r > left - 8.0 && l < right + 8.0 && b > top - 8.0 && t < foot + 8.0
     });
-    draw(&pen.ops, width, height, k, corner)
+    let k = sheet.width() as f32 / photo.width;
+    draw_on(sheet, &pen.ops, k, (left, top));
 }
 
 #[cfg(test)]

@@ -113,6 +113,8 @@ The [install guide]({install_url}) has the same steps with more detail.
 {status_line}
 
 {install}
+To play without installing anything, unpack the `-web.zip` below and open `index.html` in a browser.
+
 {"Pre-release build. " if prerelease else ""}No account, no telemetry: your harbour is a file on your computer and nothing is uploaded.
 {whats_in}
 ## Build

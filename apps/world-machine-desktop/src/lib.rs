@@ -8,9 +8,12 @@ pub mod album;
 #[allow(unsafe_code)]
 pub mod allocator;
 pub mod files;
+pub mod film;
 pub mod game;
 pub mod hearing;
+pub mod lettering;
 pub mod platform;
+pub mod table;
 pub mod text;
 pub mod updates;
 

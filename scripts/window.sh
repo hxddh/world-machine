@@ -31,7 +31,9 @@ fail() {
 }
 
 screen() {
-    Xvfb "$DISPLAY" -screen 0 "$1x$2x24" >/dev/null 2>&1 &
+    # Between one app and the next there is nobody on the screen, and it
+    # must not begin again just as the next one arrives.
+    Xvfb "$DISPLAY" -noreset -screen 0 "$1x$2x24" >/dev/null 2>&1 &
     XVFB=$!
     trap 'kill $APP $XVFB 2>/dev/null || true' EXIT
     sleep 2

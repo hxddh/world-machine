@@ -1,0 +1,43 @@
+name: Pages
+
+# Puts the web page of the chosen branch where anyone can open it, once it
+# has been built and played (web.yml). By hand, after a release:
+#   gh workflow run pages.yml --ref main
+# The repository's Settings, Pages must have "GitHub Actions" as the source.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  web:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/web.yml
+
+  deploy:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: world-machine-web-package
+          path: package
+      - run: unzip -q package/*-web.zip -d unpacked && mv unpacked/* site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

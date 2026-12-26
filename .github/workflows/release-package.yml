@@ -366,8 +366,15 @@ jobs:
       contents: read
     uses: ./.github/workflows/release-shots.yml
 
+  # The game as a web page, played in a browser before it is published.
+  web-release:
+    needs: nightly-gate
+    permissions:
+      contents: read
+    uses: ./.github/workflows/web.yml
+
   publish:
-    needs: [nightly-gate, macos-release, windows-release, release-shots]
+    needs: [nightly-gate, macos-release, windows-release, release-shots, web-release]
     # The Windows package is optional: a release goes out with the Mac one
     # alone when it was not asked for, but never when it failed. The release
     # shots and the nightly gate are not optional.
@@ -380,6 +387,7 @@ jobs:
       || (needs.windows-release.result == 'skipped'
       && contains(needs.macos-release.outputs.tag, '-pre.')))
       && needs.release-shots.result == 'success'
+      && needs.web-release.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       # Creates the tag (on a dispatch) and the release.
@@ -400,6 +408,10 @@ jobs:
         with:
           name: world-machine-windows-package
           path: target/windows-package
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: world-machine-web-package
+          path: target/web-package
 
       - name: Publish GitHub release
         env:
@@ -432,7 +444,9 @@ jobs:
             target/release-package/*.dmg.sha256 \
             target/release-package/*.zip \
             target/release-package/*.zip.sha256 \
-            target/release-package/release-manifest.json
+            target/release-package/release-manifest.json \
+            target/web-package/*.zip \
+            target/web-package/*.zip.sha256
           # The Windows package, when it was built (unsigned for now).
           shopt -s nullglob
           windows=(target/windows-package/*.zip target/windows-package/*.exe \
