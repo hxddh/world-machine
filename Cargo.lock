@@ -2520,6 +2520,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "harbour"
+version = "0.1.0"
+dependencies = [
+ "world-core",
+]
+
+[[package]]
 name = "harfrust"
 version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7394,6 +7401,13 @@ dependencies = [
  "world-pack-protocol",
  "world-persistence",
  "world-projection",
+]
+
+[[package]]
+name = "world-paint"
+version = "0.1.0"
+dependencies = [
+ "tiny-skia",
 ]
 
 [[package]]

@@ -1,6 +1,7 @@
 [workspace]
 members = [
   "crates/world-core",
+  "crates/world-paint",
   "crates/world-theme",
   "crates/world-art",
   "crates/world-agent",
@@ -35,6 +36,7 @@ members = [
   "systems/days",
   "systems/chronicle",
   "systems/ritual",
+  "worlds/harbour",
   "worlds/tiny-society",
   "worlds/pocket-universe",
   "apps/tiny-society-pack",

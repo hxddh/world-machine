@@ -1,0 +1,10 @@
+[package]
+name = "world-paint"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "A picture as a list of strokes, and a rasteriser that draws one without a window."
+
+[dependencies]
+tiny-skia = { version = "0.11.4", default-features = false, features = ["std", "simd", "png-format"] }

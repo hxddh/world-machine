@@ -1,0 +1,10 @@
+[package]
+name = "harbour"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "The harbour: what the tide brings, where it may stand, what happens there, and the record of it."
+
+[dependencies]
+world-core = { path = "../../crates/world-core" }

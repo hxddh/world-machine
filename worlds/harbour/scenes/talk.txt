@@ -1,0 +1,110 @@
+/ What people say when nothing comes of it.
+
+@ bench
+坐着看看海，挺好。 / A nice place to look at the sea. / 座って海を見るのも、いいもんだ。
+谁搬来的？正好。 / Who brought this? Just right. / だれが運んだ？ちょうどいい。
+@ jam
+闻着就甜。 / Smells sweet already. / 香りだけで甘い。
+我就看看，不吃。 / I'm only looking. / 見るだけ。食べないよ。
+@ scarecrow
+吓我一跳。 / It made me jump. / びっくりした。
+它是不是在看我？ / Is it looking at me? / こっち見てない？
+@ gramophone
+这首我会哼。 / I can hum this one. / この曲、口ずさめる。
+小声点，有人午睡。 / Softly, someone's napping. / 静かにね、昼寝中の人がいる。
+@ tub
+谁家在搬家？ / Is somebody moving house? / だれか引っ越し？
+露天的？胆子真大。 / Out in the open? Bold. / 露天？度胸あるな。
+@ kite
+今天风不够。 / Not enough wind today. / 今日は風が足りない。
+等风来吧。 / We'll wait for the wind. / 風待ちだね。
+@ mirror
+我头发一直这样吗？ / Has my hair been like this all day? / 髪、ずっとこうだった？
+擦得真亮。 / What a shine on it. / ぴかぴかだ。
+@ lantern
+晚上就不怕黑了。 / Now the dark won't matter. / これで夜も怖くない。
+好看。 / Pretty. / きれいだね。
+@ umbrella
+今天不下雨吧？ / It's not going to rain, is it? / 今日、降らないよね？
+借个阴凉。 / I'll borrow the shade. / 日陰、お借りします。
+@ ladder
+我可不从下面走。 / I'm not walking under that. / 下は通らないよ。
+要修哪儿？ / What needs mending? / どこを直すの？
+@ snowman
+这个季节？ / At this time of year? / この季節に？
+它好像在出汗。 / I think it's sweating. / 汗かいてない？
+@ fishbowl
+它看见我了。 / It saw me. / 目が合った。
+该换水了。 / It wants fresh water. / 水を替えないとね。
+@ telescope
+什么也没有。真清楚。 / Nothing there. Very clear, though. / 何もない。すごくはっきり、何もない。
+反着看，大家都好小。 / Look from this end. We're all tiny. / 逆からのぞくと、みんな小さい。
+@ bell
+别碰，会响的。 / Don't touch it, it'll ring. / さわらないで、鳴るから。
+一敲，全港口都来。 / One ring and they all come. / 鳴らすと、みんな来ちゃう。
+@ chess
+少了一个兵。 / There's a pawn missing. / ポーンがひとつ足りない。
+我看，我不下。 / I'll watch. I won't play. / 見てるだけでいい。
+@ bed
+床单是干净的。 / The sheets are clean. / シーツはきれいだ。
+这也太方便了。 / That is very convenient. / これは便利すぎる。
+@ door
+后面是什么？还是这儿。 / What's behind it? Here, again. / 向こうは何？やっぱりここだ。
+记得随手关门。 / Do shut it after you. / 開けたら閉めてね。
+@ mailbox
+有我的信吗？ / Anything for me? / 私に手紙、来てる？
+该给谁写一封。 / I ought to write to someone. / だれかに書かなくちゃ。
+@ piano
+有一个键不响。 / One of the keys is silent. / ひとつ、鳴らない鍵がある。
+谁会弹？ / Who can play? / だれか弾ける？
+@ statue
+刚才它朝那边。 / It was facing the other way before. / さっきは、あっちを向いてた。
+真有耐心。 / Such patience. / 辛抱強いなあ。
+@ cake
+再等等，人没齐。 / Wait till everyone's here. / みんなそろうまで待とう。
+我闻闻就行。 / I'll just smell it. / 香りだけでいいよ。
+@ balloons
+别松手。 / Don't let go. / 手を放さないでね。
+红的是我的。 / The red one's mine. / 赤いのはぼくの。
+@ seesaw
+缺一个人。 / We're one short. / ひとり足りない。
+你先坐，我后坐。 / You first, then me. / お先にどうぞ。
+@ drum
+轻轻敲一下。……好响。 / Just a tap. ...That was loud. / そっと一回。……大きい音。
+谁家的孩子？ / Whose child is that? / どこの子？
+@ egg
+还是热的。 / It's still warm. / まだ温かい。
+是谁的？我不敢问。 / Whose is it? I daren't ask. / だれの卵？聞くのが怖い。
+@ goat
+它在看我的帽子。 / It's looking at my hat. / 帽子を見てる。
+别把纸给它看见。 / Don't let it see any paper. / 紙を見せちゃだめだよ。
+@ cannon
+没装东西吧？ / It isn't loaded, is it? / 弾、入ってないよね？
+对着海，对着海。 / Point it at the sea. The sea. / 海に向けて、海に。
+@ trunk
+一股樟脑味。 / It smells of mothballs. / しょうのうのにおい。
+里面有顶王冠。 / There's a crown in here. / 王冠が入ってる。
+@ easel
+画我吧，画瘦点。 / Paint me. Make me thin. / 描いてよ、細めに。
+颜料还没干。 / The paint's wet. / 絵の具、まだ乾いてない。
+@ tent
+怎么折回去？ / How does it fold up again? / これ、どうやってたたむの？
+今晚睡这儿？ / Are we sleeping here tonight? / 今夜はここで寝る？
+@ signpost
+它刚才指的不是这边。 / It wasn't pointing there a minute ago. / さっきは別のほうを指してた。
+都不远。 / Nothing's far. / どこも遠くないさ。
+@ beehive
+慢慢走，别跑。 / Walk. Don't run. / ゆっくりね、走らないで。
+它们上班了。 / They've gone to work. / 出勤したみたい。
+@ rug
+这儿忽然像客厅了。 / Suddenly it's a parlour. / 急に居間みたいになった。
+鞋要脱吗？ / Shoes off? / 靴、脱ぐ？
+@ clock
+它慢了，还是我快了？ / Is it slow, or am I fast? / 時計が遅い？それとも私が早い？
+嘀嗒得人犯困。 / That ticking makes me sleepy. / チクタク聞くと眠くなる。
+@ pot
+还差一点盐。 / It wants salt. / 塩がもう少し。
+碗呢？ / Where are the bowls? / お椀は？
+@ bottle
+从哪儿漂来的？ / Where did it come from? / どこから流れてきたの？
+里面有字。 / There's writing inside. / 中に何か書いてある。
