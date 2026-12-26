@@ -48,6 +48,14 @@ jobs:
         run: >-
           cargo test --release --locked --workspace --no-fail-fast --
           --include-ignored --skip write_sounds
+          --skip rendering_the_full_mix_costs_little
+      # Time measured while other tests run is theirs as well, so this one
+      # has the computer to itself.
+      - name: What the sound costs, alone
+        if: ${{ !cancelled() }}
+        run: >-
+          cargo test --release --locked -p world-sound --test bars --
+          rendering_the_full_mix_costs_little --nocapture
 
   soak:
     name: Twenty minutes in the real window, no growth (release, Linux)

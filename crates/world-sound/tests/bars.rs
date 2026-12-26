@@ -259,27 +259,32 @@ fn the_landscape_follows_the_hour_the_sky_and_the_crowd() {
 
 #[test]
 fn rendering_the_full_mix_costs_little() {
-    // The busiest there is: a crowd, music, noises and voices.
-    let mut graph = engine(8, FULL, Some(scene(17.0, Sky::Cloudy, true)));
-    graph.render_seconds(2.0);
     let rate = RATE as f32;
-    let seconds = 10;
+    let seconds = 4;
     let mut block = vec![0.0; BUFFER_FRAMES as usize * 2];
     let blocks = seconds * RATE as usize / BUFFER_FRAMES as usize;
-    let started = Instant::now();
-    for index in 0..blocks {
-        if index % 60 == 0 {
-            graph.apply(noise(EFFECTS[index / 60 % EFFECTS.len()], 0));
+    // The same seconds five times over: the fastest is what they cost, and
+    // the rest is what else the computer was doing.
+    let pass = |_| {
+        // The busiest there is: a crowd, music, noises and voices.
+        let mut graph = engine(8, FULL, Some(scene(17.0, Sky::Cloudy, true)));
+        graph.render_seconds(2.0);
+        let started = Instant::now();
+        for index in 0..blocks {
+            if index % 60 == 0 {
+                graph.apply(noise(EFFECTS[index / 60 % EFFECTS.len()], 0));
+            }
+            if index % 300 == 0 {
+                graph.apply(Command::Say {
+                    samples: babble(index as u32, 8, 0, rate),
+                    place: -0.2,
+                });
+            }
+            graph.render(&mut block);
         }
-        if index % 300 == 0 {
-            graph.apply(Command::Say {
-                samples: babble(index as u32, 8, 0, rate),
-                place: -0.2,
-            });
-        }
-        graph.render(&mut block);
-    }
-    let share = started.elapsed().as_secs_f32() / seconds as f32;
+        started.elapsed().as_secs_f32() / seconds as f32
+    };
+    let share = (0..5).map(pass).fold(f32::MAX, f32::min);
     println!(
         "rendering 1 s of the full mix took {:.2} ms ({:.2}% of real time)",
         share * 1000.0,
