@@ -11,6 +11,8 @@ use world_core::{
 
 /// Days in a season, which is one game.
 pub const DAYS: i64 = 28;
+/// The seasons in a year.
+pub const SEASONS: i64 = 4;
 /// Days a thing stands before the tide takes it back.
 const STANDS: i64 = 6;
 /// Things the tide has to choose from in a season.
@@ -170,6 +172,11 @@ impl Harbour {
         }
     }
 
+    /// Whether the season is the last of a year.
+    pub fn year_ends(&self) -> bool {
+        self.season() % SEASONS == 0
+    }
+
     /// Everything standing, the first put down first.
     pub fn placed(&self) -> Vec<Placed> {
         placed(self.world.state())
@@ -204,6 +211,14 @@ impl Harbour {
             .collect()
     }
 
+    /// Whether every scene it has seen is one there is, and is where it was:
+    /// not so for a harbour from a version with other scenes.
+    pub fn is_whole(&self) -> bool {
+        let pages = self.pages();
+        pages.len() == self.world.history_index().of_kind("scene_seen").len()
+            && pages.iter().all(|page| self.seen(page.scene))
+    }
+
     /// Why a page is in the album: the days its things were put down.
     pub fn because(&self, scene: usize) -> Vec<(usize, i64)> {
         let index = self.world.history_index();
@@ -226,6 +241,43 @@ impl Harbour {
             .collect()
     }
 
+    /// Whether a scene has not been seen, and what it follows from has been
+    /// for a day.
+    pub fn awaits(&self, scene: usize) -> bool {
+        self.awaits_on(scene, self.season(), self.day())
+    }
+
+    fn awaits_on(&self, scene: usize, season: i64, day: i64) -> bool {
+        !self.seen(scene)
+            && follows(
+                self.world.state(),
+                &script::scenes()[scene],
+                season * DAYS + day,
+            )
+    }
+
+    /// What people hope for: who, which thing, and the scene it would make.
+    /// While what it goes with is not standing, that is what they think of.
+    pub fn wishes(&self) -> Vec<(usize, usize, usize)> {
+        self.wishes_on(self.season(), self.day())
+    }
+
+    fn wishes_on(&self, season: i64, day: i64) -> Vec<(usize, usize, usize)> {
+        let standing = self.standing();
+        let stands = |thing: &usize| standing.iter().any(|(other, _)| other == thing);
+        script::scenes()
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| self.awaits_on(*index, season, day))
+            .filter_map(|(index, scene)| {
+                let (who, thing) = scene.wish?;
+                let mut with = scene.things.iter().filter(|other| **other != thing);
+                let first = with.find(|other| !stands(other));
+                Some((who, *first.unwrap_or(&thing), index))
+            })
+            .collect()
+    }
+
     /// The scene `thing` would set off at `spot`: one not seen yet if there
     /// is one, the most particular first.
     pub fn would(&self, thing: usize, spot: usize) -> Option<usize> {
@@ -237,14 +289,51 @@ impl Harbour {
         script::scenes()
             .iter()
             .enumerate()
-            .filter(|(index, scene)| scene.suits(thing, spot, beside) && !self.seen(*index))
+            .filter(|(index, scene)| scene.suits(thing, spot, beside) && self.awaits(*index))
             .max_by_key(|(index, scene)| (scene.particular(), std::cmp::Reverse(*index)))
             .map(|(index, _)| index)
     }
 
+    /// Where someone who hopes for `thing` takes it, from a spot where
+    /// nothing would come of it: the scene, and its spot.
+    pub fn wanted_at(&self, thing: usize) -> Option<(usize, usize)> {
+        let placed = self.placed();
+        let stands = |other: usize| placed.iter().find(|placed| placed.thing == other);
+        script::scenes()
+            .iter()
+            .enumerate()
+            .filter(|(index, scene)| {
+                scene.wish.is_some() && scene.things.contains(&thing) && self.awaits(*index)
+            })
+            .find_map(|(index, scene)| {
+                let mut with = scene.things.iter().filter(|other| **other != thing);
+                let spot = match with.next() {
+                    Some(other) => {
+                        let at = stands(*other)?.spot;
+                        scene.spot.is_none_or(|only| only == at).then_some(at)?
+                    }
+                    None => scene.spot?,
+                };
+                self.room(spot, Some(thing)).then_some((index, spot))
+            })
+    }
+
+    /// What comes of putting `thing` down at `spot`, and where: there, or
+    /// where someone carries it.
+    pub fn comes_of(&self, thing: usize, spot: usize) -> Option<(usize, usize)> {
+        self.would(thing, spot)
+            .map(|scene| (scene, spot))
+            .or_else(|| self.wanted_at(thing).filter(|(_, at)| *at != spot))
+    }
+
     /// Puts `thing` down at `spot`: today's one thing.
     pub fn put(&mut self, thing: usize, spot: usize) -> Result<Day, HarbourError> {
-        let scene = self.would(thing, spot);
+        if !self.room(spot, Some(thing)) || self.standing().contains(&(thing, spot)) {
+            return Err(refused("it cannot be put there"));
+        }
+        let meant = spot;
+        let comes = self.comes_of(thing, spot);
+        let spot = comes.map_or(spot, |(_, at)| at);
         let beside = self
             .placed()
             .iter()
@@ -252,12 +341,13 @@ impl Harbour {
             .map(|placed| placed.thing);
         let mut request = ActionRequest::new("put_down")
             .arg("thing", thing as i64)
-            .arg("spot", spot as i64);
+            .arg("spot", spot as i64)
+            .arg("meant", meant as i64);
         if let Some(tide) = self.world.history_index().of_kind("tide_came").last() {
             request = request.caused_by(*tide);
         }
         let down = self.act(request)?;
-        let Some(scene) = scene else {
+        let Some((scene, _)) = comes else {
             return Ok(Day::Quiet);
         };
         let mut request = ActionRequest::new("happen")
@@ -342,6 +432,8 @@ impl Harbour {
             .filter(|(index, _)| !self.seen(*index))
             .map(|(_, scene)| scene)
             .collect();
+        // The fewer are left, the surer both halves of one come together.
+        let rare = 6.0 / unseen.len().max(1) as f32;
         let last = numbers(self.held("tray"));
         let mut tray: Vec<usize> = Vec::new();
         while tray.len() < TRAY.min(THINGS.len()) {
@@ -355,7 +447,7 @@ impl Harbour {
                         .things
                         .iter()
                         .all(|other| *other == thing || tray.contains(other));
-                    score += if whole { 1.2 } else { 0.15 };
+                    score += if whole { 1.2 } else { 0.15 } + rare;
                 }
                 if last.contains(&thing) {
                     score -= 1.5;
@@ -385,7 +477,24 @@ impl Harbour {
             .map(|placed| placed.thing)
             .collect();
         let last = self.offer();
-        let mut free: Vec<(f32, usize)> = numbers(self.held("tray"))
+        // What someone hopes for comes sooner, whether or not it is one of
+        // the season's.
+        let hoped: Vec<usize> = self
+            .wishes_on(self.season(), day)
+            .iter()
+            .flat_map(|(_, _, scene)| script::scenes()[*scene].things.clone())
+            .collect();
+        let mut things = numbers(self.held("tray"));
+        things.extend(
+            hoped
+                .iter()
+                .filter(|thing| !things.contains(thing))
+                .copied()
+                .collect::<Vec<_>>(),
+        );
+        things.sort_unstable();
+        things.dedup();
+        let mut free: Vec<(f32, usize)> = things
             .into_iter()
             .filter(|thing| !standing.contains(thing))
             .map(|thing| {
@@ -396,7 +505,16 @@ impl Harbour {
                     .max()
                     .unwrap_or(0);
                 let stale = if last.contains(&thing) { 0.5 } else { 0.0 };
-                (dice.unit() + (new as f32).min(4.0) * 0.3 - stale, thing)
+                // Best of all is what would make someone's wish come true today.
+                let hoped = match (self.wanted_at(thing), hoped.contains(&thing)) {
+                    (Some(_), _) => 2.2,
+                    (_, true) => 0.8,
+                    _ => 0.0,
+                };
+                (
+                    dice.unit() + (new as f32).min(4.0) * 0.3 + hoped - stale,
+                    thing,
+                )
             })
             .collect();
         free.sort_by(|a, b| b.0.total_cmp(&a.0));
@@ -408,7 +526,7 @@ impl Harbour {
     pub fn hint(&self, thing: usize) -> Option<usize> {
         let tray = numbers(self.held("tray"));
         let mut left: Vec<usize> = (0..script::scenes().len())
-            .filter(|index| !self.seen(*index))
+            .filter(|index| self.awaits(*index))
             .filter(|index| {
                 script::scenes()[*index]
                     .things
@@ -548,6 +666,20 @@ fn set(entity: EntityId, key: &str, value: impl Into<Value>) -> StateChange {
     }
 }
 
+/// Whether what `scene` follows from has been seen, and slept on.
+fn follows(state: &WorldState, scene: &Scene, when: i64) -> bool {
+    scene.after.is_none_or(|before| {
+        script::scenes()
+            .iter()
+            .position(|other| other.id == before)
+            .map(page_id)
+            .and_then(|page| {
+                Some(number(state, page, "season")? * DAYS + number(state, page, "day")?)
+            })
+            .is_some_and(|seen| when - seen >= 2)
+    })
+}
+
 /// `thing` is no longer standing anywhere.
 fn lift(thing: usize) -> [StateChange; 3] {
     ["spot", "since", "order"].map(|key| StateChange::RemoveComponent {
@@ -662,6 +794,8 @@ impl Action for PutDown {
     ) -> Result<EventDraft, ActionError> {
         let thing = within(asked(request, "thing")?, THINGS.len(), "thing")?;
         let spot = within(asked(request, "spot")?, SPOTS.len(), "spot")?;
+        // Where it was let go of, before anyone carried it off.
+        let meant = within(asked(request, "meant")?, SPOTS.len(), "spot")?;
         if flag(state, "done") || flag(state, "over") {
             return Err(invalid("today's thing is already down"));
         }
@@ -693,7 +827,12 @@ impl Action for PutDown {
             .unwrap_or_default();
         let mut event = draft("put_down", request);
         event.targets = vec![thing_id(thing)];
-        for (key, value) in [("thing", thing as i64), ("spot", spot as i64), ("day", day)] {
+        for (key, value) in [
+            ("thing", thing as i64),
+            ("spot", spot as i64),
+            ("meant", meant as i64),
+            ("day", day),
+        ] {
             event.payload.insert(key.into(), value.into());
         }
         event.changes = vec![
@@ -725,6 +864,11 @@ impl Action for Happen {
         let standing = placed(state);
         if state.entity(page_id(index)).is_some() {
             return Err(invalid("that has been seen"));
+        }
+        let when = number(state, HARBOUR, "season").unwrap_or_default() * DAYS
+            + number(state, HARBOUR, "day").unwrap_or_default();
+        if !follows(state, scene, when) {
+            return Err(invalid("something else comes first"));
         }
         let beside = standing
             .iter()

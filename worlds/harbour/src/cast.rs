@@ -138,7 +138,7 @@ const fn resident(id: &'static str, name: Words, home: (f32, f32)) -> Resident {
 pub const RESIDENTS: [Resident; 8] = [
     resident("evan", w("埃文", "Evan", "エヴァン"), (415.0, 752.0)),
     resident("emma", w("艾玛", "Emma", "エマ"), (806.0, 540.0)),
-    resident("leo", w("利奥", "Leo", "レオ"), (398.0, 536.0)),
+    resident("leo", w("利奥", "Leo", "レオ"), (346.0, 536.0)),
     resident("noah", w("诺亚", "Noah", "ノア"), (742.0, 700.0)),
     resident("mara", w("玛拉", "Mara", "マーラ"), (1090.0, 536.0)),
     resident("sofia", w("索菲亚", "Sofia", "ソフィア"), (1046.0, 706.0)),
@@ -147,7 +147,7 @@ pub const RESIDENTS: [Resident; 8] = [
 ];
 
 /// Small things a scene brings with it and takes away again.
-pub const PROPS: [&str; 21] = [
+pub const PROPS: [&str; 35] = [
     "boat",
     "ship",
     "bread",
@@ -169,6 +169,20 @@ pub const PROPS: [&str; 21] = [
     "chick",
     "star",
     "spoon",
+    "seat",
+    "pie",
+    "far",
+    "table",
+    "trophy",
+    "straw",
+    "redkite",
+    "mini",
+    "shop",
+    "mate",
+    "calf",
+    "dial",
+    "chalk",
+    "stall",
 ];
 
 /// Anyone or anything a scene can move, by number: residents, the gull and

@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 mod creatures;
+mod kept;
 mod moods;
 mod people;
 mod place;
@@ -12,6 +13,7 @@ mod props;
 mod things;
 mod weather;
 
+pub use moods::thought;
 pub use place::{place, Season, SEA};
 pub use things::Still;
 pub use weather::{air, water};
@@ -38,7 +40,7 @@ const DARK: Colour = hex(0x9097cc);
 /// What gives its own light, which the night does not dim.
 fn shines(actor: Actor, being: &Being) -> bool {
     if let Some(prop) = actor.as_prop() {
-        return matches!(prop, "moon" | "fireflies" | "beam" | "star");
+        return matches!(prop, "moon" | "fireflies" | "beam" | "star" | "far");
     }
     actor
         .as_thing()
@@ -81,7 +83,7 @@ pub fn mouth(actor: Actor, being: &Being) -> (f32, f32) {
 
 /// Everyone and everything at a moment, over a place already painted.
 /// `t` keeps what breathes and sways going whether or not a scene is on.
-pub fn frame(pen: &mut Pen, frame: &Frame<'_>, t: f32) {
+pub fn frame(pen: &mut Pen, season: Season, frame: &Frame<'_>, t: f32) {
     let stage = &frame.stage;
     let night = stage.night;
     let mut order: Vec<(f32, Actor)> = Actor::all()
@@ -92,11 +94,23 @@ pub fn frame(pen: &mut Pen, frame: &Frame<'_>, t: f32) {
         })
         .collect();
     order.sort_by(|a, b| a.0.total_cmp(&b.0));
-    for (_, actor) in order {
+    let ([left, right], foot) = place::CROWN;
+    let mut hides = order.iter().any(|(near, actor)| {
+        let x = stage.get(*actor).get(Part::X);
+        *near < foot && *near > 500.0 && x > left && x < right
+    });
+    for (near, actor) in order {
+        if hides && near >= foot {
+            hides = false;
+            leaves(pen, season, night);
+        }
         let being = stage.get(actor);
         let dim = night * if shines(actor, being) { 0.0 } else { 1.0 };
         pen.wash((dim > 0.0).then_some((DARK, dim)));
         one(pen, actor, being, t, night);
+    }
+    if hides {
+        leaves(pen, season, night);
     }
     pen.wash(None);
     for (who, what) in &frame.strings {
@@ -138,6 +152,12 @@ pub fn frame(pen: &mut Pen, frame: &Frame<'_>, t: f32) {
     }
 }
 
+/// The big tree's leaves again, over whoever is behind them.
+fn leaves(pen: &mut Pen, season: Season, night: f32) {
+    pen.wash((night > 0.0).then_some((place::NIGHT, night)));
+    place::crown(pen, season);
+}
+
 fn one(pen: &mut Pen, actor: Actor, being: &Being, t: f32, night: f32) {
     if let Some(who) = actor.as_resident() {
         return people::person(pen, who, being, t);
@@ -147,6 +167,11 @@ fn one(pen: &mut Pen, actor: Actor, being: &Being, t: f32, night: f32) {
     }
     if actor == Actor::WHALE {
         return creatures::whale(pen, being, t);
+    }
+    match actor.as_prop() {
+        Some("mate") => return creatures::mate(pen, being, t),
+        Some("calf") => return creatures::calf(pen, being, t),
+        _ => {}
     }
     let lift = being.get(Part::Lift);
     let how = Still {
@@ -265,7 +290,7 @@ pub fn photograph(
         corner.1.min(0.0),
         foot.max(harbour::cast::HIGH),
     );
-    frame(&mut pen, moment, 1.0);
+    frame(&mut pen, season, moment, 1.0);
     pen.ops.retain(|op| {
         let (l, t, r, b) = match op {
             Op::Fill { path, .. } | Op::Stroke { path, .. } => path.bounds(),

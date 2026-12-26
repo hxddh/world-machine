@@ -1,6 +1,6 @@
 # Known issues
 
-As of 3.0.0. Report anything else with **Settings → Report a problem**.
+As of 3.1.0. Report anything else with **Settings → Report a problem**.
 
 - **Nobody has played it yet** but the machine that built it. Whether it is fun, and for how long, is not known.
 - **It has not been run by hand on a Mac or a Windows PC.** Both are built and tested there by CI; the window itself has been played on Linux, with a software renderer.

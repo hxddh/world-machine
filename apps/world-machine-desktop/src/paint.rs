@@ -41,6 +41,26 @@ impl Fit {
         }
     }
 
+    /// The same window looking at less of the harbour, `zoom` times as near,
+    /// as much around `about` as there is.
+    pub fn closer(&self, zoom: f32, about: (f32, f32)) -> Self {
+        let (wide, high) = (
+            (self.right - self.left) / zoom,
+            (self.foot - self.top) / zoom,
+        );
+        // Heads and what they say want more room than feet.
+        // At no nearer there is no play at all, and rounding must not matter.
+        let left = (about.0 - wide / 2.0).min(self.right - wide).max(self.left);
+        let top = (about.1 - high * 0.55).min(self.foot - high).max(self.top);
+        Self {
+            scale: self.scale * zoom,
+            left,
+            top,
+            right: left + wide,
+            foot: top + high,
+        }
+    }
+
     pub fn on_screen(&self, (x, y): (f32, f32)) -> Point<Pixels> {
         point(
             px((x - self.left) * self.scale),
@@ -226,7 +246,7 @@ impl Backdrop {
         find: fn(&mut V) -> &mut Backdrop,
         window: &mut Window,
         cx: &mut Context<V>,
-    ) -> Option<[Arc<RenderImage>; 2]> {
+    ) -> Option<(Fit, [Arc<RenderImage>; 2])> {
         let key = Key {
             season,
             fit,
@@ -250,7 +270,9 @@ impl Backdrop {
             })
             .detach();
         }
-        self.shown.as_ref().map(|(_, images)| images.clone())
+        self.shown
+            .as_ref()
+            .map(|(key, images)| (key.fit, images.clone()))
     }
 
     pub fn ready(&self) -> bool {
@@ -356,6 +378,18 @@ mod tests {
                 assert!(f32::from(at.y) > -0.5 && f32::from(at.y) < height + 0.5);
                 let back = fit.in_harbour(at);
                 assert!((back.0 - corner.0).abs() < 0.1 && (back.1 - corner.1).abs() < 0.1);
+                // However near, nothing beyond the window's edge is shown.
+                let near = fit.closer(1.75, corner);
+                assert!(near.left >= fit.left - 0.1 && near.right <= fit.right + 0.1);
+                assert!(near.top >= fit.top - 0.1 && near.foot <= fit.foot + 0.1);
+                let same = fit.closer(1.0, corner);
+                assert!((same.left - fit.left).abs() < 0.1 && (same.top - fit.top).abs() < 0.1);
+            }
+        }
+        // Any size a window can be dragged to.
+        for width in (760..2600).step_by(7) {
+            for height in [500.0, 777.0, 1131.0] {
+                Fit::new(width as f32, height).closer(1.0, (0.0, 0.0));
             }
         }
     }

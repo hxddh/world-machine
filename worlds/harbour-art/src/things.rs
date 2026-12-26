@@ -77,7 +77,7 @@ pub fn thing(pen: &mut Pen, index: usize, how: Still) {
     }
 }
 
-fn bench(pen: &mut Pen) {
+pub fn bench(pen: &mut Pen) {
     let iron = hex(0x3b4a5a);
     for (x, by) in [(-46.0, 2.0), (40.0, -2.0)] {
         pen.rect(x, -26.0, 7.0, 27.0, iron);
@@ -932,7 +932,25 @@ fn goat(pen: &mut Pen, how: Still) {
             pen.line(&[(-2.0, -2.0), (12.0, 2.0)], 4.0, hex(0xc14b3b));
             brass_bell(pen, (6.0, 20.0), 0.42);
         }
+        if how.mode == 3 {
+            pen.fill(
+                Path::from((-6.0, -27.0))
+                    .curve((-8.0, -44.0), (18.0, -44.0), (17.0, -25.0))
+                    .close(),
+                hex(0x2f5f86),
+            );
+            pen.card(8.0, -29.0, 20.0, 5.0, 2.5, hex(0x1f3f5c));
+            pen.oval(7.0, -33.0, 2.6, 2.6, hex(0xf3c44f));
+        }
     });
+    if how.mode == 3 {
+        // The post, over its shoulder.
+        pen.line(&[(14.0, -52.0), (-14.0, -34.0)], 3.4, hex(0x6b3f2d));
+        pen.card(-26.0, -40.0, 28.0, 21.0, 3.0, hex(0xa4673f));
+        pen.card(-20.0, -46.0, 16.0, 10.0, 1.0, hex(0xfffaf0));
+        pen.card(-26.0, -38.0, 28.0, 10.0, 3.0, hex(0x8a5230));
+        pen.oval(-12.0, -29.0, 2.0, 2.0, hex(BRASS));
+    }
 }
 
 fn cannon(pen: &mut Pen, how: Still) {
@@ -1058,6 +1076,38 @@ fn easel(pen: &mut Pen, how: Still) {
             pen.oval(-4.0, -67.0, 1.6, 2.0, ink());
             pen.oval(5.0, -67.0, 1.6, 2.0, ink());
         }
+        4 => {
+            // With the eyebrows, and with the nose.
+            pen.rect(-31.0, -93.0, 62.0, 52.0, hex(0xcfd8c9));
+            pen.oval(-4.0, -44.0, 20.0, 12.0, hex(0xfffdf6));
+            pen.rect(-31.0, -41.5, 62.0, 4.0, hex(0xe6d8bc));
+            pen.oval(-2.0, -66.0, 15.0, 15.0, hex(0xfffdf6));
+            pen.poly(&[(9.0, -72.0), (29.0, -62.0), (9.0, -57.0)], hex(0xeba233));
+            pen.oval(2.0, -68.0, 2.8, 3.2, ink());
+            pen.line(&[(-5.0, -77.0), (8.0, -73.0)], 3.6, ink());
+        }
+        5 => {
+            // Everyone, larger.
+            pen.rect(-31.0, -93.0, 62.0, 52.0, hex(0xa9cfdd));
+            for (x, y, r, face, hair) in [
+                (-18.0, -76.0, 13.0, 0xc98e66, 0xd9d4cc),
+                (17.0, -76.0, 13.0, 0xe8b58e, 0xb8432f),
+                (-15.0, -54.0, 14.0, 0x8a5a3c, 0x2f2430),
+                (15.0, -53.0, 14.0, 0xf3cfae, 0xe9b94e),
+            ] {
+                pen.oval(x, y - 2.0, r, r * 0.95, hex(hair));
+                pen.oval(x, y + 1.5, r * 0.84, r * 0.8, hex(face));
+                pen.oval(x - 4.0, y, 1.5, 1.8, ink());
+                pen.oval(x + 4.0, y, 1.5, 1.8, ink());
+                pen.bend(
+                    (x - 3.0, y + 5.0),
+                    (x, y + 8.0),
+                    (x + 3.0, y + 5.0),
+                    1.4,
+                    ink(),
+                );
+            }
+        }
         _ => {}
     }
     pen.card(30.0, -42.0, 16.0, 10.0, 4.0, hex(0xc98a4b));
@@ -1121,6 +1171,22 @@ fn tent(pen: &mut Pen, how: Still) {
                 ],
                 light,
             );
+        }
+        5 => {
+            // Five heads, one of them with ears.
+            for (x, y, r) in [
+                (-31.0, -14.0, 9.0),
+                (-15.0, -30.0, 10.0),
+                (2.0, -22.0, 11.0),
+                (17.0, -34.0, 8.0),
+                (32.0, -13.0, 8.0),
+            ] {
+                pen.oval(x, y, r, r, shadow);
+                pen.oval(x, y + r + 5.0, r * 1.1, 6.0, shadow);
+            }
+            for x in [13.0, 21.0] {
+                pen.poly(&[(x - 4.0, -38.0), (x + 4.0, -38.0), (x, -50.0)], shadow);
+            }
         }
         _ => {}
     }

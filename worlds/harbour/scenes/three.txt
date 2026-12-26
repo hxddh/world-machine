@@ -3,6 +3,9 @@
 # umbrellasnowman | umbrella snowman | - | mia
 = 避暑 / Out of the sun / 避暑
 > 它撑过了整个下午。伞也是米娅撑的。 / It got through the whole afternoon. So did Mia, holding the shade. / 雪だるまは午後を乗りきった。日陰を作り続けたミアも乗りきった。
+? 太阳出来了。米娅想让它多待一会儿。 / The sun is out. Mia would like it to stay a little longer. / 日が出てきた。ミアは、もう少しいてほしい。
+! after snowman
+! wish mia umbrella
 walk mia snowman+80 ; look mia left ; mode snowman 1 ; puff snowman -10 water 8 ; mood mia ! ; wait 0.4
 to umbrella x=48 0.8 ; mode snowman 0 ; mood snowman heart ; wait 0.5
 walk emma umbrella-120 ; look emma right
@@ -13,6 +16,9 @@ say mia 到冬天。 / Until winter. / 冬まで。
 # laddertelescope | ladder telescope | - | evan noah
 = 近一点 / A bit closer / もう少し近くで
 > 离月亮近了两米。埃文说清楚多了。 / Six feet nearer to the moon. Evan says it makes all the difference. / 月まで二メートル近づいた。ずいぶんはっきり見える、とエヴァンは言う。
+? 那颗黑星星不算。埃文想离真的近一点。 / The black one didn't count. Evan would like to be closer to a real one. / あの黒い星は数に入らない。エヴァンは本物に近づきたい。
+! after telescope
+! wish evan ladder
 night
 walk evan ladder ; to evan lift=126 near=4 1 ; to telescope x=ladder+44 lift=120 0.6 ; look evan right ; pose evan reach ; wait 0.6
 walk noah 130 ; look noah left ; mood noah ?
@@ -24,6 +30,7 @@ to evan lift=0 0.6 ; to telescope lift=0 0.6
 # snowmanpot | pot snowman | - | mara
 = 暖暖身子 / Something warm / あったまって
 > 玛拉怕它冷，请它喝汤。她是好意。 / Mara thought it looked cold and gave it some soup. She meant well. / 寒そうに見えたので、マーラはスープをすすめた。親切のつもりだった。
+? 玛拉看它冻得发白，想让它暖和暖和。 / Mara thinks it looks pale with cold, and would like to warm it up. / 真っ白になって寒そうだ、とマーラは思う。温めてあげたい。
 ! takes snowman
 mode pot 1 ; walk mara -146 ; look mara right
 say mara 冻坏了吧，喝点热的。 / You must be frozen. Have something hot. / 冷えきってるじゃない。温かいのをどうぞ。
@@ -33,18 +40,12 @@ snap 10 -56 440
 say mara ……我去加点冰。 / ...I'll get some ice. / ……氷、持ってくるわ。
 drop snowman ; drop mugs
 
-# fishmirror | fishbowl mirror | - | sofia
-= 一见如故 / An instant bond / 意気投合
-> 它们互相看了一下午，一句话都没说错。 / They looked at each other all afternoon, and neither said a wrong word. / 午後じゅう見つめ合って、気まずいことは何ひとつなかった。
-wait 0.5 ; mood fishbowl heart 2.4 ; mood mirror heart 2.4
-walk sofia mirror+84 ; look sofia left ; wait 0.4 ; walk noah fishbowl-84 ; look noah right
-snap 0 -64 420
-say sofia 我们要告诉它吗？ / Should we tell it? / 教えてあげる？
-say noah 告诉它什么？ / Tell it what? / 何をだ？
-
 # fishtub | fishbowl tub | - | mia jonas
 = 豪宅 / Moving up / 豪邸
 > 从一居室搬进了大平层。它绕着圈参观了三天。 / From one room to a mansion. The tour took it three days, in circles. / ワンルームから豪邸へ。見学に三日かかった。ぐるぐる回っていたので。
+? 一个人住这么小的地方，转身都难。 / It is a small place to live. You can hardly turn round. / ひとり暮らしにも狭すぎる。向きを変えるのもひと苦労。
+! after fishbowl
+! wish mia tub
 mode tub 1 ; walk mia fishbowl-70 ; look mia right ; wait 0.3
 put fish fishbowl ; to fish lift=44 near=3 0 ; mode fishbowl 1 ; to fish x=0 lift=110 0.3 out ; to fish x=tub lift=44 0.3 in ; splash tub -52 ; mode tub 3 ; drop fish
 walk jonas tub+96 ; look jonas left ; mood tub heart 2
@@ -52,30 +53,12 @@ snap 10 -56 440
 say jonas 房租多少？ / What's the rent? / 家賃はいくらだ？
 say mia 它说随便坐。 / It says make yourself at home. / くつろいでって言ってる。
 
-# fishpiano | piano fishbowl | - | mara
-= 水中曲 / Water music / 水上の音楽
-> 每个高音，它都跳一下。它很有乐感，或者很怕吵。 / It jumped at every high note. Either it has a fine ear, or it wants quiet. / 高い音のたびに跳ねる。耳がいいのか、うるさいのか。
-walk mara piano-74 ; look mara right ; pose mara reach ; sound piano ; mood mara note ; wait 0.4
-put fish fishbowl ; to fish lift=60 near=3 0 ; to fish lift=100 0.25 out ; to fish lift=50 0.25 in ; puff fishbowl -56 water 8 ; sound piano ; mood fishbowl note ; to fish lift=108 0.25 out ; snap 0 -66 420
-to fish lift=50 0.25 in ; puff fishbowl -56 water 8 ; drop fish
-walk leo fishbowl+84 ; look leo left
-say leo 鱼跑调了。 / The fish is flat. / 魚の音程がずれてる。
-say mara 是我跑的。 / That was me. / それ、私よ。
-
-# bellgoat | bell goat | - | evan
-= 移动的钟 / A bell on legs / 歩く鐘
-> 现在全港口都知道它在哪儿，以及它要来吃什么了。 / Now the whole harbour knows where it is, and what it is about to eat. / 港のみんなが居場所を知っている。次に何を食べる気なのかも。
-! takes bell
-to goat x=bell+44 0.6 ; pose goat peck ; sound bell ; wait 0.5 ; drop bell ; mode goat 1 ; pose goat stand
-walk evan 170 ; look evan left ; mood evan ?
-sound bell ; to goat x=80 0.6 ; sound bell ; wait 0.2 ; sound bleat
-snap 60 -60 420
-say evan 钟呢？ / Where's the bell? / 鐘は？
-sound bell ; to goat x=0 0.6 ; mood evan ! ; wait 0.6
-
 # chessstatue | chess statue | - | noah
 = 高手 / A master / 名人
 > 对方一步没走，诺亚就输了。 / His opponent never made a move, and Noah still lost. / 相手は一手も指さなかった。それでもノアは負けた。
+? 诺亚在找一位沉得住气的对手。 / Noah is looking for an opponent with nerve. / ノアは、動じない相手を探している。
+! after chess
+! wish noah statue
 sit noah chess-74 right ; mood noah ? 2 ; wait 0.9 ; pose noah reach ; sound tick ; wait 0.4 ; pose noah sit ; mood noah ! ; wait 0.4
 walk mia statue+80 ; look mia left
 snap 0 -66 440
@@ -86,6 +69,7 @@ say noah ……我认输。 / ...I resign. / ……参りました。
 # chessgoat | chess goat | - | leo noah
 = 山羊吃后 / Goat takes queen / ヤギ、クイーンを取る
 > 查了规则，没有一条说不行。 / They checked the rules. Nothing says it can't. / 規則を調べた。だめとはどこにも書いていない。
+? 观棋不语，不过没说不许吃。 / Spectators must not speak. Nothing is said about eating. / 観戦中は口を出さないこと。口に入れるなとは言われていない。
 sit leo chess-74 right ; walk noah goat+76 ; look noah left ; wait 0.4
 to goat x=chess+44 0.5 ; pose goat peck ; sound pop ; mode chess 1 ; mood leo ! ; mood noah ! ; wait 0.4 ; pose goat stand
 snap -10 -60 440
@@ -96,6 +80,9 @@ sound bleat
 # bedballoons | bed balloons | - | mia
 = 起床气 / An airy morning / 浮かれた朝
 > 米娅说她梦见自己在飞。大家决定先不告诉她。 / Mia said she had dreamed she was flying. They agreed not to mention it. / 空を飛ぶ夢を見た、とミアは言った。みんなは黙っていることにした。
+? 米娅又梦见自己在天上，这回睡得特别轻。 / Mia is dreaming of the sky again. She is a very light sleeper tonight. / ミアはまた空の夢を見ている。今夜の眠りは、とても軽い。
+! after kite
+! wish mia bed
 walk mia bed-12 ; to mia lift=34 near=3 0.3 ; pose mia lie ; mood mia zz 7
 to balloons x=bed+58 0.5 ; to balloons near=3 0 ; wait 0.3
 ~wobble bed tilt 0.05 3 6 ; ~wobble mia tilt 0.05 3 6
@@ -109,6 +96,7 @@ to bed lift=0 1 | to mia lift=34 1 | to balloons lift=0 1
 # beddrum | bed drum | - | jonas mia
 = 叫早服务 / Wake-up call / モーニングコール
 > 乔纳斯说他醒着，只是眼睛还没睁。 / Jonas said he had been awake all along, just with his eyes shut. / 起きてはいた、目を閉じていただけだ、とヨナスは言う。
+? 乔纳斯说，什么都吵不醒他。米娅想试试。 / Jonas says nothing can wake him. Mia would like to try. / ヨナスは、何があっても起きないと言う。ミアは試してみたい。
 walk jonas bed-12 ; to jonas lift=34 near=3 0.3 ; pose jonas lie ; mood jonas zz 2.6 ; sound snore ; wait 0.6
 walk mia drum+66 ; look mia left ; pose mia cheer ; wait 0.3
 sound drum ; wobble drum x 2 30 0.8 ; pose jonas up ; to jonas lift=130 0.25 out ; mood jonas ! ; snap 0 -130 520
@@ -119,6 +107,9 @@ say jonas ……现在是下午。 / ...It's the afternoon. / ……もう昼過
 # doormailbox | door mailbox | - | emma leo
 = 有地址了 / An address / 住所ができた
 > 有了门和邮筒，第二天就有人往那儿寄账单。 / With a door and a postbox it was an address. The first bill came next day. / ドアとポストがそろって住所になった。翌日にはもう請求書が届いた。
+? 光能进出还不够。得有地方收信，才算个家。 / Going in and out isn't enough. A home is where your letters come. / 出入りできるだけでは足りない。手紙が届いてこそ家だ。
+! after door
+! wish emma mailbox
 walk emma mailbox+72 ; look emma left ; put letter mailbox+34 ; to letter lift=62 near=3 0 ; to letter x=mailbox 0.4 ; drop letter ; sound pop
 walk leo door-76 ; look leo right ; pose leo reach ; sound tick ; mood emma ?
 mode door 1 ; sound creak ; fly door 2 ; look gull left ; mood leo !
@@ -130,6 +121,7 @@ fly home
 # doorsignpost | signpost door | - | jonas sofia
 = 观景台 / Scenic viewpoint / 展望台
 > 路牌写着“请由此进入大海”。门票卖得很好。 / The sign said "This way to the sea". They sold a lot of tickets. / 看板には「海の入口」とあった。入場券はよく売れた。
+? 索菲亚想卖票。景点就在那儿，只差个入口和一块牌子。 / Sofia would like to sell tickets. The view is there already. It needs a way in, and a sign. / ソフィアは入場券を売りたい。景色はもうある。入口と看板がいる。
 walk sofia door+76 ; look sofia left ; walk jonas -150 | walk evan -204
 look jonas right ; look evan right ; mode signpost 1 ; mode door 1 ; sound creak
 put letter sofia-30 ; to letter lift=60 near=3 0
@@ -138,9 +130,12 @@ walk jonas door 14 ; look jonas right ; mood jonas heart ; drop letter
 snap 0 -64 460
 say jonas 值。 / Worth it. / 値打ちがある。
 
-# mailboxbottle | mailbox bottle | - | emma
+# mailboxbottle | mailbox bottle | - | emma jonas
 = 转寄 / Forwarding / 転送
 > 地址写着“随便哪边的海”。第二天就到了。 / It was addressed to "either end of the sea". It got there next day. / 宛名は「どちらかの海」。翌日には届いた。
+? 有一封信漂了三十年，还没寄到。 / There is a letter that has been at sea for thirty years. / 三十年も海を漂っている手紙がある。
+! after grambakery
+! wish jonas mailbox
 ! takes bottle
 walk emma 0 24 ; look emma right ; mode bottle 1 ; sound pop ; put letter bottle ; to letter lift=40 near=4 0 ; to letter lift=64 x=0 0.4
 say emma “致捡到的人：请回信。” / "To whoever finds this: please write back." / 「拾った人へ。お返事ください。」
@@ -153,6 +148,7 @@ drop bottle
 # mailboxcannon | cannon mailbox | - | evan emma
 = 航空信 / Airmail / 航空便
 > 当天送达，全港口都收到了，包括不是写给他们的人。 / Delivered the same day, to everyone, including those it was not for. / その日のうちに、港じゅうに届いた。宛先でない人にも。
+? 埃文觉得寄信太慢了。 / Evan thinks the post is too slow. / エヴァンは、郵便は遅すぎると思っている。
 walk emma mailbox+72 ; look emma left ; put letter mailbox+30 ; to letter lift=62 near=3 0 ; to letter x=cannon+30 0.5 ; drop letter
 walk evan cannon-84 ; look evan right ; pose evan reach ; wait 0.2
 sound boom ; puff cannon+50 -80 smoke 24 ; puff 20 -190 snow 26 ; puff 80 -210 snow 26 ; mood emma ! ; wait 0.3
@@ -161,19 +157,12 @@ snap 40 -90 520
 say noah “亲爱的埃文”……？ / "Dear Evan"...? / 「大好きなエヴァンへ」……？
 mood emma ! ; mood evan heart 2 ; wait 1 ; drop letter
 
-# pianogram | piano gramophone | - | mara
-= 较量 / A duel / 対決
-> 留声机先跳了针。玛拉赢了。 / The gramophone skipped first. Mara won. / 先に針が飛んだのは蓄音機。マーラの勝ち。
-mode gramophone 1 ; music on ; walk mara piano-74 ; look mara right ; mood mara cross ; pose mara reach ; wait 0.5
-music off ; sound piano ; mood mara note ; wait 0.8 ; music on ; mood gramophone note ; wait 0.9 ; music off ; sound piano ; mood mara note ; wait 0.7
-walk jonas gramophone+90 ; look jonas left ; to gramophone tilt=0.08 0.1 ; sound tick ; to gramophone tilt=0 0.1 ; sound tick ; mode gramophone 0
-snap 10 -64 440
-say jonas 它认输了。 / It's given up. / 降参したぞ。
-pose mara cheer ; look mara right ; wait 0.8
-
 # statuetrunk | statue trunk | - | sofia mia
 = 新造型 / A new look / イメージチェンジ
 > 站了一百年，第一次有人问他想穿什么。 / A hundred years on his feet, and the first time anyone asked what he would like to wear. / 立ち続けて百年。何を着たいかと聞かれたのは初めてだった。
+? 站了一百年，一直是同一身衣服。 / A hundred years in the same clothes. / 百年間、ずっと同じ服。
+! after statue
+! wish sofia trunk
 walk sofia statue-80 | walk mia trunk+76
 look sofia right ; look mia left ; mode trunk 1 ; sound creak ; wait 0.3
 mode statue 1 ; sound pop ; mood mia heart ; pose sofia up
@@ -184,6 +173,7 @@ say noah ……更像我曾祖父了。 / ...Now he looks even more like my grea
 # statueseesaw | seesaw statue | - | leo evan
 = 稳赢 / Unbeaten / 無敗
 > 港口跷跷板冠军，连胜一百天。 / Harbour seesaw champion, a hundred days unbeaten. / 港のシーソー王者。ただいま百連勝中。
+? 利奥想找个压得住的对手。 / Leo wants an opponent of his own weight. / レオは、自分に釣り合う相手がほしい。
 to statue x=seesaw+60 lift=8 near=3 0.6 ; mode seesaw 1 ; sound thud ; wait 0.3
 walk leo seesaw-64 ; to leo lift=62 near=3 0.3 ; pose leo sit ; look leo right ; mood leo cross
 walk evan seesaw-130 ; look evan right ; to evan x=seesaw-88 lift=66 near=2 0.4 ; pose evan sit ; sound creak ; wait 0.4
@@ -195,6 +185,9 @@ to statue x=58 lift=0 near=0 0.4
 # cakegoat | cake goat | - | mara
 = 切蛋糕 / Cutting the cake / ケーキ入刀
 > 玛拉在找刀。她只离开了一会儿。 / Mara went to find a knife. She was only gone a moment. / マーラはナイフを取りに行った。ほんの少しのあいだだった。
+? 玛拉做了样好东西，说离开一会儿不要紧。那位老主顾也在。 / Mara has made something special, and is sure it will be safe for a minute. Her regular is here. / マーラが特別なものを作った。少し目を離しても大丈夫だと言う。常連さんもいる。
+! after goatbakery
+! wish mara cake
 ! takes cake
 walk mara cake-78 ; look mara right
 say mara 等我去拿刀。 / Wait while I fetch a knife. / ナイフ、取ってくるね。
@@ -207,6 +200,7 @@ sound bleat ; mood goat ? ; wait 0.7 ; drop cake
 # cakeballoons | cake balloons | - | mia noah
 = 惊喜派对 / A surprise / サプライズ
 > 给海鸥的。它吓得把帽子都飞掉了，然后吃了三块。 / It was for the gull. It nearly died of fright, and then had three slices. / カモメのためのパーティー。腰を抜かしたあと、三切れ食べた。
+? 今天要给一位客人惊喜。它胆子不大。 / There is to be a surprise for somebody today. It is easily startled. / 今日はだれかを驚かせる日。その相手は、あまり度胸がない。
 walk mia -130 | walk noah 150 | walk emma 204 | walk evan -184
 look mia right ; look noah left ; look emma left ; look evan right
 fly 0 -30 ; look gull left ; mood gull ? ; wait 0.4
@@ -218,6 +212,7 @@ fly cake+30 2 ; look gull left ; peck 0.9 ; mode cake 1 ; mood gull heart ; wait
 # cakecannon | cannon cake | - | evan noah
 = 上菜 / Dinner is served / お届けです
 > 诺亚说味道很好，就是来得有点快。 / Noah said it was delicious, if a little sudden. / おいしかったが少し急だった、とノアは言った。
+? 诺亚坐得远，又想吃一块。埃文有个办法。 / Noah is a long way off and would like a slice. Evan has an idea. / ノアは遠くにいるけれど、ひと切れほしい。エヴァンに考えがある。
 ! takes cake
 walk evan cannon-84 ; look evan right ; walk noah 236 ; look noah left ; drop cake ; mode cannon 1 ; sound pop
 say evan 您要奶油多的那块吗？ / Would you like the piece with more cream? / クリーム多めがいいですか？
@@ -226,29 +221,10 @@ pose evan reach ; sound boom ; mode cannon 0 ; puff cannon+50 -80 smoke 22 ; wai
 snap 90 -76 520
 say noah ……草莓的。 / ...Strawberry. / ……いちごだ。
 
-# drumegg | drum egg | - | mia
-= 出来了 / Out it comes / 出てきた
-> 它在里面睡了一百年，被一通鼓叫醒，有点不高兴。 / It had slept a hundred years in there. A drum woke it, and it was not pleased. / 百年眠っていたのに太鼓で起こされて、少し不機嫌だ。
-! takes egg
-walk mia drum-66 ; look mia right ; pose mia cheer ; sound drum ; wobble egg tilt 0.08 20 0.5 ; wait 0.6 ; sound drum ; wobble egg tilt 0.12 20 0.5 ; mode egg 1 ; wait 0.6
-sound drum ; sound crash ; puff egg -50 snow 20 ; mode egg 3 ; put chick egg ; to chick lift=30 near=3 0 ; mood chick cross ; pose mia stand
-walk emma egg+88 ; look emma left ; mood emma heart
-snap 10 -60 440
-say emma 你把它吵醒了。 / You woke it up. / 起こしちゃったのね。
-to chick x=mia+34 lift=0 0.9 ; mood mia heart ; wait 0.7 ; drop egg ; drop chick
-
-# goatscarecrow | goat scarecrow | - | leo sofia
-= 越来越瘦 / Wasting away / やせていく
-> 山羊每天来看它，每次都带走一点。 / The goat visits it every day, and always takes a little something away. / ヤギは毎日会いに来て、毎回すこしずつ持って帰る。
-to goat x=scarecrow-46 0.5 ; look goat right ; pose goat peck ; puff scarecrow -50 straw 12 ; wait 0.6 ; to scarecrow scale=0.86 0.3 ; puff scarecrow -50 straw 12 ; wait 0.5 ; to scarecrow scale=0.74 0.3 ; pose goat stand ; mode goat 2
-walk leo scarecrow+84 ; look leo left ; mood leo ?
-snap 20 -60 420
-say leo 你最近没好好吃饭吧？ / You haven't been eating properly, have you? / 近ごろ、ちゃんと食べてないだろう？
-sound bleat ; wait 0.4
-
 # easelmirror | easel mirror | - | noah emma
 = 自画像 / Self-portrait / 自画像
 > 诺亚照着镜子画，画完把镜子里的人夸了一顿。 / Noah painted from the mirror, then complimented the man in it. / ノアは鏡を見て描き、描き終えると鏡の中の人をほめた。
+? 诺亚想画一个他很欣赏的人。 / Noah would like to paint somebody he admires. / ノアは、尊敬する人物を描きたい。
 walk noah 0 26 ; look noah right ; mood noah heart ; wait 0.5 ; look noah left ; pose noah reach ; mode easel 3 ; sound pop ; wait 0.5 ; look noah right ; pose noah up ; wait 0.4
 walk emma easel-80 ; look emma right ; mood emma ?
 snap 0 -66 420
@@ -259,6 +235,7 @@ say noah 镜子里有。 / The mirror says I do. / 鏡の中にはある。
 # tentlantern | tent lantern | - | mia evan
 = 影子戏 / Shadow play / 影絵
 > 一只兔子，一只狗，然后是一头谁都不承认做过的怪物。 / A rabbit, a dog, and then a monster nobody admitted to making. / うさぎ、犬、それからだれも作った覚えのない怪物。
+? 天黑了，在布后面举起手来。 / After dark, put up your hands behind the cloth. / 暗くなったら、布のうしろで手をかざそう。
 night
 to lantern x=tent+20 near=-2 0.6 ; walk evan tent ; to evan show=0 0.2 ; mode tent 2 ; wait 0.3
 walk mia -150 | walk sofia -204 ; look mia right ; look sofia right ; mood mia heart ; wait 0.6
@@ -271,6 +248,7 @@ say evan 哪个？我出来了。 / Which one? I'm out here. / どれ？おれ�
 # beegram | gramophone beehive | - | sofia
 = 圆舞曲 / A waltz / ワルツ
 > 四百只蜜蜂跳了一支舞。步子一只都没错。 / Four hundred bees danced a waltz, and not one missed a step. / 四百匹がワルツを踊った。一匹もステップをまちがえなかった。
+? 它们四百个，一直没找到合适的曲子。 / There are four hundred of them, and they have never found the right tune. / 四百匹いるのに、ぴったりの曲がまだ見つからない。
 mode gramophone 1 ; music on ; put bees beehive ; to bees lift=70 near=4 0 ; sound buzz ; to bees x=0 lift=120 0.7 ; mode bees 1
 walk sofia beehive+84 ; look sofia left ; mood sofia heart ; to bees x=-40 lift=140 0.7 ; to bees x=30 lift=120 0.7
 walk leo gramophone-90 ; look leo right ; pose leo dance ; mood leo note
@@ -282,6 +260,7 @@ music off ; mode gramophone 0 ; drop bees
 # bedclock | bed clock | - | emma
 = 再睡五分钟 / Five more minutes / あと五分
 > 钟响了一次，被艾玛按进了明天。 / The clock struck once, and Emma pushed it into tomorrow. / 時計は一度鳴って、エマに明日まで黙らされた。
+? 艾玛请它叫她起床，然后又不想起了。 / Emma asked it to wake her, and then thought better of it. / エマは起こしてと頼んでおいて、やっぱりやめた。
 walk emma bed-12 ; to emma lift=34 near=3 0.3 ; pose emma lie ; mood emma zz 2 ; wait 1.2
 sound bell ; wobble clock tilt 0.05 30 1 ; mood emma cross ; wait 0.7
 say emma 再睡五分钟。 / Five more minutes. / あと五分。
@@ -293,6 +272,7 @@ say evan ……五个钟头了。 / ...That was five hours ago. / ……もう�
 # doorrug | rug door | - | noah mara
 = 擦擦脚 / Wipe your feet / 足をふいて
 > 有了门垫，大家忽然都不好意思不擦脚了。 / Once there was a mat, nobody quite dared not to wipe their feet. / 敷物があるだけで、みんな足をふかずにはいられなくなった。
+? 有些规矩，只要地上铺一样东西，大家就会遵守。 / There are rules everyone will keep, if only there is something on the floor. / 床に一枚あるだけで、みんなが守りはじめる決まりがある。
 walk mara door+80 ; look mara left ; walk jonas rug-110 ; look jonas right ; walk jonas rug 8 ; mood mara cross ; wait 0.3
 say mara 脚。 / Feet. / 足。
 wobble jonas x 5 16 1 ; puff rug 4 dust 14 ; wait 0.5 ; walk noah rug-90 ; look noah right

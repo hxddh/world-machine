@@ -1,6 +1,7 @@
-use crate::cast::{Actor, RESIDENTS, SPOTS, THINGS, WIDE};
-use crate::play::{pastime, perform, shrug, Part, Stage, Timeline};
-use crate::rules::{Day, Harbour, DAYS};
+use crate::cast::{spot, thing_named, Actor, RESIDENTS, SPOTS, THINGS, WIDE};
+use crate::marks;
+use crate::play::{fetched, gathered, pastime, perform, shrug, Part, Stage, Timeline};
+use crate::rules::{Day, Harbour, DAYS, SEASONS};
 use crate::script::{scenes, small_talk};
 use std::collections::BTreeSet;
 
@@ -34,15 +35,15 @@ fn every() -> impl Iterator<Item = (usize, usize)> {
 }
 
 #[test]
-fn there_are_a_hundred_and_twenty_scenes_and_each_has_its_own_name() {
-    assert_eq!(scenes().len(), 120);
+fn every_scene_has_its_own_name() {
     let ids: BTreeSet<_> = scenes().iter().map(|scene| scene.id).collect();
-    assert_eq!(ids.len(), 120);
+    assert_eq!(ids.len(), scenes().len());
     let titles: BTreeSet<_> = scenes().iter().map(|scene| scene.title.zh).collect();
-    assert_eq!(titles.len(), 120);
+    assert_eq!(titles.len(), scenes().len());
     for scene in scenes() {
         assert!(!scene.caption.en.is_empty(), "{}", scene.id);
         assert!(!scene.who.is_empty(), "{}", scene.id);
+        assert!(scene.clue.is_some(), "{} has no clue", scene.id);
     }
 }
 
@@ -329,7 +330,7 @@ fn a_thing_given_back_makes_room_and_costs_no_day() {
 fn whatever_they_do_to_pass_the_time_they_are_back_where_they_were() {
     let morning = Stage::morning(&[(0, 3)], &[]);
     for turn in 0..40 {
-        let idle = pastime(morning.clone(), turn);
+        let idle = pastime(morning.clone(), turn, &[]);
         assert!(
             (2.0..16.0).contains(&idle.length),
             "{turn}: {}",
@@ -341,5 +342,120 @@ fn whatever_they_do_to_pass_the_time_they_are_back_where_they_were() {
                 assert!((a - b).abs() < 0.01, "{turn}: {before:?} {after:?}");
             }
         }
+    }
+}
+
+/// A story is told in order, a night between one part and the next, and
+/// whoever hopes for something is given it by what they hope for.
+#[test]
+fn what_follows_from_a_scene_waits_for_it_and_for_a_night() {
+    let named = |id: &str| scenes().iter().position(|scene| scene.id == id).unwrap();
+    for scene in scenes() {
+        if let Some(before) = scene.after {
+            named(before);
+        }
+        if let Some((who, thing)) = scene.wish {
+            assert!(scene.things.contains(&thing), "{}", scene.id);
+            assert!(scene.who.contains(&who), "{}", scene.id);
+            assert!(scene.clue.is_some(), "{}", scene.id);
+        }
+    }
+    let (first, second) = (named("benchlight"), named("benchumbrella"));
+    let (bench, light) = (thing_named("bench").unwrap(), spot("light").unwrap());
+    let mut harbour = Harbour::new(2);
+    assert!(harbour.awaits(first) && !harbour.awaits(second));
+    assert!(matches!(harbour.put(bench, light).unwrap(), Day::Scene(scene) if scene == first));
+    harbour.next_day().unwrap();
+    assert!(!harbour.awaits(second));
+    let other = harbour.offer()[0];
+    harbour.put(other, 6).unwrap();
+    harbour.next_day().unwrap();
+    assert!(harbour.awaits(second));
+    let umbrella = thing_named("umbrella").unwrap();
+    assert!(harbour.wishes().contains(&(1, umbrella, second)));
+}
+
+#[test]
+fn whatever_a_story_leaves_is_there_to_be_seen() {
+    let all: Vec<_> = scenes().iter().filter_map(|scene| scene.leaves).collect();
+    assert!(all.len() >= 12, "{all:?}");
+    for mark in &all {
+        assert!(marks::known(mark), "{mark} changes nothing");
+    }
+    // All of it together, on a morning and in the picture of the year.
+    for stage in [Stage::morning(&[], &all), gathered(&[], &all)] {
+        for (index, resident) in RESIDENTS.iter().enumerate() {
+            let x = stage.get(Actor::resident(index)).get(Part::X);
+            assert!((20.0..WIDE - 20.0).contains(&x), "{}", resident.id);
+        }
+    }
+}
+
+/// Whoever hopes for something takes it from wherever it was left to where
+/// it is wanted, and that is what is recorded.
+#[test]
+fn whoever_hopes_for_a_thing_carries_it_where_they_want_it() {
+    let mut carried = 0;
+    for seed in 0..6 {
+        let mut harbour = Harbour::new(seed);
+        for turn in 0..60 {
+            if harbour.over() {
+                harbour.begin_season().unwrap();
+            }
+            let thing = harbour.offer()[turn % 3];
+            let spot = (0..SPOTS.len())
+                .map(|spot| (spot + turn) % SPOTS.len())
+                .find(|spot| harbour.room(*spot, None))
+                .unwrap();
+            let expected = harbour.comes_of(thing, spot);
+            let start = Stage::morning(&harbour.standing(), &[]);
+            let day = harbour.put(thing, spot).unwrap();
+            assert_eq!(
+                day,
+                expected.map_or(Day::Quiet, |(scene, _)| Day::Scene(scene))
+            );
+            if let Some((index, at)) = expected.filter(|(_, at)| *at != spot) {
+                carried += 1;
+                assert!(
+                    harbour.standing().contains(&(thing, at)) || !scenes()[index].takes.is_empty()
+                );
+                let page = harbour.pages().pop().unwrap();
+                assert_eq!((page.scene, page.spot), (index, at));
+                let scene = &scenes()[index];
+                let told = fetched(scene, spot, at, thing, start, &page.stood)
+                    .unwrap_or_else(|error| panic!("{error}"));
+                assert!(told.begins > 1.0 && told.begins < 9.0, "{}", told.begins);
+                assert!(told.photo.at > told.begins && told.length < 28.0);
+            }
+            harbour.next_day().unwrap();
+        }
+    }
+    assert!(carried > 12, "{carried}");
+}
+
+/// Nobody has to be told there are stories: someone who puts things down
+/// anywhere comes to the end of some within a year.
+#[test]
+fn a_careless_year_still_reaches_the_end_of_some_stories() {
+    let followed: Vec<_> = scenes().iter().filter_map(|scene| scene.after).collect();
+    let last = |scene: usize| {
+        let scene = &scenes()[scene];
+        scene.after.is_some() && !followed.contains(&scene.id)
+    };
+    for seed in 0..6 {
+        let mut harbour = Harbour::new(seed);
+        for part in 0..SEASONS {
+            if part > 0 {
+                harbour.begin_season().unwrap();
+            }
+            season(&mut harbour, false);
+        }
+        assert!(harbour.year_ends());
+        let ended = harbour
+            .pages()
+            .iter()
+            .filter(|page| last(page.scene))
+            .count();
+        assert!(ended >= 5, "seed {seed}: {ended}");
     }
 }

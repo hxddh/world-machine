@@ -73,7 +73,7 @@ const LAMPS: [P; 5] = [
     (838.0, 704.0),
     (24.0, 720.0),
 ];
-const NIGHT: Colour = hex(0x4a559c);
+pub(crate) const NIGHT: Colour = hex(0x4a559c);
 
 struct Brush<'a> {
     pen: &'a mut Pen,
@@ -120,6 +120,7 @@ pub fn place(
     brush.bakery();
     brush.pier();
     brush.lighthouse();
+    brush.lamps(true);
     brush.tree();
     brush.furniture();
     brush.pen.wash(None);
@@ -917,43 +918,12 @@ impl Brush<'_> {
             11.0,
             bark,
         );
-        let leaves = self.season.leaves();
-        for (index, (many, by, size)) in [(44, 10.0, 1.0), (40, 0.0, 0.94), (26, -14.0, 0.7)]
-            .into_iter()
-            .enumerate()
-        {
-            for _ in 0..many {
-                let (u, d) = (
-                    self.rng.next() * std::f32::consts::TAU,
-                    self.rng.next().sqrt(),
-                );
-                let turn = self.rng.next() * 3.0;
-                let (rx, ry) = (15.0 + self.rng.next() * 16.0, 10.0 + self.rng.next() * 10.0);
-                self.pen.oval_at(
-                    (
-                        x + 26.0 + u.cos() * d * 104.0 * size + by,
-                        y - 126.0 + u.sin() * d * 50.0 * size + by,
-                    ),
-                    rx,
-                    ry,
-                    turn,
-                    leaves[index],
-                );
-            }
-        }
-        if matches!(self.season, Season::Summer | Season::Autumn) {
-            for index in 0..9 {
-                let u = index as f32 * 0.7 + 0.3;
-                let (ax, ay) = (x + 26.0 + u.cos() * 80.0, y - 124.0 + u.sin() * 36.0);
-                self.pen.oval(ax, ay, 6.0, 6.4, hex(0xc9452f));
-                self.pen.oval(ax - 2.0, ay - 2.0, 2.0, 2.0, hex(0xf0957a));
-            }
-        }
+        crown(self.pen, self.season);
     }
 
-    fn furniture(&mut self) {
+    fn lamps(&mut self, behind: bool) {
         let iron = hex(0x34384a);
-        for (x, y) in LAMPS {
+        for (x, y) in LAMPS.into_iter().filter(|(_, y)| (*y < 600.0) == behind) {
             self.shade(x + 3.0, y, 13.0);
             self.pen.line(&[(x, y), (x, y - 104.0)], 5.0, iron);
             self.pen.card(x - 8.0, y - 9.0, 16.0, 9.0, 2.0, iron);
@@ -971,6 +941,10 @@ impl Brush<'_> {
                 iron,
             );
         }
+    }
+
+    fn furniture(&mut self) {
+        self.lamps(false);
         for (x, y) in [(-42.0, 742.0), (1448.0, 700.0), (1484.0, 706.0)] {
             self.shade(x + 3.0, y, 20.0);
             self.pen.card(
@@ -1068,6 +1042,44 @@ impl Brush<'_> {
                 self.pen
                     .oval(x + (y * 7.0) % 23.0, y, 26.0, 1.6, warm.fade(0.3));
             }
+        }
+    }
+}
+
+/// Where the big tree has its leaves, and how far down the street they are.
+pub(crate) const CROWN: ([f32; 2], f32) = ([345.0, 655.0], 640.0);
+
+/// The big tree's leaves, which hide whoever goes by behind it.
+pub(crate) fn crown(pen: &mut Pen, season: Season) {
+    let (x, y) = (474.0, 690.0);
+    let mut rng = Rng(31);
+    let leaves = season.leaves();
+    for (index, (many, by, size)) in [(44, 10.0, 1.0), (40, 0.0, 0.94), (26, -14.0, 0.7)]
+        .into_iter()
+        .enumerate()
+    {
+        for _ in 0..many {
+            let (u, d) = (rng.next() * std::f32::consts::TAU, rng.next().sqrt());
+            let turn = rng.next() * 3.0;
+            let (rx, ry) = (15.0 + rng.next() * 16.0, 10.0 + rng.next() * 10.0);
+            pen.oval_at(
+                (
+                    x + 26.0 + u.cos() * d * 104.0 * size + by,
+                    y - 126.0 + u.sin() * d * 50.0 * size + by,
+                ),
+                rx,
+                ry,
+                turn,
+                leaves[index],
+            );
+        }
+    }
+    if matches!(season, Season::Summer | Season::Autumn) {
+        for index in 0..9 {
+            let u = index as f32 * 0.7 + 0.3;
+            let (ax, ay) = (x + 26.0 + u.cos() * 80.0, y - 124.0 + u.sin() * 36.0);
+            pen.oval(ax, ay, 6.0, 6.4, hex(0xc9452f));
+            pen.oval(ax - 2.0, ay - 2.0, 2.0, 2.0, hex(0xf0957a));
         }
     }
 }

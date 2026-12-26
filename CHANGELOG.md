@@ -2,6 +2,25 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v3.1.0 (2026-12-26)
+
+What happens is no longer over the next day.
+
+- **Stories.** 156 scenes, and a hundred of them belong to 25 stories of two to seven parts. Noah finds a letter from another harbour master and signs his reply with his full rank. Jonas practises what he wants to say to Mara, and all eleven times it turns out to be about fish. The next part waits at least a night.
+- **What stays.** A story leaves something behind for good: a table outside the bakery, a shop run by a crab, a kite on a roof, a light across the bay, a house drawn in chalk that people duck to enter. After a year no two harbours look alike.
+- **What people hope for.** Now and then somebody has a thing on their mind, and it shows over their head. Nothing asks you to do anything about it. Leave that thing in the wrong place, though, and they come and carry it to the right one, so someone who puts things down anywhere comes across the stories too.
+- **A closer look.** The view moves in on a scene while it plays, and out again when it is over. With motion reduced in the system's settings it stays where it is.
+- **A year.** After four seasons everyone stands together for a picture of the harbour as you left it. Then play on, or start over.
+- **Clues.** A page you have not seen says something about what might happen on it, in place of "in the right place". What follows from something you have not seen says nothing.
+- **Fewer, better.** Twenty of the 3.0 scenes are gone, and 56 are new.
+- People who walk behind the big tree are behind it.
+
+Played for 40 years by a script that puts things down anywhere, a year shows about 85 scenes and the end of about 13 of the 25 stories, with four days in the first season and ten in the last on which nothing new comes of it. One that looks at who is interested first sees about 105 scenes and as many endings, with one to three such days in a season.
+
+**A harbour from 3.0** does not open here; it is set aside in the save folder, and [`v3.0.0`](https://github.com/hxddh/world-machine/releases/tag/v3.0.0) still opens it.
+
+**Not done, and not measured.** As for 3.0: nobody has played it but the machine that built it, and nobody has said whether the stories are funny; it has not been run by hand on a Mac or a Windows PC; the sound has not been listened to; no native reader has gone over the three languages; and the builds are not signed or notarized. See [known issues](docs/KNOWN_ISSUES.md).
+
 ## v3.0.0 (2026-12-26)
 
 A new game. The town simulation is gone, and what is left is one thing to do each day.
@@ -9,7 +28,7 @@ A new game. The town simulation is gone, and what is left is one thing to do eac
 > Every day the tide brings three things. Put one somewhere, and see who comes and what happens.
 
 - **One screen.** The whole harbour is in the window: a pub, a tall house, a bakery, a pier, a beach and a lighthouse, eight people and a gull. Drag a thing to one of seven places, or use the keyboard.
-- **120 scenes.** What happens depends on the thing, the place, and what already stands nearby. Scenes are acted, most in ten to twenty seconds, with hardly a word: two people who are not speaking share a bench, a goat eats a chess piece, something large surfaces to sing along.
+- **120 scenes.** What happens depends on the thing, the place, and what already stands nearby. Scenes are acted, most in about ten seconds, with hardly a word: two people who are not speaking share a bench, a goat eats a chess piece, something large surfaces to sing along.
 - **An album.** Each scene you see is a page with its photograph, and says which days made it happen. A page you have not seen shows the shape of what it takes. Any page can be watched again or saved as a picture.
 - **Seasons.** A season is 28 days and ends with a picture of the harbour as you left it. The four seasons look different, and each brings its own things.
 - **Sound.** Everyone babbles in a voice of their own, every thing has its noise, and the music and the sea follow the hour.

@@ -74,6 +74,30 @@ pub fn gull(pen: &mut Pen, being: &Being, t: f32) {
     });
 }
 
+/// The other gull, who is a little smaller and has a scarf.
+pub fn mate(pen: &mut Pen, being: &Being, t: f32) {
+    let mut being = *being;
+    being.0[Part::Face as usize] = -0.92;
+    gull(pen, &being, t + 2.0);
+    let at = (
+        being.get(Part::X),
+        being.get(Part::Y) - being.get(Part::Lift),
+    );
+    pen.at(at, |pen| {
+        pen.fade(being.get(Part::Show));
+        pen.card(-20.0, -31.0, 17.0, 6.0, 3.0, hex(0xe0708f));
+        pen.poly(&[(-6.0, -29.0), (4.0, -36.0), (3.0, -23.0)], hex(0xb8324a));
+    });
+}
+
+/// The young whale: the same, and not half as large.
+pub fn calf(pen: &mut Pen, being: &Being, t: f32) {
+    let mut being = *being;
+    being.0[Part::Lift as usize] = 1.0 + being.get(Part::Lift) / 60.0;
+    being.0[Part::Scale as usize] = 0.4;
+    whale(pen, &being, t + 1.3);
+}
+
 /// `lift` is how much of it has come up, from 0 to 1.
 pub fn whale(pen: &mut Pen, being: &Being, t: f32) {
     let up = being.get(Part::Lift).clamp(0.0, 1.0);
@@ -81,13 +105,13 @@ pub fn whale(pen: &mut Pen, being: &Being, t: f32) {
         return;
     }
     let sing = being.mode() == 1;
+    let k = being.get(Part::Scale);
     let (x, sea) = (being.get(Part::X), being.get(Part::Y));
-    let mut under = Pen::new();
-    std::mem::swap(&mut under.ops, &mut pen.ops);
-    let drawn = under.ops.len();
-    under.at(
-        (x, sea + (1.0 - up) * 160.0 + (t * 1.6).sin() * 5.0),
+    let drawn = pen.ops.len();
+    pen.at(
+        (x, sea + (1.0 - up) * 160.0 * k + (t * 1.6).sin() * 5.0 * k),
         |pen| {
+            pen.scale(k, k);
             pen.fill(
                 Path::from((-150.0, 40.0))
                     .curve((-160.0, -60.0), (-70.0, -110.0), (10.0, -106.0))
@@ -125,13 +149,13 @@ pub fn whale(pen: &mut Pen, being: &Being, t: f32) {
         },
     );
     // What is under the water is not seen.
-    for op in &mut under.ops[drawn..] {
+    for op in &mut pen.ops[drawn..] {
         if let Op::Fill { path, .. } | Op::Stroke { path, .. } = op {
             *path = path.above(sea);
         }
     }
-    std::mem::swap(&mut under.ops, &mut pen.ops);
     pen.at((x, sea), |pen| {
+        pen.scale(k, k);
         pen.fade(up);
         if sing {
             for index in 0..9 {

@@ -5,7 +5,9 @@
 //! holds what is showing: a clock, and the timeline it runs along.
 
 use harbour::cast::Actor;
-use harbour::play::{dawn, pastime, perform, shrug, Frame, Part, Sound, Stage, Timeline};
+use harbour::play::{
+    dawn, fetched, gathered, pastime, perform, shrug, Frame, Part, Sound, Stage, Timeline,
+};
 use harbour::{scenes, small_talk, Day, Harbour, HarbourError, Page};
 use harbour_art::Season;
 
@@ -15,6 +17,8 @@ const DUSK: f32 = 1.1;
 const REST: f32 = 4.0;
 /// Seconds a quiet day is left to be read.
 const QUIET: f32 = 2.6;
+/// The most people who show what is on their minds at once.
+const MINDS: usize = 2;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Phase {
@@ -42,6 +46,8 @@ pub struct Game {
     /// Seconds since anyone did anything small.
     rest: f32,
     turn: u64,
+    /// Seconds since the tide came.
+    morning: f32,
     /// Nobody strolls about while the player thinks.
     pub calm: bool,
     hint: Option<usize>,
@@ -57,6 +63,7 @@ impl Game {
             clock: 0.0,
             rest: 0.0,
             turn: 0,
+            morning: 0.0,
             calm: false,
             hint: None,
             unsaved: true,
@@ -100,6 +107,47 @@ impl Game {
         self.hint
     }
 
+    /// Seconds into the morning, while nothing is down yet.
+    pub fn morning(&self) -> f32 {
+        self.morning
+    }
+
+    /// Who has what on their mind today: first those whose thing is to be
+    /// had, and only a few at once.
+    pub fn minds(&self) -> Vec<(usize, usize)> {
+        let day = (self.harbour.season() * harbour::DAYS + self.harbour.day()) as usize;
+        let mut had = self.harbour.offer();
+        had.extend(self.harbour.standing().iter().map(|(thing, _)| *thing));
+        let mut wishes = self.harbour.wishes();
+        // Not the same two every morning.
+        if !wishes.is_empty() {
+            let from = day % wishes.len();
+            wishes.rotate_left(from);
+        }
+        wishes.sort_by_key(|(_, thing, _)| !had.contains(thing));
+        let mut minds: Vec<(usize, usize)> = Vec::new();
+        for (who, thing, _) in wishes {
+            let another = minds
+                .iter()
+                .all(|(other, same)| *other != who && *same != thing);
+            if another && minds.len() < if had.contains(&thing) { MINDS } else { 1 } {
+                minds.push((who, thing));
+            }
+        }
+        minds
+    }
+
+    /// Where the picture is to be looked at closely, if anywhere: the middle
+    /// of the scene, and how much of the harbour across it needs.
+    pub fn close(&self) -> Option<(f32, f32, f32)> {
+        let playing = matches!(
+            self.phase,
+            Phase::Scene(_) | Phase::Page(_) | Phase::Again(_)
+        );
+        let photo = self.timeline.photo;
+        (playing && self.clock >= self.timeline.begins).then_some((photo.x, photo.y, photo.width))
+    }
+
     /// Whether the harbour has changed since this was last asked.
     pub fn take_unsaved(&mut self) -> bool {
         std::mem::take(&mut self.unsaved)
@@ -140,8 +188,14 @@ impl Game {
         } else {
             Phase::Morning
         };
-        let morning = Stage::morning(&self.harbour.standing(), &marks);
-        self.show(phase, Timeline::still(morning));
+        let standing = self.harbour.standing();
+        let stage = if phase == Phase::Over && self.harbour.year_ends() {
+            gathered(&standing, &marks)
+        } else {
+            Stage::morning(&standing, &marks)
+        };
+        self.morning = 0.0;
+        self.show(phase, Timeline::still(stage));
     }
 
     /// Everyone where they are now, on their feet, with `placed` standing.
@@ -172,7 +226,14 @@ impl Game {
             Day::Scene(scene) => {
                 if let Some(page) = self.page(scene) {
                     let start = self.as_it_stands(&page.stood, &page.marks);
-                    self.play(Phase::Scene(scene), &page, start);
+                    let phase = Phase::Scene(scene);
+                    let told = if page.spot == spot {
+                        perform(&scenes()[scene], spot, thing, start, &page.stood)
+                    } else {
+                        let scene = &scenes()[scene];
+                        fetched(scene, spot, page.spot, thing, start, &page.stood)
+                    };
+                    self.play(phase, told);
                 }
             }
             Day::Quiet => {
@@ -188,9 +249,8 @@ impl Game {
         Ok(())
     }
 
-    fn play(&mut self, phase: Phase, page: &Page, start: Stage) {
-        let scene = &scenes()[page.scene];
-        match perform(scene, page.spot, page.thing, start, &page.stood) {
+    fn play(&mut self, phase: Phase, told: Result<Timeline, String>) {
+        match told {
             Ok(timeline) => self.show(phase, timeline),
             // Every scene is played at every spot in the harbour's tests.
             Err(error) => {
@@ -208,7 +268,8 @@ impl Game {
         if let Some(page) = self.page(scene) {
             let marks: Vec<_> = page.marks.iter().map(String::as_str).collect();
             let start = Stage::morning(&page.stood, &marks);
-            self.play(Phase::Again(scene), &page, start);
+            let told = perform(&scenes()[scene], page.spot, page.thing, start, &page.stood);
+            self.play(Phase::Again(scene), told);
         }
     }
 
@@ -260,6 +321,9 @@ impl Game {
     pub fn tick(&mut self, seconds: f32) -> Vec<Sound> {
         let from = self.clock;
         self.clock += seconds;
+        if self.open() {
+            self.morning += seconds;
+        }
         let mut heard: Vec<_> = self.timeline.heard(from, self.clock).collect();
         let over = self.clock >= self.timeline.length;
         match self.phase {
@@ -268,7 +332,8 @@ impl Game {
                 if self.rest > REST && !self.calm {
                     self.turn += 1;
                     let stage = self.timeline.at(self.clock).stage;
-                    self.show(Phase::Morning, pastime(stage, self.turn));
+                    let placed = self.harbour.standing();
+                    self.show(Phase::Morning, pastime(stage, self.turn, &placed));
                 }
             }
             Phase::Scene(scene) if over => {

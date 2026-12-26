@@ -5,7 +5,7 @@
 #
 #   first   a new harbour's first two days, in each language: something is
 #           put down, a scene plays, its page is shown, the next day comes
-#   pages   each season, the season's picture, the album, a page of it, an
+#   pages   each season, the season's picture and the year's, the album, a page of it, an
 #           old page played again, the settings, the licences
 #   sizes   the harbour and the album in small, wide and tall windows
 #
@@ -56,6 +56,10 @@ pages() {
     key Return
     sleep 2
     shot "$OUT/season-next.png"
+    stop
+    save "$WORK/year" 115 zh-Hans
+    start "$WORK/year" 1440 900
+    shot "$OUT/year-over.png"
     stop
     start "$WORK/season-100" 1440 900
     key a
