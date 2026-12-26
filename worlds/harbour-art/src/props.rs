@@ -231,6 +231,16 @@ pub fn prop(pen: &mut Pen, name: &str, how: Still) {
                     hex(0xef8a34),
                 );
             }
+            if mode == 2 {
+                // It was the harbour master's.
+                pen.fill(
+                    Path::from((-15.0, -30.0))
+                        .curve((-15.0, -48.0), (15.0, -48.0), (15.0, -30.0))
+                        .close(),
+                    hex(0x2d4f7c),
+                );
+                pen.card(-2.0, -33.0, 22.0, 5.0, 2.5, hex(0x1f3350));
+            }
         }
         "chick" => {
             let gold = hex(0xf6d262);
@@ -269,7 +279,7 @@ pub fn prop(pen: &mut Pen, name: &str, how: Still) {
                 pen.oval(x, -9.5, 2.4, 1.6, hex(0xb3263a));
             }
         }
-        other => unreachable!("nothing draws {other}"),
+        other => crate::kept::kept(pen, other, how),
     }
 }
 

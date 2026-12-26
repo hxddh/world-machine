@@ -128,12 +128,14 @@ impl Files {
     }
 
     /// The harbour as it was left, or the save before if the last cannot be
-    /// read, or none. One that cannot be read is put aside, not lost.
+    /// read, or none. One that cannot be read, or is from a version with
+    /// other scenes, is put aside, not lost.
     pub fn harbour(&self) -> Option<Harbour> {
         let path = self.folder.join(HARBOUR);
         let read = |path: &Path| {
             let content = fs::read_to_string(path).ok()?;
-            text::read(&content).ok().map(Harbour::from_world)
+            let harbour = Harbour::from_world(text::read(&content).ok()?);
+            harbour.is_whole().then_some(harbour)
         };
         if let Some(harbour) = read(&path) {
             return Some(harbour);
@@ -258,6 +260,30 @@ mod tests {
         fs::write(folder.join(HARBOUR), "not a harbour").unwrap();
         let back = Files::new(folder.clone()).harbour().unwrap();
         assert!(!back.done(), "the save before the last");
+        assert!(folder.join("Harbour (put aside 1).world").exists());
+        fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn a_harbour_with_scenes_there_are_not_is_put_aside() {
+        let folder = folder("other");
+        let mut harbour = Harbour::new(7);
+        while harbour.pages().is_empty() {
+            let spot = (0..7).find(|spot| harbour.room(*spot, None)).unwrap();
+            harbour.put(harbour.offer()[0], spot).unwrap();
+            harbour.next_day().unwrap();
+        }
+        let mut files = Files::new(folder.clone());
+        files.keep_harbour(&harbour);
+        files.finish();
+        assert!(Files::new(folder.clone()).harbour().is_some());
+        let name = harbour::scenes()[harbour.pages()[0].scene].id;
+        let path = folder.join(HARBOUR);
+        let content = fs::read_to_string(&path).unwrap();
+        let other = content.replace(&format!("\"{name}\""), "\"a scene from before\"");
+        assert_ne!(content, other);
+        fs::write(&path, other).unwrap();
+        assert!(Files::new(folder.clone()).harbour().is_none());
         assert!(folder.join("Harbour (put aside 1).world").exists());
         fs::remove_dir_all(folder).unwrap();
     }

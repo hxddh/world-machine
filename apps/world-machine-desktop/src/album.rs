@@ -2,7 +2,7 @@
 //! that has been seen and a shape on each one that has not.
 
 use harbour::cast::{HIGH, THINGS, WIDE};
-use harbour::play::{perform, Photo, Stage, Timeline};
+use harbour::play::{gathered, perform, Photo, Stage, Timeline};
 use harbour::{scenes, Harbour, Page};
 use harbour_art::{photograph, silhouette, Season};
 use world_paint::hex;
@@ -14,9 +14,11 @@ pub enum Picture {
     Seen(Box<Page>),
     /// Only the shapes of the things it takes.
     Unseen(usize),
-    /// The whole harbour at the end of a season.
+    /// The whole harbour at the end of a season, and everyone in it at the
+    /// end of a year.
     Season {
         season: i64,
+        year: bool,
         standing: Vec<(usize, usize)>,
         marks: Vec<String>,
     },
@@ -34,6 +36,7 @@ impl Picture {
     pub fn season(harbour: &Harbour) -> Self {
         Self::Season {
             season: harbour.season(),
+            year: harbour.year_ends(),
             standing: harbour.standing(),
             marks: harbour.marks(),
         }
@@ -58,11 +61,16 @@ impl Picture {
             }
             Self::Season {
                 season,
+                year,
                 standing,
                 marks,
             } => {
                 let marks: Vec<_> = marks.iter().map(String::as_str).collect();
-                let still = Timeline::still(Stage::morning(standing, &marks));
+                let still = Timeline::still(if *year {
+                    gathered(standing, &marks)
+                } else {
+                    Stage::morning(standing, &marks)
+                });
                 let whole = Photo {
                     at: 0.0,
                     x: WIDE / 2.0,
@@ -87,13 +95,13 @@ pub fn order() -> Vec<usize> {
     all
 }
 
-/// How many pages the season so far has added.
-pub fn new_this_season(harbour: &Harbour) -> usize {
-    let season = harbour.season();
+/// How many pages the last `seasons` have added, this one with them.
+pub fn new_in(harbour: &Harbour, seasons: i64) -> usize {
+    let since = harbour.season() - seasons;
     harbour
         .pages()
         .iter()
-        .filter(|page| page.season == season)
+        .filter(|page| page.season > since)
         .count()
 }
 
@@ -121,7 +129,7 @@ mod tests {
         let photo = after.paint(120, 80);
         assert!(photo.pixels().iter().all(|dot| dot.alpha() == 255));
         assert_eq!(photo, after.paint(120, 80), "the same every time");
-        assert_eq!(new_this_season(&harbour), 1);
+        assert_eq!(new_in(&harbour, 1), 1);
     }
 
     #[test]

@@ -193,6 +193,11 @@ pub struct HarbourWindow {
     pub focus: FocusHandle,
     speaker: Speaker,
     backdrop: Backdrop,
+    /// The same, painted for where a scene is looked at from.
+    close: Backdrop,
+    /// How near the harbour is looked at, and around where.
+    zoom: f32,
+    about: (f32, f32),
     glows: Rc<RefCell<Glows>>,
     held: Option<Held>,
     target: Option<usize>,
@@ -262,6 +267,9 @@ impl HarbourWindow {
             focus,
             speaker: Speaker::default(),
             backdrop: Backdrop::default(),
+            close: Backdrop::default(),
+            zoom: 1.0,
+            about: (0.0, 0.0),
             glows: Rc::default(),
             held: None,
             target: None,
@@ -460,7 +468,7 @@ impl HarbourWindow {
         if self.over != Over::Nothing {
             return;
         }
-        let at = fit(window).in_harbour(event.position);
+        let at = self.view(window).in_harbour(event.position);
         if !self.game.open() {
             // A press anywhere hurries the night along, never a scene.
             if matches!(self.game.phase(), Phase::Quiet | Phase::Dusk | Phase::Dawn) {
@@ -494,7 +502,7 @@ impl HarbourWindow {
     }
 
     fn mouse_move(&mut self, event: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let at = fit(window).in_harbour(event.position);
+        let at = self.view(window).in_harbour(event.position);
         let pressed = event.pressed_button == Some(MouseButton::Left);
         let Some(held) = &mut self.held else { return };
         // Let go outside the window: it is still in the hand.
@@ -623,11 +631,12 @@ impl HarbourWindow {
 
     // ---- time ----
 
-    fn pass_time(&mut self, cx: &mut Context<Self>) {
+    fn pass_time(&mut self, whole: Fit, cx: &mut Context<Self>) {
         let now = Instant::now();
         let seconds = now.duration_since(self.last).as_secs_f32().min(0.1);
         self.last = now;
         self.t += seconds;
+        self.look(seconds, whole);
         for sound in self.game.tick(seconds) {
             match sound {
                 Sound::Once(name) => self.noise(name),
@@ -647,10 +656,43 @@ impl HarbourWindow {
         }
     }
 
+    /// Where a scene that is playing is looked at from: how near, and what.
+    fn aimed(&self, whole: Fit) -> Option<(f32, (f32, f32))> {
+        let (x, y, width) = self.game.close().filter(|_| !self.calm)?;
+        // A small window has more to gain.
+        let most = (1.4 / whole.scale).clamp(1.75, 2.4);
+        let zoom = (whole.right - whole.left) / (width * 1.7);
+        Some((zoom.clamp(1.2, most), (x, y)))
+    }
+
+    /// Moves in on what is happening, and back out when it is over.
+    fn look(&mut self, seconds: f32, whole: Fit) {
+        let aimed = self.aimed(whole);
+        let step = 1.0 - (-2.6 * seconds).exp();
+        if let Some((_, about)) = aimed {
+            if self.zoom < 1.02 {
+                self.about = about;
+            }
+            self.about.0 += (about.0 - self.about.0) * step;
+            self.about.1 += (about.1 - self.about.1) * step;
+        }
+        let zoom = aimed.map_or(1.0, |(zoom, _)| zoom);
+        self.zoom += (zoom - self.zoom) * step;
+        if (self.zoom - zoom).abs() < 0.002 {
+            self.zoom = zoom;
+        }
+    }
+
+    /// How the harbour sits in the window at this moment.
+    fn view(&self, window: &Window) -> Fit {
+        fit(window).closer(self.zoom, self.about)
+    }
+
     /// Asks to be drawn again: at once while something is happening, and a
     /// little later while the harbour only breathes.
     fn again(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.game.lively() || self.held.is_some_and(|held| held.down) {
+        let moving = self.aimed(fit(window)).map_or(1.0, |(zoom, _)| zoom) != self.zoom;
+        if moving || self.game.lively() || self.held.is_some_and(|held| held.down) {
             window.request_animation_frame();
         } else if !self.waiting {
             self.waiting = true;
@@ -688,20 +730,49 @@ impl HarbourWindow {
             let being = &mut frame.stage.beings[Actor::thing(held.thing).index()];
             being.0[Part::Show as usize] = 0.0;
         }
+        // What is on people's minds, now and then.
+        let mut minds = Vec::new();
+        let beat = (self.game.morning() - 1.2).rem_euclid(11.0);
+        if open && self.held.is_none() && self.game.morning() > 1.2 && (beat < 7.0 || self.calm) {
+            let age = if self.calm {
+                1.0
+            } else {
+                beat.min((7.0 - beat) * 1.2)
+            };
+            for (who, thing) in self.game.minds() {
+                let who = Actor::resident(who);
+                let (x, y) = harbour_art::mouth(who, frame.stage.get(who));
+                minds.push(((x + 10.0, y - 10.0), thing, age));
+            }
+        }
         // Whoever it would mean something to pricks up their ears.
         let mut ears = Vec::new();
         if let (true, Some(held), Some(spot)) = (open, self.held, self.target) {
-            if let Some(scene) = self.game.harbour().would(held.thing, spot) {
-                let who = scenes()[scene].who.iter().take(2);
-                ears.extend(who.map(|who| Shown {
+            if let Some((scene, at)) = self.game.harbour().comes_of(held.thing, spot) {
+                let scene = &scenes()[scene];
+                let ear = |who: usize, mood: Mood| Shown {
                     start: frame.at - 1.0,
                     end: frame.at + 9.0,
-                    what: (Actor::resident(*who), Mood::Surprise),
-                }));
+                    what: (Actor::resident(who), mood),
+                };
+                match scene.wish {
+                    // They have somewhere else in mind for it.
+                    Some((who, _)) if at != spot => ears.push(ear(who, Mood::Idea)),
+                    _ => ears.extend(
+                        scene
+                            .who
+                            .iter()
+                            .take(2)
+                            .map(|who| ear(*who, Mood::Surprise)),
+                    ),
+                }
             }
         }
         frame.moods.extend(ears.iter());
-        harbour_art::frame(&mut pen, &frame, self.t);
+        harbour_art::frame(&mut pen, season, &frame, self.t);
+        for (at, thing, age) in minds {
+            harbour_art::thought(&mut pen, at, thing, age);
+        }
         for line in &frame.lines {
             let (who, _) = line.what;
             let (x, y) = harbour_art::mouth(who, frame.stage.get(who));
@@ -779,6 +850,13 @@ impl HarbourWindow {
                 scenes()[*scene].title.of(tongue).into()
             }
             _ if !said.is_empty() => said.join(" "),
+            Phase::Morning => {
+                let mut told = vec![text::HARBOUR.of(tongue).to_string()];
+                for (who, thing) in self.game.minds() {
+                    told.push(text::mind(tongue, who, thing));
+                }
+                told.join(" ")
+            }
             _ => text::HARBOUR.of(tongue).into(),
         }
     }
@@ -1007,7 +1085,7 @@ impl HarbourWindow {
                 .game
                 .hint()
                 .filter(|_| !self.game.lively())
-                .map(|scene| text::wondering(tongue, scene)),
+                .map(|scene| text::clue(tongue, scene).into()),
             Phase::Morning
                 if self.game.harbour().day() == 1 && self.game.harbour().season() == 1 =>
             {
@@ -1046,19 +1124,27 @@ impl Render for HarbourWindow {
         let awake = window.is_window_active();
         let shown = !matches!(self.over, Over::Album(_) | Over::Picture { .. });
         let runs = awake && self.over == Over::Nothing;
+        let whole = fit(window);
         if runs {
-            self.pass_time(cx);
+            self.pass_time(whole, cx);
         }
         self.last = Instant::now();
         let season = self.game.season();
-        let fit = fit(window);
+        let view = self.view(window);
         let k = measure(window);
         let night = self.game.frame().stage.night;
         self.speaker
             .set_scene(awake.then(|| hearing::scene(season, night > 0.5, self.music && runs)));
         let backdrop = self
             .backdrop
-            .of(season, fit, |this| &mut this.backdrop, window, cx);
+            .of(season, whole, |this| &mut this.backdrop, window, cx);
+        // Enlarged, the backdrop is soft: another is painted for the scene.
+        let close = self.aimed(whole).and_then(|(zoom, about)| {
+            let there = whole.closer(zoom, about);
+            self.close
+                .of(season, there, |this| &mut this.close, window, cx)
+                .filter(|(fit, _)| *fit == there)
+        });
         if runs && self.backdrop.ready() {
             self.again(window, cx);
         }
@@ -1092,17 +1178,17 @@ impl Render for HarbourWindow {
         if !shown {
             return root.child(panels::over(self, k, window, cx));
         }
-        let Some([day, dark]) = backdrop else {
+        let Some(backdrop) = backdrop else {
             return root;
         };
-        let ops = self.moving(fit, season).ops;
+        let ops = self.moving(whole, season).ops;
         let glows = self.glows.clone();
         let canvas = canvas(
             |_, _, _| (),
             move |bounds, (), window, cx| {
                 paint::paint(
                     &ops,
-                    fit,
+                    view,
                     bounds.origin,
                     &mut glows.borrow_mut(),
                     window,
@@ -1116,18 +1202,23 @@ impl Render for HarbourWindow {
             .on_mouse_down(MouseButton::Left, cx.listener(Self::mouse_down))
             .on_mouse_move(cx.listener(Self::mouse_move))
             .on_mouse_up(MouseButton::Left, cx.listener(Self::mouse_up))
-            .child(img(day).absolute().inset_0().size_full())
-            .when(night > 0.004, |root| {
-                root.child(
-                    img(dark)
+            .children(std::iter::once(backdrop).chain(close).flat_map(|laid| {
+                let (at, [day, dark]) = laid;
+                let corner = view.on_screen((at.left, at.top));
+                let far = view.on_screen((at.right, at.foot));
+                let lay = move |image| {
+                    img(image)
                         .absolute()
-                        .inset_0()
-                        .size_full()
-                        .opacity(night.min(1.0)),
-                )
-            })
+                        .left(corner.x)
+                        .top(corner.y)
+                        .w(far.x - corner.x)
+                        .h(far.y - corner.y)
+                };
+                let dark = (night > 0.004).then(|| lay(dark).opacity(night.min(1.0)));
+                std::iter::once(lay(day)).chain(dark)
+            }))
             .child(canvas.absolute().inset_0().size_full())
-            .children(self.labels(fit, k, window, cx))
+            .children(self.labels(view, k, window, cx))
             .child(self.corner(k))
             .children(self.strip().filter(|_| quiet).map(|words| {
                 let up = if self.game.open() { 0.79 } else { 0.9 };

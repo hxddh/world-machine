@@ -2,11 +2,15 @@
 
 Every day the tide brings three things to a small harbour. You put one of them somewhere. Then you see who comes, and what happens.
 
-![The harbour in autumn](docs/screenshots/harbour.jpg)
+![The harbour in its fourth season](docs/screenshots/harbour.jpg)
 
-A bench under the lighthouse seats two people who are not speaking. A bench on a roof seats two people who cannot get down. There are 36 things, eight people, a gull, and 120 small scenes; each scene you see becomes a page of your album, and a page you have not seen shows only the shape of what it takes. A season is 28 days and ends with a picture of the harbour as you left it. The next one brings other things.
+A bench under the lighthouse seats two people who are not speaking. A bench on a roof seats two people who cannot get down. There are 36 things, eight people, a gull, and 156 small scenes; each scene you see becomes a page of your album.
 
-![A page of the album](docs/screenshots/page.jpg)
+Some of what happens is not over the next day. Someone writes to the light across the bay, and it answers. The baker keeps cooking for two. People have something on their minds, and will carry it off themselves if you leave it in the wrong place. What comes of it stays: a table outside the bakery, a second gull, a clock that is always at five.
+
+A season is 28 days. After four of them everyone stands together for a picture of the harbour as you left it, and then you play on or start over.
+
+![The picture at the end of a year](docs/screenshots/year.jpg)
 
 It plays in Chinese, English and Japanese, on Macs with Apple silicon and on Windows. There is no account and nothing is uploaded ([privacy](docs/PRIVACY.md)).
 

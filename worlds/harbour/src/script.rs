@@ -66,10 +66,11 @@ pub struct Book {
     pub small_talk: Vec<(usize, Vec<Words>)>,
 }
 
-const PAGES: [(&str, &str); 4] = [
+const PAGES: [(&str, &str); 5] = [
     ("one", include_str!("../scenes/one.txt")),
     ("two", include_str!("../scenes/two.txt")),
     ("three", include_str!("../scenes/three.txt")),
+    ("four", include_str!("../scenes/four.txt")),
     ("talk", include_str!("../scenes/talk.txt")),
 ];
 

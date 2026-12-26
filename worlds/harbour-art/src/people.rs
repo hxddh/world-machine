@@ -444,6 +444,14 @@ fn head(pen: &mut Pen, look: &Look, being: &Being, pose: Pose, t: f32, seed: f32
             }
         }
         "hat" => straw_hat(pen, 0.0, -18.0),
+        "goggles" => {
+            pen.line(&[(-22.0, 0.0), (22.0, 0.0)], 4.0, hex(0x6b3f2d));
+            for x in [-3.0, 13.0] {
+                pen.oval(x, 1.0, 8.0, 8.0, hex(0xc98a3d));
+                pen.oval(x, 1.0, 5.6, 5.6, hex(0xbfe0e6));
+                pen.oval(x + 1.0, 1.0, 2.2, 2.6, ink());
+            }
+        }
         _ => {}
     }
 }

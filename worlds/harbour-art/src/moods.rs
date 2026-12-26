@@ -8,7 +8,8 @@ use world_paint::{hex, Colour, Path, Pen, P};
 pub fn thought(pen: &mut Pen, at: P, thing: usize, age: f32) {
     let pop = (age / 0.3).clamp(0.0, 1.0);
     pen.at((at.0, at.1 - (age * 1.6).sin() * 2.0), |pen| {
-        pen.scale(pop.max(0.01), pop.max(0.01));
+        let k = pop.max(0.01) * 1.3;
+        pen.scale(k, k);
         let cloud = [
             (0.0, -44.0, 34.0, 25.0),
             (-26.0, -40.0, 17.0, 16.0),

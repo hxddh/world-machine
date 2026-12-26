@@ -17,7 +17,7 @@ world-persistence      harbour-art       ├── world-machine-desktop
 | `crates/world-persistence` | A World as text and back, and files written whole or not at all. | Any world or window |
 | `crates/world-paint` | A picture as a list of strokes, and a rasteriser for it. | Any world or window |
 | `crates/world-sound` | The sound as a pure function of commands. | Any world, window or sound device |
-| `worlds/harbour` | The harbour: its rules, its 120 scenes (`scenes/*.txt`), and how a scene plays over time. | How any of it looks |
+| `worlds/harbour` | The harbour: its rules, its 156 scenes, what each story leaves behind (`marks.rs`) (`scenes/*.txt`), and how a scene plays over time. | How any of it looks |
 | `worlds/harbour-art` | The harbour drawn: place, people, things, weather. | The window |
 | `apps/world-machine-desktop` | The window (GPUI), input, sound output, files, updates. | |
 
@@ -42,4 +42,4 @@ The place, by day and by night, is rasterised once for a window's size, on the C
 
 ## Adding a scene
 
-A scene is a few lines in `worlds/harbour/scenes/`: what it needs, its title and caption in three languages, and its moves, one after another. The tests refuse one that nobody can reach, that overlaps another, that talks too much, or that leaves somebody missing.
+A scene is a few lines in `worlds/harbour/scenes/`: what it needs, its title, caption and clue in three languages, what it follows from and who hopes for it, what it leaves behind for good, and its moves, one after another. The tests refuse one that nobody can reach, that overlaps another, that talks too much, or that leaves somebody missing.

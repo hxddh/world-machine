@@ -1,0 +1,822 @@
+/ What comes of it afterwards. Each story begins with a scene in the pages
+/ before this one, and goes on here.
+
+/ The far shore: telescopelight, cannonpier, and then
+
+# farletter | bottle | pier | noah mia
+= 你是谁 / Who are you? / あなたはだれ
+> 信里只有一句话。诺亚改了四稿。 / It was one sentence. It took Noah four drafts. / たった一行。ノアは四回書き直した。
+? 放炮能问候，不能问话。诺亚有句话想寄到对岸去。 / A cannon can say hello, but it can't ask a question. Noah has one for the far shore. / 大砲であいさつはできても、質問はできない。ノアは向こう岸に聞きたいことがある。
+! after cannonpier
+! wish noah bottle
+! takes bottle
+walk noah -70 ; look noah right ; put letter noah+28 ; to letter lift=62 near=3 0 ; walk mia -134 ; look mia right
+say mia 您写了什么？ / What did you put? / なんて書いたの？
+say noah “你是谁？港务长，诺亚。” / "Who are you? Noah, harbour master." / 「あなたはだれだ。港長、ノア」。
+mode bottle 1 ; to letter x=0 lift=60 0.4 ; to letter lift=34 0.2 ; drop letter ; mode bottle 0 ; sound pop ; wait 0.3
+to bottle x=120 lift=130 tilt=1.4 0.4 out ; snap 40 -70 460
+to bottle x=215 lift=-60 tilt=3 0.4 in ; splash 215 60 ; drop bottle ; pose noah up ; wait 0.9
+
+# farreply | bottle | - | noah mia
+= 冒充 / An impostor / にせもの
+> 他们各自查了一夜规章。规章上说，一个港口一位港务长。没说有几个港口。 / Both sat up all night with the regulations. One harbour, one harbour master, they say. They don't say how many harbours. / ふたりとも徹夜で規則を調べた。港ひとつに港長ひとり、とある。港がいくつあるかは書いていない。
+? 对岸回信了。瓶子在海上漂了两天。 / The far shore has written back. The bottle is on its way. / 向こう岸から返事が来た。瓶はいま海の上だ。
+! after farletter
+! wish noah bottle
+! takes bottle
+walk noah 66 ; look noah left ; mode bottle 1 ; sound pop ; put letter noah-28 ; to letter lift=62 near=3 0
+walk mia -80 ; look mia right
+say noah “我是港务长。你是谁？” / "I am the harbour master. Who are you?" / 「私は港長だ。あなたはだれだ」。
+mood noah cross 2.4 ; pose noah up
+snap 0 -64 420
+say noah 胡说！港务长是我！ / Nonsense! I am the harbour master! / ばかな！港長はわしだ！
+mood mia ? 1.6 ; wait 1 ; drop letter ; drop bottle
+
+# farweather | telescope | pier | noah jonas
+= 天气预报 / The forecast / 天気予報
+> 港口的天气预报从此由对岸提供。准得有点让人生气。 / The far shore has done the forecast ever since. It is so accurate that it is annoying. / それ以来、天気予報は向こう岸が出している。当たりすぎて、少し腹が立つ。
+? 两位港务长总得谈点正事。那边的旗子太小，看不清。 / Two harbour masters must have business to discuss. But their flags are too small to read from here. / 港長どうし、仕事の話もある。だが向こうの旗が小さくて読めない。
+! after farreply
+! wish noah telescope
+walk noah 66 ; look noah left ; pose noah reach ; wait 0.6
+walk jonas -84 ; look jonas right ; mood jonas ?
+say noah 他说那边雨停了，正往我们这儿来。 / He says it's stopped raining there. It's on its way to us. / 向こうは雨がやんだそうだ。こっちに向かっとると。
+look jonas left ; pose jonas up ; wait 0.4 ; sound splash ; puff -60 -210 water 30 ; puff 40 -220 water 30 ; mood jonas ! ; mood noah ! ; wait 0.2 ; puff -30 -210 water 30 ; puff 80 -210 water 30
+snap 0 -90 440
+puff 0 -210 water 30 ; pose jonas sad
+say jonas ……这人挺准。 / ...He's good. / ……よく当たるな、この人。
+
+# farlight | lantern | light | noah mia
+= 晚安 / Good night / おやすみ
+> 两位港务长每晚互道晚安。谁也没提见面。见了面，就得比谁的灯塔高。 / The two harbour masters say good night every evening. Neither has suggested meeting. They would have to compare lighthouses. / ふたりの港長は毎晩おやすみを言い合う。会おうとはどちらも言わない。会えば、灯台の背比べになる。
+? 白天的正事都谈完了。诺亚想在天黑以后，再说一句不是正事的。 / The day's business is settled. After dark, Noah would like to say something that isn't business. / 昼の仕事の話は済んだ。暗くなったら、仕事でないことをひとつ言いたい。
+! after farweather
+! wish noah lantern
+! leaves far
+night
+walk noah -74 ; look noah right ; wait 0.3
+to lantern lift=50 0.5 out ; to lantern lift=0 0.4 in ; wait 0.7
+put far =1190 =292 ; to far scale=0.1 0 ; to far scale=1 0.5 ; sound chime ; mood noah !
+say noah 他也点上了。 / He's lit his, too. / 向こうも灯したぞ。
+walk mia 96 ; look mia left ; pose mia up
+say mia 晚安——！ / Good ni-ight! / おやすみなさーい！
+snap -70 -270 660
+pose noah up ; sound horn ; wait 1.2
+
+/ Mara and Jonas: lanternpier, and then
+
+# potpier | pot | pier | mara jonas
+= 做多了 / Too much again / 作りすぎ
+> 玛拉做了四十年饭，最近忽然算不准分量。 / Forty years a cook, and lately Mara can't get the amounts right. / 料理歴四十年のマーラが、近ごろ急に分量をまちがえる。
+? 玛拉又“不小心”煮多了。码头上有个人还没吃饭。 / Mara has "accidentally" cooked too much again. Someone on the pier has not had dinner. / マーラはまた「うっかり」作りすぎた。桟橋には、まだ食べていない人がいる。
+! after lanternpier
+! wish mara pot
+mode pot 1
+walk mara -80 ; look mara right ; walk jonas 84 ; look jonas left
+say mara 做多了。 / I made too much. / 作りすぎちゃって。
+put mugs jonas-32 ; to mugs lift=46 near=3 0 ; mode mugs 1 ; mood jonas heart 1.6 ; wait 0.3
+say jonas 昨天也多了。 / There was too much yesterday, too. / きのうも作りすぎてたな。
+snap 0 -60 420
+mood mara ! ; look mara left
+say mara ……手生了。 / ...I'm out of practice. / ……腕が落ちたのよ。
+drop mugs
+
+# scarepier | scarecrow | pier | jonas mia
+= 彩排 / Rehearsal / 予行演習
+> 他练了十一遍。十一遍都说到了鱼。 / He practised it eleven times. Eleven times it turned into fish. / 十一回練習した。十一回とも魚の話になった。
+? 乔纳斯有句话要对玛拉说。先找个不会笑他的人练一练。 / Jonas has something to say to Mara. He wants to try it first on somebody who won't laugh. / ヨナスはマーラに言いたいことがある。まずは笑わない相手に練習したい。
+! after potpier
+! wish jonas scarecrow
+walk jonas -84 ; look jonas right ; pose jonas up ; wait 0.3 ; pose jonas stand
+say jonas 玛拉，我一直想说……今天鱼不错。 / Mara, I've been meaning to tell you... the fish are good today. / マーラ、ずっと言いたかったんだが……今日は魚がいい。
+pose jonas sad ; wait 0.3 ; walk mia 92 ; look mia left ; mood mia ?
+snap 0 -64 420
+say mia 它说：再来一遍，不要鱼。 / It says: again, without the fish. / 「もう一回、魚ぬきで」だって。
+mood jonas ! ; pose jonas stand ; wait 1
+
+# benchbakery | bench | bakery | mara jonas
+= 顺手钓的 / I happened to be fishing / ついでに釣れた
+> 第二天起，面包房门口多了张小桌子，给来得早的客人。来得早的总是同一个。 / From the next day there was a little table by the bakery, for early customers. The early customer is always the same one. / 翌日から、パン屋の前に小さな席ができた。早起きのお客さん用。早起きなのは、いつも同じ人だ。
+? 玛拉想让某个总站着说话的人，坐一会儿。 / There is somebody who always talks standing up. Mara would like him to sit. / いつも立ち話で帰る人がいる。マーラは、少し座っていってほしい。
+! after scarepier
+! wish mara bench
+! leaves table
+carry jonas fish ; walk mara 100 ; look mara left ; walk jonas -96 ; look jonas right ; wait 0.2
+say jonas 顺手钓的。 / I happened to be fishing. / ついでに釣れた。
+say mara 鱼放下。人也坐下。 / Put the fish down. And yourself. / 魚は置いて。あなたも座って。
+drop fish ; mood jonas ! ; sit jonas -26 right ; sit mara 28 left ; mood jonas heart 2 ; wait 0.5
+snap 0 -54 380
+mood mara heart 2 ; wait 1.3
+
+# grambakery | gramophone | bakery | jonas mara
+= 不要鱼 / Without the fish / 魚ぬき
+> 他说出来了。玛拉说，她等这句没有鱼的话，等了好些年。 / He got it out. Mara said she had waited years for a sentence with no fish in it. / とうとう言えた。魚の出てこない言葉を何年も待っていた、とマーラは言った。
+? 那句话已经练好了，还差一支曲子。 / He has the words now. All he needs is a tune. / 言葉はもうできている。あとは曲だけだ。
+! after benchbakery
+! wish jonas gramophone
+night
+mode gramophone 1 ; music on
+walk jonas -76 ; look jonas right ; walk mara 78 ; look mara left ; wait 0.3
+say jonas 玛拉。……今天没有鱼。 / Mara. ...There's no fish today. / マーラ。……今日は、魚はない。
+mood mara heart 2.4 ; pose mara dance ; pose jonas dance ; wait 0.9 ; look mara right ; look jonas left ; mood jonas note 2 ; wait 0.9 ; look mara left ; look jonas right ; mood mara note 2
+snap 0 -66 420
+walk mia -180 slow ; look mia right ; mood mia heart ; wait 0.3
+say mara 我们什么都没跳。 / We are not dancing. / 踊ってなんかいません。
+music off
+
+# letterbakery | mailbox | bakery | mara jonas
+= 回信 / An answer / 返事
+> 一封信漂了三十年。回信也写了三十年。 / The letter took thirty years to arrive. So did the answer. / 手紙が届くまで三十年。返事を書くのにも三十年。
+? 玛拉年轻的时候，在海边捡到过一封信。她一直没敢回。 / When she was young, Mara found a letter on the shore. She never dared to answer it. / 若いころ、マーラは浜辺で手紙を拾った。ずっと返事を出せずにいた。
+! after mailboxbottle
+! wish mara mailbox
+walk mara -74 ; look mara right ; put letter mara+28 ; to letter lift=62 near=3 0 ; wait 0.4 ; to letter x=-6 0.4 ; drop letter ; sound pop
+look mara left ; walk mara -150 slow
+walk jonas 74 ; look jonas left ; put letter jonas-28 ; to letter lift=62 near=3 0 ; wait 0.3
+say jonas “捡到了。三十年前。” / "Found it. Thirty years ago." / 「拾いました。三十年前に」。
+mood jonas ! 1.6 ; wait 0.6 ; look mara right
+snap -30 -64 460
+say mara ……字太难认了。 / ...Your writing was hard to read. / ……字が読みにくかったのよ。
+mood jonas heart 2 ; wait 1 ; drop letter
+
+/ Noah would like to win one: chessstatue, and then
+
+# chessmirror | chess mirror | - | noah leo
+= 半步 / Half a move / 半手
+> 对方的每一步都跟他想的一样，只是快半步。 / The other man had every idea he had, only half a move sooner. / 相手の手は自分の考えとまったく同じ。ただ、半手だけ早い。
+? 石像太强了。诺亚想找个水平差不多的。 / The statue is too strong. Noah wants somebody more on his level. / 石像は強すぎた。ノアは同じくらいの腕前の相手を探している。
+! after chessstatue
+! wish noah chess
+sit noah chess-74 right ; mood noah idea ; wait 0.6 ; pose noah reach ; sound tick ; wait 0.4 ; pose noah sit ; sound tick ; mood noah ? ; wait 0.8
+walk leo mirror+88 ; look leo left
+say leo 谁占上风？ / Who's winning? / どっちが勝ってる？
+snap 0 -60 440
+say noah 他。看着还比我老。 / He is. And he's older than I am. / 向こうだ。わしより年寄りに見えるのに。
+wait 0.4
+
+# chesstree | chess | tree | noah mia
+= 马要回家 / The horse goes home / お馬は帰りたい
+> 米娅不知道规则。她赢得毫无疑问。 / Mia did not know the rules. There was no doubt that she won. / ミアはルールを知らなかった。それでも文句なしの勝ちだった。
+? 诺亚说，跟小孩下一盘，总能赢吧。 / Surely, says Noah, he can beat a child. / 子ども相手なら勝てるだろう、とノアは言う。
+! after chessmirror
+! wish noah chess
+sit noah -74 right | sit mia 74 left
+pose noah reach ; sound tick ; wait 0.4 ; pose noah sit
+say mia 这匹马想回家了。 / This horse wants to go home. / このお馬さん、おうちに帰りたいって。
+pose mia reach ; sound tick ; wait 0.3 ; sound tick ; wait 0.3 ; pose mia sit ; mood noah ? 1 ; wait 1 ; mood noah !
+say noah ……将死了。 / ...That's checkmate. / ……詰みだ。
+mood mia !
+snap 0 -54 420
+say mia 谁死了？！ / Who's dead?! / だれが死んじゃったの？！
+
+# chessagain | chess statue | - | noah mia
+= 复仇 / The rematch / 雪辱戦
+> 诺亚赢了石像。石像到现在还没缓过来。 / Noah beat the statue. The statue still hasn't got over it. / ノアは石像に勝った。石像はいまだに立ち直れず、固まっている。
+? 输给所有人以后，诺亚想再会一会第一个对手。 / Now that he has lost to everybody, Noah would like another word with the first of them. / 全員に負けたノアは、最初の相手ともう一度勝負したい。
+! after chesstree
+! wish noah statue
+! leaves trophy
+sit noah chess-74 right ; pose noah reach ; sound tick ; wait 0.3 ; pose noah sit ; dusk
+fly statue -128 ; to gull near=3 0 ; wait 0.3 ; fly chess+14 -46 ; sound pop ; mode chess 1 ; mood noah ! ; wait 0.3 ; ~fly home
+say noah 他动了！还走错了！ / He moved! And it was a blunder! / 動いた！しかも悪手だ！
+pose noah cheer ; put trophy noah-46 ; to trophy scale=0.1 0 ; to trophy scale=1 0.3 ; sound chime
+walk mia statue+84 ; look mia left
+snap 0 -64 460
+say mia 是海鸥碰的…… / That was the gull... / カモメがさわっただけ……
+say noah 嘘。 / Shh. / しーっ。
+
+/ Leo and the egg: egg, and then
+
+# eggbed | egg bed | - | leo emma
+= 怕它着凉 / In case it's cold / 冷えるといけないから
+> 他讲了七个故事。后来打呼噜的有两个。 / He told it seven stories. After that, two of them were snoring. / お話を七つした。そのあと、いびきは二人分になった。
+? 利奥说他的腿还是酸，今天想躺着歇。蛋可以顺便带上。 / Leo's legs are still tired, he says, and he would like to lie down. The egg may as well come too. / レオの足はまだ疲れていて、今日は横になりたい。卵もついでに連れていくそうだ。
+! after egg
+! wish leo bed
+night
+to egg x=bed+34 lift=32 near=5 0.6 ; walk leo bed-20 ; to leo lift=34 near=3 0.2 ; pose leo sit ; look leo right
+say leo 从前有个酒馆老板，他一点也不喜欢小孩…… / Once upon a time there was an innkeeper who did not like children one bit... / むかしむかし、子どもなんかちっとも好きじゃない酒場の主人がいました……
+pose leo lie ; mood leo zz 5 ; sound snore ; wait 0.7 ; mood egg zz 4 ; wobble egg tilt 0.07 4 3 ; sound snore
+walk emma egg-190 ; look emma right
+snap 10 -56 440
+say emma （另一个是谁？） / (Who's the other one?) / （もうひとりは、だれ？）
+to egg x=-58 lift=0 near=0 0.5
+
+# telescopepub | telescope | pub | leo mia
+= 看天气 / Watching the weather / 天気を見ているだけ
+> 他对着大海看了九天。它在他身后站了九天。 / He watched the sea for nine days. For nine days it stood behind him. / 彼は九日間、海を見ていた。その子は九日間、彼のうしろに立っていた。
+? 蛋走了以后，利奥忽然很关心海上的天气。 / Since the egg left, Leo has taken a great interest in the weather out at sea. / 卵がいなくなってから、レオは急に海の天気を気にしはじめた。
+! after eggbeach
+! wish leo telescope
+! leaves chick
+walk leo 66 ; look leo left ; pose leo reach ; wait 0.5
+walk mia -100 ; look mia right
+say mia 您在等谁吗？ / Are you waiting for somebody? / だれか待ってるの？
+say leo 看天气。 / Watching the weather. / 天気を見とるんだ。
+put chick 230 ; ~to chick x=112 1.1 even ; wait 0.5 ; mood mia ! ; wait 0.6 ; sound pop ; mood chick heart 2 ; wait 0.6
+pose leo stand ; look leo right ; mood leo !
+snap 20 -60 420
+say leo ……晴了。 / ...It's cleared up. / ……晴れたな。
+mood leo heart 2 ; wait 0.9
+
+# tubbeach | tub | beach | leo
+= 游泳课 / A swimming lesson / 水泳教室
+> 利奥教它游泳。教到一半，换它教。 / Leo taught it to swim. Halfway through they changed places. / レオが泳ぎを教えた。途中から、教わるほうになった。
+? 小家伙该学游泳了。利奥说他会，他在书上看过。 / It is time the little one learned to swim. Leo says he knows how. He has read about it. / そろそろ泳ぎを覚える年ごろだ。レオは「まかせろ」と言う。本で読んだらしい。
+! after telescopepub
+! wish leo tub
+mode tub 1 ; put chick 92
+walk leo 0 -2 ; to leo lift=10 near=-1 0 ; splash 0 -54 ; look leo right
+say leo 看好：先吸气，再放松…… / Now watch: breathe in, and relax... / いいか、息を吸って、力を抜いて……
+~to leo lift=-46 0.9 in ; wait 0.7 ; splash 0 -54 ; mood chick ! ; wait 0.5
+to chick x=20 lift=90 near=5 0.3 out ; to chick lift=50 0.2 in ; splash 20 -54 ; ~wobble chick x 13 4 4 ; mood chick note 2 ; wait 0.6
+to leo lift=10 0.4 out ; mood leo !
+snap 0 -60 400
+say leo ……对，就像它那样。 / ...That's it. Like that. / ……そう、その調子だ。
+wait 0.4
+
+/ Leo's friend: scarecrow, benchscare, scarekite, and then
+
+# scarepost | mailbox | pub | leo noah
+= 明信片 / A postcard / 絵はがき
+> 上面一个字都没有。利奥说，一看就是它写的。 / There was not one word on it. Leo knew at once who it was from. / 一文字も書いていない。レオは、ひと目でだれからかわかった。
+? 有个朋友往南去了，没留地址。利奥每天都问有没有他的信。 / A friend went south and left no address. Every day Leo asks if there is any post. / 南へ行った友だちは住所を残さなかった。レオは毎日、手紙は来ていないかと聞く。
+! after scarekite
+! wish leo mailbox
+walk leo 74 ; look leo left ; pose leo reach ; sound creak ; wait 0.3 ; put letter leo-28 ; to letter lift=62 near=3 0 ; pose leo stand ; mood leo ! ; wait 0.5
+walk noah -88 ; look noah right
+say noah 写了什么？ / What does it say? / なんて書いてある？
+say leo 什么也没写。 / Nothing at all. / なにも書いてない。
+snap 0 -64 420
+mood leo heart 2.4
+say leo 他还是老样子。 / Same old fellow. / 相変わらずだ、あいつは。
+drop letter
+
+# scareback | scarecrow | - | leo emma
+= 回来了 / Home again / おかえり
+> 它在南边成了家。这么大的事，它也没说一声。 / It had started a family in the south. All that, and it never said a word. / 南で家族ができたらしい。そんな大事なことを、ひと言も言わない。
+? 海上漂来一顶眼熟的草帽。 / A straw hat Leo knows is floating this way. / 見覚えのある麦わら帽子が、海を流れてくる。
+! after scarepost
+! wish leo scarecrow
+! leaves straw
+walk leo -92 ; look leo right ; mood leo heart 2 ; wait 0.4
+say leo 黑了，也壮了。 / You're brown. You've filled out, too. / 日に焼けたな。たくましくもなった。
+wait 0.3 ; put straw 6 ; to straw near=-2 0 ; to straw x=74 0.8 ; sound pop ; mood leo ! 1.6 ; wait 0.5
+walk emma 156 ; look emma left ; mood emma heart
+snap 10 -64 440
+say leo ……你怎么不早说！ / ...Why didn't you say so! / ……なんで早く言わないんだ！
+wait 0.4
+
+/ Mia and the air: kite, bedballoons, and then
+
+# cannonmia | cannon | - | mia evan
+= 一号飞行员 / Pilot number one / 第一飛行士
+> 飞行距离：零。声音倒是飞得很远。 / Distance flown: none. The bang went a long way. / 飛行距離、ゼロ。音だけは遠くまで飛んだ。
+? 米娅梦见自己会飞。她觉得只差一点推力。 / Mia has dreamed that she can fly. All she needs, she thinks, is a push. / ミアは空を飛ぶ夢を見た。あと足りないのは、ひと押しだけだと思っている。
+! after bedballoons
+! wish mia cannon
+mode mia goggles ; walk mia 86 ; look mia left ; walk evan -92 ; look evan right
+pose mia up
+say mia 我准备好了！ / I'm ready! / 準備よし！
+say evan 我没有。 / I'm not. / こっちはまだだ。
+fly -40 -40 ; peck 0.4 ; ~fly 40 -260 stay ; sound boom ; to cannon x=-20 0.1 ; ~to cannon x=0 0.8 ; puff 60 -70 smoke 30 ; puff 90 -90 smoke 26 ; wait 0.4 ; mode mia soot ; pose mia stand ; mood evan !
+snap 0 -64 440
+say mia ……我飞了吗？ / ...Did I fly? / ……わたし、飛んだ？
+fly home
+
+# balloonkite | balloons kite | - | mia evan emma
+= 我来过这儿 / I've been here before / ここ、来たことある
+> 米娅说，从上面看，跟她梦见的一模一样。没有人出声。 / Mia said it looked exactly as it had in her dream. Nobody said a word. / 上から見た景色は夢とそっくり、とミアは言った。だれも何も言わなかった。
+? 一样东西带不动米娅，两样也许行。大人们答应在下面拽着。 / One of them won't lift Mia. Two might. The grown-ups have promised to hold on. / ひとつでは浮かばない。ふたつなら浮かぶかも。大人たちは下で綱を持つと約束した。
+! after cannonmia
+! wish mia balloons
+! leaves kite
+mode mia goggles ; walk mia 0 ; walk evan -150 ; look evan right ; walk emma 156 ; look emma left
+to balloons x=0 near=3 0.4 | to kite x=70 lift=230 0.7 ; string mia kite ; sound whoosh ; pose mia up
+to mia lift=170 1.6 | to balloons lift=130 1.6 | to kite lift=380 1.6
+~wobble mia tilt 0.08 3 5 ; ~wobble balloons tilt 0.05 3 5 ; wait 0.4
+say mia 我来过这儿！ / I've been here before! / ここ、来たことある！
+mood evan ! ; mood emma ! ; wait 0.5
+snap 20 -190 640
+say emma ……是吗。 / ...Have you? / ……そうなの？
+to mia lift=0 1.1 | to balloons lift=0 1.1 | to kite lift=60 1.1
+pose mia cheer ; string x kite cut ; to kite lift=0 0.3 ; to balloons x=-58 near=0 0.3 ; wait 0.4
+
+/ The goat's career: goat, goatbakery, cakegoat, and then
+
+# goatjob | goat | - | mara noah
+= 试用期 / On trial / 試用期間
+> 试用一天。围裙没有通过试用期。 / It was given a day's trial. The apron did not get through it. / 試用期間は一日。エプロンのほうが、もたなかった。
+? 赶不走，那就给它找份工作。 / If it won't leave, it can have a job. / 追い払えないなら、働いてもらおう。
+! after cakegoat
+! wish mara goat
+walk mara -104 ; look mara right
+say mara 吃了多少，就干多少。 / You'll work off what you ate. / 食べた分は、働いてもらうからね。
+put blanket 2 ; to blanket near=5 lift=-6 0 ; sound pop ; mood goat ? ; wait 0.7
+walk mara -200 ; look mara left ; pose goat peck ; puff 10 -34 red 14 ; wait 0.5 ; puff 10 -34 red 14 ; drop blanket ; mode goat 2 ; wait 0.3 ; pose goat stand
+walk noah 110 ; look noah left ; walk mara -104 ; look mara right ; mood mara !
+snap 0 -56 420
+say noah 它的围裙呢？ / Where's its apron? / エプロンは？
+say mara ……它下班了。 / ...It's finished for the day. / ……もう上がったみたい。
+
+# goatmail | goat mailbox | - | mara leo
+= 人人都喜欢的邮递员 / Everybody's favourite postman / 人気の郵便屋さん
+> 信都送到了。账单一张也没有。 / Every letter arrived. Not one bill did. / 手紙はぜんぶ届いた。請求書は一枚も届かなかった。
+? 面包房的活儿它干不了。也许能送信。 / The bakery did not suit it. Perhaps the post will. / パン屋は向いていなかった。郵便ならどうだろう。
+! after goatjob
+! wish mara mailbox
+! leaves post
+walk mara -140 ; look mara right ; mode goat 3 ; sound pop ; wait 0.4 ; walk leo 170 ; look leo left
+to goat x=100 0.7 even ; put letter 142 ; to letter lift=56 near=3 0 ; sound bleat ; to letter x=leo-28 0.3 ; mood leo heart
+say leo 没有我的账单？ / Any bills for me? / 請求書は来てないか？
+pose goat peck ; puff 130 -30 snow 14 ; wait 0.5 ; pose goat stand ; mood goat ? 1.6
+snap 40 -60 460
+say mara 它找对工作了。 / It's found its calling. / 天職だったのね。
+drop letter ; to goat x=-58 0.7
+
+/ Mia and the snowman: snowman, umbrellasnowman, and then
+
+# snowtub | snowman tub | - | mia jonas
+= 泡个凉水澡 / A cold bath / 水風呂
+> 水是凉的。后来，浴缸里的水多了一点。 / The water was cold. Afterwards there was a little more of it. / 水は冷たかった。そのあと、浴槽の水が少しだけ増えた。
+? 光有伞不够。米娅说，热了就该泡凉水。 / Shade is not enough. When you're hot, says Mia, you get into cold water. / 日陰だけでは足りない。暑いときは水に入るものだ、とミアは言う。
+! after umbrellasnowman
+! wish mia tub
+! takes snowman
+mode tub 1 ; walk mia tub+84 ; look mia left
+to snowman lift=70 0.3 out ; to snowman x=tub near=-1 0.4 ; to snowman lift=14 0.2 in ; splash tub -54 ; mood snowman heart 1.6 ; wait 0.9
+mode snowman 1 ; ~to snowman lift=-30 1.6 ; puff tub -60 water 12 ; walk jonas 200 ; look jonas left ; wait 0.4 ; drop snowman ; mood mia ? 1.6
+say mia 它去哪儿了？ / Where did it go? / どこ行っちゃったの？
+snap 20 -60 440
+say jonas ……还在里面呢。 / ...It's still in there. / ……まだ、中にいるよ。
+mood mia ! ; wait 0.8
+
+# snowbottle | bottle | roof | mia
+= 醒来 / Waking up / 目がさめたら
+> 米娅把它装进瓶子，放在全港口最冷的地方。早上，它小小地站在那儿。 / Mia put it in a bottle, in the coldest place in the harbour. In the morning there it stood, very small. / ミアは瓶に入れて、港でいちばん寒い場所に置いた。朝になると、小さくなって立っていた。
+? 米娅从浴缸里舀了一瓶水，在找全港口最冷的地方。 / Mia has a bottleful from the bath, and wants the coldest place in the harbour. / ミアは浴槽の水を瓶にくんで、港でいちばん寒い場所を探している。
+! after snowtub
+! wish mia bottle
+! takes bottle
+! leaves snow
+walk mia -60 ; look mia right
+say mia 你睡这儿。不许热。 / You sleep here. No getting warm. / ここで寝るの。あったまっちゃだめ。
+night ; puff -20 -90 snow 26 ; puff 50 -100 snow 26 ; sound chime ; wait 0.4 ; puff 10 -90 snow 26 ; drop bottle ; put mini 0
+day ; mood mia ! ; wait 0.3
+snap 0 -40 360
+say mia ……你是不是瘦了？ / ...Have you lost weight? / ……ちょっとやせた？
+mood mini heart 2 ; mood mia heart 2 ; wait 1.2
+
+/ Bread and jam: jambakery, and then
+
+# clockbakery | clock | bakery | mara sofia leo
+= 更早 / Earlier still / もっと早く
+> 到了第四天，两个人都是前一天晚上开的门。 / By the fourth day they were both opening the night before. / 四日目には、ふたりとも前の晩に店を開けていた。
+? 玛拉和索菲亚都想当港口第一个开门的人。得有个钟作证。 / Mara and Sofia each mean to be the first to open. They need a clock for a witness. / マーラもソフィアも、港でいちばん早く店を開けたい。証人になる時計がいる。
+! after jambakery
+! wish mara clock
+walk mara -100 ; look mara right ; walk sofia 100 ; look sofia left
+say mara 我五点开门。 / I open at five. / うちは五時に開けるわ。
+say sofia 我四点。 / I open at four. / うちは四時。
+mood mara cross 2 ; mood sofia cross 2 ; night ; sound bell ; wait 0.3
+walk leo -176 ; look leo right ; mood leo ?
+snap 0 -64 460
+say leo 我还没打烊呢。 / I haven't even closed. / うちはまだ閉めてもいないぞ。
+day
+
+# signbakery | signpost | bakery | sofia mara jonas
+= 往哪边走 / Which way / どっちだ
+> 客人照着牌子走了一下午，一口也没吃上。 / The customer followed the signs all afternoon and never got a bite. / お客は一日じゅう看板どおりに歩いて、ひと口も食べられなかった。
+? 门开得再早，客人也得知道往哪边走。 / It's no use opening early if nobody knows which way to go. / いくら早く開けても、お客が道を知らなくては始まらない。
+! after clockbakery
+! wish sofia signpost
+walk mara -78 | walk sofia 78 | walk jonas -186
+look mara right ; look sofia left
+pose mara reach ; mode signpost 1 ; sound creak ; pose mara stand ; pose sofia reach ; mode signpost 0 ; sound creak ; wait 0.2 ; pose mara reach ; pose sofia stand ; mode signpost 1 ; sound creak ; mood jonas ? 1.6 ; wait 0.3
+say jonas 所以我到哪边吃？ / So where do I eat? / で、どっちで食えばいいんだ？
+snap -20 -64 460
+mood mara ! ; mood sofia ! ; pose mara stand ; wait 0.5
+say sofia ……中间？ / ...In the middle? / ……真ん中、とか？
+
+# jamshop | jam | bakery | sofia mara leo
+= 合伙 / Partners / 共同経営
+> 招牌两面都能看。哪一面朝外，看风。 / The sign has two sides. Which of them faces out depends on the wind. / 看板には表と裏がある。どちらが外を向くかは、風しだい。
+? 面包和果酱，其实只差一块招牌。 / All that stands between the bread and the jam is a sign. / パンとジャムに足りないのは、看板一枚だけ。
+! after signbakery
+! wish sofia jam
+! takes jam
+! leaves shop
+walk mara -46 | walk sofia 60
+look mara right ; look sofia left ; drop jam ; put bread 0 ; puff 0 -20 flour ; sound pop ; mood mara heart ; mood sofia heart ; wait 0.6
+put shop =818 =500 ; sound creak
+say mara “玛拉和索菲亚”。 / "Mara and Sofia's." / 「マーラとソフィアの店」。
+say sofia “索菲亚和玛拉”。 / "Sofia and Mara's." / 「ソフィアとマーラの店」。
+walk leo 128 ; look leo left
+snap -10 -64 440
+say leo 有吃的就行。 / So long as there's food. / 食えりゃ、どっちでもいい。
+drop bread
+
+/ Whose great-grandfather: statue, statuetrunk, and then
+
+# statueeasel | easel statue | - | emma noah leo
+= 复原像 / As he really was / 復元図
+> 完全是照大家说的画的：眉毛要威严，鼻子要大。 / It was painted just as they asked: grand eyebrows, and a large nose. / みんなの言うとおりに描いた。眉はりりしく、鼻は大きく。
+? 他原来长什么样？艾玛说，问问大家就能画出来。 / What did he really look like? Emma says she can paint him if everyone tells her what they remember. / もとはどんな顔だったのか。みんなに聞けば描ける、とエマは言う。
+! after statuetrunk
+! wish emma easel
+walk emma easel-72 ; look emma right ; pose emma reach ; walk noah statue+76 ; look noah left ; walk leo statue+132 ; look leo left
+say noah 眉毛再威严一点。 / Grander eyebrows. / 眉はもっとりりしく。
+say leo 鼻子再大一点。 / A bigger nose. / 鼻はもっと大きく。
+mode easel 4 ; sound pop ; fly statue -128 ; to gull near=3 0 ; pose emma stand ; mood noah ? ; mood leo ?
+snap 10 -70 460
+say emma ……这不是它吗。 / ...That's him. / ……これ、あの子よね。
+sound squawk ; wait 0.6 ; fly home
+
+# statuetub | tub statue | - | mia noah leo
+= 洗干净了 / Washed / 洗ってみたら
+> 底座上写着：“样品”。这是诺亚和利奥头一回意见一致。 / The plinth says "Display model". It is the first thing Noah and Leo have ever agreed about. / 台座には「見本」とあった。ノアとレオの意見が合ったのは、これが初めてだ。
+? 一百年没洗澡了。洗干净，说不定名字就出来了。 / He has not had a bath in a hundred years. Under all that there may be a name. / 百年もお風呂に入っていない。洗えば、名前が出てくるかもしれない。
+! after statueeasel
+! wish mia tub
+mode tub 1 ; walk mia 2 14 ; look mia right ; pose mia reach ; walk noah statue+80 ; look noah left ; walk leo statue+136 ; look leo left
+splash statue -90 ; wait 0.4 ; splash statue -40 ; wait 0.4 ; splash statue -10 ; mood mia !
+say mia 有字！“样……品”。 / There are words! "Display... model." / 字が出てきた！「み……ほん」。
+mood noah ! ; mood leo ! ; wait 0.9
+snap 20 -66 460
+say noah 她念错了。 / She's misread it. / 読みまちがいだな。
+say leo 嗯，念错了。 / Yes. Misread. / ああ、読みまちがいだ。
+
+/ The gull and the other gull: mirror, and then
+
+# mirrorpier | mirror | pier | noah jonas
+= 礼物 / A present / 贈りもの
+> 它给对方带了条鱼。对方也给它带了一条，一模一样。 / It brought the other one a fish. The other one had brought the very same. / 相手に魚を持っていった。相手も、そっくり同じ魚を持ってきていた。
+? 海鸥不跟镜子打架了。它最近老照镜子，还带着东西。 / The gull has stopped fighting the mirror. It has been practising being nice. / カモメは鏡とけんかをしなくなった。近ごろは、手みやげを用意している。
+! after mirror
+! wish noah mirror
+carry gull fish ; fly -70 2 ; look gull right ; mood gull heart 2.4 ; mood mirror heart 2.4 ; wait 1.2
+walk noah 88 ; look noah left ; walk jonas 146 ; look jonas left
+say noah 怎么不吃？ / Why don't they eat? / なぜ食べない？
+snap 0 -56 420
+say jonas 都在等对方先吃。 / Each is waiting for the other to start. / 相手が先に食べるのを待ってる。
+wait 0.8 ; drop fish ; ~fly home ; wait 0.6
+
+# mirrorroof | mirror | roof | noah evan
+= 镜子后面 / Behind the mirror / 鏡のうしろ
+> 这一次，对方先吃了。 / This time the other one started. / 今度は、相手が先に食べた。
+? 海鸥又带了一条鱼来。这次它想去个高一点的地方。 / The gull has another fish. This time it would like somewhere with a view. / カモメはまた魚を持ってきた。今度は、もっと眺めのいい場所がいいらしい。
+! after mirrorpier
+! wish noah mirror
+! leaves mate
+carry gull fish ; fly -64 2 ; look gull right ; mood gull heart 2 ; wait 0.8
+put mate 240 -200 ; to mate near=6 0 ; to mate x=62 y=2 1.1 ; sound squawk ; mood gull ? ; wait 0.7
+drop fish ; mood mate heart 2.4 ; mood gull ! ; walk evan -126 ; look evan right ; wait 0.2
+snap 0 -40 420
+say evan ……有两只。 / ...There are two of them. / ……二羽いる。
+mood gull heart 3 ; wait 1.4
+
+/ The whale: grampier, and then
+
+# drumpier | drum | pier | jonas mia
+= 打拍子 / Keeping time / 拍子をとる
+> 它听懂了节拍。码头上的人全湿了。 / It understood the beat. Everyone on the pier was soaked. / 拍子はちゃんと伝わった。桟橋の全員がずぶぬれになった。
+? 上次来唱歌的那位还在附近。它好像想学点新的。 / The one who came to sing is still about. It seems to want to learn something new. / このあいだ歌いに来たお客が、まだ近くにいる。新しいことを覚えたいらしい。
+! after grampier
+! wish jonas drum
+walk mia -68 ; look mia right ; pose mia cheer ; walk jonas 84 ; look jonas right ; sound drum ; wobble drum x 2 30 0.6 ; wait 0.5
+splash =520 =850 ; to whale show=1 0 ; to whale lift=1 1 out ; mood whale note ; sound drum ; wait 0.5
+to whale lift=0.35 0.2 ; to whale lift=1 0.2 ; sound splash ; puff -70 -170 water 36 ; puff 20 -190 water 36 ; puff 100 -170 water 36 ; mood jonas ! ; wait 0.3 ; puff -20 -170 water 36 ; puff 60 -180 water 36
+snap 130 -20 640
+say mia 它会打拍子！ / It can keep time! / 拍子とってる！
+pose jonas sad
+say jonas 下次轻一点。 / Softer, next time. / 次は、もう少し小さく頼む。
+to whale lift=0 0.9 in ; to whale show=0 0
+
+# signpier | signpost | pier | noah jonas
+= 问路 / Asking the way / 道をたずねる
+> 原来它前两次都不是来听歌的。它迷路了。 / So it had not come for the music, either time. It was lost. / 前の二回も、歌を聴きに来たのではなかった。道に迷っていたのだ。
+? 它又来了，在码头边转来转去，好像在找一块牌子。 / It is back, going round and round by the pier as if it were looking for a sign. / また来た。桟橋のまわりをぐるぐる回って、何か目印を探しているようだ。
+! after drumpier
+! wish noah signpost
+walk noah -84 ; look noah right ; walk jonas 84 ; look jonas right
+splash =520 =850 ; to whale show=1 0 ; to whale lift=1 1 out ; mood whale ? 2.4 ; wait 0.6
+say noah 它在找什么？ / What's it looking for? / 何を探しとるんだ？
+wobble signpost tilt 0.06 12 0.6 ; sound creak ; mood whale ! 1.6 ; sound whale ; wait 0.6
+snap 140 -20 640
+say jonas ……它是来问路的。 / ...It came to ask the way. / ……道を聞きに来てたのか。
+~to whale x=900 2.4 in ; wait 1.2 ; to whale lift=0 1.2 in ; to whale show=0 0
+
+# bellpier | bell | pier | mia jonas
+= 带孩子认路 / Showing the little one / 子どもに道を教える
+> 它指给孩子看：就是这儿。有鼓，有灯，有人招手。 / It was showing the little one: here it is. There's a drum, a light, and people who wave. / 子どもに教えていた。ここだよ。太鼓があって、灯りがあって、手を振る人がいる。
+? 那位客人该到家了。敲一敲，也许听得见。 / Our visitor should be home by now. It might hear, if somebody rang. / あのお客は、もう家に着いたころ。鳴らせば聞こえるかもしれない。
+! after signpier
+! wish mia bell
+! leaves calf
+walk mia -64 ; look mia right ; pose mia reach ; sound bell ; wobble bell tilt 0.2 9 1.6 ; walk jonas 84 ; look jonas right
+splash =520 =850 ; to whale show=1 0 ; to whale lift=1 1 out ; pose mia stand ; wait 0.2
+put calf =730 =872 ; to calf lift=-60 0 ; to calf lift=0 0.6 out ; splash =730 =860 ; mood calf heart 2 ; mood mia heart 2
+say mia 它带了个小的！ / It's brought a little one! / ちっちゃい子を連れてきた！
+snap 260 -10 760
+sound whale
+say jonas 你家的？真像你。 / Yours? It has your eyes. / おまえの子か。そっくりだ。
+to whale lift=0 1 in ; to whale show=0 0
+
+/ What time it is: clock, clockpub, and then
+
+# clockbell | clock bell | - | noah leo mia
+= 对时 / Setting the clocks / 時刻合わせ
+> 大钟说十二点，座钟说五点，肚子说三点。大家听肚子的。 / The bell said twelve, the clock said five, and stomachs said three. They went by the stomachs. / 鐘は十二時、時計は五時、おなかは三時。みんなはおなかに従った。
+? 酒馆的钟永远五点。诺亚说，得找个准的来对一对。 / At the pub it is always five. Noah wants something reliable to set it by. / 酒場の時計はいつも五時。正しいもので合わせねばならん、とノアは言う。
+! after clockpub
+! wish noah bell
+mode clock 1 ; walk noah bell+68 ; look noah left ; pose noah reach ; sound bell ; wobble bell tilt 0.2 9 1.6 ; walk leo clock-80 ; look leo right
+say noah 十二点整！ / Twelve o'clock sharp! / 正午ちょうど！
+pose noah stand
+say leo 五点。 / Five. / 五時だ。
+mood noah cross 1.6 ; mood leo cross 1.6 ; walk mia 190 ; look mia left
+snap 10 -64 460
+say mia 我饿了。 / I'm hungry. / おなかすいた。
+mood noah ! ; mood leo ! ; wait 0.6
+
+# clocklight | clock | light | noah leo
+= 港口时间 / Harbour time / 港の時刻
+> 全港表决，七比一：现在是五点。以后也是。 / Put to the vote, seven to one: it is five o'clock. It is staying that way. / 港の投票の結果、七対一。いまは五時。これからも五時。
+? 到底几点，得挂在大家都看得见的地方，再投个票。 / What time it is should be up where everyone can see it. And then put to the vote. / いま何時なのか、みんなに見える場所にかけて、投票で決めよう。
+! after clockbell
+! wish leo clock
+! takes clock
+! leaves dial
+mode clock 1 ; walk noah -96 ; look noah right ; walk leo 70 14 | walk mia -160 14 | walk jonas -214 14 | walk evan -268 14 | walk sofia 124 14
+look leo left ; look mia right ; look jonas right ; look evan right ; look sofia left
+say noah 同意现在五点的，举手。 / All in favour of five o'clock? / いまは五時だと思う人。
+pose leo up ; pose mia up ; pose jonas up ; pose evan up ; pose sofia up ; wait 0.4 ; pose noah sad
+drop clock ; puff 0 -60 dust 14 ; put dial =1322 =716 ; to dial lift=246 near=20 scale=0.1 0 ; to dial scale=1 0.4 ; sound chime ; wait 0.4
+snap 30 -130 640
+say leo 那该开门了。 / Then it's opening time. / じゃあ、開店の時間だ。
+pose leo cheer ; wait 0.8
+
+/ How many are in the tent: tent, and then
+
+# tentpub | tent | pub | leo noah
+= 再来三杯 / Three more / あと三杯
+> 那晚帐篷里要了十九杯。利奥数了数外面的人，八个，一个不少。 / The tent ordered nineteen that night. Leo counted the people outside. All eight were there. / その晩、テントから十九杯の注文。レオが外の人数を数えると、八人全員そろっていた。
+? 上次进帐篷的人都出来了。应该是都出来了。 / Everyone who went into the tent has come out again. Everyone should have. / この前テントに入った人は、みんな出てきた。出てきたはずだ。
+! after tent
+! wish leo tent
+night
+walk leo 92 ; look leo left ; put mugs 34 6 ; mode mugs 3 ; wait 0.3
+say tent 再来三杯！ / Three more! / あと三杯！
+drop mugs ; sound pop ; wobble tent tilt 0.03 20 0.8 ; walk noah -100 ; look noah right ; mood noah ?
+say noah 里面是谁？ / Who's in there? / 中にいるのはだれだ？
+snap 0 -60 420
+say leo 我以为是你。 / I thought it was you. / あんただと思ってた。
+mood noah ! ; mood leo ! ; wait 0.8
+
+# tentlight | tent | light | mia evan
+= 数影子 / Counting shadows / 影をかぞえて
+> 外面站着三个人。帐篷上有五个影子。 / There were three of them outside. There were five shadows on the tent. / 外には三人。テントには影が五つ。
+? 帐篷里到底有谁？天黑以后，从外面就能看见。 / Who is in that tent? After dark you can see from outside. / テントの中にいるのはだれだろう。暗くなれば、外から見える。
+! after tentpub
+! wish mia tent
+night
+mode tent 5 ; walk mia -96 | walk evan -150 | walk sofia 104
+look mia right ; look evan right ; look sofia left ; wait 0.3
+say mia 一、二、三、四……五个。 / One, two, three, four... five. / いち、に、さん、し……五人。
+say evan 可我们都在外面。 / But we're all out here. / でも、みんな外にいるよ。
+mood mia ! ; mood evan ! ; mood sofia ! ; wait 0.4
+snap -10 -60 440
+wait 0.5 ; mode tent 0 ; sound click ; wait 0.9
+
+# tentpot | tent pot | - | mara mia
+= 汤好了 / Soup's ready / スープができたよ
+> 出来了一只螃蟹、一只海鸥和一只小鸡。还有一位只要求留一碗。 / Out came a crab, a gull and a chick. One more only asked for a bowl to be saved. / 出てきたのは、カニとカモメとひよこ。あとひとりは、一杯取っておいてと言っただけ。
+? 想知道里面有谁，不用进去。用香味叫它们出来。 / You needn't go in to find out who's there. Something that smells good will bring them out. / だれがいるのか、入らなくてもわかる。いいにおいで呼べばいい。
+! after tentlight
+! wish mara pot
+mode pot 1 ; walk mara pot+84 ; look mara left ; walk mia pot+140 ; look mia left
+say mara 汤好了！ / Soup's ready! / スープができたわよ！
+wobble tent tilt 0.05 20 1.6 ; put crab tent ; to crab near=3 0 ; to crab x=-150 0.7 ; put chick tent ; to chick near=3 0 ; to chick x=-6 0.6 ; to gull x=tent y=tent near=3 0 ; pose gull stand ; to gull x=-196 0.7 ; look gull right ; sound squawk ; mood mia ! ; mood mara !
+say mia 就这些？ / Is that everyone? / これで全部？
+snap 0 -56 460
+say tent 给我留一碗！ / Save me a bowl! / 一杯とっといて！
+mood mara ? ; mood mia ? ; wait 0.9 ; drop crab ; drop chick ; fly home
+
+/ Evan's house: door, doormailbox, and then
+
+# doorpier | door | pier | jonas noah
+= 海那边有人敲门 / A knock from the sea / 海からのノック
+> 门外就是海。客人进来之前，擦了擦脚。 / There is only sea on the other side. The caller wiped its feet before coming in. / ドアの外は海。お客は、入る前に足をふいた。
+? 有了门牌，就会有客人。这回可能从没想到的那边来。 / Now that it's an address, there will be callers. They may come from the side nobody expects. / 住所ができれば、客も来る。今度は、思いもよらない側から。
+! after doormailbox
+! wish noah door
+wait 0.2 ; sound tick ; wait 0.2 ; sound tick ; wait 0.2 ; sound tick ; walk jonas -80 ; look jonas right ; mood jonas ?
+say jonas 谁啊？ / Who is it? / どちらさん？
+mode door 1 ; sound creak ; put crab 60 ; to crab near=-2 0 ; wait 0.2 ; wobble crab x 4 16 0.7 ; wait 0.7 ; mood jonas ! ; to crab x=-26 near=3 0.9
+walk noah -140 ; look noah right
+say noah 找谁的？ / Who does it want? / だれに用だって？
+snap 0 -60 420
+to crab x=50 0.8 ; mode door 0 ; sound thud ; drop crab
+say jonas 它说走错门了。 / It says it has the wrong door. / 部屋をまちがえたってさ。
+
+# doorbed | door bed | - | evan emma
+= 新家 / A place of his own / 新居
+> 有门，有床。墙的事，埃文还在想。 / It has a door and a bed. Evan is still thinking about the walls. / ドアがある。ベッドもある。壁のことは、まだ考え中。
+? 有门，有地址。埃文觉得可以搬进来了，带上睡觉的东西就行。 / It has a door and an address. Evan feels he could move in, if he had something to sleep on. / ドアもある、住所もある。あとは寝る場所さえあれば引っ越せる、とエヴァンは思う。
+! after doorpier
+! wish evan bed
+night
+walk evan bed-14 ; to evan lift=34 near=3 0.2 ; pose evan sit ; look evan left ; walk emma door-76 ; look emma right ; pose emma reach ; sound tick ; wait 0.2 ; sound tick ; wait 0.2
+say evan 谁呀？ / Who is it? / どなた？
+pose emma stand
+say emma 我看得见你。 / I can see you. / 見えてるんだけど。
+mood evan ! ; wait 0.3
+snap 0 -60 440
+say evan ……怎么看见的？ / ...How? / ……どうやって？
+wait 0.5
+
+# doortree | door | tree | evan leo
+= 新居落成 / Housewarming / 新築祝い
+> 墙是画的。大家进门的时候，都低了低头。 / The walls are drawn on the ground. Everybody ducked on the way in. / 壁は地面に描いた線。それでもみんな、頭を下げて入ってきた。
+? 埃文想好了墙的事。他要请大家来做客，从正门进。 / Evan has settled the matter of the walls. Everyone is invited, by the front door. / 壁の問題は片づいた。エヴァンはみんなを招くつもりだ。玄関からどうぞ。
+! after doorbed
+! wish evan door
+! leaves chalk
+put chalk 84 6 ; mode door 1 ; sound creak ; walk evan 70 ; look evan left
+walk emma -70 ; walk emma 120 14 | walk jonas -130 | walk leo -190 ; walk leo -60 ; walk leo 176
+look emma left ; look jonas right ; look leo left ; pose evan up
+say evan 随便坐。小心墙！ / Sit anywhere. Mind the walls! / 好きに座って。壁に気をつけて！
+to leo tilt=0.6 0.4 in ; sound thud ; puff leo 0 dust 14 ; mood leo ! ; pose evan stand ; wait 0.3
+snap 60 -50 480
+say leo ……墙是软的。 / ...Your walls are soft. / ……やわらかい壁だな。
+to leo tilt=0 0.3
+
+/ The crab goes into business: snowmanbeach, potbeach, and then
+
+# rugbeach | rug | beach | sofia evan
+= 旧货摊 / Second-hand / 古道具屋
+> 一根胡萝卜，一把铲子，一只袜子。看着都很眼熟，价钱公道。 / A carrot, a spade and a sock. It all looked familiar, and the prices were fair. / ニンジン一本、シャベル一本、靴下片方。どれも見覚えがある。値段は良心的。
+? 螃蟹捡了不少“没人要的”东西，想找块布铺开。 / The crab has found a good many things "nobody wanted", and would like something to lay them out on. / カニは「だれのものでもない」品をずいぶん拾った。広げる敷物がほしい。
+! after potbeach
+! wish sofia rug
+put crab 0 ; to crab lift=6 near=-1 0 ; mode crab 1 ; put sock -36 ; to sock lift=2 near=3 0 ; put picture 40 ; mode picture 3 ; to picture near=3 0 ; wait 0.3
+walk sofia -96 ; look sofia right ; walk evan 104 ; look evan left ; mood evan !
+say evan 这不是我的铲子吗？ / Isn't that my spade? / それ、おれのシャベルじゃない？
+wobble crab x 4 14 0.8 ; wait 0.5
+say sofia 它说，两块。 / It says two coins. / 硬貨二枚だって。
+snap 0 -46 420
+say evan ……能便宜点吗？ / ...Would it take one? / ……負けてくれない？
+drop crab ; drop sock ; drop picture
+
+# trunkbeach | trunk | beach | noah
+= 开业 / Grand opening / 開店
+> 港口多了一家店。什么都收，主要收你没看好的。 / The harbour has a new shop. It takes anything, mostly whatever you were not watching. / 港に新しい店ができた。なんでも扱う。主に、目を離したすきのものを。
+? 螃蟹的生意做大了，想要个像样的柜台。请了诺亚来剪彩。 / The crab's business is growing, and it wants a proper counter. Noah is to open it. / カニの商売は大きくなり、ちゃんとした台がほしい。開店の式にはノアを招いた。
+! after rugbeach
+! wish noah trunk
+! leaves stall
+put stall 96 ; put crab 96 ; to crab lift=30 near=-1 0 ; walk noah -90 ; look noah right ; pose noah up
+say noah 我宣布，本店正式开…… / I declare this shop op... / 本日ここに、開店を宣言しま……
+to crab x=-30 lift=0 near=5 0.6 ; to crab x=-70 lift=110 0.3 ; sound pop ; mode noah cap ; mode crab 2 ; mood noah ! ; to crab lift=0 0.2 in ; ~to crab x=96 lift=30 near=-1 0.9 ; pose noah stand ; wait 1.1
+snap 10 -52 420
+say noah ……我的帽子，多少钱？ / ...How much for my cap? / ……わしの帽子、いくらだ？
+wait 0.5
+
+/ The band: drum, pianopub, and then
+
+# drumpiano | drum piano | - | mia mara jonas
+= 排练 / Band practice / 合同練習
+> 四个人，三种拍子，两首歌。大家都觉得是别人错了。 / Four players, three tempos, two songs. Each was sure it was somebody else. / 四人で、拍子は三つ、曲は二つ。みんな、まちがえたのは自分以外だと思っている。
+? 港口要开音乐会了。开之前，最好先练一次。 / The harbour is to have a concert. It might be as well to practise first. / 港で音楽会を開くことになった。その前に、一度は練習したほうがいい。
+! after pianopub
+! wish mia drum
+walk mia drum-66 ; look mia right ; walk mara piano+72 ; look mara left ; walk leo piano+130 | walk jonas drum-126
+look leo left ; look jonas right ; pose mia cheer ; pose mara reach ; pose leo cheer ; pose jonas cheer
+sound drum ; wobble drum x 2 30 2 ; mood jonas note ; wait 0.4 ; sound piano ; mood mara note ; wait 0.3 ; sound drum ; mood leo note ; wait 0.4 ; sound squawk ; sound drum ; wait 0.4
+pose mara stand
+say mara 我们在弹哪一首？ / Which one are we playing? / いま、どの曲？
+snap 0 -64 480
+say mia 最响的那首！ / The loud one! / いちばんうるさいやつ！
+sound drum ; wait 0.6
+
+# pianolight | piano | light | mara noah
+= 满座 / Full house / 満員御礼
+> 全港口都在台上。台下坐着一只海鸥和一只螃蟹，都说很好。 / The whole harbour was on stage. In the audience were a gull and a crab. Both enjoyed it. / 港の全員が舞台の上。客席にはカモメとカニ。どちらも、よかったと言っている。
+? 排练得差不多了。灯塔下有现成的灯光。 / They are nearly ready. By the lighthouse the lighting is already in. / 練習はもう十分。灯台の下なら、照明もついている。
+! after drumpiano
+! wish mara piano
+night
+walk mara -74 ; look mara right ; pose mara reach ; music on ; sound piano
+walk leo 74 | walk jonas 128 | walk noah 182 | walk mia -130 | walk sofia -184 | walk evan -238 | walk emma -292
+look leo left ; look jonas left ; look noah left ; look mia right ; look sofia right ; look evan right ; look emma right
+pose leo cheer ; pose jonas cheer ; pose mia cheer ; pose sofia dance ; pose evan dance ; pose emma dance ; mood leo note ; mood mia note ; mood sofia note ; mood emma note
+put crab 40 60 ; to gull x=-20 y=64 near=3 0 ; pose gull stand ; look gull right ; wait 0.8
+say noah 谁来当观众？ / Who's going to be the audience? / で、客はだれがやるんだ？
+snap -20 -60 620
+mood crab heart ; wait 0.3
+say gull 嗝。 / Burp. / げふ。
+music off ; wait 0.5 ; drop crab ; fly home
+
+/ Evan the discoverer: telescope, laddertelescope, and then
+
+# telescopebeach | telescope | beach | evan mia
+= 拿反了 / The wrong way round / あべこべ
+> 埃文发现大海其实很小。他没告诉别人，怕海难过。 / Evan discovered that the sea is quite small. He told no one, in case it minded. / エヴァンは、海が本当は小さいことを発見した。海が気にするといけないので、だれにも言っていない。
+? 埃文觉得，不一定要看远处。也可以看看海滩。 / Evan thinks discoveries need not be far away. There might be one on the beach. / 発見は遠くにあるとはかぎらない。砂浜にもあるかもしれない、とエヴァンは思う。
+! after laddertelescope
+! wish evan telescope
+walk evan 66 ; look evan left ; pose evan reach ; wait 0.4 ; walk mia -72 ; look mia right ; mood evan !
+say evan 米娅！你跑那么远干什么？ / Mia! What are you doing all the way out there? / ミア！なんでそんな遠くにいるの？
+mood mia ? 1.6 ; wait 0.5
+snap 0 -60 400
+say mia 我就在这儿呀。 / I'm right here. / ここにいるよ。
+pose evan stand ; mood evan ? ; wait 0.4 ; pose evan reach ; wait 0.7
+
+# telescopepier | telescope | pier | evan noah
+= 埃文岛 / Evan Island / エヴァン島
+> 埃文岛存在了四分钟。然后它吸了口气，走了。 / Evan Island lasted four minutes. Then it took a breath and left. / エヴァン島は四分間存在した。それから息を吸って、行ってしまった。
+? 埃文还差一个以自己名字命名的东西。得到离海最近的地方去找。 / Nothing has been named after Evan yet. He will have to look from as near the sea as he can get. / 自分の名前がついたものが、まだない。海にいちばん近い場所で探してみよう。
+! after telescopebeach
+! wish evan telescope
+splash =520 =850 ; to whale show=1 0 ; to whale lift=0.55 1 out
+walk evan -70 ; look evan right ; pose evan reach ; walk noah -128 ; look noah right ; mood evan !
+say evan 陆地！我叫它埃文岛！ / Land! I name it Evan Island! / 陸だ！エヴァン島と名づける！
+pose noah up ; wait 0.3 ; to whale lift=1 0.5 out ; puff =530 =740 water 34 ; sound whale ; mood noah ! ; pose evan stand
+snap 130 -10 620
+~to whale lift=0 1.2 in
+say noah ……地图上我先用铅笔画。 / ...I'll put it on the chart in pencil. / ……海図には鉛筆で描いておこう。
+to whale show=0 0
+
+/ One more, for some that had only a beginning
+
+# fishreply | bottle | beach | jonas mia
+= 她问你好 / She sends her regards / よろしくとのこと
+> 鱼妈妈的字不太好认。大意是：谢谢，他吃得好吗，记得穿暖。 / The mother's writing is not easy. Roughly: thank you, is he eating, and wrap up warm. / お母さん魚の字は読みにくい。だいたいこうだ。ありがとう、ちゃんと食べてますか、暖かくして。
+? 乔纳斯放走了一条鱼，还托它带了句话。 / Jonas let a fish go, and gave it a message for its mother. / ヨナスは魚を一匹逃がし、ひとつ伝言を頼んだ。
+! after fishbowlpier
+! wish jonas bottle
+! takes bottle
+walk jonas -70 ; look jonas right ; mode bottle 1 ; sound pop ; put letter jonas+28 ; to letter lift=62 near=3 0 ; splash 0 -30 ; wait 0.4
+walk mia 80 ; look mia left ; mood mia ?
+say jonas 是它妈妈写的。 / It's from its mother. / あいつのおふくろさんからだ。
+say mia 说什么了？ / What does she say? / なんて？
+mood jonas heart 2
+snap 0 -56 400
+say jonas 谢谢我没吃它。 / Thanks me for not eating him. / 食べないでくれてありがとう、だと。
+drop letter ; drop bottle
+
+# seesawbakery | seesaw | bakery | leo mara
+= 秤 / The scales / はかり
+> 一个利奥等于四十二个面包。玛拉说，月底看账本就知道。 / One Leo is forty-two loaves. Mara could have told you from her books. / レオひとりは、パン四十二個分。マーラは帳簿を見て、とっくに知っていた。
+? 利奥说他不重，是米娅太轻。得找个公道的地方称一称。 / Leo says he isn't heavy, Mia is light. He would like to be weighed somewhere fair. / 自分が重いのではなく、ミアが軽いのだ、とレオは言う。公平な場所で量ってほしい。
+! after seesaw
+! wish leo seesaw
+walk leo 64 ; to leo lift=8 near=3 0.2 ; pose leo sit ; look leo left ; mode seesaw 1 ; sound creak ; walk mara -128 ; look mara right ; pose mara reach
+put bread -64 ; to bread lift=62 near=3 0 ; sound pop ; wait 0.3 ; to bread scale=1.5 0.1 ; sound pop ; wait 0.3 ; to bread scale=2.1 0.1 ; sound pop ; wait 0.2
+say mara 四十一……四十二。 / Forty-one... forty-two. / 四十一……四十二。
+mode seesaw 2 ; to bread lift=8 0.2 | to leo lift=62 0.2
+sound creak ; mood leo ! ; wait 0.3
+snap 0 -60 420
+say leo 现在能吃了吗？ / May I eat them now? / もう食べてもいいか？
+drop bread ; mode seesaw 0 ; to leo lift=8 0.2 ; wait 0.3
+
+# beetree | beehive | tree | sofia evan
+= 乔迁 / Moving in / お引っ越し
+> 蜜蜂搬进了埃文的帽子。房租是每月一勺蜜。 / The bees have moved into Evan's hat. The rent is a spoonful of honey a month. / ハチたちはエヴァンの帽子に引っ越した。家賃は月にスプーン一杯のはちみつ。
+? 蜜蜂还惦记着那朵会走路的花。 / The bees are still thinking about that flower that walks. / ハチたちは、あの歩く花が忘れられない。
+! after beehive
+! wish sofia beehive
+walk sofia -90 ; look sofia right ; walk evan 160 ; look evan left ; put bees 0 ; to bees lift=70 near=4 0 ; sound buzz ; mood evan ! ; wait 0.4
+say evan 我只是路过。 / I'm only passing. / 通りかかっただけです。
+to bees x=160 lift=128 1 ; mode bees 1 ; walk evan 90 ; to bees x=90 0.5 ; mood bees heart 2 ; wait 0.3
+snap 0 -76 440
+say sofia 它们问，还有没有空房。 / They want to know if you have a spare room. / 空き部屋はあるかって。
+mood evan heart 1.6 ; look evan right ; wait 0.9 ; drop bees
+
+# lanterntree | lantern | tree | mia noah
+= 选举结果 / The result / 選挙結果
+> 萤火虫选出了主席。得票百分之百，主席没有发言。 / The fireflies elected a chairman, with every vote. The chairman did not make a speech. / 蛍たちは議長を選んだ。得票率は百パーセント。議長のあいさつはなかった。
+? 上次的会没开完。它们约好在树下接着开。 / The last meeting was adjourned. They have agreed to go on with it under the tree. / この前の会議はまだ終わっていない。続きは木の下で、と決めたらしい。
+! after lantern
+! wish mia lantern
+night
+put fireflies 0 ; to fireflies lift=74 near=3 0 ; to fireflies scale=2.4 0 ; ~to fireflies scale=0.9 1.6 ; walk mia -86 ; look mia right ; wait 0.4
+say mia 选好了，是最大的那只。 / They've chosen. It's the big one. / 決まったよ。いちばん大きいの。
+walk noah 88 ; look noah left ; pose noah up
+snap 0 -66 420
+say noah 恭喜。 / Congratulations. / おめでとう。
+wait 0.5 ; mood lantern ! ; wait 0.9
+
+# easelroof | easel | roof | emma leo evan
+= 画大一点 / Make me bigger / もっと大きく
+> 本来画的是港口。后来，画里没有地方放港口了。 / It was to be a picture of the harbour. In the end there was no room in it for the harbour. / 港の絵のはずだった。最後には、港を描く場所がなくなった。
+? 艾玛想把整个港口画下来。得站高一点。 / Emma wants to paint the whole harbour. She will need to be higher up. / エマは港全体を描きたい。もう少し高いところから。
+! after easelpier
+! wish emma easel
+walk emma -58 ; look emma right ; pose emma reach ; walk leo 72 ; look leo left ; walk evan 126 ; look evan left
+say leo 把我画大一点。 / Make me bigger. / おれを、もう少し大きく。
+say evan 那我也要。 / Me too, then. / じゃあ、おれも。
+wait 0.3 ; mode easel 5 ; sound pop ; pose emma stand ; wait 0.4
+snap 10 -50 400
+say emma ……没地方了。 / ...That's all the room there is. / ……もう描くとこ、ないわよ。
+wait 0.3

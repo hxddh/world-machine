@@ -21,6 +21,7 @@
 //! ```
 
 use crate::cast::{self, Actor, RESIDENTS, SPOTS, THINGS, WIDE};
+use crate::marks;
 use crate::{Scene, Words};
 
 /// What about an actor a scene can move.
@@ -173,7 +174,7 @@ impl Stage {
         };
         for (index, who) in RESIDENTS.iter().enumerate() {
             let being = &mut stage.beings[index].0;
-            (being[0], being[1]) = home(index, marks);
+            (being[0], being[1]) = marks::home(index, marks);
             being[Part::Show as usize] = 1.0;
             being[Part::Face as usize] = if who.home.0 < WIDE / 2.0 { 1.0 } else { -1.0 };
         }
@@ -181,25 +182,6 @@ impl Stage {
         (gull[0], gull[1]) = PERCH;
         gull[Part::Face as usize] = -1.0;
         gull[Part::Show as usize] = 1.0;
-        if marks.contains(&"hat") {
-            gull[Part::Mode as usize] = 1.0;
-        }
-        if marks.contains(&"seat") {
-            // The bench they made it up on, and the two of them on it.
-            for being in 0..RESIDENTS.len() {
-                if on_the_seat(being, marks) {
-                    stage.beings[being].0[Part::Pose as usize] = Pose::Sit as u8 as f32;
-                    stage.beings[being].0[Part::Near as usize] = 4.0;
-                    stage.beings[being].0[Part::Face as usize] =
-                        if being == 0 { 1.0 } else { -1.0 };
-                }
-            }
-            if let Some(seat) = Actor::named("seat") {
-                let seat = &mut stage.beings[seat.index()].0;
-                (seat[0], seat[1]) = SEAT;
-                seat[Part::Show as usize] = 1.0;
-            }
-        }
         let whale = &mut stage.beings[Actor::WHALE.index()].0;
         (whale[0], whale[1]) = (520.0, 850.0);
         for (thing, spot) in placed {
@@ -211,6 +193,7 @@ impl Stage {
                 being[Part::Face as usize] = -1.0;
             }
         }
+        marks::set_out(&mut stage, marks);
         stage
     }
 
@@ -229,29 +212,6 @@ impl Stage {
 
 /// The top of the lighthouse, which is the gull's.
 pub const PERCH: (f32, f32) = (1322.0, 214.0);
-
-/// Where the bench ends up for good: at the foot of the steps.
-const SEAT: (f32, f32) = (900.0, 690.0);
-
-fn on_the_seat(index: usize, marks: &[&str]) -> bool {
-    marks.contains(&"seat") && matches!(RESIDENTS[index].id, "evan" | "emma")
-}
-
-fn home(index: usize, marks: &[&str]) -> (f32, f32) {
-    if on_the_seat(index, marks) {
-        let side = if RESIDENTS[index].id == "evan" {
-            -23.0
-        } else {
-            23.0
-        };
-        return (SEAT.0 + side, SEAT.1 + 1.0);
-    }
-    // Since they made it up, Evan's place is beside Emma.
-    if marks.contains(&"pair") && RESIDENTS[index].id == "evan" {
-        return (876.0, 542.0);
-    }
-    RESIDENTS[index].home
-}
 
 /// Where a thing stands at its spot: in the middle alone, to one side
 /// when there are two.
@@ -391,6 +351,8 @@ pub struct Timeline {
     pub bursts: Vec<Shown<Burst>>,
     pub sounds: Vec<(f32, Sound)>,
     pub photo: Photo,
+    /// When the scene itself begins, if something was carried there first.
+    pub begins: f32,
     pub length: f32,
 }
 
@@ -427,6 +389,7 @@ impl Timeline {
                 y: cast::HIGH / 2.0,
                 width: WIDE,
             },
+            begins: 0.0,
             length: 0.0,
         }
     }
@@ -456,9 +419,12 @@ impl Timeline {
         for held in self.carried.iter().filter(|held| held.on(t)) {
             let (who, what) = held.what;
             let by = *stage.get(who);
+            let shown = by.get(Part::Show);
             let face = by.get(Part::Face);
             let (x, up) = match who {
-                Actor::GULL => (26.0, -20.0),
+                // In its claws on the way, in its beak once it stands.
+                Actor::GULL if by.pose() == Pose::Fly => (26.0, -20.0),
+                Actor::GULL => (40.0, 16.0),
                 _ => (26.0, 44.0),
             };
             let thing = &mut stage.beings[what.index()].0;
@@ -466,6 +432,7 @@ impl Timeline {
             thing[1] = by.get(Part::Y);
             thing[2] = by.get(Part::Lift) + up;
             thing[Part::Near as usize] = by.get(Part::Near) + 2.0;
+            thing[Part::Show as usize] *= shown;
         }
         Frame {
             at: t,
@@ -509,18 +476,45 @@ pub fn perform(
     start: Stage,
     placed: &[(usize, usize)],
 ) -> Result<Timeline, String> {
-    let mut hand = Hand::new(start, spot);
-    hand.set_down(dropped, scene, placed);
-    hand.make_room(scene);
-    for (number, line) in &scene.moves {
-        hand.line(line)
-            .map_err(|error| format!("{}, line {number}: {error}: {line}", scene.id))?;
-    }
-    if hand.made.photo.at == 0.0 {
-        return Err(format!("{}: takes no photo", scene.id));
-    }
-    let end = hand.now;
-    Ok(hand.made.finish(end + 0.6))
+    Hand::new(start, spot).act(scene, dropped, placed)
+}
+
+/// `scene`, for something let go of at `meant` and not where the scene is:
+/// whoever hopes for it comes and carries it there first.
+pub fn fetched(
+    scene: &Scene,
+    meant: usize,
+    spot: usize,
+    dropped: usize,
+    start: Stage,
+    placed: &[(usize, usize)],
+) -> Result<Timeline, String> {
+    let mut hand = Hand::new(start, meant);
+    let landed: Vec<_> = placed
+        .iter()
+        .map(|(thing, at)| (*thing, if *thing == dropped { meant } else { *at }))
+        .collect();
+    let thing = Actor::thing(dropped);
+    hand.set_down(dropped, scene, &landed);
+    let who = Actor::resident(scene.wish.ok_or("nobody hopes for it")?.0);
+    let x = hand.stage.x(thing);
+    let side = if hand.stage.x(who) < x { -30.0 } else { 30.0 };
+    hand.walk(who, x + side, hand.at.y + 4.0, 560.0);
+    hand.look(who, x);
+    hand.mood(who, Mood::Idea, 1.0);
+    hand.now += 0.5;
+    hand.made.carried.push(Shown {
+        start: hand.now,
+        end: f32::MAX,
+        what: (who, thing),
+    });
+    hand.hear(Sound::Once("pop"));
+    let to = Spot::of(spot);
+    hand.walk(who, to.x + side, to.y + 4.0, 500.0);
+    hand.release(thing);
+    hand.made.begins = hand.now;
+    (hand.spot, hand.at) = (spot, to);
+    hand.act(scene, dropped, placed)
 }
 
 /// `thing` put down where nothing new happens: someone looks, and says so.
@@ -598,7 +592,7 @@ pub fn dawn(from: Stage, placed: &[(usize, usize)], marks: &[&str]) -> Timeline 
     for index in 0..RESIDENTS.len() {
         hand.now = 0.0;
         let who = Actor::resident(index);
-        let (x, y) = home(index, marks);
+        let (x, y) = marks::home(index, marks);
         hand.walk(who, x, y, 420.0);
         let face = morning.beings[index].get(Part::Face);
         hand.set(who, Part::Face, face);
@@ -612,6 +606,40 @@ pub fn dawn(from: Stage, placed: &[(usize, usize)], marks: &[&str]) -> Timeline 
     hand.set(Actor::GULL, Part::Face, -1.0);
     end = end.max(hand.now);
     hand.made.finish(end)
+}
+
+/// Everyone together on the quay, for the picture at the end of a year.
+pub fn gathered(placed: &[(usize, usize)], marks: &[&str]) -> Stage {
+    let mut stage = Stage::morning(placed, marks);
+    let rows = [
+        ["noah", "jonas", "mara", "evan"],
+        ["leo", "mia", "sofia", "emma"],
+    ];
+    for (row, names) in rows.iter().enumerate() {
+        for (index, name) in names.iter().enumerate() {
+            let who = Actor::named(name).expect("someone who lives here");
+            let being = &mut stage.beings[who.index()].0;
+            let left = if row == 0 { 676.0 } else { 640.0 };
+            being[Part::X as usize] = left + index as f32 * 72.0;
+            being[Part::Y as usize] = [700.0, 744.0][row];
+            being[Part::Face as usize] = if index < 2 { 1.0 } else { -1.0 };
+            being[Part::Near as usize] = 0.0;
+            let pose = match *name {
+                "mia" | "evan" => Pose::Cheer,
+                _ => Pose::Stand,
+            };
+            being[Part::Pose as usize] = pose as u8 as f32;
+        }
+    }
+    // The gull has found the highest place there is.
+    let noah = *stage.get(Actor::named("noah").expect("someone who lives here"));
+    let gull = &mut stage.beings[Actor::GULL.index()].0;
+    gull[Part::X as usize] = noah.get(Part::X);
+    gull[Part::Y as usize] = noah.get(Part::Y);
+    gull[Part::Lift as usize] = 122.0;
+    gull[Part::Near as usize] = 1.0;
+    gull[Part::Face as usize] = 1.0;
+    stage
 }
 
 /// Something small to do while nothing is happening: someone strolls a few
@@ -765,6 +793,26 @@ impl Hand {
             spot,
             at: Spot::of(spot),
         }
+    }
+
+    /// The whole of a scene, from the moment its thing lands.
+    fn act(
+        mut self,
+        scene: &Scene,
+        dropped: usize,
+        placed: &[(usize, usize)],
+    ) -> Result<Timeline, String> {
+        self.set_down(dropped, scene, placed);
+        self.make_room(scene);
+        for (number, line) in &scene.moves {
+            self.line(line)
+                .map_err(|error| format!("{}, line {number}: {error}: {line}", scene.id))?;
+        }
+        if self.made.photo.at == 0.0 {
+            return Err(format!("{}: takes no photo", scene.id));
+        }
+        let end = self.now;
+        Ok(self.made.finish(end + 0.6))
     }
 
     /// The thing lands, and moves up if it has to share.

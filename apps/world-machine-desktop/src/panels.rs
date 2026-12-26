@@ -6,7 +6,7 @@ use gpui::{
     div, hsla, img, prelude::*, px, rgb, AnyElement, ClickEvent, Context, FontWeight, MouseButton,
     ObjectFit, Role, SharedString, Window,
 };
-use harbour::{scenes, Tongue};
+use harbour::{scenes, Tongue, SEASONS};
 use world_machine_desktop::album::{self, Picture};
 use world_machine_desktop::game::Phase;
 use world_machine_desktop::{platform, release_version, text};
@@ -186,12 +186,14 @@ fn season(
 ) -> AnyElement {
     let tongue = this.tongue;
     let harbour = this.game.harbour();
-    let (title, line) = text::ending(
-        tongue,
-        harbour.season(),
-        album::new_this_season(harbour),
-        harbour.pages().len(),
-    );
+    let (season, seen) = (harbour.season(), harbour.pages().len());
+    let year = harbour.year_ends();
+    let (title, line) = if year {
+        let new = album::new_in(harbour, SEASONS);
+        text::year(tongue, season / SEASONS, new, seen)
+    } else {
+        text::ending(tongue, season, album::new_in(harbour, 1), seen)
+    };
     let picture = Picture::season(harbour);
     let wide = 760.0 * k;
     let photo = photo(this, picture.clone(), wide, WHOLE, window, cx);
@@ -218,6 +220,19 @@ fn season(
                     .flex()
                     .justify_end()
                     .gap(px(10.0 * k))
+                    .when(year, |row| {
+                        row.child(button(
+                            "over",
+                            text::START_OVER.of(tongue),
+                            false,
+                            k,
+                            cx,
+                            |this, window, cx| {
+                                this.show(Over::Settings, window, cx);
+                                this.sure = true;
+                            },
+                        ))
+                    })
                     .child(button(
                         "save",
                         text::SAVE_PICTURE.of(tongue),
@@ -228,7 +243,12 @@ fn season(
                     ))
                     .child(button(
                         "season",
-                        text::NEXT_SEASON.of(tongue),
+                        if year {
+                            text::ANOTHER_YEAR
+                        } else {
+                            text::NEXT_SEASON
+                        }
+                        .of(tongue),
                         true,
                         k,
                         cx,
@@ -276,7 +296,7 @@ struct Grid {
 }
 
 const HEAD: f32 = 132.0;
-const WORDS: f32 = 74.0;
+const WORDS: f32 = 90.0;
 
 fn grid(k: f32, window: &Window) -> Grid {
     let size = window.viewport_size();
@@ -430,14 +450,18 @@ fn tile(
     let picture = Picture::of(this.game.harbour(), scene);
     let seen = matches!(picture, Picture::Seen(_));
     let frame = 7.0 * k;
-    let photo = photo(
-        this,
-        picture,
-        grid.wide - frame * 2.0 - 4.0,
-        SHAPE,
-        window,
-        cx,
-    );
+    // What comes after something not seen yet is nobody's to tell.
+    let later = !seen && !this.game.harbour().awaits(scene);
+    let wide = grid.wide - frame * 2.0 - 4.0;
+    let photo = if later {
+        div()
+            .w(px(wide))
+            .h(px((wide / SHAPE).round()))
+            .bg(rgb(LINEN))
+            .into_any_element()
+    } else {
+        photo(this, picture, wide, SHAPE, window, cx)
+    };
     let told = &scenes()[scene];
     let (title, line): (SharedString, SharedString) = if seen {
         (
@@ -449,10 +473,12 @@ fn tile(
                 .to_string()
                 .into(),
         )
+    } else if later {
+        (text::LATER_ON.of(tongue).into(), "".into())
     } else {
         (
             text::UNSEEN.of(tongue).into(),
-            text::takes(tongue, scene).into(),
+            text::clue(tongue, scene).trim_end_matches('。').into(),
         )
     };
     let words = div()
@@ -475,7 +501,7 @@ fn tile(
                 .line_height(px(17.0 * k))
                 .text_color(rgb(FAINT))
                 .text_ellipsis()
-                .line_clamp(2)
+                .line_clamp(3)
                 .child(line),
         );
     let page = div()
