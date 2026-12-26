@@ -4,6 +4,7 @@
 use harbour::cast::{RESIDENTS, SPOTS, THINGS};
 use harbour::play::{perform, Stage};
 use harbour::{scenes, small_talk, Tongue};
+use skrifa::{FontRef, MetadataProvider};
 use std::collections::BTreeSet;
 
 const TYPE: [(Tongue, [&[u8]; 2]); 3] = [
@@ -63,10 +64,10 @@ fn the_type_has_every_character_that_is_shown() {
         let mut wanted: BTreeSet<char> = said(tongue).chars().collect();
         wanted.retain(|letter| !letter.is_control());
         for face in faces {
-            let face = ttf_parser::Face::parse(face, 0).expect("the face can be read");
+            let face = FontRef::new(face).expect("the face can be read");
             let missing: String = wanted
                 .iter()
-                .filter(|letter| face.glyph_index(**letter).is_none())
+                .filter(|letter| face.charmap().map(**letter).is_none())
                 .collect();
             assert!(missing.is_empty(), "{tongue:?} has no {missing}");
         }
@@ -77,12 +78,16 @@ fn the_type_has_every_character_that_is_shown() {
 /// them is only asked to be in some face.
 #[test]
 fn the_type_has_the_apps_own_words() {
-    let faces = TYPE.map(|(_, faces)| ttf_parser::Face::parse(faces[0], 0).unwrap());
+    let faces = TYPE.map(|(_, faces)| FontRef::new(faces[0]).unwrap());
     let source = include_str!("../src/text.rs");
     let missing: String = source
         .chars()
         .filter(|letter| *letter as u32 > 0x2e00)
-        .filter(|letter| faces.iter().all(|face| face.glyph_index(*letter).is_none()))
+        .filter(|letter| {
+            faces
+                .iter()
+                .all(|face| face.charmap().map(*letter).is_none())
+        })
         .collect();
     assert!(missing.is_empty(), "no face has {missing}");
 }
