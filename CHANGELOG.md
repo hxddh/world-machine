@@ -15,7 +15,7 @@ What happens is no longer over the next day.
 - **Fewer, better.** Twenty of the 3.0 scenes are gone, and 56 are new.
 - People who walk behind the big tree are behind it.
 
-Played for 40 years by a script that puts things down anywhere, a year shows about 80 scenes and the end of about eight stories. One that looks at who is interested first sees about 100, with one to three days in a season on which nothing new comes of it.
+Played for 40 years by a script that puts things down anywhere, a year shows about 85 scenes and the end of about 13 of the 25 stories, with four days in the first season and ten in the last on which nothing new comes of it. One that looks at who is interested first sees about 105 scenes and as many endings, with one to three such days in a season.
 
 **A harbour from 3.0** does not open here; it is set aside in the save folder, and [`v3.0.0`](https://github.com/hxddh/world-machine/releases/tag/v3.0.0) still opens it.
 
