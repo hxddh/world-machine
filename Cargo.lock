@@ -105,7 +105,7 @@ checksum = "b169f7a6d4742236a0a00c541b845991d0ac43e546831af1249753ab4c3aa3a0"
 dependencies = [
  "cfg-if",
  "cipher",
- "cpufeatures 0.2.17",
+ "cpufeatures",
  "zeroize",
 ]
 
@@ -544,12 +544,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
-name = "base64"
-version = "0.23.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
-
-[[package]]
 name = "bindgen"
 version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -571,27 +565,12 @@ dependencies = [
 
 [[package]]
 name = "bit-set"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "08807e080ed7f9d5433fa9b275196cfc35414f66a0c79d864dc51a0d825231a3"
-dependencies = [
- "bit-vec 0.8.0",
-]
-
-[[package]]
-name = "bit-set"
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "34ddef2995421ab6a5c779542c81ee77c115206f4ad9d5a8e05f4ff49716a3dd"
 dependencies = [
- "bit-vec 0.9.1",
+ "bit-vec",
 ]
-
-[[package]]
-name = "bit-vec"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7"
 
 [[package]]
 name = "bit-vec"
@@ -639,15 +618,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"
 dependencies = [
  "generic-array",
-]
-
-[[package]]
-name = "block-buffer"
-version = "0.12.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa"
-dependencies = [
- "hybrid-array",
 ]
 
 [[package]]
@@ -760,15 +730,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "calendar"
-version = "0.1.0"
-dependencies = [
- "hands",
- "lives",
- "world-core",
-]
-
-[[package]]
 name = "calloop"
 version = "0.14.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -851,17 +812,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "chronicle"
-version = "0.1.0"
-dependencies = [
- "calendar",
- "hands",
- "lives",
- "world-core",
- "world-projection",
-]
-
-[[package]]
 name = "chrono"
 version = "0.4.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -881,7 +831,7 @@ version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "773f3b9af64447d2ce9850330c473515014aa235e6a783b02db81ff39e4a3dad"
 dependencies = [
- "crypto-common 0.1.7",
+ "crypto-common",
  "inout",
  "zeroize",
 ]
@@ -1031,12 +981,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "const-oid"
-version = "0.10.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a6ef517f0926dd24a1582492c791b6a4818a4d94e789a334894aa15b0d12f55c"
-
-[[package]]
 name = "const-random"
 version = "0.1.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1057,30 +1001,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "conversation"
-version = "0.1.0"
-dependencies = [
- "lives",
- "serde_json",
- "world-core",
- "world-projection",
- "world-voice-prompt",
-]
-
-[[package]]
 name = "convert_case"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "633458d4ef8c78b72454de2d54fd6ab2e60f9e02be22f3c6104cdc8a4e0fceb9"
-dependencies = [
- "unicode-segmentation",
-]
-
-[[package]]
-name = "convert_case"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "affbf0190ed2caf063e3def54ff444b449371d55c58e513a95ab98eca50adb49"
 dependencies = [
  "unicode-segmentation",
 ]
@@ -1304,15 +1228,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cpufeatures"
-version = "0.3.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566"
-dependencies = [
- "libc",
-]
-
-[[package]]
 name = "crc32fast"
 version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1372,15 +1287,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "crypto-common"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
-dependencies = [
- "hybrid-array",
-]
-
-[[package]]
 name = "ctor"
 version = "1.0.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1403,15 +1309,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
-name = "days"
-version = "0.1.0"
-dependencies = [
- "world-art",
- "world-core",
- "world-projection",
-]
-
-[[package]]
 name = "deranged"
 version = "0.5.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1432,7 +1329,7 @@ version = "2.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "799a97264921d8623a957f6c3b9011f3b5492f557bbb7a5a19b7fa6d06ba8dcb"
 dependencies = [
- "convert_case 0.10.0",
+ "convert_case",
  "proc-macro2",
  "quote",
  "rustc_version",
@@ -1456,20 +1353,9 @@ version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
 dependencies = [
- "block-buffer 0.10.4",
- "crypto-common 0.1.7",
+ "block-buffer",
+ "crypto-common",
  "subtle",
-]
-
-[[package]]
-name = "digest"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2"
-dependencies = [
- "block-buffer 0.12.1",
- "const-oid",
- "crypto-common 0.2.2",
 ]
 
 [[package]]
@@ -1826,12 +1712,6 @@ dependencies = [
  "futures-sink",
  "spin 0.9.9",
 ]
-
-[[package]]
-name = "fnv"
-version = "1.0.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
 
 [[package]]
 name = "foldhash"
@@ -2202,7 +2082,6 @@ dependencies = [
  "anyhow",
  "async-channel",
  "async-task",
- "backtrace",
  "bindgen",
  "bitflags 2.13.2",
  "chrono",
@@ -2232,7 +2111,6 @@ dependencies = [
  "pollster 0.4.0",
  "postage",
  "profiling",
- "proptest",
  "rand 0.9.5",
  "raw-window-handle",
  "refineable",
@@ -2510,13 +2388,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "hands"
+name = "harbour"
 version = "0.1.0"
 dependencies = [
- "days",
- "lives",
  "world-core",
- "world-projection",
+]
+
+[[package]]
+name = "harbour-art"
+version = "0.1.0"
+dependencies = [
+ "harbour",
+ "world-paint",
 ]
 
 [[package]]
@@ -2628,7 +2511,7 @@ version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e"
 dependencies = [
- "digest 0.10.7",
+ "digest",
 ]
 
 [[package]]
@@ -2669,15 +2552,6 @@ dependencies = [
  "serde_json",
  "serde_urlencoded",
  "url",
-]
-
-[[package]]
-name = "hybrid-array"
-version = "0.4.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "27f864f10dfb56725ce5ce5472bc52252c8f93a4ab86327122cebf62c5f59a17"
-dependencies = [
- "typenum",
 ]
 
 [[package]]
@@ -2838,7 +2712,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "525e9ff3e1a4be2fbea1fdf0e98686a6d98b4d8f937e1bf7402245af1909e8c3"
 dependencies = [
  "byteorder-lite",
- "quick-error 2.0.1",
+ "quick-error",
 ]
 
 [[package]]
@@ -2951,58 +2825,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
-name = "jiff"
-version = "0.2.46"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "175dc66334db3b9ab9985bf8b61cfed50dc16d20964bb47f9e479adcae984a7f"
-dependencies = [
- "jiff-core",
- "jiff-static",
- "jiff-tzdb-platform",
- "log",
- "portable-atomic",
- "portable-atomic-util",
- "serde_core",
- "windows-link 0.2.1",
-]
-
-[[package]]
-name = "jiff-core"
-version = "0.1.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e599b80292e597019b8b3e392de3f4bea2959ddfb8c7dff60e035e9e311a2c1b"
-dependencies = [
- "log",
-]
-
-[[package]]
-name = "jiff-static"
-version = "0.2.46"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7b1af7547d47354bc438d797e3854601bde8f8d185780c5ba4ab27afa54f1ba"
-dependencies = [
- "jiff-core",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "jiff-tzdb"
-version = "0.1.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0980fca2cc272465bd60e82397607ba9f33add9e48defd77923301bbd03808f2"
-
-[[package]]
-name = "jiff-tzdb-platform"
-version = "0.1.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "875a5a69ac2bab1a891711cf5eccbec1ce0341ea805560dcd90b7a2e925132e8"
-dependencies = [
- "jiff-tzdb",
-]
-
-[[package]]
 name = "jni"
 version = "0.22.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3079,15 +2901,6 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "keyring-core"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb1e621458ca9c51aa110bd0339d4751a056b9576bf1253aee1aa560dda0fc9d"
-dependencies = [
- "log",
 ]
 
 [[package]]
@@ -3230,26 +3043,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "11d3d7f243d5c5a8b9bb5d6dd2b1602c0cb0b9db1621bafc7ed66e35ff9fe092"
 
 [[package]]
-name = "lives"
-version = "0.1.0"
-dependencies = [
- "world-core",
- "world-projection",
-]
-
-[[package]]
-name = "living-stage-bench"
-version = "0.1.0"
-dependencies = [
- "gpui",
- "gpui_platform",
- "serde_json",
- "world-gpui",
- "world-pack-protocol",
- "world-projection",
-]
-
-[[package]]
 name = "lock_api"
 version = "0.4.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3384,7 +3177,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
 dependencies = [
  "cfg-if",
- "digest 0.10.7",
+ "digest",
 ]
 
 [[package]]
@@ -3489,7 +3282,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b2bf919621e7975acb27d881bae2fb993e0d45c8e0446e85e6272971e00dc8df"
 dependencies = [
  "arrayvec",
- "bit-set 0.9.1",
+ "bit-set",
  "bitflags 2.13.2",
  "cfg-if",
  "cfg_aliases",
@@ -4097,7 +3890,7 @@ dependencies = [
  "blocking",
  "cbc",
  "cipher",
- "digest 0.10.7",
+ "digest",
  "endi",
  "futures-lite",
  "futures-util",
@@ -4110,7 +3903,7 @@ dependencies = [
  "pbkdf2",
  "serde",
  "serde_bytes",
- "sha2 0.10.9",
+ "sha2",
  "subtle",
  "zbus",
  "zbus_macros",
@@ -4219,7 +4012,7 @@ version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8ed6a7761f76e3b9f92dfb0a60a6a6477c61024b775147ff0973a02653abaf2"
 dependencies = [
- "digest 0.10.7",
+ "digest",
  "hmac",
 ]
 
@@ -4355,49 +4148,6 @@ dependencies = [
  "fdeflate",
  "flate2",
  "miniz_oxide 0.8.9",
-]
-
-[[package]]
-name = "pocket-universe"
-version = "1.0.0"
-dependencies = [
- "calendar",
- "chronicle",
- "conversation",
- "days",
- "hands",
- "image",
- "lives",
- "ritual",
- "serde_json",
- "storylets",
- "world-core",
- "world-document",
- "world-gpui",
- "world-host",
- "world-i18n",
- "world-library",
- "world-pack-protocol",
- "world-pack-testkit",
- "world-persistence",
- "world-projection",
-]
-
-[[package]]
-name = "pocket-universe-pack"
-version = "1.0.0"
-dependencies = [
- "pocket-universe",
- "serde_json",
- "world-document",
- "world-host",
- "world-pack-catalog",
- "world-pack-protocol",
- "world-pack-server",
- "world-persistence",
- "world-pi-rpc",
- "world-projection",
- "world-voice",
 ]
 
 [[package]]
@@ -4545,36 +4295,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "proptest"
-version = "1.10.0"
-source = "git+https://github.com/proptest-rs/proptest?rev=3dca198a8fef1b32e3a66f1e1897c955b4dc5b5b#3dca198a8fef1b32e3a66f1e1897c955b4dc5b5b"
-dependencies = [
- "bit-set 0.8.0",
- "bit-vec 0.8.0",
- "bitflags 2.13.2",
- "num-traits",
- "proptest-macro",
- "rand 0.9.5",
- "rand_chacha 0.9.0",
- "rand_xorshift",
- "regex-syntax",
- "rusty-fork",
- "tempfile",
- "unarray",
-]
-
-[[package]]
-name = "proptest-macro"
-version = "0.5.0"
-source = "git+https://github.com/proptest-rs/proptest?rev=3dca198a8fef1b32e3a66f1e1897c955b4dc5b5b#3dca198a8fef1b32e3a66f1e1897c955b4dc5b5b"
-dependencies = [
- "convert_case 0.11.0",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
 name = "pulp"
 version = "0.22.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4611,12 +4331,6 @@ checksum = "7f6d64c71eb498fe9eae14ce4ec935c555749aef511cca85b5568910d6e48001"
 dependencies = [
  "bytemuck",
 ]
-
-[[package]]
-name = "quick-error"
-version = "1.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a1d01941d82fa2ab50be1e79e6714289dd7cde78eba4c074bc5a4374f650dfe0"
 
 [[package]]
 name = "quick-error"
@@ -4714,15 +4428,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rand_xorshift"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "513962919efc330f829edb2535844d1b912b0fbe2ca165d613e4e8788bb05a5a"
-dependencies = [
- "rand_core 0.9.5",
-]
-
-[[package]]
 name = "range-alloc"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4778,7 +4483,7 @@ dependencies = [
  "avif-serialize",
  "imgref",
  "loop9",
- "quick-error 2.0.1",
+ "quick-error",
  "rav1e",
  "rayon",
  "rgb",
@@ -4968,16 +4673,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ritual"
-version = "0.1.0"
-dependencies = [
- "hands",
- "lives",
- "world-core",
- "world-projection",
-]
-
-[[package]]
 name = "roxmltree"
 version = "0.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5037,18 +4732,6 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
-
-[[package]]
-name = "rusty-fork"
-version = "0.3.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc6bf79ff24e648f6da1f8d1f011e9cac26491b619e6b9280f2b47f1774e6ee2"
-dependencies = [
- "fnv",
- "quick-error 1.2.3",
- "tempfile",
- "wait-timeout",
-]
 
 [[package]]
 name = "rustybuzz"
@@ -5305,19 +4988,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
 dependencies = [
  "cfg-if",
- "cpufeatures 0.2.17",
- "digest 0.10.7",
-]
-
-[[package]]
-name = "sha2"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "446ba717509524cb3f22f17ecc096f10f4822d76ab5c0b9822c5f9c284e825f4"
-dependencies = [
- "cfg-if",
- "cpufeatures 0.3.1",
- "digest 0.11.3",
+ "cpufeatures",
+ "digest",
 ]
 
 [[package]]
@@ -5466,13 +5138,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "society-basic"
-version = "0.1.0"
-dependencies = [
- "world-core",
-]
-
-[[package]]
 name = "spin"
 version = "0.9.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5510,33 +5175,6 @@ name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
-
-[[package]]
-name = "steamworks"
-version = "0.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ff29921f6a7e8c85b0c971ec3c42002b9f535e3b8f4358cb22911d43709739a"
-dependencies = [
- "bitflags 2.13.2",
- "paste",
- "steamworks-sys",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "steamworks-sys"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae139f051204a4af015d4f0ed3a1f7a51020d03a44c7cf249168c543d88131e9"
-
-[[package]]
-name = "storylets"
-version = "0.1.0"
-dependencies = [
- "serde_json",
- "world-core",
- "world-projection",
-]
 
 [[package]]
 name = "strict-num"
@@ -5863,7 +5501,7 @@ dependencies = [
  "fax",
  "flate2",
  "half",
- "quick-error 2.0.1",
+ "quick-error",
  "weezl",
  "zune-jpeg",
 ]
@@ -5920,53 +5558,6 @@ dependencies = [
  "arrayref",
  "bytemuck",
  "strict-num",
-]
-
-[[package]]
-name = "tiny-society"
-version = "2.1.0"
-dependencies = [
- "calendar",
- "chronicle",
- "conversation",
- "days",
- "hands",
- "image",
- "lives",
- "ritual",
- "serde_json",
- "society-basic",
- "storylets",
- "world-agent",
- "world-core",
- "world-document",
- "world-gpui",
- "world-host",
- "world-i18n",
- "world-library",
- "world-observer",
- "world-pack-protocol",
- "world-pack-testkit",
- "world-persistence",
- "world-projection",
-]
-
-[[package]]
-name = "tiny-society-pack"
-version = "2.1.0"
-dependencies = [
- "serde_json",
- "tiny-society",
- "world-document",
- "world-host",
- "world-library",
- "world-pack-catalog",
- "world-pack-process",
- "world-pack-protocol",
- "world-pack-server",
- "world-persistence",
- "world-projection",
- "world-voice",
 ]
 
 [[package]]
@@ -6177,12 +5768,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "unarray"
-version = "0.1.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eaea85b334db583fe3274d12b4cd1880032beab409c0d774be044d4480ab9a94"
-
-[[package]]
 name = "unicode-bidi"
 version = "0.3.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6266,7 +5851,7 @@ version = "0.46.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e419dff010bb12512b0ae9e3d2f318dfbdf0167fde7eb05465134d4e8756076f"
 dependencies = [
- "base64 0.22.1",
+ "base64",
  "data-url",
  "flate2",
  "fontdb",
@@ -6392,15 +5977,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fb067e4cbd1ff067d1df46c9194b5de0e98efd2810bbc95c5d5e5f25a3231150"
 dependencies = [
  "cc",
- "libc",
-]
-
-[[package]]
-name = "wait-timeout"
-version = "0.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09ac3b126d3914f9849036f826e054cbabdc8519970b8998ddaf3b5bd3c65f11"
-dependencies = [
  "libc",
 ]
 
@@ -6577,8 +6153,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2f519832254e56965a9940c4af57dcb75f702b6f6fa4a0b172f685395843a4d7"
 dependencies = [
  "arrayvec",
- "bit-set 0.9.1",
- "bit-vec 0.9.1",
+ "bit-set",
+ "bit-vec",
  "bitflags 2.13.2",
  "bytemuck",
  "cfg_aliases",
@@ -6649,7 +6225,7 @@ dependencies = [
  "android_system_properties",
  "arrayvec",
  "ash",
- "bit-set 0.9.1",
+ "bit-set",
  "bitflags 2.13.2",
  "block2 0.6.2",
  "bytemuck",
@@ -6941,19 +6517,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 
 [[package]]
-name = "windows-native-keyring-store"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "063426e76fdec7438d56bb777f67e318a84a25c707b07e575cb8b78e10c028f8"
-dependencies = [
- "byteorder",
- "keyring-core",
- "regex",
- "windows-sys 0.61.2",
- "zeroize",
-]
-
-[[package]]
 name = "windows-numerics"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7182,284 +6745,48 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 
 [[package]]
-name = "world-agent"
-version = "0.1.0"
-dependencies = [
- "world-core",
-]
-
-[[package]]
-name = "world-art"
-version = "0.1.0"
-
-[[package]]
-name = "world-builtins"
-version = "0.1.0"
-dependencies = [
- "conversation",
- "hands",
- "lives",
- "pocket-universe",
- "ritual",
- "tiny-society",
- "world-gpui",
- "world-host",
- "world-i18n",
- "world-persistence",
- "world-projection",
-]
-
-[[package]]
 name = "world-core"
 version = "0.1.0"
 
 [[package]]
-name = "world-document"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "serde",
- "serde_json",
- "world-persistence",
-]
-
-[[package]]
-name = "world-gpui"
-version = "0.1.0"
-dependencies = [
- "gpui",
- "image",
- "jiff",
- "libc",
- "serde_json",
- "skrifa 0.44.0",
- "tiny-skia",
- "world-art",
- "world-i18n",
- "world-pack-protocol",
- "world-projection",
- "world-theme",
-]
-
-[[package]]
-name = "world-host"
-version = "0.1.0"
-dependencies = [
- "world-integrity",
- "world-persistence",
- "world-projection",
-]
-
-[[package]]
-name = "world-i18n"
-version = "0.1.0"
-dependencies = [
- "sys-locale",
-]
-
-[[package]]
-name = "world-integrity"
-version = "0.1.0"
-dependencies = [
- "world-persistence",
-]
-
-[[package]]
-name = "world-library"
-version = "0.1.0"
-dependencies = [
- "base64 0.23.1",
- "flate2",
- "pocket-universe",
- "serde_json",
- "world-builtins",
- "world-core",
- "world-document",
- "world-host",
- "world-pack-protocol",
- "world-persistence",
- "world-projection",
-]
-
-[[package]]
 name = "world-machine-desktop"
-version = "2.1.0"
+version = "3.0.0"
 dependencies = [
  "cpal",
  "gpui",
  "gpui_platform",
- "jiff",
- "keyring-core",
+ "harbour",
+ "harbour-art",
+ "image",
  "libc",
+ "lyon_tessellation",
  "serde",
  "serde_json",
- "steamworks",
- "url",
- "windows-native-keyring-store",
- "world-builtins",
- "world-document",
- "world-gpui",
- "world-host",
- "world-i18n",
- "world-library",
- "world-observer",
- "world-pack-bundle",
- "world-pack-catalog",
- "world-pack-process",
+ "skrifa 0.44.0",
+ "sys-locale",
+ "world-paint",
  "world-persistence",
- "world-projection",
  "world-sound",
- "world-theme",
- "world-voice",
 ]
 
 [[package]]
-name = "world-observer"
-version = "0.1.0"
-
-[[package]]
-name = "world-pack-bundle"
+name = "world-paint"
 version = "0.1.0"
 dependencies = [
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "world-pack-protocol",
- "world-persistence",
-]
-
-[[package]]
-name = "world-pack-catalog"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "world-host",
- "world-pack-bundle",
- "world-pack-process",
- "world-pack-protocol",
- "world-persistence",
-]
-
-[[package]]
-name = "world-pack-process"
-version = "0.1.0"
-dependencies = [
- "serde_json",
- "sha2 0.11.0",
- "world-host",
- "world-pack-protocol",
- "world-persistence",
- "world-projection",
-]
-
-[[package]]
-name = "world-pack-protocol"
-version = "0.1.0"
-dependencies = [
- "base64 0.23.1",
- "flate2",
- "serde",
- "serde_json",
- "world-core",
- "world-persistence",
- "world-projection",
-]
-
-[[package]]
-name = "world-pack-server"
-version = "0.1.0"
-dependencies = [
- "world-host",
- "world-pack-bundle",
- "world-pack-process",
- "world-pack-protocol",
- "world-persistence",
- "world-projection",
-]
-
-[[package]]
-name = "world-pack-testkit"
-version = "0.1.0"
-dependencies = [
- "chronicle",
- "conversation",
- "lives",
- "serde_json",
- "world-core",
- "world-document",
- "world-host",
- "world-library",
- "world-pack-protocol",
- "world-persistence",
- "world-projection",
+ "tiny-skia",
 ]
 
 [[package]]
 name = "world-persistence"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
- "serde",
  "serde_json",
  "world-core",
 ]
-
-[[package]]
-name = "world-pi-rpc"
-version = "0.1.0"
-dependencies = [
- "serde_json",
- "world-agent",
- "world-core",
- "world-pi-transport",
- "world-run",
-]
-
-[[package]]
-name = "world-pi-transport"
-version = "0.1.0"
-dependencies = [
- "serde_json",
- "world-run",
-]
-
-[[package]]
-name = "world-projection"
-version = "0.1.0"
-dependencies = [
- "world-art",
- "world-core",
-]
-
-[[package]]
-name = "world-run"
-version = "0.1.0"
 
 [[package]]
 name = "world-sound"
 version = "0.1.0"
-
-[[package]]
-name = "world-theme"
-version = "0.1.0"
-
-[[package]]
-name = "world-voice"
-version = "0.1.0"
-dependencies = [
- "serde_json",
- "world-pi-transport",
- "world-run",
- "world-voice-prompt",
-]
-
-[[package]]
-name = "world-voice-prompt"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
 
 [[package]]
 name = "writeable"

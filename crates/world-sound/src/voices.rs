@@ -16,11 +16,9 @@ pub(crate) enum Bus {
     Evening = 2,
     /// Festival bells and taps.
     Festival = 3,
-    /// The note an act makes.
-    Act = 4,
 }
 
-pub(crate) const BUSES: usize = 5;
+pub(crate) const BUSES: usize = 4;
 
 /// One partial: a sine with its own level and decay.
 #[derive(Clone, Copy, Debug, Default)]
@@ -54,10 +52,6 @@ pub(crate) enum Instrument {
     Kalimba,
     /// A small bell: inharmonic partials, a long ring.
     Bell,
-    /// Glass: a high clear ring for something precious.
-    Glass,
-    /// A wooden bar, struck: short and round, a "plop".
-    Marimba,
     /// Soft held chords: slow to come and slow to go.
     Pad,
     /// A hummed tune, with a slow vibrato.
@@ -156,18 +150,6 @@ impl Tone {
                 0.0,
                 None,
             ),
-            Instrument::Glass => (
-                &[(1.0, 1.0, 1.1), (2.0, 0.22, 0.5), (4.07, 0.1, 0.18)],
-                0.002,
-                0.0,
-                None,
-            ),
-            Instrument::Marimba => (
-                &[(1.0, 1.0, 0.32), (3.93, 0.24, 0.06), (9.24, 0.05, 0.02)],
-                0.002,
-                0.0,
-                None,
-            ),
             Instrument::Pad => (
                 &[(1.0, 1.0, 0.0), (1.0035, 0.55, 0.0), (2.0, 0.2, 0.0)],
                 1.2,
@@ -213,14 +195,6 @@ impl Tone {
                 q: 1.2,
                 swell: 0.0,
             }),
-            Instrument::Marimba => Some(Swish {
-                from: (frequency * 2.0).min(3000.0),
-                to: frequency,
-                seconds: 0.02,
-                level: level * 0.35,
-                q: 0.9,
-                swell: 0.0,
-            }),
             Instrument::Brush => Some(Swish {
                 from: 5200.0,
                 to: 3800.0,
@@ -259,28 +233,6 @@ impl Tone {
         if let Some(swish) = breath {
             tone.breath = Some(Breath::of(swish, rate));
         }
-        tone
-    }
-
-    /// A swish of noise and nothing else.
-    pub(crate) fn swish(swish: Swish, place: f32, bus: Bus, rate: f32, seed: u64) -> Self {
-        let mut tone = Self {
-            partials: [Partial::default(); 4],
-            count: 0,
-            breath: Some(Breath::of(swish, rate)),
-            age: 0,
-            attack: (FADE_SECONDS * rate) as u32,
-            hold: u32::MAX,
-            release: (FADE_SECONDS * rate) as u32,
-            left: 0.0,
-            right: 0.0,
-            bus,
-            vibrato_phase: 0.0,
-            vibrato_step: 0.0,
-            vibrato_depth: 0.0,
-            dice: Dice::new(seed),
-        };
-        (tone.left, tone.right) = pan(place);
         tone
     }
 
@@ -474,7 +426,7 @@ mod tests {
             level: 0.5,
             length,
             place: 0.0,
-            bus: Bus::Act,
+            bus: Bus::Day,
         }
     }
 
@@ -491,8 +443,6 @@ mod tests {
         for instrument in [
             Instrument::Kalimba,
             Instrument::Bell,
-            Instrument::Glass,
-            Instrument::Marimba,
             Instrument::Pad,
             Instrument::Hum,
             Instrument::Brush,

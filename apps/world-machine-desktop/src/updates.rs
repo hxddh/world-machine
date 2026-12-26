@@ -1,23 +1,12 @@
-//! Update check against the GitHub Releases API.
-//!
-//! One request per launch to `api.github.com`, made with the `curl` the
-//! operating system ships (see `platform.rs`) so the app carries no HTTP
-//! client. A store build (`channel.rs`) never makes it. The request sends
-//! nothing about the user beyond what any HTTPS request does; the response
-//! is the latest release's tag and page URL. `WORLD_MACHINE_NO_UPDATE_CHECK=1`
-//! turns the check off, which the screenshot job and privacy-conscious users
-//! rely on. A failed or slow check is silent: Home simply shows no banner.
+//! Whether there is a newer World Machine: one request to GitHub's releases
+//! when the app starts, made with the system's own `curl`. It says nothing
+//! about the player beyond what any web request does, and
+//! `WORLD_MACHINE_NO_UPDATE_CHECK=1` turns it off. Failing is silent.
 
-use std::env;
-use std::time::Duration;
-
-use crate::build_info;
-use world_machine_desktop::channel;
-use world_machine_desktop::platform::{self, Fetch};
+use crate::platform;
 
 pub const DISABLE_ENV: &str = "WORLD_MACHINE_NO_UPDATE_CHECK";
-const LATEST_RELEASE_URL: &str = "https://api.github.com/repos/hxddh/world-machine/releases/latest";
-const TIMEOUT: Duration = Duration::from_secs(6);
+const LATEST: &str = "https://api.github.com/repos/hxddh/world-machine/releases/latest";
 
 /// A release newer than the running build.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -26,26 +15,13 @@ pub struct AvailableUpdate {
     pub url: String,
 }
 
-pub fn enabled() -> bool {
-    channel::CURRENT.checks_github_for_updates() && env::var_os(DISABLE_ENV).is_none()
-}
-
-/// Blocking; run it on the background executor. `None` means "nothing newer
-/// or could not tell", which the caller treats the same way.
+/// Waits for the answer; ask from a thread that can.
 pub fn check() -> Option<AvailableUpdate> {
-    if !enabled() {
+    if std::env::var_os(DISABLE_ENV).is_some() {
         return None;
     }
-    let headers = [
-        "Accept: application/vnd.github+json".to_string(),
-        format!("User-Agent: world-machine/{}", build_info::APP_VERSION),
-    ];
-    let body = platform::current().fetch(&Fetch {
-        url: LATEST_RELEASE_URL,
-        headers: &headers,
-        timeout: TIMEOUT,
-    })?;
-    newer_than_current(&body, build_info::release_version(), package_label())
+    let body = platform::fetch(LATEST, &format!("world-machine/{}", crate::VERSION))?;
+    newer_than_current(&body, crate::release_version(), package_label())
 }
 
 /// What the name of this system's package holds, in a release's files
@@ -73,7 +49,7 @@ fn newer_than_current(body: &str, current: &str, package: Option<&str>) -> Optio
         if !assets
             .iter()
             .filter_map(name)
-            .any(|name| name.contains(package) && !name.contains("-Demo-"))
+            .any(|name| name.contains(package))
         {
             return None;
         }
@@ -140,14 +116,6 @@ mod tests {
     }
 
     #[test]
-    fn a_store_build_never_asks_github() {
-        if cfg!(feature = "channel-store") {
-            assert!(!enabled());
-            assert_eq!(check(), None);
-        }
-    }
-
-    #[test]
     fn a_pre_release_comes_before_its_release() {
         assert_eq!(parse_version("0.2.0-pre.3"), Some((0, 2, 0, 3)));
         assert_eq!(parse_version("1.10.2"), Some((1, 10, 2, u64::MAX)));
@@ -178,13 +146,11 @@ mod tests {
         };
         let mac = "World-Machine-1.1.0-macOS-x86_64-arm64.dmg";
         let windows = "World-Machine-1.1.0-Windows-x64-Setup.exe";
-        let demo = "World-Machine-Demo-1.1.0-macOS-x86_64-arm64.dmg";
         let offered = |names: &[&str], package| {
             newer_than_current(&release(names), "1.0.0", Some(package)).is_some()
         };
         assert!(offered(&[mac], "-macOS-"));
         assert!(!offered(&[mac], "-Windows-"));
         assert!(offered(&[mac, windows], "-Windows-"));
-        assert!(!offered(&[demo], "-macOS-"));
     }
 }

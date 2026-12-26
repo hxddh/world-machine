@@ -39,7 +39,7 @@ concurrency:
 # - With no signing secrets, every package is built **ad-hoc signed and not
 #   notarized**. The run says so in a warning and in its summary, the
 #   manifest records `"signing": "ad-hoc"`, and the release notes carry the
-#   Gatekeeper warning. That is how every release through v0.24 shipped.
+#   Gatekeeper warning.
 # - Once the signing secrets exist (APPLE_CERTIFICATE_P12 and the notary
 #   secrets below), every package is Developer ID signed and notarized, and
 #   a stable tag (v<version>, not -pre.N) is refused unless its package
@@ -54,7 +54,7 @@ concurrency:
 
 jobs:
   # A release is built only from a commit the nightly bars passed on
-  # (docs/REVIEW_v0.30.md, P0): a successful run of nightly.yml, scheduled
+  #: a successful run of nightly.yml, scheduled
   # or by hand, with this exact commit as its head. Run it before cutting a
   # release:
   #   gh workflow run nightly.yml --ref <branch or tag>
@@ -196,10 +196,7 @@ jobs:
 
       - name: Test release-critical macOS paths
         run: |
-          cargo test --locked -p world-library
-          cargo test --locked -p tiny-society-pack
-          cargo test --locked -p world-machine-desktop
-          cargo test --locked -p world-machine-desktop --features demo
+          cargo test --locked -p world-persistence -p harbour -p world-machine-desktop
 
       # Signing and notarization switch on by adding repository secrets; the
       # pipeline is otherwise identical. See docs/RELEASE_SIGNING.md.
@@ -281,62 +278,12 @@ jobs:
           fi
           python3 scripts/validate_release_package.py "${args[@]}" target/release-package
 
-      # The free demo (the `demo` feature, apps/world-machine-desktop/src/demo.rs):
-      # Tiny Society's first session, a second morning and a wishlist card
-      # (demo/README.md, demo/pacing.json). Built after the full package,
-      # from the same commit, with the same signing and notarization, and
-      # published beside it. Its wishlist card's link is the repository
-      # variable WORLD_MACHINE_WISHLIST_URL (the Steam store page, once there
-      # is one), else Steam's front page as a placeholder.
-      - name: Build and validate World Machine Demo.app
-        env:
-          WORLD_MACHINE_RELEASE_TAG: ${{ steps.release.outputs.tag }}
-          WORLD_MACHINE_DEMO: "1"
-          WORLD_MACHINE_WISHLIST_URL: ${{ vars.WORLD_MACHINE_WISHLIST_URL }}
-        run: bash apps/world-machine-desktop/macos/build-app.sh
-
-      - name: Package the demo
-        env:
-          RELEASE_TAG: ${{ steps.release.outputs.tag }}
-          WORLD_MACHINE_DEMO: "1"
-        run: |
-          if [[ -n "$RELEASE_TAG" ]]; then
-              export WORLD_MACHINE_RELEASE_TAG="$RELEASE_TAG"
-          fi
-          bash apps/world-machine-desktop/macos/package-release.sh
-
-      - name: Validate the demo and put it beside the full package
-        env:
-          PUBLISH: ${{ steps.release.outputs.publish }}
-          REQUIRE_SIGNED: ${{ steps.policy.outputs.require_signed }}
-        run: |
-          args=()
-          if [[ "$PUBLISH" == "true" ]]; then
-              args+=(--publishing)
-          fi
-          if [[ "$REQUIRE_SIGNED" == "true" ]]; then
-              args+=(--require-signed)
-          fi
-          python3 scripts/validate_release_package.py ${args[@]+"${args[@]}"} target/release-package-demo
-          python3 - target/release-package/release-manifest.json target/release-package-demo/release-manifest.json <<'PY'
-          import json
-          import sys
-
-          full, demo = (json.load(open(path)) for path in sys.argv[1:])
-          assert demo.get("edition") == "demo", demo
-          for field in ("tag", "commit", "app_version", "signing", "notarized", "architectures"):
-              assert full[field] == demo[field], (field, full[field], demo[field])
-          PY
-          cp target/release-package-demo/World-Machine-Demo-* target/release-package/
-          cp target/release-package-demo/release-manifest.json target/release-package/release-manifest-demo.json
-
       - name: Render release notes
         if: steps.release.outputs.publish == 'true'
         run: |
           mkdir -p target/release-notes
           python3 scripts/render_release_notes.py \
             target/release-package/release-manifest.json \
-            --demo-manifest target/release-package/release-manifest-demo.json \
             --repository "$GITHUB_REPOSITORY" \
             --changelog CHANGELOG.md \
             > target/release-notes/RELEASE_NOTES.md
@@ -385,10 +332,7 @@ jobs:
           shared-key: release-windows
       - name: Test release-critical Windows paths
         run: |
-          cargo test --locked -p world-library
-          cargo test --locked -p world-pack-process
-          cargo test --locked -p tiny-society-pack --test external_pack
-          cargo test --locked -p world-machine-desktop
+          cargo test --locked -p world-persistence -p harbour -p world-machine-desktop
       - name: Install Inno Setup and Pillow
         run: |
           if [[ ! -x "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ]]; then
@@ -410,7 +354,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # The release check: the first ten minutes and the key moments, played in
+  # The release check: the first days and every page there is, played in
   # the release app's real window (release-shots.yml, scripts/release-shots.sh),
   # with every picture kept as this run's `release-shots` artifact. It is a
   # job of this workflow, not a workflow of its own triggered by the tag,
@@ -488,8 +432,7 @@ jobs:
             target/release-package/*.dmg.sha256 \
             target/release-package/*.zip \
             target/release-package/*.zip.sha256 \
-            target/release-package/release-manifest.json \
-            target/release-package/release-manifest-demo.json
+            target/release-package/release-manifest.json
           # The Windows package, when it was built (unsigned for now).
           shopt -s nullglob
           windows=(target/windows-package/*.zip target/windows-package/*.exe \

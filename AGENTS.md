@@ -1,23 +1,29 @@
 # Coding Agent Constitution
 
-You are implementing **World Machine**. The first user-facing product is Tiny Society, but Tiny Society is not the architecture.
+You are implementing **World Machine**: one small game, the harbour, on a kernel that does not know it.
+
+## The game
+
+> Every day the tide brings three things. Put one somewhere, and see who comes and what happens.
+
+Every feature serves that sentence or is not built. Prefer another good scene to another system. Nothing on screen needs explaining, and nothing nags.
 
 ## Invariants
 
-1. `world-core` must not depend on Tiny Society concepts, GPUI, `pi_agent_rust`, or any specific world/system package.
+1. `world-core` must not depend on the harbour's concepts, GPUI, or any specific world, window or model package.
 2. LLM output is never authoritative world state.
 3. Agents/users/rules propose Actions; they do not directly mutate authoritative world state.
 4. Meaningful changes flow through validated Action -> Event -> State transitions.
 5. Events preserve causal provenance via `caused_by`.
 6. Historical replay must not require re-running an LLM or other decision maker.
 7. GPUI state is UI state, not World truth.
-8. `pi_agent_rust` will be an interchangeable `AgentRuntime` adapter, not a kernel dependency. Prefer an optional out-of-process RPC adapter; do not let restricted/non-standard runtime licenses flow into `world-core` or the provider-neutral agent protocol.
+8. Code under restricted or non-standard licences (`pi_agent_rust` among it) does not enter the build; `deny.toml` holds this.
 9. Prefer vertical slices and deterministic tests over speculative abstraction.
-10. Generality must emerge from multiple real worlds, not from guessed framework requirements.
+10. Code is kept because the game uses it. What only a possible other world would need is not written yet.
 
-## Architecture guardrail
+## Guardrail
 
-Before finishing a kernel change, run:
+Before finishing a change, run:
 
 ```bash
 ./scripts/check-boundaries.sh
@@ -25,4 +31,4 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-If a product requirement appears to require a domain-specific kernel concept, place it in a System or World Pack instead.
+If a product requirement appears to require a domain-specific kernel concept, place it in `worlds/harbour` instead. After a change to what is on screen, look at it: `scripts/release-shots.sh`.

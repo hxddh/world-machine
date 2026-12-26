@@ -17,11 +17,6 @@ def parse_args() -> argparse.Namespace:
         help="GitHub owner/name used to link the install guide at the release tag.",
     )
     parser.add_argument(
-        "--demo-manifest",
-        type=Path,
-        help="The demo's manifest, when the release carries the demo beside the full app.",
-    )
-    parser.add_argument(
         "--changelog",
         type=Path,
         help=(
@@ -54,33 +49,9 @@ def changelog_entry(changelog: str, version: str, repository: str, tag: str) -> 
     return re.sub(r"(\[[^\]]*\])\(([^)\s]+)\)", absolute, body)
 
 
-def saves_line(repository: str, tag: str) -> str:
-    """What the notes say about saves (docs/SAVES.md)."""
-    return (
-        "A World opens in the version that made it: this release does not open the "
-        "Worlds of an earlier one, and a later one need not open these. A World it "
-        "cannot open is refused with a sentence and its file is never touched; to go "
-        "on with it, use the release that made it. See "
-        f"[saves](https://github.com/{repository}/blob/{tag}/docs/SAVES.md)."
-    )
-
-
-def demo_section(demo: dict | None, tag: str) -> str:
-    """A short note on the free demo published beside the full app."""
-    if not demo:
-        return ""
-    download = demo.get("dmg") or demo["artifact"]
-    return f"""
-## The free demo
-
-`{download}` is **World Machine Demo**: Tiny Society's first session and the next morning, about half an hour, signed the same way as the full app. When it ends, the harbour is kept in your Library, and {tag} of the full app opens it and carries on from there. SHA-256 (zip): `{demo["sha256"]}`.
-"""
-
-
 def render(
     manifest: dict,
     repository: str,
-    demo: dict | None = None,
     changelog: str | None = None,
 ) -> str:
     tag = str(manifest["tag"])
@@ -119,7 +90,7 @@ def render(
 
 1. Download {download} below and open it. It is for Macs with Apple silicon; `v2.0.0` is the last release that runs on an Intel Mac.
 2. Drag **World Machine** onto the **Applications** shortcut.
-3. Open World Machine from Applications. It opens on its title screen; choose **New World** to begin.
+3. Open World Machine from Applications. Your harbour opens by itself.
 """
         signing_cell = "Developer ID, notarized"
     else:
@@ -131,7 +102,7 @@ def render(
 
 1. Download {download} below and open it. It is for Macs with Apple silicon; `v2.0.0` is the last release that runs on an Intel Mac.
 2. Drag **World Machine** onto the **Applications** shortcut.
-3. Open World Machine from Applications. macOS says it could not verify the app; click **Done**, then open **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway**, and confirm. From then on it opens normally, on its title screen; choose **New World** to begin.
+3. Open World Machine from Applications. macOS says it could not verify the app; click **Done**, then open **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway**, and confirm. From then on it opens normally.
 
 The [install guide]({install_url}) has the same steps with more detail.
 """
@@ -142,7 +113,7 @@ The [install guide]({install_url}) has the same steps with more detail.
 {status_line}
 
 {install}
-{"Pre-release build. " if prerelease else ""}No account, no telemetry; your Worlds are files on your Mac and nothing is uploaded. Two optional features can reach a model if you switch them on. {saves_line(repository, tag)}
+{"Pre-release build. " if prerelease else ""}No account, no telemetry: your harbour is a file on your computer and nothing is uploaded.
 {whats_in}
 ## Build
 
@@ -161,15 +132,14 @@ shasum -a 256 -c {artifact}.sha256
 ```
 
 Then open `release-manifest.json` and confirm the tag, commit, and checksum above.
-{demo_section(demo, tag)}"""
+"""
 
 
 def main() -> None:
     args = parse_args()
     manifest = json.loads(args.manifest.read_text())
-    demo = json.loads(args.demo_manifest.read_text()) if args.demo_manifest else None
     changelog = args.changelog.read_text() if args.changelog else None
-    print(render(manifest, args.repository, demo, changelog), end="")
+    print(render(manifest, args.repository, changelog), end="")
 
 
 if __name__ == "__main__":

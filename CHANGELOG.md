@@ -2,6 +2,25 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v3.0.0 (2026-12-26)
+
+A new game. The town simulation is gone, and what is left is one thing to do each day.
+
+> Every day the tide brings three things. Put one somewhere, and see who comes and what happens.
+
+- **One screen.** The whole harbour is in the window: a pub, a tall house, a bakery, a pier, a beach and a lighthouse, eight people and a gull. Drag a thing to one of seven places, or use the keyboard.
+- **120 scenes.** What happens depends on the thing, the place, and what already stands nearby. Scenes are acted, most in ten to twenty seconds, with hardly a word: two people who are not speaking share a bench, a goat eats a chess piece, something large surfaces to sing along.
+- **An album.** Each scene you see is a page with its photograph, and says which days made it happen. A page you have not seen shows the shape of what it takes. Any page can be watched again or saved as a picture.
+- **Seasons.** A season is 28 days and ends with a picture of the harbour as you left it. The four seasons look different, and each brings its own things.
+- **Sound.** Everyone babbles in a voice of their own, every thing has its noise, and the music and the sea follow the hour.
+- **Drawn as one hand.** Everything on screen is drawn by the app itself, in flat shapes with one light, at any window size.
+
+**What is gone.** The question cards, the morning letter, the harbour fund and its gauges, talking to people, the optional AI voice, marriages and ageing, the three years of works, letters and chapters, the notebook, the pattern editor, World codes, World Packs, the free demo, and Pocket Universe's code. The app no longer asks for a key or opens `.world` files.
+
+**Your old Worlds** do not open in 3.0. Their files are not touched, and [`v2.1.0`](https://github.com/hxddh/world-machine/releases/tag/v2.1.0) still opens those it made.
+
+**Not done, and not measured.** Nobody has played it but the machine that built it; it has not been run by hand on a Mac or a Windows PC; the sound has not been listened to; no native reader has gone over the three languages; and the builds are not signed or notarized. See [known issues](docs/KNOWN_ISSUES.md).
+
 ## v2.1.0 (2026-12-25)
 
 What you decide has weight, and what comes back to you is written, not assembled.
@@ -43,7 +62,7 @@ Played for 400 days by a script that always says yes, one that always says the l
 
 ## v2.0.0 (2026-12-24)
 
-The harbour redrawn, its people given stories, and what you make given more ways to be yours. It is one release, planned in the [review](docs/REVIEW_v2.0.md) of 1.1.0. A World from `v1.0.0` or `v1.1.0` opens and plays on; the file as it was is kept beside it.
+The harbour redrawn, its people given stories, and what you make given more ways to be yours. It is one release, planned in the review of 1.1.0. A World from `v1.0.0` or `v1.1.0` opens and plays on; the file as it was is kept beside it.
 
 **What you see**
 
@@ -81,7 +100,7 @@ The harbour redrawn, its people given stories, and what you make given more ways
 
 ## v1.1.0 (2026-11-28)
 
-What an adversarial read of 1.0 found, each confirmed by a test that failed first, and the morning and the night made to show what they say. Saves from `v1.0.0` open, replay and play on as they are; no Pack, Action, payload or file format changed, so no version was bumped, and `v1.1.0-harbour.world` and `v1.1.0-maple.world` join the release saves. The [review](docs/REVIEW_v1.1.md) lists what was refuted as well.
+What an adversarial read of 1.0 found, each confirmed by a test that failed first, and the morning and the night made to show what they say. Saves from `v1.0.0` open, replay and play on as they are; no Pack, Action, payload or file format changed, so no version was bumped, and `v1.1.0-harbour.world` and `v1.1.0-maple.world` join the release saves. The review lists what was refuted as well.
 
 - **A hostile World file or World code can no longer crash the app.** The compact archive reader recursed once per bracket, so a payload nested a few hundred thousand deep (a kilobyte or two of deflated text, under every size bound) overflowed the stack and aborted the whole process when it was opened or a code was pasted. Nesting past 100 now goes to the general reader, whose JSON parser refuses it as damaged. A randomly damaged code corpus is tested too.
 - **Windows.**
@@ -144,7 +163,7 @@ The first stable 1.0, after `v1.0.0-pre.1` (2026-10-31). It is what a review of 
 
 ## v1.0.0-pre.1 (2026-10-31)
 
-**Worlds from the v0.x previews do not open.** 1.0 starts its own save format, by the owner's decision ([v0.30 review](docs/REVIEW_v0.30.md#already-decided-2026-10-30)). A World, World code or save from any v0.x release is refused whole with "This World is from a preview version and can't be opened." Home lists it with that reason, and the file is left exactly as it was. Start a new World. From 1.0 on, the [save contract](docs/SAVES.md) holds:
+**Worlds from the v0.x previews do not open.** 1.0 starts its own save format, by the owner's decision (v0.30 review). A World, World code or save from any v0.x release is refused whole with "This World is from a preview version and can't be opened." Home lists it with that reason, and the file is left exactly as it was. Start a new World. From 1.0 on, the save contract holds:
 - World files are schema 2, the archive is `format_version` 3 (4 in the compact encoding files are written in), World codes are `wm3:`, and Tiny Society and Pocket Universe are both `1.0.0`.
 - A save from a newer World Machine or a newer Pack is refused before anything opens ("This World was saved by a newer World Machine. Update to open it.") and is never written over.
 - A World that fails to load for any other reason offers **Restore the last good save** from its `.bak`, and keeps the damaged file beside it.
@@ -152,7 +171,7 @@ The first stable 1.0, after `v1.0.0-pre.1` (2026-10-31). It is what a review of 
 - The sitting ledger is host metadata in the World file, never an event or state, so a World that is moved, synced, saved as a new file, exported or imported keeps its sittings.
 - The v0.20–v0.27 fixtures, the continuation, replay and replayed-state digests and the compatibility tests are gone. Determinism is tested on fresh Worlds of every place: their recorded events rebuild the very World, snapshot and snapshot JSON that was played.
 
-This release is the plan from the [v0.30 review](docs/REVIEW_v0.30.md), "A finished harbour", in seven slices. Tiny Society is the product; Pocket Universe stays in the build, unmarketed. In short:
+This release is the plan from the v0.30 review, "A finished harbour", in seven slices. Tiny Society is the product; Pocket Universe stays in the build, unmarketed. In short:
 - **Shipped:** a clean base (P0), the first hour (P1), time that respects the player (P2), verbs with feel and a role (P3), talk and words without AI (P4), the product shell and the demo (P6), and the nightly soak (P7).
 - **The look (P5),** code side: lit dusk, a palette per place, joined ground, passers-by, a quiet interface, no unpainted frame. Art sign-off on a real screen is still to come.
 - **Not yet:** see the end of this entry. Nothing is signed or on Steam, and nothing has been measured on a real device or with a real person.
@@ -297,7 +316,7 @@ No v0.28 or v0.29 fixture was added: both saved with the same Pack versions, so 
 
 **A World no longer moves while you are away.** This is a behaviour change for everyone who already plays. Until v0.29 a closed World lived a day for every six hours, up to 28 days, and told you on return. Now each sitting (a new day on your own calendar) passes one World day, or three on a World's very first. A week or a month away is still one day. An existing World's next sitting is one day, not three, and what it would have caught up is not caught up later.
 
-This release is the plan from the [v0.29 review](docs/REVIEW_v0.29.md), "The town you watch live". What it met and missed, with numbers, is in that review's last section. In short:
+This release is the plan from the v0.29 review, "The town you watch live". What it met and missed, with numbers, is in that review's last section. In short:
 - **Shipped:** the town is drawn as baked sprites on the GPU, closer, with residents doing what the record says. Every recorded story can play as a scene, and the return film is a cut of them. Letters cite what you did. A World grows one day a sitting, with a morning and a goodnight.
 - **Not shipped:** the S1 ground, the quiet interface and the hero palettes; Share (S6); the friction list (S7); and S5b's hearing and heart arcs.
 - **Not seen on real devices:** every art verdict was given on Xvfb frames, not on the real Mac or PC the owner asked for. 120 Hz on a real Mac is unmeasured.
@@ -354,7 +373,7 @@ This release is the plan from the [v0.29 review](docs/REVIEW_v0.29.md), "The tow
 
 **Worlds from `v0.20` onward open and carry on.** Tiny Society stays `0.13.0` and Pocket Universe `0.30.0`. Every fixture from v0.20 to v0.27 replays event for event in both Packs, and the golden of the state each one rebuilds to from its recorded events is unchanged; only the pictures and presentation goldens drawn from them were re-blessed for the new looks. No v0.28 fixture was added: v0.28 saved with the same Pack versions, so its Worlds open, but no test holds one of its files.
 
-This release is the plan from the [v0.28 review](docs/REVIEW_v0.28.md), "Right as it's played". What it met and missed, with numbers, is in that review's last section. In short: the subject of each moment is sharp, each Pocket Universe place is its own, cards and words fit, Windows runs its tests in CI and causes are recorded, and the art director signed off free play after four rounds, with deviations. The longest frame, Japanese hearing, talk for rewards, memory and the first look after a day missed their bars, and nobody has played it on a real Windows PC or tried the demo aloud.
+This release is the plan from the v0.28 review, "Right as it's played". What it met and missed, with numbers, is in that review's last section. In short: the subject of each moment is sharp, each Pocket Universe place is its own, cards and words fit, Windows runs its tests in CI and causes are recorded, and the art director signed off free play after four rounds, with deviations. The longest frame, Japanese hearing, talk for rewards, memory and the first look after a day missed their bars, and nobody has played it on a real Windows PC or tried the demo aloud.
 
 - **Sharp where the player looks.**
   - A frame knows where the camera is going and what the moment is about: the destination's tiles are painted first, subject first, and the rough painting shows only where nothing sharp exists. A window's opening view is painted before its first frame.
@@ -377,7 +396,7 @@ This release is the plan from the [v0.28 review](docs/REVIEW_v0.28.md), "Right a
 - **Talk you can trust, measured again.**
   - The judge is taught the policy with examples per place (nicknames and the era's real places are in, brands and celebrities out), and a name the World gave passes the language check in any script.
   - Hearing folds Japanese and Chinese spellings before matching and adds a small scored matcher for words the table misses. Looking in on someone is done only by words that ask after them.
-  - A test pins the California video-game exemption in three languages, and [a one-page memo](docs/LEGAL_MEMO_AI_VOICE.md) is ready for counsel.
+  - A test pins the California video-game exemption in three languages, and a one-page memo is ready for counsel.
 - **Windows you can play (most of it).**
   - CI runs clippy and the tests on Windows, including the Pack-process tests that ran only on Unix.
   - The language comes from the system; keys are kept in Windows Credential Manager; the lock file is closed before it is removed; postcards capture the screen through PowerShell on Windows, and through ImageMagick or grim on Linux.
@@ -404,7 +423,7 @@ This release is the plan from the [v0.28 review](docs/REVIEW_v0.28.md), "Right a
 
 **Worlds from `v0.20` onward open and carry on.** Tiny Society stays `0.13.0` and Pocket Universe `0.30.0`. Every fixture from v0.20 to v0.27 replays event for event in both Packs, now including real v0.27 Worlds played through that release's own saving path, and a new golden of the state each one rebuilds to, from its recorded events alone, is never re-blessed.
 
-This release is the plan from the [v0.27 review](docs/REVIEW_v0.27.md), "Always painted, talk you can trust". What it met and missed, with numbers, is in that review's last section. In short: every picture is painted and the voice is held to new rules, but the blind bars for the voice, hearing and favours were missed and are reported as measured.
+This release is the plan from the v0.27 review, "Always painted, talk you can trust". What it met and missed, with numbers, is in that review's last section. In short: every picture is painted and the voice is held to new rules, but the blind bars for the voice, hearing and favours were missed and are reported as measured.
 
 - **Every picture you see is finished.**
   - The World window's first frame is whole: what is not yet painted sharp stands in as a rough painting of the World's own tiles, never fog or a flat slab. A new World is painted within 3 s in 8 of 9 measured runs in a release build of the real window (v0.27 showed about 5.5 s of fog).
@@ -413,7 +432,7 @@ This release is the plan from the [v0.27 review](docs/REVIEW_v0.27.md), "Always 
   - A new look (the hour turning) swaps in one frame once it is whole, instead of fading over the old one, so shadows are never drawn twice and the rough never shows under a sharp picture. Tests hold both, pixel for pixel.
   - Day 1 opens on the Harbour Front with at least four residents and three whole buildings in view; each Pocket Universe place opens on its keeper beside a whole building at every hour.
   - People keep clear of doors on the quay, and groups that would run into each other stand apart.
-  - A release-build "first ten minutes" run (`scripts/release-shots.sh`) checks every frame of the real window and saves its screenshots. (Correction: its CI workflow did not run for v0.28.0, because a tag pushed by the release workflow triggers no other workflow; see the [v0.28 review](docs/REVIEW_v0.28.md#corrections-to-v028s-notes).)
+  - A release-build "first ten minutes" run (`scripts/release-shots.sh`) checks every frame of the real window and saves its screenshots. (Correction: its CI workflow did not run for v0.28.0, because a tag pushed by the release workflow triggers no other workflow; see the v0.28 review.)
 - **Talk you can trust (the World voice, version 3).**
   - **Names.** Each World has a complete name list in English, Chinese and Japanese, held by tests; a person-shaped name the World does not know is declined at once, and the judge's list of names counts.
   - **Era and language.** Word lists of what each place's time has and lacks; Japanese insult rules and brand lists; Simplified Chinese only. Real places and events of the era are part of the world; brands, celebrities, media titles and real currency are not, unless the World names them itself.
@@ -449,7 +468,7 @@ This release is the plan from the [v0.27 review](docs/REVIEW_v0.27.md), "Always 
 
 **Worlds from `v0.20` onward open and carry on.** Tiny Society stays `0.13.0` and Pocket Universe `0.30.0`. Every fixture from v0.20 to v0.26 replays event for event in both Packs, now including real v0.25 and v0.26 Worlds played through the app's own saving path.
 
-This release is the plan from the [v0.26 review](docs/REVIEW_v0.26.md), "The town answers back". What it met and missed, with numbers, is in that review's last section.
+This release is the plan from the v0.26 review, "The town answers back". What it met and missed, with numbers, is in that review's last section.
 
 - **A place that shows what you did.**
   - Homes and works stand in named clusters along one spine (the harbour has 17, from Fisher's Row to the Point), each on its own ground of cobbles, gardens, yards or packed snow, with a worn path down to the quay. The ground between clusters is fields, hedgerows and kitchen gardens, never an empty meadow, and it is one wash with no seams.
@@ -458,7 +477,7 @@ This release is the plan from the [v0.26 review](docs/REVIEW_v0.26.md), "The tow
   - The 20 commonest stories each leave something behind for a few days: bunting after the fete, boats racked after a storm warning, scaffolding on the pub's chimney after the fire.
   - A row of real buildings stands on the far ridge, fading toward the sky.
   - For a warm player the first screen changes on 10 of the first 14 days in the harbour and 9 in each Pocket Universe place. (This said 11 when v0.27.0 shipped; the v0.27 measurement counted 10.)
-- **A look with rules.** The art direction is now [a written bible](docs/ART_DIRECTION.md), and tests hold it:
+- **A look with rules.** The art direction is now a written bible, and tests hold it:
   - every drawing has a height on one ladder against a person (a postbox at most 0.8 of one, a telescope smaller than a cottage);
   - the sky is lighter than the land, and the land than the water, by day;
   - at most three bright marks to a screen, with your own designs kept and toned toward the place by day;
@@ -506,7 +525,7 @@ This release is the plan from the [v0.26 review](docs/REVIEW_v0.26.md), "The tow
 
 **Worlds from `v0.20` onward open and carry on.** Tiny Society stays `0.13.0` and Pocket Universe `0.30.0`. Every fixture from v0.20 to v0.25 replays event for event in both Packs.
 
-This is the third of the three releases from the [v0.23 review](docs/REVIEW_v0.23.md): the voice done right, and the first steps out into the world.
+This is the third of the three releases from the v0.23 review: the voice done right, and the first steps out into the world.
 
 - **A layered World voice.**
   - A model now answers in a fixed shape: what it heard, whom it is about, the reply, and which of the World's numbered facts it rests on. A citation of a fact it was not given declines the answer.
@@ -522,7 +541,7 @@ This is the third of the three releases from the [v0.23 review](docs/REVIEW_v0.2
 - **At night the drawer, cards and pages are paper under a lamp,** readable as by day, while what hangs over the scene stays as dark as the sky.
 - **Moment strips show your designs** (a shop sign, a quilt, a flag or a sail).
 - **Day 1 is less bare:** washing on a line, a handcart on the quay, rowboats moored.
-- **Press kit** in [docs/press](docs/press): store page text in English, Chinese and Japanese, the AI disclosure, and a script that cuts a trailer from the app's own scenes.
+- **Press kit** in docs/press: store page text in English, Chinese and Japanese, the AI disclosure, and a script that cuts a trailer from the app's own scenes.
 - [PRIVACY](docs/PRIVACY.md) now lists every request the voice and its judge make.
 - A builder's three-year World code is 49,179 characters: lives now lets go of rest notes that have run out, and only the latest favour is kept.
 
@@ -530,7 +549,7 @@ This is the third of the three releases from the [v0.23 review](docs/REVIEW_v0.2
 
 **Worlds from `v0.20` onward open and carry on.** Tiny Society stays `0.13.0` and Pocket Universe `0.30.0`. Worlds saved by v0.20, v0.21, v0.22, v0.23 and v0.24 are kept as fixtures for both Packs; each replays event for event and plays on, including through the app's own file-opening path.
 
-This is the second of the three releases from the [v0.23 review](docs/REVIEW_v0.23.md): crafted and trusted.
+This is the second of the three releases from the v0.23 review: crafted and trusted.
 
 - **A hand-made look.**
   - Outlines wobble a little, fills sit slightly off their ink line, and fill edges are a touch darker.
@@ -582,7 +601,7 @@ This is the second of the three releases from the [v0.23 review](docs/REVIEW_v0.
 
 **Worlds from `v0.23` open and carry on.** Tiny Society stays `0.13.0` and Pocket Universe `0.30.0`. Saved Worlds from v0.22 and v0.23 are kept as test fixtures in both Packs; they replay event for event and play on. A World begun before this release keeps the old pace and keeps all its plots open.
 
-The [v0.23 review](docs/REVIEW_v0.23.md) found that a lot had been built but little of it felt made:
+The v0.23 review found that a lot had been built but little of it felt made:
 - a crowded strip of works at year three;
 - Pocket Universe wearing the harbour's drawings;
 - a first five minutes that answered nothing;
@@ -645,7 +664,7 @@ This release is the first of three meant to make the product coherent, crafted a
 
 **Worlds from `v0.22` open and carry on.** Tiny Society stays `0.13.0` and Pocket Universe `0.30.0`. A World saved by `v0.22.0` opens, replays event for event and plays on.
 
-This is the last of the three releases planned in the [v0.20 review](docs/REVIEW_v0.20.md). That review found a place where the player could leave no mark of their own, and a World that stayed inside its window. This release is about your mark and the world outside.
+This is the last of the three releases planned in the v0.20 review. That review found a place where the player could leave no mark of their own, and a World that stayed inside its window. This release is about your mark and the world outside.
 
 - **Plots you build on, which the town finishes.**
   - Tiny Society has 19 plots along its paths and 36 kinds of thing to build on them. Each Pocket Universe place has 15 to 18 plots and 30 kinds of thing.
@@ -683,7 +702,7 @@ This is the last of the three releases planned in the [v0.20 review](docs/REVIEW
 
 **Worlds from `v0.21` open and carry on.** Tiny Society stays `0.13.0` and Pocket Universe `0.30.0`. Everyone in an older World is given an age worked out from who they are and when the World began, so nothing is rewritten and its history replays exactly. From here on, births, comings of age and deaths are recorded as they happen.
 
-The [v0.20 review](docs/REVIEW_v0.20.md) found people who never aged, relationships that changed about 400 times a year, the same storylet told 17 or 18 times in three years, and a history kept only as a list. This release is the second of three, and it is about lives: people are born, grow up, grow old and die, and the World can tell their story and show its moments.
+The v0.20 review found people who never aged, relationships that changed about 400 times a year, the same storylet told 17 or 18 times in three years, and a history kept only as a list. This release is the second of three, and it is about lives: people are born, grow up, grow old and die, and the World can tell their story and show its moments.
 
 - **Lives with a whole arc.** Measured over three years of Tiny Society with a warm player:
   - **Births:** 4 babies, born to two couples (there were none). A child takes a trait and colouring from each parent, lives with a parent and goes to school by day.
@@ -718,7 +737,7 @@ The [v0.20 review](docs/REVIEW_v0.20.md) found people who never aged, relationsh
 
 **Worlds from `v0.20` open and carry on.** Tiny Society stays `0.13.0` and Pocket Universe `0.30.0`. Homes, routines, where works stand and the seasons are all worked out from what a World already holds, so nothing new is recorded and an older World looks new at once.
 
-The [v0.20 review](docs/REVIEW_v0.20.md) found a World that lived but did not show it. At day 600 the harbour looked as it did in its first month: sixteen people stood in a row, the 62 works it had finished were nowhere to be seen, and at ten at night everyone was still outside. This release is the first of three that change what World Machine is, and it is about the place: the harbour you see now grows, keeps a day, and has one look and one sound of its own.
+The v0.20 review found a World that lived but did not show it. At day 600 the harbour looked as it did in its first month: sixteen people stood in a row, the 62 works it had finished were nowhere to be seen, and at ten at night everyone was still outside. This release is the first of three that change what World Machine is, and it is about the place: the harbour you see now grows, keeps a day, and has one look and one sound of its own.
 
 - **A harbour you pan along.**
   - Tiny Society is now four and a half screens wide, in three districts: the quay and lighthouse, the square, and the school on the hill. Each Pocket Universe place is two and a half to three screens wide.
@@ -763,7 +782,7 @@ The [v0.20 review](docs/REVIEW_v0.20.md) found a World that lived but did not sh
 
 **Worlds from `v0.19` open and carry on.** Tiny Society stays `0.13.0` and Pocket Universe `0.30.0`; a World saved by `v0.19.1` opens, keeps its history and plays on under the new rules.
 
-The [v0.19 review](docs/REVIEW_v0.19.md) found a town that only a yes-sayer could build, a third year that ran out of new things, three Pocket Universe places that were one place in three coats, and half the app hidden from a newcomer. This release works on the four parts of the 1.0 plan that need nobody's decision but ours.
+The v0.19 review found a town that only a yes-sayer could build, a third year that ran out of new things, three Pocket Universe places that were one place in three coats, and half the app hidden from a newcomer. This release works on the four parts of the 1.0 plan that need nobody's decision but ours.
 
 - **Your choices make the town.** Measured over three years with four scripted players (the first answer every time, the last, never answering, and never playing):
   - **Tiny Society:**
@@ -815,7 +834,7 @@ The [v0.19 review](docs/REVIEW_v0.19.md) found a town that only a yes-sayer coul
 
 **Worlds from `v0.18.0` do not open.** Tiny Society moves to `0.13.0` and Pocket Universe to `0.30.0`: letters, firsts and what people have heard are now kept differently, and an older World would open with an empty letter box and book. Start a new World.
 
-The [v0.18 review](docs/REVIEW_v0.18.md) played three years of each Pack. The second year held; the third did not: from about day 400 the harbour's ladder of works stalled on one rung, letters came almost every day, a quiet day came once a week, and a three-year World was a 30 MB file. This release keeps a World going for three years, makes it small, and moves everything the app is built on to its latest stable version. Everything in it is still made by the program.
+The v0.18 review played three years of each Pack. The second year held; the third did not: from about day 400 the harbour's ladder of works stalled on one rung, letters came almost every day, a quiet day came once a week, and a three-year World was a 30 MB file. This release keeps a World going for three years, makes it small, and moves everything the app is built on to its latest stable version. Everything in it is still made by the program.
 
 - **Works keep moving.** A question that builds towards an unfinished work is asked whenever no such question is open, whatever else people want, so the ladder no longer waits behind a want. Measured over 1,080 days by a warm player: in Tiny Society a work finishes at least every 41 days and no rung waits more than 3 days to be asked (it stalled for 709 days before); in each Pocket Universe place a work finishes at least every 53 days and no rung waits more than 27.
 - **A third year, and more.**
@@ -840,7 +859,7 @@ The [v0.18 review](docs/REVIEW_v0.18.md) played three years of each Pack. The se
 
 **Worlds from `v0.17.0` do not open.** Tiny Society moves to `0.12.0` and Pocket Universe to `0.29.0`. Keeping earlier Worlds working is out of scope by decision: the carry-forward machinery is removed; start a new World.
 
-The [v0.17 review](docs/REVIEW_v0.17.md) played sixteen months of each Pack. The first month was good; after it the World ran out of purpose: everything it worked towards was finished by day 90, a keepsake came almost every day, half the book was out of reach, and Pocket Universe asked the same two leftover questions on 188 days. This release cuts the product down to one, gives it a second year, and puts it on your desktop. Everything in it is still made by the program.
+The v0.17 review played sixteen months of each Pack. The first month was good; after it the World ran out of purpose: everything it worked towards was finished by day 90, a keepsake came almost every day, half the book was out of reach, and Pocket Universe asked the same two leftover questions on 188 days. This release cuts the product down to one, gives it a second year, and puts it on your desktop. Everything in it is still made by the program.
 
 - **One product.** Twenty-one packages are gone: the demonstration apps, Micro Company and Future Archaeologist, and the query, CLI, investigation, agent-tool, analyst, strategy and lineage crates (138,000 lines of Rust down to 102,000, with everything new in this release). Branch, What if, Compare and the Analyst are gone from the app. Pocket Universe's first design (era, pressure, succession, legacy, drift and the minds that drove them) is removed, and its story is told by the same lives, storylets, hands and calendar Systems as Tiny Society's; its two gauges are the ones its answers move. A test checks every gauge can be moved.
 - **A second year.**
@@ -865,7 +884,7 @@ The [v0.17 review](docs/REVIEW_v0.17.md) played sixteen months of each Pack. The
 
 **Worlds from `v0.16.0` open and carry on.** For the first time a release keeps every World the last one saved: Tiny Society moves to `0.11.0` and Pocket Universe to `0.28.0`, and each opens its `0.10.0` and `0.27.0` Worlds with their whole history and goes on under the new rules. From now on no release may leave a World behind.
 
-The [v0.16 review](docs/REVIEW_v0.16.md) found `v0.16.0`'s craft in the wrong place and short-lived: a first launch opened the plainest World, more than half of a month's days brought nothing new, and eight of the last ten releases had thrown players' Worlds away. This release turns the showcase into a World you keep. Everything in it is still made by the program.
+The v0.16 review found `v0.16.0`'s craft in the wrong place and short-lived: a first launch opened the plainest World, more than half of a month's days brought nothing new, and eight of the last ten releases had thrown players' Worlds away. This release turns the showcase into a World you keep. Everything in it is still made by the program.
 
 - **You begin in Tiny Society.** A first launch opens the harbour, the World with the most craft. Pocket Universe's places are shown to choose from as they will first stand, people, buildings and all, drawn the way the window draws them, instead of bare hills.
 - **Something new every day.** On any day that brought you nothing to keep and nobody new, someone you have not met comes over to say hello, or, once you know everyone, someone writes to you: their first letter is a keepsake of its own, later ones bring something small, in their own words of the day. While you are away you come back to a letter. Both Packs are tested to bring something new on each of the first 30 days, with at least four keepsakes, to a player who only answers questions. Each Pocket Universe place gains a mid-year festival so a dated day comes at least every two weeks.
@@ -881,7 +900,7 @@ The [v0.16 review](docs/REVIEW_v0.16.md) found `v0.16.0`'s craft in the wrong pl
 
 **Worlds from `v0.15.0` do not open.** Tiny Society moves to `0.10.0` and Pocket Universe to `0.27.0`, because friendships, building and the start of a World all changed. Carrying older Worlds forward is out of scope by decision; start a new one.
 
-`v0.15.0` had a World that was alive underneath and thin on the surface: flat people, 25 frames a second, no music, everyone confiding the same secrets. The [v0.15 review](docs/REVIEW_v0.15.md) scored every part of the product against the best cozy living-world games and planned two craft releases. This release does both, and everything in it that would usually need an artist, a composer or a writer is made by the program itself: people are drawn from code, the music is synthesised from each World's colours, and the lines, scenes and Chinese translation were generated and are held by tests.
+`v0.15.0` had a World that was alive underneath and thin on the surface: flat people, 25 frames a second, no music, everyone confiding the same secrets. The v0.15 review scored every part of the product against the best cozy living-world games and planned two craft releases. This release does both, and everything in it that would usually need an artist, a composer or a writer is made by the program itself: people are drawn from code, the music is synthesised from each World's colours, and the lines, scenes and Chinese translation were generated and are held by tests.
 
 - **It moves like a living thing.** In front, a World is drawn at the display's own rate (60, or 120 on ProMotion), and not at all behind other windows; with Reduce Motion on it drops back to a few frames a second. A busy frame's drawing work is under 4 ms in a benchmark, and a lint keeps every move eased.
   - Everyone has idle behaviours between walks: looking around, stretching, sitting, a task at their work.
@@ -903,7 +922,7 @@ The [v0.16 review](docs/REVIEW_v0.16.md) found `v0.16.0`'s craft in the wrong pl
 
 **Worlds from `v0.14.0` do not open.** Tiny Society moves to `0.9.0` and Pocket Universe to `0.26.0`, because friendships now open doors, people remember what you did, and a new World begins differently. Carrying older Worlds forward is out of scope by decision; start a new one.
 
-In `v0.14.0` people remembered what you said, but nothing you built up with them paid off. Standing was a mark in a card that nothing read, nobody remembered what you had done for them, and a question came round again in exactly the same words. This release learns from *Stardew Valley*, *Animal Crossing*, *Crusader Kings III*, *Dwarf Fortress*, *Wildermyth*, *RimWorld*, *Neko Atsume* and *Townscaper*; the review is in [docs/REVIEW_v0.14.md](docs/REVIEW_v0.14.md).
+In `v0.14.0` people remembered what you said, but nothing you built up with them paid off. Standing was a mark in a card that nothing read, nobody remembered what you had done for them, and a question came round again in exactly the same words. This release learns from *Stardew Valley*, *Animal Crossing*, *Crusader Kings III*, *Dwarf Fortress*, *Wildermyth*, *RimWorld*, *Neko Atsume* and *Townscaper*; the review is in docs/REVIEW_v0.14.md.
 
 - **A friendship opens doors.** Once someone likes you, they tell you something they have told nobody. Once they think the world of you, they offer you a favour (a good word with a friend, or help for whoever is struggling), and a little later give you something to keep. Each happens once per person in a World.
 - **A grudge closes them.** Someone who has turned against you stops asking you for help, and lets it show: "Oh. It's you." Saying sorry mends some of it.

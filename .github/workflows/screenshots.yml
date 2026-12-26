@@ -1,10 +1,14 @@
 name: Screenshots
 
+# The app on a real macOS desktop: what release-shots.yml cannot show. The
+# runner grants no way to press keys, so it is only opened, on saves of
+# several ages.
+
 on:
   workflow_dispatch:
 
-# Nothing by default; the one job that pushes says so itself.
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: screenshots-${{ github.ref }}
@@ -18,116 +22,37 @@ jobs:
         runner: [macos-15, macos-26]
     runs-on: ${{ matrix.runner }}
     permissions:
-      # Pushes its captures to a screenshots/run-… branch of their own.
-      contents: write
+      contents: read
     steps:
-      # Credentials are kept: the last step pushes the screenshots branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@ce678459e9fc7500d337468f904b95f1b5c10b5e # 1.98.1
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
-          shared-key: gpui-macos
-
+          shared-key: macos
       - name: Build World Machine.app
         run: bash apps/world-machine-desktop/macos/build-app.sh
-
-      - name: Prepare a demonstration library
+      - name: Open the app on saves of several ages and capture the screen
         run: |
-          LIB="$RUNNER_TEMP/world-machine/Worlds"
-          mkdir -p "$LIB"
-          cargo run --locked -p tiny-society --example demo_world -- "$LIB"
-          echo "WM_LIB=$LIB" >> "$GITHUB_ENV"
-
-      - name: Launch the app and capture the screen
-        run: |
-          set -x
           APP="$PWD/target/bundle/World Machine.app"
           mkdir -p shots
-          system_profiler SPDisplaysDataType | grep -E "Resolution|UI Looks" || true
-          # LaunchServices-launched apps read the user session environment.
-          launchctl setenv WORLD_MACHINE_LIBRARY_DIR "$WM_LIB"
           launchctl setenv WORLD_MACHINE_NO_UPDATE_CHECK 1
-          launchctl setenv RUST_LOG info
-          launchctl setenv RUST_BACKTRACE 1
-          open -a "$APP" --stdout "$RUNNER_TEMP/app.stdout.log" --stderr "$RUNNER_TEMP/app.stderr.log"
-          sleep 8
-          screencapture -x shots/00-home-first-launch.png
-          sleep 10
-          screencapture -x shots/01-home.png
-          open -a "$APP" "$WM_LIB/harbour-town.world"
-          sleep 15
-          screencapture -x shots/02-world.png
-          # How much of a big window the layout actually uses is a question
-          # the shots above cannot answer: both windows open at their default
-          # size. Seed the remembered geometry with a rectangle the size of the
-          # runner's screen and reopen, so there is a wide shot to compare.
-          osascript -e 'tell application "World Machine" to quit' || true
-          sleep 3
-          STATE="$HOME/Library/Application Support/World Machine/Window State.json"
-          mkdir -p "$(dirname "$STATE")"
-          WIDE='{"x":0,"y":25,"width":1024,"height":740}'
-          printf '{"version":1,"home":%s,"world":%s}\n' "$WIDE" "$WIDE" > "$STATE"
-          cat "$STATE"
-          open -a "$APP"
-          sleep 12
-          screencapture -x shots/03-home-wide.png
-          open -a "$APP" "$WM_LIB/harbour-town.world"
-          sleep 12
-          screencapture -x shots/04-world-wide.png
-          # Full screen is a green-button/⌃⌘F affordance rather than anything
-          # the app draws, so the only way to know it works is to ask for it.
-          #
-          # It does not work here, and the control shot below is how we know:
-          # cmd-m, which the app binds itself, does not minimize the window
-          # either. GitHub's macOS runners grant no Accessibility permission,
-          # so System Events accepts the command, osascript exits 0, and the
-          # keystroke goes nowhere. Both shots are kept because they cost
-          # nothing and would start working if that ever changed, but neither
-          # is evidence about the app today: anything needing keyboard or
-          # mouse input has to be checked on a real Mac.
-          osascript -e 'tell application "System Events" to keystroke "f" using {control down, command down}' \
-            || echo "UI scripting refused: full screen not exercised"
-          sleep 8
-          screencapture -x shots/05-fullscreen-attempt.png
-          # A window that did not go full screen has two possible causes, and
-          # they need different fixes: the app has no such shortcut, or the
-          # runner never delivered the keystroke. cmd-m is bound by the app
-          # itself, so this shot tells the two apart — a minimized window here
-          # means UI scripting works and shot 05 is about the app.
-          osascript -e 'tell application "System Events" to keystroke "m" using {command down}' \
-            || echo "UI scripting refused: the minimize control shot proves nothing"
-          sleep 5
-          screencapture -x shots/06-ui-scripting-control.png
-          osascript -e 'tell application "World Machine" to quit' || true
-          sleep 2
-          launchctl unsetenv WORLD_MACHINE_LIBRARY_DIR || true
-          launchctl unsetenv WORLD_MACHINE_NO_UPDATE_CHECK || true
-          launchctl unsetenv RUST_LOG || true
-          launchctl unsetenv RUST_BACKTRACE || true
-          ls -la shots
-          ls -la "$WM_LIB" "$WM_LIB/.world-machine-packs" || true
-          echo "===== app stdout"; cat "$RUNNER_TEMP/app.stdout.log" || true
-          echo "===== app stderr"; cat "$RUNNER_TEMP/app.stderr.log" || true
-          echo "===== window state after the wide run"; cat "$STATE" || true
-          echo "===== fonts"; fc-list 2>/dev/null | wc -l || true; ls /System/Library/Fonts | head -5
-          echo "===== gpu"; system_profiler SPDisplaysDataType || true
-          cp "$RUNNER_TEMP"/app.*.log shots/ || true
-
+          for days in 0 40 70 28; do
+              folder="$RUNNER_TEMP/save-$days"
+              cargo run --locked -p world-machine-desktop --example harbour -- "$folder" "$days" zh-Hans
+              launchctl setenv WORLD_MACHINE_FOLDER "$folder"
+              open -n -a "$APP" --stderr "$RUNNER_TEMP/app-$days.log"
+              sleep 12
+              screencapture -x "shots/day-$days.png"
+              osascript -e 'tell application "World Machine" to quit' || true
+              sleep 3
+              cp "$RUNNER_TEMP/app-$days.log" shots/ || true
+          done
+          system_profiler SPDisplaysDataType > shots/display.txt || true
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: world-machine-screenshots-${{ matrix.runner }}
           path: shots/*
           if-no-files-found: error
           retention-days: 14
-
-      - name: Publish screenshots to a branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BRANCH="screenshots/run-$GITHUB_RUN_ID-${{ matrix.runner }}"
-          git checkout -b "$BRANCH"
-          mkdir -p docs/screenshots
-          cp shots/* docs/screenshots/
-          git add docs/screenshots
-          git commit -m "screenshots: capture from run $GITHUB_RUN_ID on ${{ matrix.runner }}"
-          git push origin "$BRANCH"

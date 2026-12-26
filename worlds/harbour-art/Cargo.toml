@@ -1,0 +1,11 @@
+[package]
+name = "harbour-art"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "How the harbour looks: the place, its people, the things, and any moment of a scene."
+
+[dependencies]
+harbour = { path = "../harbour" }
+world-paint = { path = "../../crates/world-paint" }

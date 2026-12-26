@@ -2,12 +2,12 @@
 """Writes the app's third-party notices from Cargo's own metadata.
 
 `apps/world-machine-desktop/acknowledgements.tsv` lists every third-party
-crate in `Cargo.lock` (every platform and feature, so the Mac, Windows and
-Steam builds are all covered): its name, version, declared licence and
+crate in `Cargo.lock` (every platform and feature, so every build is
+covered): its name, version, declared licence and
 where its source lives. The app bundles the file at build time and shows it
-in its Acknowledgements window.
+under Settings, Licences.
 
-The desktop test `tests/acknowledgements.rs` fails when `Cargo.lock` names
+A desktop test (`tests/bundled.rs`) fails when `Cargo.lock` names
 a crate the file does not, or the file names one the lock no longer has, so
 a dependency change cannot land without running this again:
 
@@ -34,7 +34,7 @@ HEADER = """\
 # One crate a line: name, version, licence (as the crate declares it, SPDX),
 # and where its source is. Every crate in Cargo.lock is listed, for every
 # platform and feature.
-# Fonts: World Text and World Story are made from Alegreya, Alegreya Sans, LXGW WenKai and Klee One, under the SIL Open Font License 1.1, below.
+# Fonts: World Text is made from Alegreya Sans, LXGW WenKai and Klee One, under the SIL Open Font License 1.1, below.
 # Sounds: none are bundled; every sound is synthesised by world-sound.
 # Pictures: the app's art is World Machine's own (Apache-2.0).
 """

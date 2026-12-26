@@ -1,0 +1,172 @@
+//! The little scenes, read from `scenes/*.txt`.
+//!
+//! ```text
+//! # id | things | spot (or -) | who looks up first
+//! = title in 中文 / English / 日本語
+//! > caption in 中文 / English / 日本語
+//! ! takes jam            what the scene uses up (optional)
+//! ! leaves hat           what it changes for good (optional)
+//! walk sofia 70          one move to a line; the moves are in `play`
+//! ```
+//!
+//! `@ thing` opens the two things people say of it when nothing happens.
+
+use crate::{cast, Words};
+use std::sync::OnceLock;
+
+/// Something that happens when the right things stand in the right place.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Scene {
+    pub id: &'static str,
+    /// Which things, by their place in [`crate::THINGS`]: one or two.
+    pub things: Vec<usize>,
+    /// The one spot it happens at, if it is choosy.
+    pub spot: Option<usize>,
+    /// Who shows an interest while the thing is still in the hand.
+    pub who: Vec<usize>,
+    pub title: Words,
+    pub caption: Words,
+    pub takes: Vec<usize>,
+    pub leaves: Option<&'static str>,
+    pub moves: Vec<(usize, &'static str)>,
+}
+
+impl Scene {
+    /// How particular it is: the more particular of two scenes happens.
+    pub fn particular(&self) -> usize {
+        self.things.len() * 2 + usize::from(self.spot.is_some())
+    }
+
+    /// Whether `thing`, put at `spot` beside `beside`, sets it off.
+    pub fn suits(&self, thing: usize, spot: usize, beside: Option<usize>) -> bool {
+        self.things.contains(&thing)
+            && self.spot.is_none_or(|only| only == spot)
+            && self
+                .things
+                .iter()
+                .all(|needed| *needed == thing || Some(*needed) == beside)
+    }
+}
+
+#[derive(Debug, Default)]
+pub struct Book {
+    pub scenes: Vec<Scene>,
+    pub small_talk: Vec<(usize, Vec<Words>)>,
+}
+
+const PAGES: [(&str, &str); 4] = [
+    ("one", include_str!("../scenes/one.txt")),
+    ("two", include_str!("../scenes/two.txt")),
+    ("three", include_str!("../scenes/three.txt")),
+    ("talk", include_str!("../scenes/talk.txt")),
+];
+
+/// Every scene, in the album's order.
+pub fn scenes() -> &'static [Scene] {
+    &book().scenes
+}
+
+pub fn scene(id: &str) -> Option<&'static Scene> {
+    scenes().iter().find(|scene| scene.id == id)
+}
+
+/// What people say of `thing` when nothing happens.
+pub fn small_talk(thing: usize) -> &'static [Words] {
+    book()
+        .small_talk
+        .iter()
+        .find(|(of, _)| *of == thing)
+        .map(|(_, lines)| lines.as_slice())
+        .unwrap_or_default()
+}
+
+fn book() -> &'static Book {
+    static BOOK: OnceLock<Book> = OnceLock::new();
+    // The scenes are part of the program, and a test reads every one.
+    BOOK.get_or_init(|| read(&PAGES).unwrap_or_else(|error| panic!("{error}")))
+}
+
+pub fn read(pages: &[(&str, &'static str)]) -> Result<Book, String> {
+    let mut book = Book::default();
+    for (page, text) in pages {
+        let mut talking = false;
+        for (index, line) in text.lines().enumerate() {
+            let line = line.trim();
+            let number = index + 1;
+            let wrong = |what: String| format!("{page}.txt:{number}: {what}");
+            let Some(mark) = line.chars().next() else {
+                continue;
+            };
+            let rest = line[mark.len_utf8()..].trim();
+            match mark {
+                '/' => {}
+                '@' => {
+                    let thing = cast::thing_named(rest)
+                        .ok_or_else(|| wrong(format!("no thing called {rest}")))?;
+                    book.small_talk.push((thing, Vec::new()));
+                    talking = true;
+                }
+                _ if talking => book
+                    .small_talk
+                    .last_mut()
+                    .expect("opened by @")
+                    .1
+                    .push(Words::read(line).map_err(wrong)?),
+                '#' => book.scenes.push(heading(rest).map_err(wrong)?),
+                _ => {
+                    let scene = book
+                        .scenes
+                        .last_mut()
+                        .ok_or_else(|| wrong("a move before any scene".into()))?;
+                    match mark {
+                        '=' => scene.title = Words::read(rest).map_err(wrong)?,
+                        '>' => scene.caption = Words::read(rest).map_err(wrong)?,
+                        '!' => match rest.split_once(' ') {
+                            Some(("takes", names)) => scene.takes = things(names).map_err(wrong)?,
+                            Some(("leaves", mark)) => scene.leaves = Some(mark),
+                            _ => return Err(wrong(format!("not `takes` or `leaves`: {rest}"))),
+                        },
+                        _ => scene.moves.push((number, line)),
+                    }
+                }
+            }
+        }
+    }
+    Ok(book)
+}
+
+fn heading(rest: &'static str) -> Result<Scene, String> {
+    let parts: Vec<_> = rest.split('|').map(str::trim).collect();
+    let [id, needs, spot, who] = parts[..] else {
+        return Err(format!("wants `id | things | spot | who`: {rest}"));
+    };
+    Ok(Scene {
+        id,
+        things: things(needs)?,
+        spot: match spot {
+            "-" => None,
+            name => Some(cast::spot(name).ok_or_else(|| format!("no spot called {name}"))?),
+        },
+        who: who
+            .split_whitespace()
+            .map(|name| {
+                cast::RESIDENTS
+                    .iter()
+                    .position(|who| who.id == name)
+                    .ok_or_else(|| format!("nobody called {name}"))
+            })
+            .collect::<Result<_, _>>()?,
+        title: Words::default(),
+        caption: Words::default(),
+        takes: Vec::new(),
+        leaves: None,
+        moves: Vec::new(),
+    })
+}
+
+fn things(names: &str) -> Result<Vec<usize>, String> {
+    names
+        .split_whitespace()
+        .map(|name| cast::thing_named(name).ok_or_else(|| format!("no thing called {name}")))
+        .collect()
+}

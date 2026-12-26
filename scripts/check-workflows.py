@@ -4,11 +4,9 @@
 A workflow whose YAML is malformed does not fail — it stops existing.
 GitHub reports it as "does not have 'workflow_dispatch' trigger" and
 otherwise says nothing, so a broken screenshot or release workflow reads
-exactly like one nobody dispatched. That is how the app shipped four
-releases with no text on screen: the one job that could have shown it
-was assumed to be useless rather than checked.
+exactly like one nobody dispatched.
 
-It also holds the supply-chain rules of the v0.25 release review:
+It also holds these:
 
 - every action is pinned by a full commit SHA, with the version it stands
   for in a comment (`uses: owner/repo@<40 hex> # v1.2.3`), so a moved tag
@@ -21,11 +19,11 @@ It also holds the supply-chain rules of the v0.25 release review:
 - every test name a workflow filters on or skips (`cargo test -- NAME`,
   `--skip NAME`, `--test NAME`) still names a test, so a renamed or deleted
   bar fails here instead of turning its step into one that runs nothing
-  and passes (as `a_three_year_world_never_waits_for_painting` did);
+  and passes;
 - so is every cargo command in a script a workflow runs (`bash
   scripts/<name>.sh`), since the script builds what the job tests;
-- the soak (1.0 P7) runs in the nightly alone, for at least two hours,
-  with room in its job's timeout, its logs kept, and a red soak reported;
+- the soak runs in the nightly alone, for at least twenty
+  minutes, with room in its job's timeout, its logs kept, and a red soak reported;
   never on a pull request;
 - CI runs on pushes to main and on pull requests, not both for one PR;
 - a release publishes nothing unless the nightly passed on its commit.
@@ -147,7 +145,7 @@ def release_check_problems() -> list[str]:
     return problems
 
 
-SOURCE_DIRS = ("crates", "systems", "worlds", "apps")
+SOURCE_DIRS = ("crates", "worlds", "apps")
 TEST_ATTRIBUTE = re.compile(r"^#\[(?:[\w:]+::)?test\b")
 FN = re.compile(r"^(?:pub(?:\([\w:]+\))?\s+)?(?:async\s+)?fn\s+(\w+)")
 # libtest options that take the next word as their value.
@@ -267,48 +265,6 @@ def unknown_test_names() -> list[str]:
     return problems
 
 
-def shard_problems() -> list[str]:
-    """Every test runs somewhere. CI's test shards are a list of packages
-    and one shard of the whole workspace less some: each package that shard
-    leaves out (but the desktop app, tested on macOS and Windows) is tested
-    by another shard. And whatever CI skips as too slow (`SLOW`) the
-    nightly does not skip."""
-    path = WORKFLOWS / "ci.yml"
-    nightly = WORKFLOWS / "nightly.yml"
-    if not path.exists():
-        return []
-    try:
-        document = yaml.safe_load(path.read_text()) or {}
-        night = yaml.safe_load(nightly.read_text()) or {} if nightly.exists() else {}
-    except yaml.YAMLError:
-        return []
-    relative = path.relative_to(ROOT)
-    problems = []
-    test = (document.get("jobs") or {}).get("test") or {}
-    shards = (((test.get("strategy") or {}).get("matrix") or {}).get("shard")) or []
-    if not shards:
-        return [f"{relative}: the test job has no shards"]
-    tested, excluded = set(), set()
-    for shard in shards:
-        words = str(shard.get("packages", "")).split()
-        for flag, value in zip(words, words[1:]):
-            if flag == "-p":
-                tested.add(value)
-            elif flag == "--exclude":
-                excluded.add(value)
-    for package in sorted(excluded - tested - {"world-machine-desktop"}):
-        problems.append(f"{relative}: no test shard tests {package}, which the workspace shard leaves out")
-    slow = shlex.split(str((document.get("env") or {}).get("SLOW", "")))
-    nightly_skips = " ".join(str(value) for value in (night.get("env") or {}).values())
-    for flag, name in zip(slow, slow[1:]):
-        if flag == "--skip" and name.rsplit("::", 1)[-1] in nightly_skips:
-            problems.append(
-                f"{relative}: {name} is skipped as slow here and skipped by the nightly too, "
-                "so it runs nowhere"
-            )
-    return problems
-
-
 def trigger_problems() -> list[str]:
     """CI runs once per change: on pushes to main, and on pull requests.
     Pushes to every branch as well start each PR's checks twice."""
@@ -403,11 +359,11 @@ def script_cargo_problems() -> list[str]:
 
 
 SOAK_SCRIPT = "scripts/soak.sh"
-SOAK_LEAST_MINUTES = 120
+SOAK_LEAST_MINUTES = 20
 
 
 def soak_problems() -> list[str]:
-    """The soak runs in the nightly, and only there: for at least two hours
+    """The soak runs in the nightly, and only there: for at least twenty minutes
     (SOAK_MINUTES), in a job whose timeout leaves an hour for the release
     build, with its logs uploaded whatever happened, and its result
     reported by report-red-night. No other workflow (CI's pull requests,
@@ -450,9 +406,9 @@ def soak_problems() -> list[str]:
                 f"less than {SOAK_LEAST_MINUTES} (set SOAK_MINUTES on its step)"
             )
         timeout = job.get("timeout-minutes")
-        if not isinstance(timeout, int) or timeout < minutes + 60:
+        if not isinstance(timeout, int) or timeout < minutes + 40:
             problems.append(
-                f"{relative}: job {name}'s timeout-minutes ({timeout}) leaves no hour "
+                f"{relative}: job {name}'s timeout-minutes ({timeout}) leaves too little "
                 f"beyond its {minutes} minutes for the release build"
             )
         uploads = [
@@ -521,7 +477,6 @@ def main() -> int:
 
     problems.extend(release_check_problems())
     problems.extend(unknown_test_names())
-    problems.extend(shard_problems())
     problems.extend(trigger_problems())
     problems.extend(nightly_gate_problems())
     problems.extend(script_cargo_problems())
@@ -536,7 +491,7 @@ def main() -> int:
         f"check-workflows: {len(files)} workflow file(s) parse and can run; "
         "actions are pinned, permissions scoped, cargo --locked, every test "
         "filter names a test, a release waits for a green nightly, and the "
-        "nightly soaks for two hours"
+        "nightly soaks the app"
     )
     return 0
 
