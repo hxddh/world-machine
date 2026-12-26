@@ -4,13 +4,10 @@
 
 use std::time::Instant;
 use world_sound::{
-    babble, Act, Bed, Command, Engine, Levels, Place, Scene, Sky, Tune, BUFFER_FRAMES, RATE,
+    babble, effect, Bed, Command, Engine, Levels, Scene, Sky, Tune, BUFFER_FRAMES, EFFECTS, RATE,
 };
 
 const HARBOUR: [u32; 5] = [0xa9cfe6, 0xe9f1ef, 0x7f9f8a, 0x2f6a86, 0xffe2a0];
-const MARS: [u32; 5] = [0xe7b089, 0xf5d9bd, 0xc2663f, 0x8a3a22, 0xfff3dc];
-const TOWN: [u32; 5] = [0x241d45, 0x6b4a7a, 0x3a2f55, 0x1b1630, 0xf4bf5c];
-const ICE: [u32; 5] = [0x14305a, 0x3f8f95, 0xa9cbdb, 0xe6f1f6, 0xb9f3d3];
 
 const FULL: Levels = Levels {
     music: 1.0,
@@ -19,10 +16,9 @@ const FULL: Levels = Levels {
     interface: 1.0,
 };
 
-fn scene(place: Place, palette: [u32; 5], hour: f32, sky: Sky, festival: bool) -> Scene {
+fn scene(hour: f32, sky: Sky, festival: bool) -> Scene {
     Scene {
-        place,
-        tune: Tune::of(palette),
+        tune: Tune::of(HARBOUR),
         hour,
         sky,
         festival,
@@ -30,7 +26,7 @@ fn scene(place: Place, palette: [u32; 5], hour: f32, sky: Sky, festival: bool) -
 }
 
 fn harbour(hour: f32, sky: Sky) -> Scene {
-    scene(Place::Harbour, HARBOUR, hour, sky, false)
+    scene(hour, sky, false)
 }
 
 fn engine(seed: u64, levels: Levels, scene: Option<Scene>) -> Engine {
@@ -104,29 +100,30 @@ fn worst_click(samples: &[f32], rate: f32) -> (f32, f32, usize) {
     worst
 }
 
-/// A minute of everything at once: every place in turn, every sky, a
-/// festival, dusk, an act every 0.7 s and someone talking every 3 s.
+fn noise(name: &str, variation: u32) -> Command {
+    Command::Noise {
+        samples: effect(name, variation, RATE as f32).unwrap(),
+        place: -0.1,
+    }
+}
+
+/// A minute of everything at once: every sky, a crowd, dusk, a noise every
+/// 0.7 s and someone talking every 3 s.
 fn busy_minute(seed: u64) -> Vec<f32> {
     let mut engine = engine(seed, FULL, Some(harbour(12.0, Sky::Clear)));
     let rate = RATE as f32;
-    let changes: [(f32, Scene); 8] = [
-        (8.0, harbour(12.0, Sky::Rain)),
-        (16.0, harbour(12.0, Sky::Storm)),
-        (24.0, scene(Place::Harbour, HARBOUR, 12.0, Sky::Clear, true)),
-        (32.0, scene(Place::Dome, MARS, 15.0, Sky::Dust, false)),
-        (38.0, scene(Place::Street, TOWN, 19.0, Sky::Cloudy, false)),
-        (44.0, scene(Place::Street, TOWN, 21.0, Sky::Rain, true)),
-        (50.0, scene(Place::Ice, ICE, 2.0, Sky::Snow, false)),
-        (
-            55.0,
-            scene(Place::Open { hum: 70.0 }, HARBOUR, 7.0, Sky::Fog, false),
-        ),
+    let changes: [(f32, Scene); 5] = [
+        (8.0, harbour(12.0, Sky::Cloudy)),
+        (16.0, harbour(12.0, Sky::Snow)),
+        (24.0, scene(12.0, Sky::Clear, true)),
+        (36.0, scene(21.0, Sky::Cloudy, true)),
+        (48.0, harbour(2.0, Sky::Snow)),
     ];
     let mut out = Vec::with_capacity(60 * RATE as usize * 2);
     let mut block = vec![0.0; BUFFER_FRAMES as usize * 2];
     let mut next_act = 0.3;
     let mut next_say = 1.0;
-    let mut acts = Act::ALL.iter().cycle();
+    let mut noises = EFFECTS.iter().cycle();
     while out.len() < 60 * RATE as usize * 2 {
         let now = out.len() as f32 / 2.0 / rate;
         for (at, change) in &changes {
@@ -135,13 +132,13 @@ fn busy_minute(seed: u64) -> Vec<f32> {
             }
         }
         if now >= next_act {
-            engine.apply(Command::Act(*acts.next().unwrap()));
+            engine.apply(noise(noises.next().unwrap(), 0));
             next_act += 0.7;
         }
         if now >= next_say {
             let who = (now * 1000.0) as u32;
             engine.apply(Command::Say {
-                samples: babble(who, 6, who.is_multiple_of(2), 0, rate),
+                samples: babble(who, 6, 0, rate),
                 place: 0.2,
             });
             next_say += 3.0;
@@ -193,65 +190,10 @@ fn the_same_seed_renders_the_same_samples() {
 }
 
 #[test]
-fn an_act_is_heard_within_a_few_milliseconds() {
-    // With everything else playing, an act lands in the next callback.
-    for act in Act::ALL {
-        let mut quiet = engine(3, FULL, None);
-        let rate = RATE as f32;
-        quiet.render_seconds(0.2);
-        quiet.apply(Command::Act(act));
-        let heard = quiet.render_seconds(0.05);
-        let first = heard
-            .iter()
-            .position(|sample| sample.abs() > 1e-3)
-            .map(|index| index as f32 / 2.0 / rate)
-            .unwrap_or(f32::MAX);
-        println!(
-            "{act:?}: first heard {:.2} ms after its callback",
-            first * 1000.0
-        );
-        assert!(first < 0.004, "{act:?}: {first}");
-    }
-    // The worst case from a click to the device: the rest of the callback
-    // being rendered, the next one, and the note's first milliseconds.
-    let buffer = BUFFER_FRAMES as f32 / RATE as f32;
-    let worst = 2.0 * buffer + 0.004;
-    println!(
-        "buffer {BUFFER_FRAMES} frames = {:.2} ms; worst case in the graph {:.2} ms",
-        buffer * 1000.0,
-        worst * 1000.0
-    );
-    assert!(worst < 0.030);
-}
-
-#[test]
-fn every_act_is_different_each_time_and_in_the_key() {
-    // Played twice running, an act never sounds the same.
-    for act in Act::ALL {
-        let mut graph = engine(9, FULL, None);
-        let mut takes = Vec::new();
-        for _ in 0..6 {
-            graph.apply(Command::Act(act));
-            takes.push(graph.render_seconds(1.2));
-        }
-        for pair in takes.windows(2) {
-            let difference: f32 = pair[0]
-                .iter()
-                .zip(&pair[1])
-                .map(|(a, b)| (a - b).abs())
-                .sum();
-            assert!(difference > 1.0, "{act:?} repeated itself");
-        }
-        let loud = peak(&takes[0]);
-        assert!(loud > 0.05 && loud < 0.9, "{act:?}: {loud}");
-    }
-}
-
-#[test]
 fn the_players_levels_scale_their_channels() {
     let render = |levels: Levels| {
         let mut graph = engine(5, levels, None);
-        graph.apply(Command::Act(Act::Answer));
+        graph.apply(noise("bell", 0));
         graph.render_seconds(1.0)
     };
     let full = rms(&render(FULL));
@@ -290,14 +232,13 @@ fn a_change_of_hour_or_sky_is_heard_within_two_seconds() {
     graph.render_seconds(10.0);
     let [_, day, evening, _] = graph.music_levels();
     assert!(day > 0.9 && evening < 0.05, "{day} {evening}");
-    // A storm comes: the plucks go.
-    graph.apply(Command::Scene(Some(harbour(13.0, Sky::Storm))));
+    // Snow comes: fewer plucks, and fewer gulls.
+    let gulls = graph.bed_levels()[Bed::Gulls as usize];
+    graph.apply(Command::Scene(Some(harbour(13.0, Sky::Snow))));
     graph.render_seconds(2.0);
     let [_, day, _, _] = graph.music_levels();
-    assert!(day < 0.05, "plucks after a storm came: {day}");
-    let sea = graph.bed_levels()[Bed::Sea as usize];
-    let rain = graph.bed_levels()[Bed::Rain as usize];
-    assert!(rain > 0.6 && sea > 0.8, "rain {rain}, sea {sea}");
+    assert!(day < 0.5, "plucks after snow came: {day}");
+    assert!(graph.bed_levels()[Bed::Gulls as usize] < gulls * 0.5);
     // Evening falls: the hum takes over.
     graph.apply(Command::Scene(Some(harbour(21.0, Sky::Clear))));
     graph.render_seconds(2.0);
@@ -306,76 +247,20 @@ fn a_change_of_hour_or_sky_is_heard_within_two_seconds() {
 }
 
 #[test]
-fn each_place_has_a_landscape_of_its_own() {
-    let levels = |scene: Scene| world_sound::beds(&scene);
-    let on = |levels: [f32; 11], bed: Bed| levels[bed as usize] > 0.1;
-    let noon = levels(harbour(13.0, Sky::Clear));
-    assert!(on(noon, Bed::Sea) && on(noon, Bed::Gulls) && on(noon, Bed::Wind));
-    assert!(!on(noon, Bed::Rain) && !on(noon, Bed::Crowd));
-    let rain = levels(harbour(13.0, Sky::Rain));
-    assert!(on(rain, Bed::Rain) && rain[Bed::Gulls as usize] < noon[Bed::Gulls as usize]);
-    let storm = levels(harbour(13.0, Sky::Storm));
-    assert!(
-        storm[Bed::Sea as usize] > noon[Bed::Sea as usize],
-        "the swell follows the sky"
-    );
-    assert!(
-        !on(levels(harbour(1.0, Sky::Clear)), Bed::Gulls),
-        "no gulls at night"
-    );
-    let festival = levels(scene(Place::Harbour, HARBOUR, 17.0, Sky::Clear, true));
-    assert!(on(festival, Bed::Crowd), "a crowd on a festival day");
-
-    let mars = levels(scene(Place::Dome, MARS, 13.0, Sky::Dust, false));
-    assert!(on(mars, Bed::Hum) && on(mars, Bed::Grit) && on(mars, Bed::Wind));
-    assert!(!on(mars, Bed::Sea) && !on(mars, Bed::Gulls));
-    let street = levels(scene(Place::Street, TOWN, 18.0, Sky::Clear, false));
-    assert!(on(street, Bed::Traffic) && on(street, Bed::Arcade));
-    let ice = levels(scene(Place::Ice, ICE, 13.0, Sky::Snow, false));
-    assert!(on(ice, Bed::Creak) && on(ice, Bed::Penguins) && on(ice, Bed::Wind));
-
-    // And each sounds: different, and never silent.
-    let mut heard = Vec::new();
-    for (place, palette) in [
-        (Place::Harbour, HARBOUR),
-        (Place::Dome, MARS),
-        (Place::Street, TOWN),
-        (Place::Ice, ICE),
-        (Place::Open { hum: 66.0 }, HARBOUR),
-    ] {
-        let mut graph = engine(
-            4,
-            Levels {
-                ambience: 1.0,
-                ..Levels::default()
-            },
-            Some(scene(place, palette, 13.0, Sky::Clear, false)),
-        );
-        graph.render_seconds(3.0);
-        let sound = graph.render_seconds(20.0);
-        let loudness = rms(&sound);
-        println!("{place:?}: rms {loudness:.4}, peak {:.3}", peak(&sound));
-        assert!(
-            loudness > 0.004 && peak(&sound) < 0.9,
-            "{place:?}: {loudness}"
-        );
-        heard.push(sound);
-    }
-    for (index, one) in heard.iter().enumerate() {
-        for other in &heard[index + 1..] {
-            assert_ne!(one, other);
-        }
-    }
+fn the_landscape_follows_the_hour_the_sky_and_the_crowd() {
+    let level = |scene: Scene, bed: Bed| world_sound::beds(&scene)[bed as usize];
+    let noon = harbour(13.0, Sky::Clear);
+    assert!(level(noon.clone(), Bed::Sea) > 0.5 && level(noon.clone(), Bed::Gulls) > 0.9);
+    assert_eq!(level(noon.clone(), Bed::Crowd), 0.0);
+    assert!(level(harbour(1.0, Sky::Clear), Bed::Gulls) < 0.1, "asleep");
+    assert!(level(harbour(13.0, Sky::Snow), Bed::Wind) > level(noon, Bed::Wind));
+    assert!(level(scene(17.0, Sky::Clear, true), Bed::Crowd) > 0.5);
 }
 
 #[test]
 fn rendering_the_full_mix_costs_little() {
-    // The busiest place, a festival, rain, and acts and voices over it.
-    let mut graph = engine(
-        8,
-        FULL,
-        Some(scene(Place::Harbour, HARBOUR, 17.0, Sky::Rain, true)),
-    );
+    // The busiest there is: a crowd, music, noises and voices.
+    let mut graph = engine(8, FULL, Some(scene(17.0, Sky::Cloudy, true)));
     graph.render_seconds(2.0);
     let rate = RATE as f32;
     let seconds = 10;
@@ -384,11 +269,11 @@ fn rendering_the_full_mix_costs_little() {
     let started = Instant::now();
     for index in 0..blocks {
         if index % 60 == 0 {
-            graph.apply(Command::Act(Act::ALL[index / 60 % Act::ALL.len()]));
+            graph.apply(noise(EFFECTS[index / 60 % EFFECTS.len()], 0));
         }
         if index % 300 == 0 {
             graph.apply(Command::Say {
-                samples: babble(index as u32, 8, false, 0, rate),
+                samples: babble(index as u32, 8, 0, rate),
                 place: -0.2,
             });
         }
@@ -421,65 +306,35 @@ fn a_world_leaving_fades_rather_than_stops() {
     assert!(rms(&later) < 1e-3, "gone: {}", rms(&later));
 }
 
-/// Writes each place, at the app's default levels with acts over it, and
-/// each act alone, to listen to:
-/// `WORLD_MACHINE_SOUNDS=dir cargo test -p world-sound --release --test bars write_sounds -- --ignored`
+/// Writes the harbour by day and night, and every noise, to listen to:
+/// `WORLD_MACHINE_SOUNDS=folder cargo test -p world-sound -- --ignored write_sounds`.
 #[test]
 #[ignore]
 fn write_sounds() {
-    let Ok(directory) = std::env::var("WORLD_MACHINE_SOUNDS") else {
-        return;
-    };
-    let directory = std::path::Path::new(&directory);
-    // Settings' defaults: 60, 70, 70 and 80 percent of each channel's full.
-    let defaults = Levels {
-        music: 0.3 * 0.6,
-        ambience: 0.35 * 0.7,
-        voices: 0.45 * 0.7,
-        interface: 0.5 * 0.8,
-    };
-    for (name, scene) in [
-        ("harbour-morning", harbour(9.0, Sky::Clear)),
-        ("harbour-rain", harbour(14.0, Sky::Rain)),
-        (
-            "harbour-festival-evening",
-            scene(Place::Harbour, HARBOUR, 20.0, Sky::Clear, true),
-        ),
-        ("harbour-night", harbour(23.0, Sky::Clear)),
-        (
-            "mars-dust",
-            scene(Place::Dome, MARS, 13.0, Sky::Dust, false),
-        ),
-        (
-            "maple-street-evening",
-            scene(Place::Street, TOWN, 19.0, Sky::Clear, false),
-        ),
-        (
-            "icebridge-snow",
-            scene(Place::Ice, ICE, 11.0, Sky::Snow, false),
-        ),
-    ] {
-        let mut graph = engine(1, defaults, Some(scene));
-        let mut out = Vec::new();
-        for (second, act) in (0..40).zip(Act::ALL.iter().cycle()) {
-            if second % 5 == 4 {
-                graph.apply(Command::Act(*act));
-            }
-            out.extend(graph.render_seconds(1.0));
-        }
+    let folder = std::env::var("WORLD_MACHINE_SOUNDS").expect("a folder to write into");
+    let write = |name: &str, samples: &[f32]| {
         std::fs::write(
-            directory.join(format!("{name}.wav")),
-            world_sound::wav(&out, RATE),
+            format!("{folder}/{name}.wav"),
+            world_sound::wav(samples, RATE),
         )
         .unwrap();
+    };
+    let app = Levels {
+        music: 0.2,
+        ambience: 0.3,
+        voices: 0.42,
+        interface: 0.4,
+    };
+    for (name, scene) in [
+        ("day", harbour(14.0, Sky::Clear)),
+        ("night", harbour(22.0, Sky::Clear)),
+        ("dance", scene(14.0, Sky::Clear, true)),
+    ] {
+        write(name, &engine(1, app, Some(scene)).render_seconds(20.0));
     }
-    let mut graph = engine(1, defaults, None);
-    let mut out = Vec::new();
-    for act in Act::ALL {
-        for _ in 0..3 {
-            graph.apply(Command::Act(act));
-            out.extend(graph.render_seconds(1.0));
-        }
+    for name in EFFECTS {
+        let mut graph = engine(1, app, None);
+        graph.apply(noise(name, 0));
+        write(name, &graph.render_seconds(3.5));
     }
-    std::fs::write(directory.join("acts.wav"), world_sound::wav(&out, RATE)).unwrap();
 }

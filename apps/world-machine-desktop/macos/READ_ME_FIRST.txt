@@ -13,10 +13,9 @@ Apple, so macOS asks once before the first launch. One minute, once.
    Security section, click "Open Anyway" next to World Machine, and
    confirm.
 
-4. Open World Machine again. It opens normally from now on, and your
-   first World opens by itself.
+4. Open World Machine again. It opens normally from now on.
 
 Everything stays on your Mac: no account, no telemetry. If something
-goes wrong, choose Help > Report a Problem in the app.
+goes wrong, choose Settings > Report a problem in the app.
 
 Full guide: https://github.com/hxddh/world-machine/blob/@TAG@/docs/INSTALL.md

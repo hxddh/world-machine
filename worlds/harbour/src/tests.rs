@@ -1,5 +1,5 @@
 use crate::cast::{Actor, RESIDENTS, SPOTS, THINGS, WIDE};
-use crate::play::{perform, shrug, Part, Stage, Timeline};
+use crate::play::{pastime, perform, shrug, Part, Stage, Timeline};
 use crate::rules::{Day, Harbour, DAYS};
 use crate::script::{scenes, small_talk};
 use std::collections::BTreeSet;
@@ -113,12 +113,9 @@ fn whatever_a_scene_uses_up_is_gone_at_its_end_and_nothing_else_is() {
                 ));
             }
         }
-        for who in 0..RESIDENTS.len() {
+        for (who, resident) in RESIDENTS.iter().enumerate() {
             if end.get(Actor::resident(who)).get(Part::Show) < 0.5 {
-                wrong.push(format!(
-                    "{}: {} never comes back",
-                    scene.id, RESIDENTS[who].id
-                ));
+                wrong.push(format!("{}: {} never comes back", scene.id, resident.id));
             }
         }
     }
@@ -325,5 +322,24 @@ fn a_thing_given_back_makes_room_and_costs_no_day() {
         assert_eq!(harbour.day(), before);
     } else {
         assert!(matches!(day, Day::Scene(_)));
+    }
+}
+
+#[test]
+fn whatever_they_do_to_pass_the_time_they_are_back_where_they_were() {
+    let morning = Stage::morning(&[(0, 3)], &[]);
+    for turn in 0..40 {
+        let idle = pastime(morning.clone(), turn);
+        assert!(
+            (2.0..16.0).contains(&idle.length),
+            "{turn}: {}",
+            idle.length
+        );
+        let end = idle.at(idle.length + 0.01).stage;
+        for (before, after) in morning.beings.iter().zip(&end.beings) {
+            for (a, b) in before.0.iter().zip(&after.0) {
+                assert!((a - b).abs() < 0.01, "{turn}: {before:?} {after:?}");
+            }
+        }
     }
 }

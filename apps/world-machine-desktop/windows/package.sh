@@ -16,7 +16,6 @@ ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 HERE="$ROOT/apps/world-machine-desktop/windows"
 OUT="$ROOT/target/windows-package"
 STAGE="$OUT/stage"
-FEATURES="${WORLD_MACHINE_WINDOWS_FEATURES:-}"
 
 cd "$ROOT"
 VERSION="$(cargo metadata --locked --no-deps --format-version 1 | python -c '
@@ -39,7 +38,7 @@ sign() {
     fi
 }
 
-cargo build --locked --release -p world-machine-desktop ${FEATURES:+--features "$FEATURES"}
+cargo build --locked --release -p world-machine-desktop
 
 rm -rf "$OUT"
 mkdir -p "$STAGE"

@@ -1,26 +1,39 @@
-//! Non-View native product ownership for World Machine desktop features.
-//!
-//! UI code consumes the persisted settings, sound and window-state APIs here
-//! instead of owning filesystem persistence or audio details directly.
+//! What the app does that needs no window: how a day goes, what it says in
+//! each language, what it keeps on disk and what it asks of the system.
 
+// `allocator` makes the package's one unsafe call, to libc.
 #![deny(unsafe_code)]
 
-// The only `unsafe` in the package: one libc call that tells the
-// allocator to hand large freed blocks back (see the module).
+pub mod album;
 #[allow(unsafe_code)]
 pub mod allocator;
-pub mod ambience;
-pub mod app_settings;
-pub mod channel;
-pub mod crash_reports;
-pub mod demo;
-pub mod display;
-pub mod key_store;
-pub mod notices;
-pub mod plain_errors;
+pub mod files;
+pub mod game;
+pub mod hearing;
 pub mod platform;
-pub mod restore;
-pub mod settings_plan;
-pub mod shell;
-pub mod steam;
-pub mod window_state;
+pub mod text;
+pub mod updates;
+
+/// The version this is, and the tag it was released under if it was.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+const RELEASE_TAG: Option<&str> = option_env!("WORLD_MACHINE_RELEASE_TAG");
+const COMMIT: Option<&str> = option_env!("WORLD_MACHINE_BUILD_COMMIT");
+
+/// The version this build was released as, its `-pre.N` included.
+pub fn release_version() -> &'static str {
+    match RELEASE_TAG.map(str::trim) {
+        Some(tag) if !tag.is_empty() => tag.trim_start_matches('v'),
+        _ => VERSION,
+    }
+}
+
+/// Which build this is, for a report.
+pub fn build() -> String {
+    let commit = COMMIT.map(str::trim).filter(|commit| !commit.is_empty());
+    format!(
+        "World Machine {} · {} · {}",
+        release_version(),
+        commit.unwrap_or("dev"),
+        platform::describe()
+    )
+}

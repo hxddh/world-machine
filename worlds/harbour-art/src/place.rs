@@ -137,10 +137,12 @@ impl Brush<'_> {
             (_, Season::Autumn) => (hex(0x93b9cd), hex(0xfbe0bd)),
             (_, Season::Winter) => (hex(0xaac4d6), hex(0xf0f1ee)),
         };
-        self.pen.rect(left, top, right - left, 60.0 - top, high);
+        // Each goes well under the next, so no hair shows between them in a
+        // small picture.
+        self.pen.rect(left, top, right - left, 100.0 - top, high);
+        self.pen.rect(left, 280.0, right - left, 136.0, low);
         self.pen
             .rect(left, 58.0, right - left, 260.0, Paint::down(high, low));
-        self.pen.rect(left, 316.0, right - left, 100.0, low);
         if self.night {
             for _ in 0..150 {
                 let x = left + self.rng.next() * (right - left);
@@ -921,7 +923,10 @@ impl Brush<'_> {
             .enumerate()
         {
             for _ in 0..many {
-                let (u, d) = (self.rng.next() * 6.28, self.rng.next().sqrt());
+                let (u, d) = (
+                    self.rng.next() * std::f32::consts::TAU,
+                    self.rng.next().sqrt(),
+                );
                 let turn = self.rng.next() * 3.0;
                 let (rx, ry) = (15.0 + self.rng.next() * 16.0, 10.0 + self.rng.next() * 10.0);
                 self.pen.oval_at(

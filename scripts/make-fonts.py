@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
-"""Makes the app's own typefaces (crates/world-gpui/fonts) from open ones.
+"""Makes the app's own typefaces (apps/world-machine-desktop/fonts) from open ones.
 
-The app ships its type, so a World reads in one hand on every computer and
-in every language: Alegreya and Alegreya Sans for Latin, LXGW WenKai for
-Chinese and Klee One for Japanese (WenKai was drawn from Klee, so the two
-are one hand). All four are under the SIL Open Font License; what is made
-here is a modified version, so it goes by names of its own ("World Text",
-"World Story") and none of theirs.
+The app ships its type, so it reads in one hand on every computer and in
+every language: Alegreya Sans for Latin, LXGW WenKai for Chinese and Klee
+One for Japanese (WenKai was drawn from Klee, so the two are one hand). All
+are under the SIL Open Font License; what is made here is a modified
+version, so it goes by a name of its own ("World Text") and none of theirs.
 
 For each language one family covers everything it shows: the Latin letters,
-drawn a little larger to sit with Chinese and Japanese ones, and the
-characters the app's catalogs use together with the common ones a player or
-a World's own words may bring (GB 2312's first level; JIS X 0208's). A
-character outside them falls back to the system's.
+drawn a little larger to sit with Chinese and Japanese ones, and every
+character a scene or the app uses, together with the common ones (GB 2312's
+first level; JIS X 0208's). `tests/bundled.rs` of the app holds to it.
 
 Run it only to change the type, not in a build:
 
     pip install fonttools brotli
-    npm pack @fontsource/alegreya @fontsource/alegreya-sans \\
-        @fontsource/klee-one lxgw-wenkai-webfont     # each unpacked into <dir>/<name>
+    npm pack @fontsource/alegreya-sans @fontsource/klee-one \\
+        lxgw-wenkai-webfont     # each unpacked into <dir>/<name>
     python3 scripts/make-fonts.py <dir>
 """
 
@@ -35,7 +33,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "crates/world-gpui/fonts"
+OUT = ROOT / "apps/world-machine-desktop/fonts"
 LATIN = [*range(0x20, 0x7F), *range(0xA0, 0x180), *range(0x2010, 0x2028),
          0x2030, 0x2032, 0x2033, 0x2039, 0x203A, 0x20AC, 0x2116, 0x2122,
          *range(0x2190, 0x2194), 0x2212, 0x00D7]
@@ -57,14 +55,12 @@ def level_one(codec: str, first: int, last: int) -> set[int]:
     return out
 
 
-def shown(language: str) -> set[int]:
-    """Every character the catalogs of `language` can show."""
+def shown() -> set[int]:
+    """Every character a scene or the app itself can show."""
     out: set[int] = set()
-    for catalog in ROOT.glob(f"*/*/locales/*{language}.tsv"):
-        out |= {ord(c) for c in catalog.read_text() if ord(c) > 0x2E00}
-    # Said in code rather than in a catalog.
-    for source in ROOT.glob("*/*/src/**/*.rs"):
-        out |= {ord(c) for c in source.read_text() if ord(c) > 0x2E00}
+    for pattern in ("worlds/*/scenes/*.txt", "*/*/src/**/*.rs"):
+        for source in ROOT.glob(pattern):
+            out |= {ord(c) for c in source.read_text() if ord(c) > 0x2E00}
     return out
 
 
@@ -257,26 +253,21 @@ def main() -> int:
     def files(stem: str) -> Path:
         return next(base.glob(f"*{stem}*/package/files"))
 
-    serif = next(p for p in base.glob("*alegreya*/package/files") if "sans" not in str(p))
     sans = files("alegreya-sans")
     kai, klee = files("wenkai"), files("klee")
     OUT.mkdir(exist_ok=True)
-    alegreya = "Copyright 2011-2013 The Alegreya and Alegreya Sans Project Authors"
+    alegreya = "Copyright 2011-2013 The Alegreya Sans Project Authors"
     wenkai = "Copyright 2021 The LXGW WenKai Project Authors; Copyright 2020 The Klee Project Authors"
     one = "Copyright 2020 The Klee Project Authors"
 
-    for weight in (400, 500, 700):
+    for weight in (400, 700):
         finish(latin(sans, "alegreya-sans", weight, False, 1.1),
                "World Text", weight, False, f"WorldText-{weight}.ttf", alegreya)
-    for weight, italic in ((400, False), (400, True), (700, False)):
-        finish(latin(serif, "alegreya", weight, italic, 1.06),
-               "World Story", weight, italic,
-               f"WorldStory-{weight}{'i' if italic else ''}.ttf", alegreya)
 
     kana = set(range(0x3041, 0x3100)) | set(range(0x31F0, 0x3200))
     marks = set(range(0x3000, 0x3020)) | set(range(0xFF01, 0xFF61)) | SQUARE
-    chinese = level_one("gb2312", 16, 55) | shown("zh-Hans") | marks | kana
-    japanese = level_one("euc_jp", 16, 47) | shown("ja") | marks | kana
+    chinese = level_one("gb2312", 16, 55) | shown() | marks | kana
+    japanese = level_one("euc_jp", 16, 47) | shown() | marks | kana
     for language, source, stem, wanted, weights, credit in (
         ("SC", kai, "lxgwwenkai-{}-subset-*.woff2", chinese,
          {400: "regular", 700: "bold"}, wenkai),

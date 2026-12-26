@@ -3,7 +3,7 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/hxddh/world-machine/main/scripts/install.sh | sh
 #
-# Downloads the latest pre-release, checks its SHA-256 against the published
+# Downloads the latest release, checks its SHA-256 against the published
 # checksum, puts "World Machine.app" in /Applications (or ~/Applications when
 # /Applications is not writable), clears the quarantine flag so macOS does not
 # block the first launch, and opens the app. Re-running it updates in place.
@@ -74,5 +74,5 @@ ditto "$app_path" "$target"
 xattr -dr com.apple.quarantine "$target" 2>/dev/null || true
 
 say "Installed $tag to $target"
-say "Your Worlds live in ~/Library/Application Support/World Machine; the app keeps everything on this Mac."
+say "Your harbour lives in ~/Library/Application Support/World Machine; the app keeps everything on this Mac."
 open -a "$target"

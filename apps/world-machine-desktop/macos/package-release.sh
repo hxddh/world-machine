@@ -11,22 +11,9 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 cd "$ROOT_DIR"
 
 TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT_DIR/target}"
-# WORLD_MACHINE_DEMO=1 packages the demo that build-app.sh built with the
-# same variable: "World Machine Demo", in a directory of its own, named so
-# it can sit beside the full download on a release.
-if [[ "${WORLD_MACHINE_DEMO:-0}" == "1" ]]; then
-    APP_NAME="World Machine Demo"
-    FILE_PREFIX="World-Machine-Demo"
-    EDITION="demo"
-    DEFAULT_OUTPUT_DIR="$TARGET_DIR/release-package-demo"
-else
-    APP_NAME="World Machine"
-    FILE_PREFIX="World-Machine"
-    EDITION="full"
-    DEFAULT_OUTPUT_DIR="$TARGET_DIR/release-package"
-fi
+APP_NAME="World Machine"
 APP_DIR="${WORLD_MACHINE_APP_DIR:-$TARGET_DIR/bundle/$APP_NAME.app}"
-OUTPUT_DIR="${WORLD_MACHINE_RELEASE_DIR:-$DEFAULT_OUTPUT_DIR}"
+OUTPUT_DIR="${WORLD_MACHINE_RELEASE_DIR:-$TARGET_DIR/release-package}"
 BINARY="$APP_DIR/Contents/MacOS/world-machine-desktop"
 PLIST="$APP_DIR/Contents/Info.plist"
 
@@ -44,10 +31,10 @@ ARCH_LABEL="${ARCHS// /-}"
 TAG="${WORLD_MACHINE_RELEASE_TAG:-v${VERSION}-pre.0}"
 COMMIT="${GITHUB_SHA:-$(git rev-parse HEAD)}"
 RELEASE_LABEL="${TAG#v}"
-ZIP_NAME="${FILE_PREFIX}-${RELEASE_LABEL}-macOS-${ARCH_LABEL}.zip"
+ZIP_NAME="World-Machine-${RELEASE_LABEL}-macOS-${ARCH_LABEL}.zip"
 ZIP_PATH="$OUTPUT_DIR/$ZIP_NAME"
 CHECKSUM_PATH="$ZIP_PATH.sha256"
-DMG_NAME="${FILE_PREFIX}-${RELEASE_LABEL}-macOS-${ARCH_LABEL}.dmg"
+DMG_NAME="World-Machine-${RELEASE_LABEL}-macOS-${ARCH_LABEL}.dmg"
 DMG_PATH="$OUTPUT_DIR/$DMG_NAME"
 MANIFEST_PATH="$OUTPUT_DIR/release-manifest.json"
 
@@ -95,8 +82,7 @@ STAGE_DIR="$STAGE_ROOT/$APP_NAME $RELEASE_LABEL"
 mkdir -p "$STAGE_DIR"
 ditto "$APP_DIR" "$STAGE_DIR/$APP_NAME.app"
 if [[ "$NOTARIZED" != "true" ]]; then
-    sed -e "s|@TAG@|$TAG|g" -e "s|\"World Machine\"|\"$APP_NAME\"|g" \
-        "$SCRIPT_DIR/READ_ME_FIRST.txt" > "$STAGE_DIR/Read Me First.txt"
+    sed -e "s|@TAG@|$TAG|g" "$SCRIPT_DIR/READ_ME_FIRST.txt" > "$STAGE_DIR/Read Me First.txt"
 fi
 ditto -c -k --keepParent "$STAGE_DIR" "$ZIP_PATH"
 
@@ -136,8 +122,7 @@ python3 - \
     "$SIGNING" \
     "$NOTARIZED" \
     "$DMG_NAME" \
-    "$DMG_SHA256" \
-    "$EDITION" <<'PY'
+    "$DMG_SHA256" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -155,7 +140,6 @@ from pathlib import Path
     notarized,
     dmg,
     dmg_sha256,
-    edition,
 ) = sys.argv[1:]
 
 manifest = {
@@ -172,9 +156,6 @@ manifest = {
     "dmg": dmg,
     "dmg_sha256": dmg_sha256,
 }
-# The full package's manifest is unchanged; a demo's says it is one.
-if edition != "full":
-    manifest["edition"] = edition
 Path(manifest_path).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 PY
 

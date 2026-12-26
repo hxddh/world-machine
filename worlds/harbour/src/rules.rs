@@ -490,7 +490,12 @@ fn page(event: &Event) -> Option<Page> {
         day: said(event, "day")?,
         spot: said(event, "spot")? as usize,
         thing: said(event, "thing")? as usize,
-        stood: stood.chunks_exact(2).map(|two| (two[0], two[1])).collect(),
+        stood: stood
+            .as_chunks()
+            .0
+            .iter()
+            .map(|[thing, spot]| (*thing, *spot))
+            .collect(),
         marks: match event.payload.get("marks") {
             Some(Value::List(marks)) => marks.iter().filter_map(text).collect(),
             _ => Vec::new(),

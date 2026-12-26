@@ -1,36 +1,36 @@
-//! World Machine's sound, as a pure render graph: a World's landscape, its
-//! music following the hour note by note, and a note for every act, mixed
-//! in stereo into a buffer. Nothing here touches a sound device or a file;
-//! the app feeds the graph to its output, and tests render it into memory.
+//! World Machine's sound, as a pure render graph: the harbour's landscape,
+//! its music following the hour note by note, everyone's babble and a noise
+//! for everything that happens, mixed in stereo into a buffer. Nothing here
+//! touches a sound device or a file; the app feeds the graph to its output,
+//! and tests render it into memory.
 //!
 //! It is presentation only, like the picture: nothing a World records
-//! depends on it, and replay never needs it. Everything is made from the
-//! World's colours, its hour, its sky and a seed, so the same seed and the
-//! same commands always render the same samples.
+//! depends on it, and replay never needs it. The same seed and the same
+//! commands always render the same samples.
 //!
-//! The mix has four channels, each with the player's level: music, the
-//! landscape, voices and the interface's acts. [`Engine::apply`] takes a
-//! [`Command`]; [`Engine::render`] fills interleaved stereo samples.
+//! The mix has four channels: music, the landscape, voices and noises.
+//! [`Engine::apply`] takes a [`Command`]; [`Engine::render`] fills
+//! interleaved stereo samples.
 
 #![forbid(unsafe_code)]
 
-mod acts;
 mod babble;
 mod dsp;
+mod effects;
 mod landscape;
 mod music;
 mod tune;
 mod voices;
 mod wav;
 
-pub use acts::{Act, VARIATIONS};
-pub use babble::{babble, motif_of, voice, Voice};
+pub use babble::{babble, voice, Voice};
+pub use effects::{effect, EFFECTS};
 pub use landscape::{beds, daylight, Bed};
 pub use music::{layers, Layers};
 pub use tune::{motif, pentatonic, phrase, root, Motif, Palette, Tune};
 pub use wav::wav;
 
-use dsp::{pan, Dice, Room, Smoother};
+use dsp::{pan, Room, Smoother};
 use voices::{Bus, Pool, Tone, BUSES};
 
 /// The sample rate tests render at, and the one the app asks for first.
@@ -45,53 +45,23 @@ pub const BUFFER_FRAMES: u32 = 256;
 /// landscape change their settings once a slice.
 const SLICE: usize = 16;
 
-/// The sky over a World, as far as its sound cares.
+/// The sky, as far as the sound cares.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Hash)]
 pub enum Sky {
     #[default]
     Clear,
     Cloudy,
-    Fog,
-    Rain,
     Snow,
-    Storm,
-    Dust,
-}
-
-/// What kind of place a World is, which decides its landscape's beds.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Place {
-    /// A harbour town: the sea, gulls, rain on roofs, wind.
-    Harbour,
-    /// A colony under a dome on a dusty world: its hum, wind and grit.
-    Dome,
-    /// A street in a town: cars passing, an arcade, rain, wind.
-    Street,
-    /// Ice: wind, creaking, penguins, the sea far off.
-    Ice,
-    /// Anywhere else: wind and a drone at `hum` hertz.
-    Open { hum: f32 },
-}
-
-impl Place {
-    /// An open place with its drone pitched by the hue of its ground, as
-    /// every World's sound was before it had a landscape of its own.
-    pub fn open(palette: Palette) -> Self {
-        Place::Open {
-            hum: 55.0 * (1.0 + tune::hue(palette[3])),
-        }
-    }
 }
 
 /// Everything the sound follows about the World in front.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scene {
-    pub place: Place,
     pub tune: Tune,
     /// The hour on the player's clock, 0 to 24, with its minutes.
     pub hour: f32,
     pub sky: Sky,
-    /// A festival is held today.
+    /// There is music to gather for.
     pub festival: bool,
 }
 
@@ -118,18 +88,16 @@ pub enum Command {
     Scene(Option<Scene>),
     /// The player's levels.
     Levels(Levels),
-    /// Something the player did, heard at once.
-    Act(Act),
-    /// Something heard a moment from now, so it does not sound on top of
-    /// the act that caused it.
-    ActLater { act: Act, seconds: f32 },
     /// Someone speaking: mono samples at the graph's rate, placed at
     /// `place` (-1 left to 1 right), on the voices channel.
     Say { samples: Vec<f32>, place: f32 },
+    /// A noise ([`effect`]), likewise, on the interface channel.
+    Noise { samples: Vec<f32>, place: f32 },
 }
 
-/// Someone's babble, playing.
+/// Someone's babble, or a noise, playing.
 struct Said {
+    noise: bool,
     samples: Vec<f32>,
     at: usize,
     left: f32,
@@ -140,7 +108,6 @@ struct Said {
 pub struct Engine {
     rate: f32,
     clock: u64,
-    dice: Dice,
     seed: u64,
     notes: u64,
     scene: Option<Scene>,
@@ -150,21 +117,24 @@ pub struct Engine {
     pool: Pool,
     said: Vec<Said>,
     room: Room,
-    later: Vec<(u64, Act)>,
-    parts: Vec<(u64, acts::Part)>,
-    last: [Option<u8>; Act::ALL.len()],
     buses: [[Vec<f32>; 2]; BUSES],
     ambience: [Vec<f32>; 2],
     voices: [Vec<f32>; 2],
+    noises: [Vec<f32>; 2],
     limit: f32,
     limit_release: f32,
 }
 
 /// How each channel is trimmed so that at a gain of 1 it is as loud as its
 /// sound was when it was played from files: music peaking near 0.4, the
-/// landscape near 0.35, an act near 0.35, and a babble as it was, which
-/// was mono and so is lifted by the pan's 3 dB here.
-const TRIM: [f32; 4] = [0.45, 0.35, std::f32::consts::SQRT_2, 0.6];
+/// landscape near 0.35, and a babble or a noise as it was made, which is
+/// mono and so is lifted by the pan's 3 dB here.
+const TRIM: [f32; 4] = [
+    0.45,
+    0.35,
+    std::f32::consts::SQRT_2,
+    std::f32::consts::SQRT_2,
+];
 
 /// A few milliseconds in and out of a babble, whatever its first and last
 /// samples, so it can never click.
@@ -179,7 +149,6 @@ impl Engine {
         Self {
             rate,
             clock: 0,
-            dice: Dice::new(seed ^ 0x6163_7473),
             seed,
             notes: 0,
             scene: None,
@@ -187,14 +156,12 @@ impl Engine {
             music: music::Music::new(rate, seed, control),
             land: landscape::Landscape::new(rate, seed, control),
             pool: Pool::new(40),
-            said: Vec::with_capacity(8),
+            said: Vec::with_capacity(12),
             room: Room::new(rate),
-            later: Vec::with_capacity(16),
-            parts: Vec::with_capacity(64),
-            last: [None; Act::ALL.len()],
             buses: std::array::from_fn(|_| slice()),
             ambience: slice(),
             voices: slice(),
+            noises: slice(),
             limit: 1.0,
             limit_release: 1.0 - dsp::decay(0.25, rate),
         }
@@ -221,58 +188,24 @@ impl Engine {
                     channel.target = gain.clamp(0.0, 2.0);
                 }
             }
-            Command::Act(act) => self.act(act),
-            Command::ActLater { act, seconds } => {
-                if self.later.len() < self.later.capacity() {
-                    let at = self.clock + (seconds.max(0.0) * self.rate) as u64;
-                    self.later.push((at, act));
-                }
-            }
-            Command::Say { samples, place } => {
-                // Eight people at once is a crowd; a ninth waits its turn
-                // rather than cutting anyone off.
-                if self.said.len() == self.said.capacity() {
-                    return;
-                }
-                let (left, right) = pan(place);
-                self.said.push(Said {
-                    samples,
-                    at: 0,
-                    left,
-                    right,
-                });
-            }
+            Command::Say { samples, place } => self.say(samples, place, false),
+            Command::Noise { samples, place } => self.say(samples, place, true),
         }
     }
 
-    fn act(&mut self, act: Act) {
-        let slot = &mut self.last[act.index()];
-        let variation = acts::next_variation(*slot, &mut self.dice);
-        *slot = Some(variation);
-        let root = self
-            .scene
-            .as_ref()
-            .map_or(55.0, |scene| scene.tune.root as f32);
-        for part in acts::parts(act, variation, root) {
-            let at = self.clock + (part.delay() * self.rate) as u64;
-            if part.delay() <= 0.0 {
-                self.start(part);
-            } else if self.parts.len() < self.parts.capacity() {
-                self.parts.push((at, part));
-            }
+    fn say(&mut self, samples: Vec<f32>, place: f32, noise: bool) {
+        // Twelve at once is a din; a thirteenth is not heard, rather than
+        // cutting anyone off.
+        if self.said.len() < self.said.capacity() {
+            let (left, right) = pan(place);
+            self.said.push(Said {
+                noise,
+                samples,
+                at: 0,
+                left,
+                right,
+            });
         }
-    }
-
-    fn start(&mut self, part: acts::Part) {
-        self.notes = self.notes.wrapping_add(1);
-        let seed = self.seed ^ self.notes.wrapping_mul(0x9e37_79b9_7f4a_7c15);
-        let tone = match part {
-            acts::Part::Note { note, .. } => Tone::note(note, self.rate, seed),
-            acts::Part::Swish { swish, place, .. } => {
-                Tone::swish(swish, place, Bus::Act, self.rate, seed)
-            }
-        };
-        self.pool.start(tone, self.rate);
     }
 
     /// Fills `out` with interleaved stereo samples, left then right.
@@ -293,25 +226,6 @@ impl Engine {
         let frames = out.len() / 2;
         let until = self.clock + frames as u64;
 
-        // What is due in this slice starts at its first sample.
-        let mut index = 0;
-        while index < self.later.len() {
-            if self.later[index].0 < until {
-                let (_, act) = self.later.swap_remove(index);
-                self.act(act);
-            } else {
-                index += 1;
-            }
-        }
-        let mut index = 0;
-        while index < self.parts.len() {
-            if self.parts[index].0 < until {
-                let (_, part) = self.parts.swap_remove(index);
-                self.start(part);
-            } else {
-                index += 1;
-            }
-        }
         let (rate, seed) = (self.rate, self.seed);
         let (pool, notes) = (&mut self.pool, &mut self.notes);
         self.music.advance(until, |note| {
@@ -328,6 +242,7 @@ impl Engine {
             .flatten()
             .chain(self.ambience.iter_mut())
             .chain(self.voices.iter_mut())
+            .chain(self.noises.iter_mut())
         {
             side[..frames].fill(0.0);
         }
@@ -337,8 +252,13 @@ impl Engine {
             self.land.render(&mut left[..frames], &mut right[..frames]);
         }
         let fade = (SAY_FADE_SECONDS * self.rate).max(1.0);
-        let [voice_left, voice_right] = &mut self.voices;
+        let (voices, noises) = (&mut self.voices, &mut self.noises);
         self.said.retain_mut(|said| {
+            let [on_left, on_right] = if said.noise {
+                &mut *noises
+            } else {
+                &mut *voices
+            };
             let length = said.samples.len();
             for frame in 0..frames {
                 if said.at >= length {
@@ -346,8 +266,8 @@ impl Engine {
                 }
                 let edge = (said.at.min(length - 1 - said.at) as f32 / fade).min(1.0);
                 let value = said.samples[said.at] * edge;
-                voice_left[frame] += value * said.left;
-                voice_right[frame] += value * said.right;
+                on_left[frame] += value * said.left;
+                on_right[frame] += value * said.right;
                 said.at += 1;
             }
             said.at < length
@@ -369,7 +289,7 @@ impl Engine {
                 let tune = tune * music;
                 let place = self.ambience[side][frame] * ambience;
                 let voice = self.voices[side][frame] * voices;
-                let act = self.buses[Bus::Act as usize][side][frame] * interface;
+                let act = self.noises[side][frame] * interface;
                 dry[side] = tune + place + voice + act;
                 send[side] = tune * 0.45 + place * 0.08 + voice * 0.12 + act * 0.3;
             }
@@ -390,7 +310,7 @@ impl Engine {
         self.clock = until;
     }
 
-    /// How many notes and swishes are sounding.
+    /// How many notes are sounding.
     pub fn sounding(&self) -> usize {
         self.pool.len()
     }

@@ -577,6 +577,47 @@ pub fn dawn(from: Stage, placed: &[(usize, usize)], marks: &[&str]) -> Timeline 
     hand.made.finish(end)
 }
 
+/// Something small to do while nothing is happening: someone strolls a few
+/// steps and back, sits for a while, or the gull goes for a look. Everyone
+/// ends where they began.
+pub fn pastime(from: Stage, turn: u64) -> Timeline {
+    let mut hand = Hand::new(from, 0);
+    let who = Actor::resident((turn.wrapping_mul(5) % RESIDENTS.len() as u64) as usize);
+    let (x, y) = (hand.stage.x(who), hand.stage.y(who));
+    let face = hand.stage.get(who).get(Part::Face);
+    match turn % 5 {
+        0 | 3 => {
+            let away = if turn.is_multiple_of(2) { 64.0 } else { -58.0 };
+            hand.walk(who, x + away, y, 110.0);
+            hand.now += 1.6;
+            hand.look(who, x);
+            hand.now += 0.9;
+            hand.walk(who, x, y, 110.0);
+        }
+        1 => {
+            hand.set(who, Part::Pose, Pose::Sit as u8 as f32);
+            hand.now += 5.0;
+            hand.set(who, Part::Pose, 0.0);
+        }
+        2 => {
+            hand.fly((PERCH.0 - 330.0, 190.0), 300.0, true);
+            hand.fly((PERCH.0 - 560.0, 250.0), 300.0, true);
+            hand.fly(PERCH, 300.0, false);
+            hand.set(Actor::GULL, Part::Face, -1.0);
+        }
+        _ => {
+            hand.look(who, x - face);
+            hand.now += 1.2;
+            hand.mood(who, Mood::Note, 1.5);
+            hand.now += 1.5;
+        }
+    }
+    hand.set(who, Part::Face, face);
+    hand.set(Actor::GULL, Part::Near, 0.0);
+    let end = hand.now;
+    hand.made.finish(end)
+}
+
 /// Writes a timeline, with a clock and the stage as it will be.
 struct Hand {
     made: Timeline,

@@ -47,9 +47,8 @@ pub fn layers(hour: f32, sky: Sky, festival: bool) -> Layers {
     let evening = near(21.0, 6.0).max(near(1.0, 4.5) * 0.6);
     let (base, day_weather, evening_weather) = match sky {
         Sky::Clear => (1.0, 1.0, 1.0),
-        Sky::Cloudy | Sky::Fog => (0.9, 0.7, 1.0),
-        Sky::Rain | Sky::Snow | Sky::Dust => (0.85, 0.35, 0.85),
-        Sky::Storm => (0.7, 0.0, 0.4),
+        Sky::Cloudy => (0.9, 0.7, 1.0),
+        Sky::Snow => (0.85, 0.35, 0.85),
     };
     let day = day * day_weather;
     let evening = evening * evening_weather;
@@ -499,13 +498,12 @@ impl Music {
 mod tests {
     use super::*;
     use crate::tune::phrase;
-    use crate::{Place, Tune};
+    use crate::Tune;
 
     const HARBOUR: crate::Palette = [0x9fd3ee, 0xf6ecd2, 0x7fa37a, 0x4e7d5b, 0xfff1c9];
 
     fn scene(hour: f32, sky: Sky) -> Scene {
         Scene {
-            place: Place::Harbour,
             tune: Tune::of(HARBOUR),
             hour,
             sky,
@@ -588,17 +586,16 @@ mod tests {
     }
 
     #[test]
-    fn weather_thins_the_music_and_a_storm_takes_the_plucks() {
+    fn weather_thins_the_music() {
         for hour in [9.0, 13.0, 20.0] {
             let mut last = f32::MAX;
-            for sky in [Sky::Clear, Sky::Cloudy, Sky::Rain, Sky::Storm] {
+            for sky in [Sky::Clear, Sky::Cloudy, Sky::Snow] {
                 let layers = layers(hour, sky, false);
                 let total = layers.base + layers.day + layers.evening;
                 assert!(total <= last, "{hour} {sky:?}");
                 last = total;
             }
         }
-        assert_eq!(layers(12.0, Sky::Storm, false).day, 0.0);
         let festival = layers(22.0, Sky::Clear, true);
         assert!(festival.festival == 1.0 && festival.day >= 0.8);
     }

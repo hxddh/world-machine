@@ -1,30 +1,18 @@
 name: Release shots
 
-# The first ten minutes and the key moments of the release app, in its real
-# window: `scripts/release-shots.sh` builds the desktop app in release, runs
-# it under Xvfb at the World window's default size, plays a new World's
-# first sitting to its Goodnight, a Find, a new sitting's morning after
-# time away, every zoom level, a second year and each place at noon, dusk
-# and night, and saves what the window showed. It fails if a key moment
-# shows an unpainted frame, if the loading wash a window opens under lasts
-# more than 2 seconds (3 for a new World), or if a sitting's morning or
-# Goodnight is not what the game does. The pictures are kept as an
-# artifact of the run, for the art director's sign-off and the store page.
+# The release app played in its real window, under Xvfb, with every picture
+# kept (scripts/release-shots.sh says what is played). It fails if the app
+# stops, a picture is not painted, or the days do not go by.
 #
 # It runs for every release as a job of the release package workflow
-# (release-package.yml calls it, and publishes nothing unless it passes),
-# and by hand:
+# (release-package.yml calls it, and publishes nothing unless it passes), on
+# pull requests with the `first` scenario alone, and by hand:
 #   gh workflow run release-shots.yml --ref main
-# It has no tag trigger of its own: a tag the release workflow creates starts
-# no other workflow, and a pushed tag already runs it through the release.
 #
-# Linux is not a Mac: fonts and window chrome differ, and the renderer is a
-# software one. What it proves is that every picture the player is shown is
-# a painted one, in the release build, in the real window.
+# Linux is not a Mac: window chrome differs, and the renderer is a software
+# one. What it proves is that every picture the player is shown is painted,
+# in the release build, in the real window.
 
-# CI (ci.yml) also calls it on every pull request that touches the window,
-# with only the `first` scenario: the first ten minutes of a new World, a
-# quick check that fits CI's budget. A release always plays every scenario.
 on:
   workflow_dispatch:
     inputs:
@@ -54,9 +42,9 @@ concurrency:
 
 jobs:
   linux-release-shots:
-    name: The first ten minutes in the real window (release, Linux)
+    name: The app in its real window (release, Linux)
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -82,7 +70,7 @@ jobs:
             libxcb1-dev libx11-xcb-dev libvulkan-dev mesa-vulkan-drivers \
             libfontconfig-dev libfreetype-dev libasound2-dev libssl-dev \
             fonts-dejavu-core fonts-noto-cjk
-      - name: Play the first ten minutes and the key moments
+      - name: Play it
         env:
           SCENARIOS: ${{ inputs.scenarios }}
         # SCENARIOS is a list of names, split on purpose.

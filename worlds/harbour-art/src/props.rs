@@ -183,7 +183,7 @@ pub fn prop(pen: &mut Pen, name: &str, how: Still) {
                 let (x, y) = if mode == 1 {
                     // In pairs, in time.
                     let (s, c) = (i.div_euclid(2.0) * 1.05 + t * 1.6).sin_cos();
-                    let (s2, c2) = (t * 5.0 + i * 3.14).sin_cos();
+                    let (s2, c2) = (t * 5.0 + i * std::f32::consts::PI).sin_cos();
                     (c * 46.0 + c2 * 7.0, s * 22.0 + s2 * 5.0)
                 } else {
                     let (s, _) = (t * (2.0 + (i % 4.0) * 0.5) + i * 1.9).sin_cos();
