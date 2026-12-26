@@ -1,8 +1,8 @@
 //! The album: a page for every scene there is, a photograph on each one
 //! that has been seen and a shape on each one that has not.
 
-use harbour::cast::{HIGH, THINGS, WIDE};
-use harbour::play::{gathered, perform, Photo, Stage, Timeline};
+use harbour::cast::THINGS;
+use harbour::play::{gathered, last_night, perform, Stage, Timeline};
 use harbour::{scenes, Harbour, Page};
 use harbour_art::{photograph, silhouette, Season};
 use world_paint::hex;
@@ -15,10 +15,11 @@ pub enum Picture {
     /// Only the shapes of the things it takes.
     Unseen(usize),
     /// The whole harbour at the end of a season, and everyone in it at the
-    /// end of a year.
+    /// end of a year, or of it all.
     Season {
         season: i64,
         year: bool,
+        last: bool,
         standing: Vec<(usize, usize)>,
         marks: Vec<String>,
     },
@@ -37,6 +38,7 @@ impl Picture {
         Self::Season {
             season: harbour.season(),
             year: harbour.year_ends(),
+            last: harbour.ends(),
             standing: harbour.standing(),
             marks: harbour.marks(),
         }
@@ -62,22 +64,21 @@ impl Picture {
             Self::Season {
                 season,
                 year,
+                last,
                 standing,
                 marks,
             } => {
                 let marks: Vec<_> = marks.iter().map(String::as_str).collect();
-                let still = Timeline::still(if *year {
-                    gathered(standing, &marks)
+                let played = if *last {
+                    last_night(standing, &marks)
+                } else if *year {
+                    Timeline::still(gathered(standing, &marks))
                 } else {
-                    Stage::morning(standing, &marks)
-                });
-                let whole = Photo {
-                    at: 0.0,
-                    x: WIDE / 2.0,
-                    y: HIGH / 2.0,
-                    width: WIDE,
+                    Timeline::still(Stage::morning(standing, &marks))
                 };
-                photograph(Season::of(*season), &still.at(0.0), &whole, width, height)
+                let photo = played.photo;
+                let moment = played.at(photo.at);
+                photograph(Season::of(*season), &moment, &photo, width, height)
             }
         }
     }

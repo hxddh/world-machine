@@ -2,6 +2,19 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v3.2.0 (2026-12-26)
+
+The harbour opens with a click, and it has an ending.
+
+- **In a browser.** The whole game is also a web page, for a telephone as much as for a computer: on a narrow screen you see a part of the quay and drag it along. It is the same game, drawn from the same strokes and decided by the same code, about 1.5 MB to open. Its harbour is kept in that browser, apart from the app's.
+- **Send a scene to someone.** Any page of the album can be saved as a moving picture, a GIF with its title and its line under it, usually under half a megabyte.
+- **An ending.** When the album is full, nobody goes home that night. Then you take the last picture. You can stay on after it, or start over.
+- **A second year worth having.** While there is anything left to see, one of the three things the tide brings leads to it. And after a year in the harbour, anyone will carry a thing to where it belongs, not only those who had set their hearts on it.
+
+Played by a script that looks at the clues, twelve harbours out of twelve filled the album in the second year, on day 168 to 184, with about three days in its first season and twelve in its second on which nothing new came. One that puts things down anywhere took 210 to 307 days in most.
+
+**Not done, and not measured.** As for 3.1. The web page has been played by a script in Chrome, at the sizes of a computer and of a telephone held both ways, but not on a real telephone, nor in Safari or Firefox.
+
 ## v3.1.0 (2026-12-26)
 
 What happens is no longer over the next day.

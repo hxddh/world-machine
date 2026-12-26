@@ -11,9 +11,10 @@ scripts/soak.sh OUT               # the same for twenty minutes, watching memory
 | What | Where |
 | --- | --- |
 | Actions, events, causes, replay | `crates/world-core` |
-| Every one of the 156 scenes can be reached, plays to its end, leaves nobody missing, and is acted more than told; a season always has something new to show; what a story leaves is there to be seen, and someone who puts things down anywhere still comes to the end of some | `worlds/harbour/src/tests.rs` |
+| Every one of the 156 scenes can be reached, plays to its end, leaves nobody missing, and is acted more than told; a season always has something new to show; what a story leaves is there to be seen, and someone who puts things down anywhere still comes to the end of some; someone who looks at the clues fills the album within two years | `worlds/harbour/src/tests.rs` |
 | Everything a scene names is drawn | `worlds/harbour-art/src/tests.rs` |
-| A day from the tide to the next tide; saves, spoiled saves; the album | `apps/world-machine-desktop/src` |
+| A day from the tide to the next tide, and the last night; the hand; saves, spoiled saves; the album; a moving picture | `apps/world-machine-desktop/src` |
+| A day played with a finger, and the page's numbers | `apps/harbour-web/src/app.rs` |
 | The type has every character shown; every crate is acknowledged | `apps/world-machine-desktop/tests/bundled.rs` |
 | Sound: loudness, no clicks, cost | `crates/world-sound/tests/bars.rs` |
 
@@ -28,10 +29,20 @@ cargo run -p world-machine-desktop --example harbour -- FOLDER 40 en
 WORLD_MACHINE_FOLDER=FOLDER cargo run -p world-machine-desktop --features linux-window
 ```
 
+## In a browser
+
+```bash
+rustup target add wasm32-unknown-unknown
+pip install fonttools brotli
+apps/harbour-web/build.sh                               # makes target/site
+node apps/harbour-web/try.js target/site PICTURES       # plays it, with playwright
+```
+
 ## CI
 
 - **ci.yml**, on pull requests and main: checks, tests, cargo-deny, the first days in the real window, and the app built, linted and tested on a Mac and on Windows.
 - **nightly.yml**: every test in release and the soak. A release is built only from a commit it passed on.
 - **release-shots.yml**: every page of the app in its real window; part of every release.
+- **web.yml**: the web page, built and played in Chrome with a mouse and with a finger; part of CI and of every release.
 - **screenshots.yml**, by hand: the app opened on a real Mac desktop.
 - **release-package.yml**, by hand with a tag: builds, checks and publishes a release.

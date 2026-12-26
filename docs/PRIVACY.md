@@ -2,6 +2,8 @@
 
 World Machine has no account, no telemetry, no crash reporting service and no AI. Your harbour is a file on your computer ([where](INSTALL.md#updating)), and nothing of it is uploaded.
 
+**In a browser.** The web page keeps your harbour in that browser's own storage, and sends nothing. Clearing the site's data deletes it.
+
 **The update check.** Each time it starts, the app asks `api.github.com` for the latest release, as a browser does when it opens the Releases page. GitHub sees your IP address and the app's version. If there is a newer release, the settings say so; nothing is downloaded by itself. Start the app with the environment variable `WORLD_MACHINE_NO_UPDATE_CHECK=1` to turn this off.
 
 **Links you click.** *Report a problem* and *Download* open GitHub in your browser.

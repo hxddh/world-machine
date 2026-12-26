@@ -20,6 +20,10 @@ A 64-bit PC with Windows 10 (1809) or newer.
 2. It is not signed, so Windows may say it protected your PC. Click **More info**, then **Run anyway**.
 3. Open World Machine from the Start menu.
 
+## In a browser
+
+Unpack `World-Machine-…-web.zip` and open `index.html`. The harbour is kept in that browser, and is not the app's.
+
 ## Updating
 
 Install the new release over the old one. Your harbour is not inside the app, so it stays:
