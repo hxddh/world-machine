@@ -179,20 +179,22 @@ impl Table {
         self.target = None;
     }
 
-    /// What can be picked up at `at`, the nearest to the front first.
+    /// What can be picked up at `at`, the nearest to the front first. A pot of
+    /// jam is a few dots high on a telephone, so there is a `least` that a
+    /// finger can find; on a raft, as much as for the tallest.
     fn under(&self, (x, y): (f32, f32)) -> Option<usize> {
-        let within = |thing: usize, (left, foot): (f32, f32), size: f32, below: f32| {
+        let within = |thing: usize, (left, foot): (f32, f32), size: f32, least: f32, below: f32| {
             let (half, high) = half_and_high(thing);
             (x - left).abs() < (half * size).max(30.0) + 10.0
                 && y < foot + below
-                && y > foot - (high * size).max(36.0) - 12.0
+                && y > foot - (high * size).max(least) - 12.0
         };
         for (index, thing) in self.game.harbour().offer().into_iter().enumerate() {
             let (left, foot) = self.raft(index, self.t);
             if (x - left).abs() < 74.0 && y > foot - 14.0 && y < foot + 40.0 {
                 return Some(thing);
             }
-            if within(thing, (left, foot), on_raft(thing), 14.0) {
+            if within(thing, (left, foot), on_raft(thing), 88.0, 14.0) {
                 return Some(thing);
             }
         }
@@ -203,7 +205,7 @@ impl Table {
                 let being = frame.stage.get(Actor::thing(thing));
                 (thing, (being.get(Part::X), being.get(Part::Y)))
             })
-            .filter(|(thing, foot)| within(*thing, *foot, 1.0, 12.0))
+            .filter(|(thing, foot)| within(*thing, *foot, 1.0, 56.0, 12.0))
             .max_by(|a, b| a.1 .1.total_cmp(&b.1 .1))
             .map(|(thing, _)| thing)
     }
@@ -657,6 +659,24 @@ mod tests {
         table.lifted();
         assert!(table.held.is_none() && table.game.harbour().done());
         assert_eq!(table.take_noises(), ["lift"]);
+    }
+
+    #[test]
+    fn the_smallest_thing_on_a_raft_is_as_easy_to_take_as_the_tallest() {
+        let mut small = 0;
+        for seed in 0..60 {
+            let mut table = Table::new(Game::new(Harbour::new(seed)), true);
+            for (index, thing) in table.game.harbour().offer().into_iter().enumerate() {
+                let (x, foot) = table.raft(index, 0.0);
+                small += usize::from(half_and_high(thing).1 < 60.0);
+                for beside in [-36.0, 0.0, 36.0] {
+                    table.press((x + beside, foot - 90.0), (0.0, 0.0));
+                    assert_eq!(table.held.map(|held| held.thing), Some(thing));
+                    table.let_go();
+                }
+            }
+        }
+        assert!(small > 0, "nothing small came");
     }
 
     #[test]

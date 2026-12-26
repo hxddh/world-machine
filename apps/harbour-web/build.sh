@@ -15,7 +15,7 @@ mkdir -p "$OUT/fonts"
 cp apps/harbour-web/site/* "$OUT/"
 cat LICENSE apps/world-machine-desktop/acknowledgements.tsv \
     apps/world-machine-desktop/fonts/OFL.txt > "$OUT/licences.txt"
-python3 -I - "$built" "$OUT" <<'PY'
+python3 - "$built" "$OUT" <<'PY'
 """The code and the letters of moving pictures are kept in scripts, so that
 the page also opens from a folder, where a page may not read files."""
 import base64
