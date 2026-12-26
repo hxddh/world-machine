@@ -18,7 +18,7 @@ A normal macOS app is one you download, open, and use. On macOS that is only pos
 | `APPLE_TEAM_ID` | the Team ID |
 | `APPLE_APP_PASSWORD` | the app-specific password |
 
-The next release dispatch signs every executable with the hardened runtime, submits the app and the DMG to Apple's notary service, staples the tickets, and publishes. The manifest reads `"signing": "developer-id", "notarized": true`, the release notes drop the warning, and the `Read Me First.txt` is no longer included. Without the secrets the pipeline builds the ad-hoc pre-alpha package exactly as before, and says so: the run shows an "Ad-hoc signed package" warning, and its summary labels the package "ad-hoc signed, NOT notarized".
+The next release dispatch signs every executable with the hardened runtime, submits the app and the DMG to Apple's notary service, staples the tickets, and publishes. The manifest reads `"signing": "developer-id", "notarized": true`, the release notes drop the warning, and the `Read Me First.txt` is no longer included. Without the secrets the pipeline builds the ad-hoc package exactly as before, and says so: the run shows an "Ad-hoc signed package" warning, and its summary labels the package "ad-hoc signed, NOT notarized".
 
 6. Then turn on the switch: add the repository **variable** (not a secret) `WORLD_MACHINE_REQUIRE_SIGNED_RELEASES` with the value `true`, under Settings → Secrets and variables → Actions → Variables.
 
@@ -34,7 +34,7 @@ While the certificate secret exists, a stable tag is validated with `validate_re
 
 ## What the pipeline does with them
 
-- `build-app.sh` signs both Pack executables (before they are embedded in their `.worldpack` bundles), and the app with `--options runtime --timestamp` and the Developer ID identity from `WORLD_MACHINE_SIGNING_IDENTITY`.
+- `build-app.sh` signs the app with `--options runtime --timestamp` and the Developer ID identity from `WORLD_MACHINE_SIGNING_IDENTITY`.
 - `package-release.sh` detects the Developer ID signature, submits the app with `notarytool`, staples it, builds the DMG, signs and notarizes the DMG too, and records the result in `release-manifest.json`.
 - `validate_release_package.py` refuses a Developer ID package that is not notarized, so a half-configured pipeline fails instead of publishing a confusing build.
 - The secrets never leave the runner: the certificate is imported into a temporary keychain that is discarded with the job.
@@ -61,7 +61,3 @@ Nothing requires a certificate. When one exists, signing is one hook: `package.s
 - **A standard (OV) code-signing certificate** from a CA, on a hardware token or a cloud HSM as CAs now require: `WORLD_MACHINE_WINDOWS_SIGN="signtool sign /fd SHA256 /tr <CA timestamp URL> /td SHA256 /sha1 <thumbprint>"`. An EV certificate no longer skips SmartScreen's reputation check, so it buys nothing over OV for this.
 
 Either way, timestamp every signature (so it outlives the certificate).
-
-## Steam (the `steam` feature)
-
-`cargo build -p world-machine-desktop --features steam` links the Steamworks API through the `steamworks` crate (MIT or Apache-2.0); see `apps/world-machine-desktop/src/steam.rs`. The redistributable library it links (`steam_api64.dll` on Windows, `libsteam_api.dylib` on the Mac) comes inside `steamworks-sys` under Valve's Steamworks SDK Access Agreement and has to ship beside the executable. A Steam build reads its app id from `WORLD_MACHINE_STEAM_APP_ID` (Steam sets it when it launches the game). On the Mac, Steam requires a notarized build, and its overlay needs the hardened-runtime entitlements `com.apple.security.cs.disable-library-validation` and `com.apple.security.cs.allow-dyld-environment-variables`, with `libsteam_api.dylib` signed inside the app; both wait on the Apple Developer enrolment above.

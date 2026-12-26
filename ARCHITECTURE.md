@@ -1,113 +1,45 @@
-# World Machine Architecture
+# Architecture
 
-## North star
-
-A `.world` is a persistent software object with state, history, rules, actions, intelligence, time, projections, capabilities, and branches.
-
-Tiny Society is the first reference product. Pocket Universe is the second World, kept in the repository as the architecture constraint and not shipped in the app.
-
-## Thin waist
-
-The semantic kernel is intentionally small:
-
-- Entity
-- Relation
-- Event
-- Action
-- Behavior (later milestone)
-- Projection (later milestone)
-
-Runtime services:
-
-- Clock / Scheduler
-- Snapshot / Replay / Branch
-- Capability / Perception
-
-## Dependency direction
+World Machine is one app on a small kernel for worlds that are changed only by recorded events.
 
 ```text
-world-core --> world-projection --> world-gpui      (renders projections only)
-world-core --> world-agent --> world-pi-rpc          (Pi over RPC, out of process)
-                                world-pi-transport
-world-core --> reusable systems --> world packs
-world packs --> world-builtins --> world-machine-desktop
+world-core ──────────── harbour ─────────┐
+    │                      │             │
+world-persistence      harbour-art       ├── world-machine-desktop
+    │                      │             │
+    │                  world-paint       │
+    └──────────────────────┴─ world-sound┘
 ```
 
-`world-gpui` never sees `world-core` directly: it draws projection models
-(`world-projection`, `world-pack-protocol`), and `scripts/check-boundaries.sh`
-holds that.
+| Part | What it is | What it may not know |
+| --- | --- | --- |
+| `crates/world-core` | Actions, events, state, and history with causes. No dependencies. | Any world, window or model |
+| `crates/world-persistence` | A World as text and back, and files written whole or not at all. | Any world or window |
+| `crates/world-paint` | A picture as a list of strokes, and a rasteriser for it. | Any world or window |
+| `crates/world-sound` | The sound as a pure function of commands. | Any world, window or sound device |
+| `worlds/harbour` | The harbour: its rules, its 120 scenes (`scenes/*.txt`), and how a scene plays over time. | How any of it looks |
+| `worlds/harbour-art` | The harbour drawn: place, people, things, weather. | The window |
+| `apps/world-machine-desktop` | The window (GPUI), input, sound output, files, updates. | |
 
-Forbidden:
+`scripts/check-boundaries.sh` holds the last column.
 
-- `world-core -> GPUI`
-- `world-core -> pi_agent_rust`
-- `world-core -> Tiny Society domain`
+## How a day goes
 
-## State transition rule
+1. The rules offer three things, chosen by the World's own seed and what the album still lacks.
+2. The player proposes an Action: *put this thing there*. The World checks it and records an Event with the changes it makes: the thing stands there, and a scene, if one fits, is seen. The scene's Event names the Events that made it possible in `caused_by`: when each of its things was put down. The album's "because…" line reads that.
+3. `play::perform` turns the scene's script into a timeline, a pure function of time. The window draws it at 60 frames a second and the album draws one moment of it; neither can change what happened.
+4. The next day is an Action too. So is giving a thing back to the sea, and beginning a season.
 
-External/domain code must not directly mutate authoritative world state.
+An old page is played again from its Event. Nothing is decided again, and nothing is recorded.
 
-```text
-ActionRequest
-    -> validate
-    -> produce EventDraft
-    -> materialize Event
-    -> apply typed StateChange operations
-    -> append immutable Event log
-```
+## What is kept
 
-Replay applies recorded events and never re-runs the original decision maker.
+`Harbour.world` holds the World as it began and every Event since; reading it applies the recorded changes in order. It is written after every change, beside a copy of the one before. A file that cannot be read is put aside under another name, never deleted. Language, sound and the window's place are in a settings file of their own: they are not the World's.
 
-## Why events carry state changes
+## Drawing
 
-A semantic Event records both human-meaningful provenance and the exact generic state changes required for deterministic replay. This keeps reducers independent of domain concepts while preserving causal history.
+The place, by day and by night, is rasterised once for a window's size, on the CPU, away from the window. Over it go the living parts, stroke by stroke, as GPU paths: about 0.1 ms to list and 2 ms to paint. The album's photographs are rasterised from the same strokes, so there are no picture files in the app at all.
 
-This is an intentionally minimal v0 design. If multiple real worlds later demonstrate a better reducer model, evolve it then rather than guessing now.
+## Adding a scene
 
-## Licensing boundary
-
-`world-core` and the provider-neutral agent protocol must not depend on agent implementations whose licenses add field-of-use, party, or deployment restrictions. Restricted or non-standard runtimes belong behind optional adapters, preferably out-of-process.
-
-GPUI is a renderer dependency, not a kernel dependency. `pi_agent_rust` is an agent runtime adapter, not a World IR dependency. See `docs/LICENSING.md`.
-
-## Systems and World Packs
-
-Reusable domain semantics live above the kernel:
-
-```text
-world-core
-   |
-   +--> systems/*
-           |
-           +--> worlds/*
-```
-
-A System may define domain Actions, Behaviors, schemas, and helpers while depending only on generic World primitives. A World Pack composes Systems, seeds entities/relations, schedules work, and defines world-specific rules and projections.
-
-The first concrete example is `systems/society-basic` + `worlds/tiny-society`. The kernel must remain unchanged when a World introduces concepts such as residents, jobs, weather, boats, orders, or relationships.
-
-
-## Provider-neutral agent boundary
-
-Agent intelligence lives outside `world-core` in `world-agent`. The provider-neutral layer owns filtered observations, concrete world-valid action choices, decision provenance, and the `AgentRuntime` interface. It does not know Pi, OpenAI, Anthropic, GPUI, networking, or model SDKs.
-
-```text
-World + PerceptionPolicy
-        -> AgentObservation
-        -> AgentRuntime
-        -> AgentDecision
-        -> offered ActionRequest
-        -> agent_decision_recorded Event
-        -> Action -> domain Event -> State
-```
-
-The decision event is causal provenance. Replay replays the recorded decision/outcome events and never calls the AgentRuntime again. Runtime adapters such as Pi belong one layer farther out.
-
-
-## Pi RPC adapter
-
-`world-pi-rpc` is intentionally outside the provider-neutral layer. It launches an externally installed Pi binary in RPC mode with tools, extensions, skills, prompt templates, themes, and session persistence disabled for decision calls. World observations and offered Actions are rendered into an untrusted-data decision prompt; Pi may only return an exact offered Action name.
-
-The adapter defensively rejects tool execution events, extension UI requests, malformed output, failed prompt responses, and unknown Action names. The v0 adapter is one-shot rather than persistent: each decision gets a fresh Pi RPC process. This is deliberately slower but reduces state leakage while the protocol boundary is being validated.
-
-Dynamic World Action registration is not assumed to exist in the plain RPC command surface. Native tool injection belongs to a later Pi extension/SDK integration only if it can preserve the same license and capability boundary.
+A scene is a few lines in `worlds/harbour/scenes/`: what it needs, its title and caption in three languages, and its moves, one after another. The tests refuse one that nobody can reach, that overlaps another, that talks too much, or that leaves somebody missing.

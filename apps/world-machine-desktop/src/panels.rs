@@ -301,7 +301,7 @@ fn grid(k: f32, window: &Window) -> Grid {
         .rev()
         .map(of_rows)
         .find(|grid| grid.wide >= 170.0 * k)
-        .unwrap_or_else(|| of_rows(1))
+        .unwrap_or_else(|| of_rows(2))
 }
 
 /// Where the album would be open one page on or back.
@@ -344,8 +344,13 @@ fn pages(
     for scene in order.into_iter().skip(at * each).take(each) {
         tiles.push(tile(this, scene, at, &grid, k, window, cx));
     }
-    // A point over, for a row that comes out exactly full to be one row.
-    let wide = grid.across as f32 * (grid.wide + grid.gap) - grid.gap + 1.0;
+    let mut tiles = tiles.into_iter();
+    let rows = (0..grid.down).map(|_| {
+        let row = tiles.by_ref().take(grid.across).collect::<Vec<_>>();
+        div().flex().gap(px(grid.gap)).children(row)
+    });
+    let rows = rows.collect::<Vec<_>>();
+    let wide = grid.across as f32 * (grid.wide + grid.gap) - grid.gap;
     let turn =
         |id: &'static str, words: &'static str, by: isize, cx: &mut Context<HarbourWindow>| {
             let ends = if by < 0 { at == 0 } else { at == last };
@@ -405,9 +410,9 @@ fn pages(
             div()
                 .w(px(wide))
                 .flex()
-                .flex_wrap()
+                .flex_col()
                 .gap(px(grid.gap))
-                .children(tiles),
+                .children(rows),
         )
         .into_any_element()
 }

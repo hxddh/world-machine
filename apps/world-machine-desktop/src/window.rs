@@ -604,6 +604,11 @@ impl HarbourWindow {
         };
         match (self.over, key) {
             (Over::Picture { from, .. }, "escape") => self.show(Over::Album(from), window, cx),
+            (Over::Picture { scene, .. }, "enter") => {
+                self.show(Over::Nothing, window, cx);
+                self.game.play_again(scene);
+                cx.notify();
+            }
             (Over::Licences, "escape") => self.show(Over::Settings, window, cx),
             (_, "escape") => self.show(Over::Nothing, window, cx),
             (Over::Album(_), "a") => self.show(Over::Nothing, window, cx),

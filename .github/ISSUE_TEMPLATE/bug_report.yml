@@ -2,58 +2,33 @@ name: Bug report
 description: Something in World Machine did not work as expected.
 labels: ["bug"]
 body:
-  - type: input
-    id: build
-    attributes:
-      label: Build label
-      description: Shown in World Machine → About. Looks like "World Machine 0.5.0 · build abc123def456 · aarch64".
-      placeholder: World Machine 0.5.0 · build abc123def456 · aarch64
-    validations:
-      required: true
-  - type: input
-    id: macos
-    attributes:
-      label: macOS version
-      placeholder: macOS 15.1 (Sequoia)
-    validations:
-      required: true
-  - type: dropdown
-    id: install
-    attributes:
-      label: How did you install it?
-      options:
-        - Downloaded the release zip
-        - Built from source
-    validations:
-      required: true
   - type: textarea
     id: what
     attributes:
       label: What happened?
-      description: What you did, what you expected, and what you saw instead.
+      description: What you did, what you expected, and what you saw instead. A screenshot helps.
     validations:
       required: true
-  - type: textarea
-    id: steps
+  - type: input
+    id: version
     attributes:
-      label: Steps to reproduce
-      placeholder: |
-        1. Open Home
-        2. Click Start here
-        3. ...
-  - type: textarea
-    id: world
+      label: Version
+      description: At the foot of World Machine's settings.
+      placeholder: World Machine 3.0.0
+    validations:
+      required: true
+  - type: input
+    id: system
     attributes:
-      label: Which World?
-      description: For example "a harbour in its second summer, begun in 2.1.0".
-  - type: textarea
-    id: diagnostics
-    attributes:
-      label: Diagnostics
-      description: In the app, choose Help → Copy Diagnostics and paste the result here. It contains the build, macOS version, paths, and the last log lines; nothing else.
-      render: text
+      label: Computer
+      placeholder: macOS 15.1, or Windows 11
+    validations:
+      required: true
   - type: textarea
     id: extra
     attributes:
       label: Anything else
-      description: Screenshots, or the .world file if you are comfortable sharing it.
+      description: >-
+        If it closed by itself, the newest file in ~/Library/Logs/World Machine
+        (Mac) or %LOCALAPPDATA%\World Machine\Logs (Windows). If it is about
+        your harbour, Harbour.world from Settings, Save folder.

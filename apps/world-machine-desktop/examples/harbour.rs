@@ -10,9 +10,14 @@ use world_machine_desktop::files::{Files, Settings};
 fn main() {
     let mut asked = std::env::args().skip(1);
     let folder = asked.next().expect("a folder");
-    let days: usize = asked
-        .next()
-        .map_or(0, |days| days.parse().expect("a number"));
+    let Some(days) = asked.next() else {
+        let files = Files::new(folder.into());
+        let harbour = files.harbour().expect("a save");
+        let days = (harbour.season() - 1) * harbour::DAYS + harbour.day();
+        println!("{days} {}", harbour.pages().len());
+        return;
+    };
+    let days: usize = days.parse().expect("a number");
     let language = asked.next();
     std::fs::create_dir_all(&folder).expect("the folder can be made");
     let mut harbour = Harbour::new(20_260_420);

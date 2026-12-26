@@ -1,17 +1,7 @@
-# Third-party licenses
+# Third-party licences
 
-World Machine's `world-core`, `world-agent`, and `world-projection` crates remain free of third-party runtime dependencies beyond the standard library and internal workspace crates.
+World Machine's own code is Apache-2.0. `world-core` and `harbour` use nothing but the standard library.
 
-Current dependencies / integrations:
-
-| Dependency / integration | Upstream license | Boundary |
-| --- | --- | --- |
-| serde_json | MIT OR Apache-2.0 | `world-pi-rpc` protocol parsing only |
-| external pi_agent_rust binary | MIT-derived license with OpenAI/Anthropic rider | optional out-of-process runtime; not linked or redistributed by this crate |
-| GPUI | Apache-2.0 | optional `world-gpui` renderer; pinned to Zed revision `4e8057d74db3570b3bd419ff296eb84c35b3a5a3` |
-| gpui_platform | Apache-2.0 | macOS application bootstrap only; pinned to the same Zed revision as GPUI |
-| Alegreya, Alegreya Sans, LXGW WenKai, Klee One | SIL OFL 1.1 | modified, renamed and bundled as the app's own type in `crates/world-gpui/fonts` (licence beside them); shown in the app under Help → Acknowledgements |
-
-This file records World Machine's dependency boundary. Packaged distributions must include the complete notices required for every dependency or external runtime they actually redistribute.
-
-The complete list of third-party crates the desktop app is built with (every crate in `Cargo.lock`, with its version, declared licence and source) is generated into [`apps/world-machine-desktop/acknowledgements.tsv`](apps/world-machine-desktop/acknowledgements.tsv) by `scripts/generate-acknowledgements.py`, and shown in the app under **Help → Acknowledgements**. The desktop test `tests/acknowledgements.rs` fails when `Cargo.lock` changes without regenerating it. The list names each licence; bundling each crate's full licence text with a packaged build is still to do.
+- **Crates.** Every crate in `Cargo.lock`, with its version, licence and source, is listed in [`acknowledgements.tsv`](apps/world-machine-desktop/acknowledgements.tsv), made by `scripts/generate-acknowledgements.py` and shown in the app under **Settings → Licences**. A test fails when the list is stale, and `cargo deny check` ([deny.toml](deny.toml)) refuses a licence that is not permissive (MPL-2.0 excepted), a known vulnerability, or a source that is not crates.io or the window toolkit's. Bundling each crate's full licence text with a packaged build is still to do.
+- **GPUI**, the window toolkit, is Apache-2.0, pinned to one commit of the Zed repository.
+- **Type.** Alegreya Sans, LXGW WenKai and Klee One, under the SIL Open Font License 1.1, modified and renamed "World Text" ([fonts](apps/world-machine-desktop/fonts), licence beside them).
