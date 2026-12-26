@@ -1,3 +1,5 @@
+<img src="apps/world-machine-desktop/macos/icon.png" width="128" alt="">
+
 # World Machine
 
 Every day the tide brings three things to a small harbour. You put one of them somewhere. Then you see who comes, and what happens.

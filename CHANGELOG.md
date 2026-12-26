@@ -13,6 +13,7 @@ What happens is no longer over the next day.
 - **A year.** After four seasons everyone stands together for a picture of the harbour as you left it. Then play on, or start over.
 - **Clues.** A page you have not seen says something about what might happen on it, in place of "in the right place". What follows from something you have not seen says nothing.
 - **Fewer, better.** Twenty of the 3.0 scenes are gone, and 56 are new.
+- **A new icon.** The gull, in its hat.
 - People who walk behind the big tree are behind it.
 
 Played for 40 years by a script that puts things down anywhere, a year shows about 85 scenes and the end of about 13 of the 25 stories, with four days in the first season and ten in the last on which nothing new comes of it. One that looks at who is interested first sees about 105 scenes and as many endings, with one to three such days in a season.

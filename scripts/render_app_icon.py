@@ -1,183 +1,198 @@
 #!/usr/bin/env python3
 """Draws the World Machine app icon and writes it as a PNG.
 
-One stroke. It begins at the centre, thin and pale, and spirals outward,
-thickening and warming as it goes: a World accumulating its own history,
-the oldest of it small and far back, the present broad and warm at the
-open end. Nothing else is on the tile.
+The gull, in the hat it was given, with the sun behind it and the harbour's
+sea below. Its eyebrow is always like that.
 
-The first icon this app shipped was a node with two lines to two smaller
-nodes, which is the share glyph every platform already uses, and it said
-nothing this app does. A spiral is not a glyph anyone else is using and
-it is the one shape that means "this kept going while you were away".
-
-Everything is drawn analytically from signed distances, so the same
-source produces the same file on any machine with a stdlib Python. Run
+The shapes are SVG paths filled one over another, by nothing but a stdlib
+Python, so the same source gives the same file on any machine. Run
 
     python3 scripts/render_app_icon.py apps/world-machine-desktop/macos/icon.png
 
-to regenerate it; scripts/check-app-icon.py checks the committed PNG
-still matches what this script draws.
+to draw it again; scripts/check-app-icon.py checks that the committed PNG is
+what this script draws.
 """
 
 from __future__ import annotations
 
 import math
+import re
 import struct
 import sys
 import zlib
 from pathlib import Path
 
 SIZE = 1024
+# Rows a pixel is cut into; along a row, coverage is exact.
+ROWS = 5
 
-# macOS draws app icons inside a rounded square that leaves a margin on
-# every side, and the corner is a squircle rather than a circular arc — a
-# plain rounded rectangle reads as slightly wrong next to every neighbour
-# in the Dock.
-INSET = 92.0
-SQUIRCLE_EXPONENT = 5.0
-
-GROUND_INNER = (0x2B, 0x27, 0x40)
-GROUND_OUTER = (0x10, 0x0F, 0x19)
-OLDEST = (0xF3, 0xEE, 0xE1)
-NEWEST = (0xE0, 0xA0, 0x54)
-
-TURNS = 1.30
-RADIUS_START, RADIUS_END = 54.0, 338.0
-WIDTH_START, WIDTH_END = 18.0, 68.0
-
-CENTRE = SIZE / 2.0
-TWO_PI = math.pi * 2.0
-SWEEP = TURNS * TWO_PI
+SKY = ((0x5F, 0xB3, 0xCF), (0xCF, 0xE9, 0xE6))
+SUN = 0xFDF3CF
+SEA, DEEP = 0x2F8A9D, 0x1F647C
+WHITE, SHADE = 0xFFFDF6, 0xD3DDE0
+INK, SPOT = 0x253445, 0xC8483C
+BILL, JAW = 0xF2A43A, 0xD9822B
+STRAW, BRIM, UNDER = 0xE9B956, 0xF2C96B, 0xCF9940
 
 
-def coverage(distance: float) -> float:
-    """Antialiased coverage for a signed distance, one pixel wide."""
-    return min(1.0, max(0.0, 0.5 - distance))
+def flat(path: str) -> list[list[tuple[float, float]]]:
+    """An SVG path of absolute M, L, C, Q and Z as closed polygons."""
+    shapes: list[list[tuple[float, float]]] = []
+    for letter, rest in re.findall(r"([MLCQZ])([^MLCQZ]*)", path):
+        n = [float(word) for word in rest.replace(",", " ").split()]
+        points = list(zip(n[::2], n[1::2]))
+        if letter == "M":
+            shapes.append([points[0]])
+        elif letter == "L":
+            shapes[-1] += points
+        elif letter in "CQ":
+            order = 3 if letter == "C" else 2
+            for at in range(0, len(points), order):
+                bend = [shapes[-1][-1], *points[at : at + order]]
+                for step in range(1, 33):
+                    t = step / 32
+                    line = bend
+                    while len(line) > 1:
+                        line = [
+                            (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                            for a, b in zip(line, line[1:])
+                        ]
+                    shapes[-1].append(line[0])
+    return shapes
 
 
-def mix(a, b, t: float):
-    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+def oval(x: float, y: float, rx: float, ry: float) -> list[list[tuple[float, float]]]:
+    turn = [step * math.tau / 160 for step in range(160)]
+    return [[(x + rx * math.cos(a), y + ry * math.sin(a)) for a in turn]]
 
 
-def smooth(t: float) -> float:
-    t = min(1.0, max(0.0, t))
-    return t * t * (3.0 - 2.0 * t)
+def moved(shapes, x: float, y: float, scale: float = 1.0, degrees: float = 0.0):
+    c = math.cos(math.radians(degrees)) * scale
+    s = math.sin(math.radians(degrees)) * scale
+    return [[(x + c * u - s * v, y + s * u + c * v) for u, v in one] for one in shapes]
 
 
-def squircle_distance(x: float, y: float) -> float:
-    """Signed distance to the icon's rounded square, negative inside."""
-    half = (SIZE - 2 * INSET) / 2.0
-    u = abs(x - CENTRE) / half
-    v = abs(y - CENTRE) / half
-    generalised = (u**SQUIRCLE_EXPONENT + v**SQUIRCLE_EXPONENT) ** (
-        1.0 / SQUIRCLE_EXPONENT
-    )
-    return (generalised - 1.0) * half
+def tile() -> list[list[tuple[float, float]]]:
+    """The rounded square a Mac icon is: a margin all round, and a corner
+    that is a squircle rather than an arc."""
+    half = SIZE / 2 - 92.0
+    points = []
+    for step in range(720):
+        c, s = math.cos(step * math.tau / 720), math.sin(step * math.tau / 720)
+        points.append(
+            (
+                SIZE / 2 + math.copysign(abs(c) ** 0.4, c) * half,
+                SIZE / 2 + math.copysign(abs(s) ** 0.4, s) * half,
+            )
+        )
+    return [points]
 
 
-def radius_at(fraction: float) -> float:
-    return RADIUS_START + (RADIUS_END - RADIUS_START) * fraction
+def sea(y: float, waves: int) -> list[list[tuple[float, float]]]:
+    wide = 904 / waves / 2
+    path = f"M60 {y}"
+    for half in range(waves * 2):
+        x = 60 + half * wide
+        path += f"Q{x + wide / 2} {y + (14 if half % 2 else -14)} {x + wide} {y}"
+    return flat(path + "L964 1000L60 1000Z")
 
 
-def width_at(fraction: float) -> float:
-    return WIDTH_START + (WIDTH_END - WIDTH_START) * fraction
+def gull():
+    """Its shapes and their colours, from the back to the front."""
+    body = lambda path: moved(flat(path), -30, 24)  # noqa: E731
+    hat = lambda path: moved(flat(path), 494, 396, 1.3, -7)  # noqa: E731
+    return [
+        (
+            body(
+                "M196 1010C214 850 318 760 322 560C322 400 410 318 530 318"
+                "C650 318 738 404 734 540C732 660 716 720 756 830"
+                "C780 900 790 950 790 1010Z"
+            ),
+            WHITE,
+        ),
+        (
+            body(
+                "M196 1010C214 850 318 760 322 560C322 470 350 408 396 368"
+                "C376 480 420 600 372 740C336 850 330 930 334 1010Z"
+            ),
+            SHADE,
+        ),
+        (
+            body("M716 500C790 496 872 518 922 562C931 580 923 594 906 598L716 604Z"),
+            BILL,
+        ),
+        (body("M716 570L910 597C870 630 790 646 722 640C708 620 706 590 716 570Z"), JAW),
+        (moved(oval(856, 590, 18, 18), -30, 24), SPOT),
+        (moved(oval(622, 490, 46, 46), -30, 24), INK),
+        (moved(oval(638, 473, 14, 14), -30, 24), WHITE),
+        (
+            body(
+                "M551 403L693 431C703 433 707 443 705 450C703 458 696 463 687 461"
+                "L545 433C535 431 531 422 533 414C535 406 542 401 551 403Z"
+            ),
+            INK,
+        ),
+        (hat("M-118 0C-118 -150 -80 -178 0 -178C80 -178 118 -150 118 0Z"), STRAW),
+        (hat("M40 -174C95 -160 118 -120 118 0L60 0C72 -60 66 -130 40 -174Z"), UNDER),
+        (hat("M-113 -76Q0 -44 112 -76L118 0L-118 0Z"), SPOT),
+        (moved(oval(0, 0, 232, 42), 494, 396, 1.3, -7), UNDER),
+        (hat("M-232 0C-232 -56 232 -56 232 0Q0 34 -232 0Z"), BRIM),
+    ]
 
 
-def point_at(fraction: float, offset_x: float, offset_y: float):
-    angle = fraction * SWEEP
-    radius = radius_at(fraction)
-    return (
-        CENTRE + offset_x + radius * math.cos(angle),
-        CENTRE + offset_y + radius * math.sin(angle),
-    )
+def rows_of(shapes) -> dict[int, list[float]]:
+    """How much of every pixel the shapes cover, a row at a time."""
+    edges = [
+        (a, b) if a[1] < b[1] else (b, a)
+        for one in shapes
+        for a, b in zip(one, one[1:] + one[:1])
+        if a[1] != b[1]
+    ]
+    crossings: dict[int, list[float]] = {}
+    for (ax, ay), (bx, by) in edges:
+        first = max(0, math.ceil(ay * ROWS - 0.5))
+        last = min(SIZE * ROWS, math.ceil(by * ROWS - 0.5))
+        for line in range(first, last):
+            y = (line + 0.5) / ROWS
+            x = ax + (bx - ax) * (y - ay) / (by - ay)
+            crossings.setdefault(line, []).append(min(float(SIZE), max(0.0, x)))
+    rows: dict[int, list[float]] = {}
+    for line, found in crossings.items():
+        found.sort()
+        row = rows.setdefault(line // ROWS, [0.0] * SIZE)
+        for left, right in zip(found[::2], found[1::2]):
+            for x in range(int(left), min(SIZE, math.ceil(right))):
+                row[x] += (min(right, x + 1) - max(left, x)) / ROWS
+    return rows
 
 
-def centring_offset():
-    """Shift the stroke so its own bounding box sits centred on the tile.
-
-    A spiral opens to one side, so drawing it about the tile's centre
-    leaves it visibly heavier on that side.
-    """
-    low_x = low_y = float("inf")
-    high_x = high_y = float("-inf")
-    for step in range(241):
-        fraction = step / 240
-        x, y = point_at(fraction, 0.0, 0.0)
-        reach = width_at(fraction) / 2.0
-        low_x, high_x = min(low_x, x - reach), max(high_x, x + reach)
-        low_y, high_y = min(low_y, y - reach), max(high_y, y + reach)
-    return CENTRE - (low_x + high_x) / 2.0, CENTRE - (low_y + high_y) / 2.0
-
-
-OFFSET_X, OFFSET_Y = centring_offset()
-
-
-def stroke_at(x: float, y: float):
-    """Signed distance to the spiral, and how far along it that point is.
-
-    The spiral is one-to-one in angle, so the nearest point is found by
-    reading the pixel's own angle and trying each turn. The endpoints are
-    measured as discs, which is what gives the stroke its round caps.
-    """
-    dx = x - (CENTRE + OFFSET_X)
-    dy = y - (CENTRE + OFFSET_Y)
-    radius = math.hypot(dx, dy)
-    angle = math.atan2(dy, dx)
-    if angle < 0.0:
-        angle += TWO_PI
-
-    best = None
-    best_fraction = 0.0
-    for turn in range(-1, 3):
-        fraction = (angle + turn * TWO_PI) / SWEEP
-        if not 0.0 <= fraction <= 1.0:
-            continue
-        distance = abs(radius - radius_at(fraction)) - width_at(fraction) / 2.0
-        if best is None or distance < best:
-            best, best_fraction = distance, fraction
-
-    for fraction in (0.0, 1.0):
-        cap_x, cap_y = point_at(fraction, OFFSET_X, OFFSET_Y)
-        distance = math.hypot(x - cap_x, y - cap_y) - width_at(fraction) / 2.0
-        if best is None or distance < best:
-            best, best_fraction = distance, fraction
-
-    return best, best_fraction
+def rgb(colour: int) -> tuple[int, int, int]:
+    return colour >> 16, colour >> 8 & 255, colour & 255
 
 
 def render() -> bytearray:
+    picture = []
+    for y in range(SIZE):
+        t = min(1.0, y / (SIZE * 0.75))
+        picture.append([[a + (b - a) * t for a, b in zip(*SKY)] for _ in range(SIZE)])
+    layers = [(oval(516, 524, 350, 350), SUN), (sea(780, 3), SEA), (sea(850, 2), DEEP)]
+    for shapes, colour in layers + gull():
+        for y, row in rows_of(shapes).items():
+            for x, covered in enumerate(row):
+                if covered > 0.0:
+                    pixel = picture[y][x]
+                    for band, value in enumerate(rgb(colour)):
+                        pixel[band] += (value - pixel[band]) * min(1.0, covered)
+    inside = rows_of(tile())
     rows = bytearray()
     for y in range(SIZE):
-        sample_y = y + 0.5
         rows.append(0)  # PNG filter type 0 for this scanline
-        for x in range(SIZE):
-            sample_x = x + 0.5
-            alpha = coverage(squircle_distance(sample_x, sample_y))
-            if alpha <= 0.0:
+        for pixel, covered in zip(picture[y], inside.get(y, [0.0] * SIZE)):
+            if covered <= 0.0:
                 rows.extend((0, 0, 0, 0))
-                continue
-
-            from_centre = math.hypot(sample_x - CENTRE, sample_y - CENTRE)
-            pixel = mix(
-                GROUND_INNER,
-                GROUND_OUTER,
-                min(1.0, (from_centre / (SIZE * 0.58)) ** 1.25),
-            )
-
-            distance, fraction = stroke_at(sample_x, sample_y)
-            covered = coverage(distance)
-            if covered > 0.0:
-                pixel = mix(pixel, mix(OLDEST, NEWEST, smooth(fraction)), covered)
-
-            rows.extend(
-                (
-                    int(pixel[0] + 0.5),
-                    int(pixel[1] + 0.5),
-                    int(pixel[2] + 0.5),
-                    int(alpha * 255 + 0.5),
-                )
-            )
+            else:
+                rows.extend(int(value + 0.5) for value in pixel)
+                rows.append(int(min(1.0, covered) * 255 + 0.5))
     return rows
 
 
