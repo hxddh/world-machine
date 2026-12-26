@@ -37,6 +37,7 @@ members = [
   "systems/chronicle",
   "systems/ritual",
   "worlds/harbour",
+  "worlds/harbour-art",
   "worlds/tiny-society",
   "worlds/pocket-universe",
   "apps/tiny-society-pack",

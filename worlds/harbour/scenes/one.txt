@@ -131,7 +131,7 @@ say sofia 送货上门，又快又稳！ / To your door, quick and steady! / お
 to kite x=96 lift=300 1.2 | to jam x=96 lift=220 1.2
 fly 80 -230 stay ; pose gull peck ; wait 0.4 ; pose gull fly
 to jam lift=118 0.35 in ; drop jam ; mode evan splat ; sound crash ; puff 104 -112 red 26 ; wait 0.5
-snap 40 -130 460
+snap 20 -150 540
 say evan ……草莓的。 / ...Strawberry. / ……いちごだ。
 string x kite cut
 
@@ -174,7 +174,7 @@ walk leo 152 ; look leo left
 to kite x=scarecrow+10 lift=170 0.8 ; string scarecrow kite ; sound whoosh ; wait 0.6
 ~to scarecrow lift=560 5 in ; ~to kite lift=730 5 in ; ~to scarecrow x=-110 5 in ; ~to kite x=-90 5 in ; ~wobble scarecrow tilt 0.12 3 5
 wait 1.6 ; mood leo ! ; pose leo up ; wait 0.9
-snap 40 -130 520
+snap 40 -190 580
 say leo 一路顺风啊，老兄！ / Safe journey, old friend! / 達者でな、相棒！
 wait 0.6 ; drop kite ; drop scarecrow ; string x kite cut
 
@@ -371,7 +371,7 @@ to jonas x==1100 y==860 show=0 0
 night
 look mara right
 put boat =1100 =868 ; to jonas x==1100 y==860 show=1 0 ; pose jonas sit ; look jonas left
-to boat x=430 2.6 out | to jonas x=430 2.6 out
+to boat x==430 2.6 out | to jonas x==430 2.6 out
 mood jonas ! ; wait 0.4
 snap 90 0 480
 say jonas 给我留的？ / Is that for me? / おれのために？

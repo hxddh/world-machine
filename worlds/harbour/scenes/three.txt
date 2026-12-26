@@ -111,7 +111,7 @@ to bed lift=0 1 | to mia lift=34 1 | to balloons lift=0 1
 > 乔纳斯说他醒着，只是眼睛还没睁。 / Jonas said he had been awake all along, just with his eyes shut. / 起きてはいた、目を閉じていただけだ、とヨナスは言う。
 walk jonas bed-12 ; to jonas lift=34 near=3 0.3 ; pose jonas lie ; mood jonas zz 2.6 ; sound snore ; wait 0.6
 walk mia drum+66 ; look mia left ; pose mia cheer ; wait 0.3
-sound drum ; wobble drum x 2 30 0.8 ; pose jonas up ; to jonas lift=130 0.25 out ; mood jonas ! ; snap 0 -90 440
+sound drum ; wobble drum x 2 30 0.8 ; pose jonas up ; to jonas lift=130 0.25 out ; mood jonas ! ; snap 0 -130 520
 to jonas lift=34 0.3 in ; pose jonas sit
 say mia 早上好！ / Good morning! / おはよう！
 say jonas ……现在是下午。 / ...It's the afternoon. / ……もう昼過ぎだぞ。

@@ -2527,6 +2527,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "harbour-art"
+version = "0.1.0"
+dependencies = [
+ "harbour",
+ "world-paint",
+]
+
+[[package]]
 name = "harfrust"
 version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

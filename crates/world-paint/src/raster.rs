@@ -13,14 +13,8 @@ pub fn draw(ops: &[Op], width: u32, height: u32, scale: f32, corner: (f32, f32))
 }
 
 pub fn draw_on(sheet: &mut Pixmap, ops: &[Op], scale: f32, corner: (f32, f32)) {
-    let view = skia::Transform::from_row(
-        scale,
-        0.0,
-        0.0,
-        scale,
-        -corner.0 * scale,
-        -corner.1 * scale,
-    );
+    let view =
+        skia::Transform::from_row(scale, 0.0, 0.0, scale, -corner.0 * scale, -corner.1 * scale);
     for op in ops {
         match op {
             Op::Fill { path, paint } => {
@@ -82,7 +76,13 @@ pub fn draw_on(sheet: &mut Pixmap, ops: &[Op], scale: f32, corner: (f32, f32)) {
 }
 
 /// How a glow falls away: how far out, and how much is left there.
-const GLOW: [(f32, f32); 5] = [(0.0, 1.0), (0.25, 0.55), (0.5, 0.24), (0.75, 0.07), (1.0, 0.0)];
+const GLOW: [(f32, f32); 5] = [
+    (0.0, 1.0),
+    (0.25, 0.55),
+    (0.5, 0.24),
+    (0.75, 0.07),
+    (1.0, 0.0),
+];
 
 fn run(a: (f32, f32), b: (f32, f32), from: Colour, to: Colour) -> skia::Shader<'static> {
     skia::LinearGradient::new(

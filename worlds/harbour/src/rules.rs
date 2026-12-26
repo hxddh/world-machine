@@ -284,10 +284,7 @@ impl Harbour {
             .rev()
             .copied()
             .find(|id| {
-                self.world
-                    .event(*id)
-                    .and_then(|event| said(event, "thing"))
-                    == Some(thing as i64)
+                self.world.event(*id).and_then(|event| said(event, "thing")) == Some(thing as i64)
             })
     }
 
@@ -691,11 +688,7 @@ impl Action for PutDown {
             .unwrap_or_default();
         let mut event = draft("put_down", request);
         event.targets = vec![thing_id(thing)];
-        for (key, value) in [
-            ("thing", thing as i64),
-            ("spot", spot as i64),
-            ("day", day),
-        ] {
+        for (key, value) in [("thing", thing as i64), ("spot", spot as i64), ("day", day)] {
             event.payload.insert(key.into(), value.into());
         }
         event.changes = vec![
@@ -738,9 +731,7 @@ impl Action for Happen {
         if !stands || !scene.suits(thing, spot, beside) {
             return Err(invalid("what it needs is not there"));
         }
-        let harbour = state
-            .entity(HARBOUR)
-            .ok_or_else(|| invalid("no harbour"))?;
+        let harbour = state.entity(HARBOUR).ok_or_else(|| invalid("no harbour"))?;
         let marks = match harbour.component("marks") {
             Some(Value::List(marks)) => marks.clone(),
             _ => Vec::new(),

@@ -147,10 +147,28 @@ pub const RESIDENTS: [Resident; 8] = [
 ];
 
 /// Small things a scene brings with it and takes away again.
-pub const PROPS: [&str; 24] = [
-    "boat", "ship", "bread", "mugs", "steps", "brolly", "blanket", "moon", "fireflies", "sock",
-    "apple", "beam", "fish", "letter", "heart", "smoke", "ball", "picture", "bees", "crab",
-    "chick", "star", "snowball", "spoon",
+pub const PROPS: [&str; 21] = [
+    "boat",
+    "ship",
+    "bread",
+    "mugs",
+    "steps",
+    "brolly",
+    "blanket",
+    "moon",
+    "fireflies",
+    "sock",
+    "apple",
+    "beam",
+    "fish",
+    "letter",
+    "ball",
+    "picture",
+    "bees",
+    "crab",
+    "chick",
+    "star",
+    "spoon",
 ];
 
 /// Anyone or anything a scene can move, by number: residents, the gull and
@@ -207,7 +225,9 @@ impl Actor {
     }
 
     pub fn as_prop(self) -> Option<&'static str> {
-        PROPS.get((self.0.checked_sub(Self::PROP)?) as usize).copied()
+        PROPS
+            .get((self.0.checked_sub(Self::PROP)?) as usize)
+            .copied()
     }
 
     pub fn index(self) -> usize {

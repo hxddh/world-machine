@@ -20,7 +20,7 @@
 //! snap ACROSS HEIGHT WIDTH
 //! ```
 
-use crate::cast::{self, Actor, RESIDENTS, SPOTS, WIDE};
+use crate::cast::{self, Actor, RESIDENTS, SPOTS, THINGS, WIDE};
 use crate::{Scene, Words};
 
 /// What about an actor a scene can move.
@@ -105,7 +105,18 @@ impl Pose {
 /// What someone has on, or what state a thing is in. A thing's modes are
 /// numbers with a meaning of its own (`art` says which).
 pub const LOOKS: [&str; 12] = [
-    "plain", "splat", "crown", "moustache", "wig", "soot", "hat", "paint", "cap", "goggles", "sheet", "cream",
+    "plain",
+    "splat",
+    "crown",
+    "moustache",
+    "wig",
+    "soot",
+    "hat",
+    "paint",
+    "cap",
+    "goggles",
+    "sheet",
+    "cream",
 ];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -179,6 +190,10 @@ impl Stage {
             let being = &mut stage.beings[Actor::thing(*thing).index()].0;
             (being[0], being[1]) = stands(*thing, *spot, placed);
             being[Part::Show as usize] = 1.0;
+            if THINGS[*thing].id == "goat" {
+                // It looks inland, where the food is.
+                being[Part::Face as usize] = -1.0;
+            }
         }
         stage
     }
@@ -212,7 +227,10 @@ fn home(index: usize, marks: &[&str]) -> (f32, f32) {
 pub fn stands(thing: usize, spot: usize, placed: &[(usize, usize)]) -> (f32, f32) {
     let Spot { x, y } = Spot::of(spot);
     let here: Vec<_> = placed.iter().filter(|(_, at)| *at == spot).collect();
-    let side = match (here.len(), here.iter().position(|(which, _)| *which == thing)) {
+    let side = match (
+        here.len(),
+        here.iter().position(|(which, _)| *which == thing),
+    ) {
         (2, Some(0)) => -GAP,
         (2, Some(_)) => GAP,
         _ => 0.0,
@@ -348,6 +366,8 @@ pub struct Timeline {
 /// One moment of a timeline.
 #[derive(Clone, Debug)]
 pub struct Frame<'a> {
+    /// Seconds into the scene.
+    pub at: f32,
     pub stage: Stage,
     pub lines: Vec<&'a Shown<(Actor, Words)>>,
     pub moods: Vec<&'a Shown<(Actor, Mood)>>,
@@ -417,6 +437,7 @@ impl Timeline {
             thing[Part::Near as usize] = by.get(Part::Near) + 2.0;
         }
         Frame {
+            at: t,
             stage,
             lines: self.lines.iter().filter(|line| line.on(t)).collect(),
             moods: self.moods.iter().filter(|mood| mood.on(t)).collect(),
@@ -503,7 +524,11 @@ pub fn shrug(
         far(a).total_cmp(&far(b))
     });
     let who = near[turn % 3];
-    let side = if hand.stage.x(who) < at.x { -132.0 } else { 132.0 };
+    let side = if hand.stage.x(who) < at.x {
+        -132.0
+    } else {
+        132.0
+    };
     hand.walk(who, hand.across(side), hand.at.y + 6.0, 300.0);
     hand.look(who, at.x);
     hand.mood(who, Mood::Wonder, 1.1);
@@ -768,7 +793,11 @@ impl Hand {
                     x => (self.place(x, Part::X)?, self.place(word(1)?, Part::Y)?),
                 };
                 let stays = words.contains(&"stay");
-                let speed = if words.contains(&"slow") { 240.0 } else { 520.0 };
+                let speed = if words.contains(&"slow") {
+                    240.0
+                } else {
+                    520.0
+                };
                 self.fly(to, speed, stays);
             }
             "peck" => {
@@ -796,7 +825,9 @@ impl Hand {
                         };
                         let value = match part {
                             Part::X | Part::Y => self.place(value, part)?,
-                            _ => value.parse().map_err(|_| format!("not a number: {value}"))?,
+                            _ => value
+                                .parse()
+                                .map_err(|_| format!("not a number: {value}"))?,
                         };
                         goals.push((part, value));
                     } else {
@@ -946,7 +977,11 @@ impl Hand {
             return (self.at.x + by).clamp(36.0, WIDE - 36.0);
         }
         let far = by.abs();
-        let near = if far > 70.0 { 70.0 + (far - 70.0) * 0.5 } else { far };
+        let near = if far > 70.0 {
+            70.0 + (far - 70.0) * 0.5
+        } else {
+            far
+        };
         self.at.x + near.min(126.0) * by.signum()
     }
 

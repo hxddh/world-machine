@@ -105,13 +105,20 @@ fn whatever_a_scene_uses_up_is_gone_at_its_end_and_nothing_else_is() {
                     scene.id,
                     SPOTS[spot].id,
                     THINGS[*thing].id,
-                    if there { "is used up but still there" } else { "is gone but not used up" }
+                    if there {
+                        "is used up but still there"
+                    } else {
+                        "is gone but not used up"
+                    }
                 ));
             }
         }
         for who in 0..RESIDENTS.len() {
             if end.get(Actor::resident(who)).get(Part::Show) < 0.5 {
-                wrong.push(format!("{}: {} never comes back", scene.id, RESIDENTS[who].id));
+                wrong.push(format!(
+                    "{}: {} never comes back",
+                    scene.id, RESIDENTS[who].id
+                ));
             }
         }
     }
@@ -137,7 +144,11 @@ fn a_scene_is_acted_more_than_it_is_told() {
             let (who, words) = line.what;
             let being = *timeline.at(line.start + 0.1).stage.get(who);
             if being.get(Part::Show) < 0.5 {
-                wrong.push(format!("{}: nobody is there to say {}", scenes()[index].id, words.en));
+                wrong.push(format!(
+                    "{}: nobody is there to say {}",
+                    scenes()[index].id,
+                    words.en
+                ));
             }
             let x = being.get(Part::X);
             if !(20.0..=WIDE - 20.0).contains(&x) {
@@ -191,7 +202,10 @@ fn a_season_is_twenty_eight_days_and_most_of_them_show_something_new() {
         // Someone who puts things down anywhere at all.
         let found = season(&mut harbour, false);
         assert!(harbour.over() && harbour.day() == DAYS);
-        assert!(found >= 14, "seed {seed}: only {found} new scenes in a season");
+        assert!(
+            found >= 14,
+            "seed {seed}: only {found} new scenes in a season"
+        );
     }
 }
 
@@ -224,7 +238,9 @@ fn seasons_bring_different_things() {
         while !harbour.over() {
             these.extend(harbour.offer());
             let thing = harbour.offer()[0];
-            let spot = (0..SPOTS.len()).find(|spot| harbour.room(*spot, None)).unwrap();
+            let spot = (0..SPOTS.len())
+                .find(|spot| harbour.room(*spot, None))
+                .unwrap();
             harbour.put(thing, spot).unwrap();
             harbour.next_day().unwrap();
         }
@@ -248,7 +264,11 @@ fn what_happened_is_recorded_with_why_and_plays_back_without_deciding_again() {
         let scene = &scenes()[page.scene];
         assert!(!because.is_empty(), "{} has no cause", scene.id);
         for (thing, day) in &because {
-            assert!(scene.things.contains(thing) && *day <= page.day, "{}", scene.id);
+            assert!(
+                scene.things.contains(thing) && *day <= page.day,
+                "{}",
+                scene.id
+            );
         }
         if scene.things.len() == 2 {
             pairs += 1;
@@ -272,7 +292,9 @@ fn what_happened_is_recorded_with_why_and_plays_back_without_deciding_again() {
 fn the_rules_refuse_what_the_window_should_not_ask() {
     let mut harbour = Harbour::new(5);
     let offer = harbour.offer();
-    let other = (0..THINGS.len()).find(|thing| !offer.contains(thing)).unwrap();
+    let other = (0..THINGS.len())
+        .find(|thing| !offer.contains(thing))
+        .unwrap();
     assert!(harbour.put(other, 0).is_err(), "the tide did not bring it");
     assert!(harbour.next_day().is_err(), "today is not done");
     assert!(harbour.give_back(offer[0]).is_err(), "it is not standing");

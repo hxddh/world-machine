@@ -1,0 +1,281 @@
+//! How the harbour looks. Everything is drawn in the harbour's own frame,
+//! [`harbour::cast::WIDE`] by [`harbour::cast::HIGH`], as strokes a window
+//! or the rasteriser can paint; nothing here knows what is showing it.
+
+#![forbid(unsafe_code)]
+
+mod creatures;
+mod moods;
+mod people;
+mod place;
+mod props;
+mod things;
+mod weather;
+
+pub use place::{place, Season, SEA};
+pub use things::Still;
+pub use weather::{air, water};
+
+use harbour::cast::{Actor, THINGS};
+use harbour::play::{Being, Frame, Part, Photo};
+use world_paint::raster::{draw, Pixmap};
+use world_paint::{hex, mix, Colour, Op, Pen};
+
+pub(crate) fn ink() -> Colour {
+    hex(0x3a3140)
+}
+
+/// Bare rock takes the season's light.
+pub(crate) fn tone(colour: Colour, season: Season) -> Colour {
+    match season {
+        Season::Winter => mix(colour, hex(0xffffff), 0.45),
+        _ => colour,
+    }
+}
+
+const DARK: Colour = hex(0x9097cc);
+
+/// What gives its own light, which the night does not dim.
+fn shines(actor: Actor, being: &Being) -> bool {
+    if let Some(prop) = actor.as_prop() {
+        return matches!(prop, "moon" | "fireflies" | "beam" | "star");
+    }
+    actor
+        .as_thing()
+        .is_some_and(|thing| match THINGS[thing].id {
+            "lantern" => true,
+            "tent" => being.mode() >= 2,
+            _ => false,
+        })
+}
+
+/// How high something stands, for whatever is shown over it.
+fn height(actor: Actor, being: &Being) -> f32 {
+    if let Some(who) = actor.as_resident() {
+        return people::crown(who, being);
+    }
+    let own = if actor == Actor::GULL {
+        62.0
+    } else if actor == Actor::WHALE {
+        return 122.0;
+    } else if let Some(thing) = actor.as_thing() {
+        match THINGS[thing].id {
+            "jam" | "bench" | "bed" | "chess" | "trunk" | "rug" | "tub" | "drum" | "pot" => 74.0,
+            "scarecrow" | "snowman" | "door" | "statue" | "clock" => 134.0,
+            "balloons" | "ladder" | "umbrella" => 164.0,
+            _ => 96.0,
+        }
+    } else {
+        44.0
+    };
+    own + being.get(Part::Lift)
+}
+
+/// Where someone's words come from: just over their head.
+pub fn mouth(actor: Actor, being: &Being) -> (f32, f32) {
+    (
+        being.get(Part::X),
+        being.get(Part::Y) - height(actor, being),
+    )
+}
+
+/// Everyone and everything at a moment, over a place already painted.
+/// `t` keeps what breathes and sways going whether or not a scene is on.
+pub fn frame(pen: &mut Pen, frame: &Frame<'_>, t: f32) {
+    let stage = &frame.stage;
+    let night = stage.night;
+    let mut order: Vec<(f32, Actor)> = Actor::all()
+        .filter(|actor| stage.get(*actor).get(Part::Show) > 0.01)
+        .map(|actor| {
+            let being = stage.get(actor);
+            (being.get(Part::Y) + being.get(Part::Near), actor)
+        })
+        .collect();
+    order.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for (_, actor) in order {
+        let being = stage.get(actor);
+        let dim = night * if shines(actor, being) { 0.0 } else { 1.0 };
+        pen.wash((dim > 0.0).then_some((DARK, dim)));
+        one(pen, actor, being, t, night);
+    }
+    pen.wash(None);
+    for (who, what) in &frame.strings {
+        let (from, to) = (stage.get(*who), stage.get(*what));
+        let held = if who.as_resident().is_some() {
+            88.0
+        } else {
+            66.0
+        };
+        let small = if *who == Actor::resident(6) {
+            0.78
+        } else {
+            1.0
+        };
+        let a = (
+            from.get(Part::X) + 20.0 * from.get(Part::Face) * small,
+            from.get(Part::Y) - from.get(Part::Lift) - held * small,
+        );
+        let b = (to.get(Part::X), to.get(Part::Y) - to.get(Part::Lift) - 44.0);
+        let by = ((a.0 + b.0) / 2.0 + 10.0, (a.1 + b.1) / 2.0 + 18.0);
+        pen.bend(a, by, b, 1.6, hex(0xffffff).fade(0.9));
+    }
+    for burst in &frame.bursts {
+        // `t` may be any clock, so a burst is timed by the scene's own.
+        moods::burst(pen, &burst.what, burst.start, frame.at);
+    }
+    for mood in &frame.moods {
+        let (actor, what) = mood.what;
+        let being = stage.get(actor);
+        let (x, y) = mouth(actor, being);
+        let beside = actor.as_thing().is_none();
+        moods::mood(
+            pen,
+            (x + if beside { 4.0 } else { 0.0 }, y - 12.0),
+            what,
+            frame.at - mood.start,
+            mood.end - frame.at,
+        );
+    }
+}
+
+fn one(pen: &mut Pen, actor: Actor, being: &Being, t: f32, night: f32) {
+    if let Some(who) = actor.as_resident() {
+        return people::person(pen, who, being, t);
+    }
+    if actor == Actor::GULL {
+        return creatures::gull(pen, being, t);
+    }
+    if actor == Actor::WHALE {
+        return creatures::whale(pen, being, t);
+    }
+    let lift = being.get(Part::Lift);
+    let how = Still {
+        mode: being.mode(),
+        pose: being.pose(),
+        t,
+        lift,
+        night,
+    };
+    pen.at((being.get(Part::X), being.get(Part::Y)), |pen| {
+        pen.fade(being.get(Part::Show));
+        let k = being.get(Part::Scale);
+        if let Some(thing) = actor.as_thing() {
+            let wide = match THINGS[thing].id {
+                "jam" | "bottle" | "bell" | "signpost" | "kite" => 24.0,
+                "rug" => 0.0,
+                _ => 50.0,
+            };
+            if wide > 0.0 && lift < 90.0 {
+                let shade = 0.2 * (1.0 - lift / 90.0);
+                pen.oval(3.0, 1.0, wide * k, 6.0, ink().fade(shade));
+            }
+            pen.shift(0.0, -lift);
+            pen.turn(being.get(Part::Tilt));
+            pen.scale(k * being.get(Part::Face), k);
+            things::thing(pen, thing, how);
+        } else if let Some(prop) = actor.as_prop() {
+            pen.shift(0.0, -lift);
+            pen.turn(being.get(Part::Tilt));
+            pen.scale(k, k);
+            props::prop(pen, prop, how);
+        }
+    });
+}
+
+/// A thing by itself, standing at (0, 0) of the pen's frame.
+pub fn thing(pen: &mut Pen, index: usize, how: Still) {
+    if THINGS[index].id == "goat" {
+        pen.at((0.0, 0.0), |pen| {
+            pen.scale(-1.0, 1.0);
+            things::thing(pen, index, how);
+        });
+    } else {
+        things::thing(pen, index, how);
+    }
+}
+
+/// How much room a thing takes, to fit it in a frame: half its width, and
+/// its height.
+pub fn size(index: usize) -> (f32, f32) {
+    let mut pen = Pen::new();
+    thing(&mut pen, index, Still::default());
+    let (mut half, mut high) = (1.0_f32, 1.0_f32);
+    for op in &pen.ops {
+        if let Op::Fill { path, .. } | Op::Stroke { path, .. } = op {
+            let (left, top, right, _) = path.bounds();
+            half = half.max(-left).max(right);
+            high = high.max(-top);
+        }
+    }
+    (half, high)
+}
+
+/// The shapes of `things` and nothing else: what an album page shows
+/// before its scene has been seen.
+pub fn silhouette(things: &[usize], colour: Colour, width: u32, height: u32) -> Pixmap {
+    let sizes: Vec<_> = things.iter().map(|thing| size(*thing)).collect();
+    let wide: f32 = sizes.iter().map(|(half, _)| half * 2.0 + 14.0).sum();
+    let high = sizes.iter().fold(1.0_f32, |high, (_, h)| high.max(*h));
+    let k = (width as f32 * 0.82 / wide).min(height as f32 * 0.7 / high);
+    let mut pen = Pen::new();
+    let mut x = -wide / 2.0;
+    for (thing_, (half, _)) in things.iter().zip(sizes) {
+        x += half + 7.0;
+        pen.at((x, 0.0), |pen| thing(pen, *thing_, Still::default()));
+        x += half + 7.0;
+    }
+    pen.ops.retain(|op| !matches!(op, Op::Glow { .. }));
+    for op in &mut pen.ops {
+        // A silhouette is solid, glass and all.
+        if let Op::Fill { paint, .. } = op {
+            *paint = colour.into();
+        }
+        if let Op::Stroke { colour: own, .. } = op {
+            *own = colour;
+        }
+    }
+    let corner = (
+        -(width as f32) / 2.0 / k,
+        -high / 2.0 - height as f32 / 2.0 / k,
+    );
+    draw(&pen.ops, width, height, k, corner)
+}
+
+/// A photograph: the place in its season with the moment in it, around
+/// `photo`, `width` by `height` dots.
+pub fn photograph(
+    season: Season,
+    moment: &Frame<'_>,
+    photo: &Photo,
+    width: u32,
+    height: u32,
+) -> Pixmap {
+    let k = width as f32 / photo.width;
+    let half = (photo.width / 2.0, height as f32 / k / 2.0);
+    let corner = (photo.x - half.0, photo.y - half.1);
+    let (right, foot) = (photo.x + half.0, photo.y + half.1);
+    let night = moment.stage.night > 0.5;
+    let mut pen = Pen::new();
+    place(
+        &mut pen,
+        season,
+        night,
+        corner.0.min(-60.0),
+        right.max(harbour::cast::WIDE + 60.0),
+        corner.1.min(0.0),
+        foot.max(harbour::cast::HIGH),
+    );
+    frame(&mut pen, moment, 1.0);
+    pen.ops.retain(|op| {
+        let (l, t, r, b) = match op {
+            Op::Fill { path, .. } | Op::Stroke { path, .. } => path.bounds(),
+            Op::Glow { x, y, r, .. } => (x - r, y - r, x + r, y + r),
+            Op::Text { .. } => return false,
+        };
+        r > corner.0 - 8.0 && l < right + 8.0 && b > corner.1 - 8.0 && t < foot + 8.0
+    });
+    draw(&pen.ops, width, height, k, corner)
+}
+
+#[cfg(test)]
+mod tests;

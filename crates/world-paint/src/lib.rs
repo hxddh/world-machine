@@ -110,8 +110,8 @@ impl Pen {
         self.alpha *= alpha.clamp(0.0, 1.0);
     }
 
-    /// Mixes every colour drawn from here on toward `colour`: the dark a
-    /// figure stands in at night.
+    /// Puts every colour drawn from here on in this much of a coloured
+    /// light: what a figure stands in at night.
     pub fn wash(&mut self, wash: Option<(Colour, f32)>) {
         self.wash = wash;
     }
@@ -125,9 +125,13 @@ impl Pen {
     fn tone(&self, colour: Colour) -> Colour {
         let washed = match self.wash {
             Some((over, much)) => {
-                let mut c = mix(colour, over, much);
-                c.a = colour.a;
-                c
+                let under = Colour {
+                    r: colour.r * over.r,
+                    g: colour.g * over.g,
+                    b: colour.b * over.b,
+                    a: colour.a,
+                };
+                mix(colour, under, much)
             }
             None => colour,
         };
@@ -240,7 +244,13 @@ mod tests {
     #[test]
     fn a_picture_is_the_same_every_time_it_is_drawn() {
         let mut pen = Pen::new();
-        pen.rect(0.0, 0.0, 40.0, 40.0, Paint::down(hex(0xffffff), hex(0x000000)));
+        pen.rect(
+            0.0,
+            0.0,
+            40.0,
+            40.0,
+            Paint::down(hex(0xffffff), hex(0x000000)),
+        );
         pen.oval(20.0, 20.0, 10.0, 6.0, hex(0xc14b3b));
         pen.glow(20.0, 20.0, 18.0, hex(0xffc464));
         let draw = || raster::draw(&pen.ops, 40, 40, 1.0, (0.0, 0.0));

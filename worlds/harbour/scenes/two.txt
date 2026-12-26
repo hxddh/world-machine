@@ -359,7 +359,7 @@ walk evan -30 ; look evan right ; pose evan reach ; mode balloons 2 ; sound whoo
 to balloons lift=40 1 | to evan lift=40 1
 mood evan ! ; ~wobble evan x 4 6 4 ; ~wobble balloons x 4 6 4
 walk leo =760 =514 ; look leo left ; mood leo ?
-snap 20 60 520
+snap 20 -10 620
 say leo 房租要涨吗？ / Is the rent going up too? / 家賃も上がるのか？
 to balloons lift=0 0.6 in | to evan lift=0 0.6 in
 sound thud
@@ -378,7 +378,7 @@ say leo 我在努力。 / I'm trying. / がんばっとる。
 > 十分。海鸥给了九分，它觉得水花大了点。 / Tens all round, but a nine from the gull, who found the splash untidy. / 満点。カモメだけ九点をつけた。水しぶきが気に入らなかったらしい。
 walk jonas 64 ; to jonas lift=8 near=3 0.2 ; pose jonas sit ; look jonas left ; mode seesaw 1
 walk evan -120 run ; to evan x=-60 lift=70 0.3 out ; to evan lift=8 0.2 in ; mode seesaw 2 ; sound thud
-pose jonas up ; to jonas x=150 lift=260 0.7 out ; mood evan ! ; snap 70 -120 520
+pose jonas up ; to jonas x=130 lift=180 0.7 out ; mood evan ! ; snap 70 -130 540
 to jonas x=250 y=66 lift=-20 0.6 in ; splash 250 60 ; to jonas show=0 0 ; wait 0.4 ; to jonas show=1 lift=-46 0
 say jonas ……再来一次。 / ...Again. / ……もう一回。
 to jonas show=0 0 ; walk jonas =420 =756 ; to jonas show=1 0
@@ -458,7 +458,7 @@ wait 0.7 ; sound bleat
 > 它每天早上七点来，从不赊账，从不付钱。 / It comes at seven every morning. It never asks for credit, and it never pays. / 毎朝七時に来る。つけは頼まない。払いもしない。
 walk mara 92 ; look mara left ; put bread 50 ; to bread lift=40 near=3 0
 say mara 一个，说好就一个。 / One. We agreed on one. / ひとつだけ。約束でしょ。
-to goat x=14 0.3 ; pose goat peck ; drop bread ; wait 0.5 ; pose goat stand
+look goat right ; to goat x=14 0.3 ; pose goat peck ; drop bread ; wait 0.5 ; pose goat stand
 sound bleat ; mood goat heart ; put bread 40 ; to bread lift=40 near=3 0 ; to goat x=10 0.2 ; pose goat peck ; wait 0.3
 snap 10 -60 400
 drop bread ; pose goat stand

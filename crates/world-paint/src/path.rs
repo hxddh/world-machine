@@ -118,6 +118,45 @@ impl Path {
         )
     }
 
+    /// What of it is above `y`: the rest is pressed flat against that line.
+    pub fn above(&self, y: f32) -> Self {
+        let mut out = Self::default();
+        let mut last = (0.0, 0.0);
+        let press = |(px, py): P| (px, f32::min(py, y));
+        for seg in &self.0 {
+            match *seg {
+                Seg::Move(p) => {
+                    out.0.push(Seg::Move(press(p)));
+                    last = p;
+                }
+                Seg::Line(p) => {
+                    for step in 1..=8 {
+                        let u = step as f32 / 8.0;
+                        let at = (last.0 + (p.0 - last.0) * u, last.1 + (p.1 - last.1) * u);
+                        out.0.push(Seg::Line(press(at)));
+                    }
+                    last = p;
+                }
+                Seg::Curve(a, b, p) => {
+                    for step in 1..=16 {
+                        let u = step as f32 / 16.0;
+                        let v = 1.0 - u;
+                        let [k0, k1, k2, k3] =
+                            [v * v * v, 3.0 * v * v * u, 3.0 * v * u * u, u * u * u];
+                        let at = (
+                            k0 * last.0 + k1 * a.0 + k2 * b.0 + k3 * p.0,
+                            k0 * last.1 + k1 * a.1 + k2 * b.1 + k3 * p.1,
+                        );
+                        out.0.push(Seg::Line(press(at)));
+                    }
+                    last = p;
+                }
+                Seg::Close => out.0.push(Seg::Close),
+            }
+        }
+        out
+    }
+
     /// The box around every point and handle: left, top, right, foot.
     pub fn bounds(&self) -> (f32, f32, f32, f32) {
         let mut found = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
