@@ -184,6 +184,22 @@ impl Stage {
         if marks.contains(&"hat") {
             gull[Part::Mode as usize] = 1.0;
         }
+        if marks.contains(&"seat") {
+            // The bench they made it up on, and the two of them on it.
+            for being in 0..RESIDENTS.len() {
+                if on_the_seat(being, marks) {
+                    stage.beings[being].0[Part::Pose as usize] = Pose::Sit as u8 as f32;
+                    stage.beings[being].0[Part::Near as usize] = 4.0;
+                    stage.beings[being].0[Part::Face as usize] =
+                        if being == 0 { 1.0 } else { -1.0 };
+                }
+            }
+            if let Some(seat) = Actor::named("seat") {
+                let seat = &mut stage.beings[seat.index()].0;
+                (seat[0], seat[1]) = SEAT;
+                seat[Part::Show as usize] = 1.0;
+            }
+        }
         let whale = &mut stage.beings[Actor::WHALE.index()].0;
         (whale[0], whale[1]) = (520.0, 850.0);
         for (thing, spot) in placed {
@@ -214,7 +230,22 @@ impl Stage {
 /// The top of the lighthouse, which is the gull's.
 pub const PERCH: (f32, f32) = (1322.0, 214.0);
 
+/// Where the bench ends up for good: at the foot of the steps.
+const SEAT: (f32, f32) = (900.0, 690.0);
+
+fn on_the_seat(index: usize, marks: &[&str]) -> bool {
+    marks.contains(&"seat") && matches!(RESIDENTS[index].id, "evan" | "emma")
+}
+
 fn home(index: usize, marks: &[&str]) -> (f32, f32) {
+    if on_the_seat(index, marks) {
+        let side = if RESIDENTS[index].id == "evan" {
+            -23.0
+        } else {
+            23.0
+        };
+        return (SEAT.0 + side, SEAT.1 + 1.0);
+    }
     // Since they made it up, Evan's place is beside Emma.
     if marks.contains(&"pair") && RESIDENTS[index].id == "evan" {
         return (876.0, 542.0);
@@ -511,6 +542,9 @@ pub fn shrug(
         caption: Words::default(),
         takes: Vec::new(),
         leaves: None,
+        after: None,
+        wish: None,
+        clue: None,
         moves: Vec::new(),
     };
     hand.set_down(thing, &alone, placed);
@@ -568,6 +602,9 @@ pub fn dawn(from: Stage, placed: &[(usize, usize)], marks: &[&str]) -> Timeline 
         hand.walk(who, x, y, 420.0);
         let face = morning.beings[index].get(Part::Face);
         hand.set(who, Part::Face, face);
+        for part in [Part::Pose, Part::Near] {
+            hand.set(who, part, morning.beings[index].get(part));
+        }
         end = end.max(hand.now);
     }
     hand.now = 0.0;
@@ -580,11 +617,23 @@ pub fn dawn(from: Stage, placed: &[(usize, usize)], marks: &[&str]) -> Timeline 
 /// Something small to do while nothing is happening: someone strolls a few
 /// steps and back, sits for a while, or the gull goes for a look. Everyone
 /// ends where they began.
-pub fn pastime(from: Stage, turn: u64) -> Timeline {
+pub fn pastime(from: Stage, turn: u64, placed: &[(usize, usize)]) -> Timeline {
+    if !placed.is_empty() && !turn.is_multiple_of(3) {
+        let (thing, spot) = placed[(turn / 2) as usize % placed.len()];
+        return use_of(from, thing, spot, turn);
+    }
     let mut hand = Hand::new(from, 0);
-    let who = Actor::resident((turn.wrapping_mul(5) % RESIDENTS.len() as u64) as usize);
+    // Whoever has a seat of their own keeps it.
+    let who = (0..RESIDENTS.len())
+        .map(|next| Actor::resident((turn as usize * 5 + next) % RESIDENTS.len()))
+        .find(|who| hand.stage.get(*who).pose() == Pose::Stand)
+        .unwrap_or(Actor::GULL);
     let (x, y) = (hand.stage.x(who), hand.stage.y(who));
     let face = hand.stage.get(who).get(Part::Face);
+    let (pose, near) = (
+        hand.stage.get(who).get(Part::Pose),
+        hand.stage.get(who).get(Part::Near),
+    );
     match turn % 5 {
         0 | 3 => {
             let away = if turn.is_multiple_of(2) { 64.0 } else { -58.0 };
@@ -613,7 +662,74 @@ pub fn pastime(from: Stage, turn: u64) -> Timeline {
         }
     }
     hand.set(who, Part::Face, face);
+    hand.set(who, Part::Pose, pose);
+    hand.set(who, Part::Near, near);
     hand.set(Actor::GULL, Part::Near, 0.0);
+    let end = hand.now;
+    hand.made.finish(end)
+}
+
+/// Someone who is near goes and does what one does with `thing`, and goes
+/// home again.
+fn use_of(from: Stage, thing: usize, spot: usize, turn: u64) -> Timeline {
+    let mut hand = Hand::new(from, spot);
+    let actor = Actor::thing(thing);
+    let (x, y) = (hand.stage.x(actor), hand.at.y);
+    let mut near: Vec<Actor> = (0..RESIDENTS.len())
+        .map(Actor::resident)
+        .filter(|who| hand.stage.get(*who).pose() == Pose::Stand)
+        .collect();
+    near.sort_by(|a, b| {
+        let far = |who: &Actor| (hand.stage.x(*who) - x).hypot((hand.stage.y(*who) - y) * 2.0);
+        far(a).total_cmp(&far(b))
+    });
+    let Some(who) = near.get(turn as usize % 3).copied() else {
+        return hand.made;
+    };
+    let before = *hand.stage.get(who);
+    let side = if before.get(Part::X) < x { -1.0 } else { 1.0 };
+    let id = THINGS[thing].id;
+    let on = matches!(id, "bench" | "bed" | "tub" | "trunk" | "rug" | "seesaw");
+    let beside = if on { 0.0 } else { side * 62.0 };
+    hand.walk(who, x + beside, y + if on { 1.0 } else { 5.0 }, 190.0);
+    hand.set(who, Part::Face, -side);
+    let (sound, mood, long) = match id {
+        "bed" => (Some("snore"), Mood::Asleep, 4.5),
+        "bench" | "trunk" | "rug" | "seesaw" => (None, Mood::Note, 4.0),
+        "tub" => (Some("splash"), Mood::Note, 4.0),
+        "bell" => (Some("bell"), Mood::Surprise, 1.4),
+        "drum" => (Some("drum"), Mood::Note, 1.8),
+        "piano" => (Some("piano"), Mood::Note, 2.6),
+        "clock" => (Some("tick"), Mood::Wonder, 2.0),
+        "goat" => (Some("bleat"), Mood::Love, 2.2),
+        "beehive" => (Some("buzz"), Mood::Surprise, 1.2),
+        "cake" | "pot" | "jam" => (None, Mood::Love, 2.2),
+        "chess" | "telescope" | "bottle" | "signpost" => (None, Mood::Wonder, 3.0),
+        "mirror" | "statue" | "easel" | "gramophone" => (None, Mood::Idea, 2.4),
+        _ => (None, Mood::Wonder, 2.2),
+    };
+    if on {
+        let pose = if id == "bed" { Pose::Sleep } else { Pose::Sit };
+        hand.set(who, Part::Pose, pose as u8 as f32);
+        hand.set(who, Part::Near, 4.0);
+    } else if sound.is_some() {
+        hand.set(who, Part::Pose, Pose::Reach as u8 as f32);
+        hand.made.wobbles.push(Wobble {
+            who: actor,
+            part: Part::Tilt,
+            start: hand.now,
+            end: hand.now + 0.8,
+            amount: 0.05,
+            speed: 14.0,
+        });
+    }
+    if let Some(sound) = sound {
+        hand.hear(Sound::Once(sound));
+    }
+    hand.mood(who, mood, long * 0.7);
+    hand.now += long;
+    hand.walk(who, before.get(Part::X), before.get(Part::Y), 190.0);
+    hand.set(who, Part::Face, before.get(Part::Face));
     let end = hand.now;
     hand.made.finish(end)
 }

@@ -77,7 +77,7 @@ pub fn thing(pen: &mut Pen, index: usize, how: Still) {
     }
 }
 
-fn bench(pen: &mut Pen) {
+pub fn bench(pen: &mut Pen) {
     let iron = hex(0x3b4a5a);
     for (x, by) in [(-46.0, 2.0), (40.0, -2.0)] {
         pen.rect(x, -26.0, 7.0, 27.0, iron);

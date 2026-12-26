@@ -6,12 +6,16 @@
 //! > caption in 中文 / English / 日本語
 //! ! takes jam            what the scene uses up (optional)
 //! ! leaves hat           what it changes for good (optional)
+//! ! after benchlight     the scene it follows from (optional)
+//! ! wish emma umbrella   who hopes for what, until it happens (optional)
+//! ? clue in 中文 / English / 日本語, for its page until it is seen (optional)
 //! walk sofia 70          one move to a line; the moves are in `play`
 //! ```
 //!
 //! `@ thing` opens the two things people say of it when nothing happens.
 
-use crate::{cast, Words};
+use crate::cast::{self, RESIDENTS};
+use crate::Words;
 use std::sync::OnceLock;
 
 /// Something that happens when the right things stand in the right place.
@@ -28,13 +32,21 @@ pub struct Scene {
     pub caption: Words,
     pub takes: Vec<usize>,
     pub leaves: Option<&'static str>,
+    /// The scene that has to have been seen first.
+    pub after: Option<&'static str>,
+    /// Who hopes for it, and the thing they have in mind.
+    pub wish: Option<(usize, usize)>,
+    /// What its page says before it is seen.
+    pub clue: Option<Words>,
     pub moves: Vec<(usize, &'static str)>,
 }
 
 impl Scene {
     /// How particular it is: the more particular of two scenes happens.
     pub fn particular(&self) -> usize {
-        self.things.len() * 2 + usize::from(self.spot.is_some())
+        self.things.len() * 2
+            + usize::from(self.spot.is_some())
+            + 8 * usize::from(self.after.is_some())
     }
 
     /// Whether `thing`, put at `spot` beside `beside`, sets it off.
@@ -121,9 +133,14 @@ pub fn read(pages: &[(&str, &'static str)]) -> Result<Book, String> {
                     match mark {
                         '=' => scene.title = Words::read(rest).map_err(wrong)?,
                         '>' => scene.caption = Words::read(rest).map_err(wrong)?,
+                        '?' => scene.clue = Some(Words::read(rest).map_err(wrong)?),
                         '!' => match rest.split_once(' ') {
                             Some(("takes", names)) => scene.takes = things(names).map_err(wrong)?,
                             Some(("leaves", mark)) => scene.leaves = Some(mark),
+                            Some(("after", id)) => scene.after = Some(id),
+                            Some(("wish", wish)) => {
+                                scene.wish = Some(hope(wish).ok_or_else(|| wrong(wish.into()))?);
+                            }
                             _ => return Err(wrong(format!("not `takes` or `leaves`: {rest}"))),
                         },
                         _ => scene.moves.push((number, line)),
@@ -133,6 +150,12 @@ pub fn read(pages: &[(&str, &'static str)]) -> Result<Book, String> {
         }
     }
     Ok(book)
+}
+
+fn hope(wish: &str) -> Option<(usize, usize)> {
+    let (who, thing) = wish.split_once(' ')?;
+    let who = RESIDENTS.iter().position(|resident| resident.id == who)?;
+    Some((who, cast::thing_named(thing)?))
 }
 
 fn heading(rest: &'static str) -> Result<Scene, String> {
@@ -160,6 +183,9 @@ fn heading(rest: &'static str) -> Result<Scene, String> {
         caption: Words::default(),
         takes: Vec::new(),
         leaves: None,
+        after: None,
+        wish: None,
+        clue: None,
         moves: Vec::new(),
     })
 }

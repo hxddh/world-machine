@@ -260,6 +260,15 @@ pub fn prop(pen: &mut Pen, name: &str, how: Still) {
             pen.line(&[(0.0, 0.0), (0.0, -44.0)], 4.0, hex(0xa8794c));
             pen.oval(0.0, 4.0, 7.0, 9.0, hex(0xc99a63));
         }
+        "seat" => crate::things::bench(pen),
+        "pie" => {
+            pen.oval(0.0, 0.0, 19.0, 4.0, hex(0xe9edef));
+            pen.card(-16.0, -9.0, 32.0, 9.0, 3.0, hex(0xc98a4b));
+            pen.oval(0.0, -9.0, 17.0, 5.0, hex(0xe8b46c));
+            for x in [-7.0, 0.0, 7.0] {
+                pen.oval(x, -9.5, 2.4, 1.6, hex(0xb3263a));
+            }
+        }
         other => unreachable!("nothing draws {other}"),
     }
 }

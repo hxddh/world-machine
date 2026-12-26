@@ -1,4 +1,4 @@
-use crate::cast::{Actor, RESIDENTS, SPOTS, THINGS, WIDE};
+use crate::cast::{spot, thing_named, Actor, RESIDENTS, SPOTS, THINGS, WIDE};
 use crate::play::{pastime, perform, shrug, Part, Stage, Timeline};
 use crate::rules::{Day, Harbour, DAYS};
 use crate::script::{scenes, small_talk};
@@ -34,12 +34,11 @@ fn every() -> impl Iterator<Item = (usize, usize)> {
 }
 
 #[test]
-fn there_are_a_hundred_and_twenty_scenes_and_each_has_its_own_name() {
-    assert_eq!(scenes().len(), 120);
+fn every_scene_has_its_own_name() {
     let ids: BTreeSet<_> = scenes().iter().map(|scene| scene.id).collect();
-    assert_eq!(ids.len(), 120);
+    assert_eq!(ids.len(), scenes().len());
     let titles: BTreeSet<_> = scenes().iter().map(|scene| scene.title.zh).collect();
-    assert_eq!(titles.len(), 120);
+    assert_eq!(titles.len(), scenes().len());
     for scene in scenes() {
         assert!(!scene.caption.en.is_empty(), "{}", scene.id);
         assert!(!scene.who.is_empty(), "{}", scene.id);
@@ -329,7 +328,7 @@ fn a_thing_given_back_makes_room_and_costs_no_day() {
 fn whatever_they_do_to_pass_the_time_they_are_back_where_they_were() {
     let morning = Stage::morning(&[(0, 3)], &[]);
     for turn in 0..40 {
-        let idle = pastime(morning.clone(), turn);
+        let idle = pastime(morning.clone(), turn, &[]);
         assert!(
             (2.0..16.0).contains(&idle.length),
             "{turn}: {}",
@@ -342,4 +341,34 @@ fn whatever_they_do_to_pass_the_time_they_are_back_where_they_were() {
             }
         }
     }
+}
+
+/// A story is told in order, a night between one part and the next, and
+/// whoever hopes for something is given it by what they hope for.
+#[test]
+fn what_follows_from_a_scene_waits_for_it_and_for_a_night() {
+    let named = |id: &str| scenes().iter().position(|scene| scene.id == id).unwrap();
+    for scene in scenes() {
+        if let Some(before) = scene.after {
+            named(before);
+        }
+        if let Some((who, thing)) = scene.wish {
+            assert!(scene.things.contains(&thing), "{}", scene.id);
+            assert!(scene.who.contains(&who), "{}", scene.id);
+            assert!(scene.clue.is_some(), "{}", scene.id);
+        }
+    }
+    let (first, second) = (named("benchlight"), named("benchumbrella"));
+    let (bench, light) = (thing_named("bench").unwrap(), spot("light").unwrap());
+    let mut harbour = Harbour::new(2);
+    assert!(harbour.awaits(first) && !harbour.awaits(second));
+    assert!(matches!(harbour.put(bench, light).unwrap(), Day::Scene(scene) if scene == first));
+    harbour.next_day().unwrap();
+    assert!(!harbour.awaits(second));
+    let other = harbour.offer()[0];
+    harbour.put(other, 6).unwrap();
+    harbour.next_day().unwrap();
+    assert!(harbour.awaits(second));
+    let umbrella = thing_named("umbrella").unwrap();
+    assert!(harbour.wishes().contains(&(1, umbrella, second)));
 }

@@ -12,6 +12,7 @@ mod props;
 mod things;
 mod weather;
 
+pub use moods::thought;
 pub use place::{place, Season, SEA};
 pub use things::Still;
 pub use weather::{air, water};

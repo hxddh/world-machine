@@ -3,15 +3,86 @@
 # benchlight | bench | light | evan emma
 = 各坐一头 / One end each / 端と端
 > 吵了三天的两个人，灯塔下只有一条长椅。 / Three days into a quarrel, and only one bench by the lighthouse. / けんかして三日目のふたり。灯台の下にベンチはひとつだけ。
+? 有两个人三天没说话了。给他们一个不得不挨着的地方。 / Two people have not spoken for three days. They need somewhere they can't help sitting together. / 三日も口をきいていないふたりがいる。いやでも隣り合う場所があれば。
+! wish emma bench
+sit evan -50 left | sit emma 50 right
+mood evan cross ; mood emma cross ; wait 0.9
+say emma 那个派是你吃的。 / You ate my pie. / あのパイ、食べたでしょ。
+say evan 我没吃。 / I did not. / 食べてない。
+fly -146 6 ; look gull right ; look emma left
+peck 0.8 ; puff -124 -8 red 9 ; mood evan ? ; mood emma ?
+snap -40 -50 440
+say gull 嗝。 / Burp. / げふ。
+wait 0.5
+
+# benchumbrella | bench umbrella | - | emma evan
+= 十分钟的雨 / Ten minutes of rain / 十分間の雨
+> 雨下了十分钟。伞一直撑到天黑。 / It rained for ten minutes. The parasol stayed up until dark. / 雨は十分。傘は暗くなるまで開いていた。
+? 要下雨了。长椅上的两个人，谁也不肯先走。 / It is going to rain, and neither of the two on the bench will be the first to leave. / 雨が来そうだ。ベンチのふたりは、どちらも先に立とうとしない。
+! after benchlight
+! wish emma umbrella
+sit evan bench-32 left | sit emma bench+32 right
+puff -110 -200 water 26 ; puff -50 -220 water 26 ; sound splash ; wait 0.4
+puff -120 -210 water 26 ; look emma left ; mood emma ?
+say emma 你淋湿了。 / You're getting wet. / 濡れてるけど。
+say evan 不用管我。 / Never mind me. / ほっといてくれ。
+puff -100 -210 water 26 ; to umbrella x=bench+4 1.1 ; mood evan ! ; look evan right
+snap bench+0 -80 420
+say emma 我是怕椅子淋湿。 / It's for the bench. / ベンチが濡れるから。
+wait 0.4
+
+# cakepeace | cake | - | evan emma
+= 真凶 / The real culprit / 真犯人
+> 案子破了。没有人再提那三天。 / Case closed. Nobody ever mentioned the three days again. / 事件は解決した。あの三日間のことは、もうだれも口にしない。
+? 埃文决定赔礼道歉，虽然不是他干的。得有个蛋糕。 / Evan has decided to say sorry, though he didn't do it. He will need a cake. / エヴァンは謝ることにした。やっていないのに。それにはケーキがいる。
+! after benchumbrella
+! wish evan cake
+! takes cake
 ! leaves pair
-sit evan -40 left | sit emma 40 right
-mood evan cross ; mood emma cross ; wait 1.4
-say evan ……挪过去点。 / ...Shove over. / ……ちょっと詰めて。
-say emma 你挪。 / You shove over. / そっちが詰めて。
-to evan x=-20 1.2 | to emma x=22 1.2
-look evan emma ; look emma evan ; mood evan heart 2 ; mood emma heart 2 ; wait 0.5
+walk evan -92 ; look evan right | wait 0.3 ; walk emma 92 ; look emma left
+say evan 赔你的。但真不是我。 / For the pie. It really wasn't me, though. / パイのおわび。本当にやってないけど。
+sound squawk ; fly 0 -30 ; mood evan ! ; mood emma ! ; mode cake 1 ; peck 0.5 ; mode cake 2 ; peck 0.5
+say gull 嗝。 / Burp. / げふ。
+wait 0.5 ; pose emma sad
 snap 0 -60 400
-wait 1.1
+say emma ……哦。 / ...Oh. / ……あ。
+drop cake ; fly home ; mood evan heart 1.4 ; mood emma heart 1.4 ; pose emma stand ; wait 0.8
+
+# jamwatch | jam | - | evan emma
+= 守了一夜 / Up all night / 寝ずの番
+> 海鸥来过三趟。他们光顾着聊天，一趟也没看见。 / The gull came three times. They were talking, and missed all three. / カモメは三度来た。ふたりは話に夢中で、一度も見ていない。
+? 这回要当场抓住它。用甜的。 / This time they will catch it in the act. With something sweet. / 今度こそ現場を押さえる。甘いもので。
+! after cakepeace
+! wish evan jam
+! takes jam
+sit evan -138 right | sit emma -98 right
+night
+wait 0.5 ; mood evan zz 1.2 ; wait 1.2 ; look emma left
+say emma 你喜欢什么馅的派？ / What's your favourite pie? / 何のパイが好き？
+~fly 20 -4 ; say evan 樱桃的。 / Cherry. / さくらんぼ。
+carry gull jam ; ~fly 60 -190 stay slow ; mood evan heart 2 ; mood emma heart 2
+wait 0.5
+snap -30 -90 480
+say emma 我也是。 / Mine too. / わたしも。
+drop jam ; fly home
+
+# benchlantern | bench lantern | light | emma evan
+= 三个位子 / Three seats / 三人がけ
+> 长椅后来搬到了石阶旁。每天都坐满。 / The bench was moved to the foot of the steps. It is full every day. / ベンチはその後、石段のそばへ移された。毎日満席だ。
+? 还是灯塔下那条长椅。只是这回要坐到很晚，得有盏灯。 / The same bench by the lighthouse. But they mean to stay late this time, and will want a light. / 灯台の下の、あのベンチ。今度は遅くまでいるつもりだから、明かりがほしい。
+! after jamwatch
+! wish emma lantern
+! leaves seat
+night
+sit evan bench-46 right | sit emma bench+46 left
+put pie bench+0 ; to pie lift=30 near=90 0 ; mood evan ! 1
+say emma 樱桃的。 / It's cherry. / さくらんぼよ。
+sound squawk ; fly bench+0 -32 ; to gull near=80 0 ; mood evan ! 1 ; mood emma ! 1 ; wait 0.7
+say evan ……切三份吧。 / ...Three slices, then. / ……三つに切ろうか。
+say gull 嗝。 / Burp. / げふ。
+mood gull heart 2 ; mood emma heart 2 ; mood evan heart 2 ; wait 0.6
+snap bench+10 -64 380
+wait 1
 
 # bench | bench | - | jonas leo
 = 先到先得 / First come, first served / 早い者勝ち

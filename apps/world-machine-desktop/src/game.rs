@@ -268,7 +268,8 @@ impl Game {
                 if self.rest > REST && !self.calm {
                     self.turn += 1;
                     let stage = self.timeline.at(self.clock).stage;
-                    self.show(Phase::Morning, pastime(stage, self.turn));
+                    let placed = self.harbour.standing();
+                    self.show(Phase::Morning, pastime(stage, self.turn, &placed));
                 }
             }
             Phase::Scene(scene) if over => {
