@@ -18,7 +18,7 @@ It plays in Chinese, English and Japanese, on Macs with Apple silicon, on Window
 
 ## Play it
 
-Download it from the [Releases page](https://github.com/hxddh/world-machine/releases); the [install guide](docs/INSTALL.md) has the one step the first launch asks for. The builds are not signed or notarized yet. To play without installing anything, unpack the `-web.zip` and open `index.html`.
+**[Play it in your browser](https://hxddh.github.io/world-machine/)**, or download it from the [Releases page](https://github.com/hxddh/world-machine/releases); the [install guide](docs/INSTALL.md) has the one step the first launch asks for. The builds are not signed or notarized yet.
 
 Any page of the album can be saved as a picture, or as one that moves, to send to someone.
 

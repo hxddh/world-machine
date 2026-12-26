@@ -22,7 +22,7 @@ A 64-bit PC with Windows 10 (1809) or newer.
 
 ## In a browser
 
-Unpack `World-Machine-…-web.zip` and open `index.html`. The harbour is kept in that browser, and is not the app's.
+Open <https://hxddh.github.io/world-machine/>, or unpack `World-Machine-…-web.zip` and open `index.html` to play without a connection. The harbour is kept in that browser, and is not the app's.
 
 ## Updating
 

@@ -44,5 +44,6 @@ node apps/harbour-web/try.js target/site PICTURES       # plays it, with playwri
 - **nightly.yml**: every test in release and the soak. A release is built only from a commit it passed on.
 - **release-shots.yml**: every page of the app in its real window; part of every release.
 - **web.yml**: the web page, built and played in Chrome with a mouse and with a finger; part of CI and of every release.
+- **pages.yml**, by hand after a release: the same page, put where anyone can open it.
 - **screenshots.yml**, by hand: the app opened on a real Mac desktop.
 - **release-package.yml**, by hand with a tag: builds, checks and publishes a release.
