@@ -159,7 +159,7 @@ jobs:
   macos:
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     permissions:
       contents: read
     steps:
