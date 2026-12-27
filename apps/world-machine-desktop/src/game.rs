@@ -39,6 +39,8 @@ pub enum Phase {
     Over,
     /// An old page, being played again.
     Again(usize),
+    /// A page from a friend's harbour, played and then looked at.
+    Sent(usize),
 }
 
 pub struct Game {
@@ -46,6 +48,8 @@ pub struct Game {
     phase: Phase,
     timeline: Timeline,
     clock: f32,
+    /// The page that is played again, or that a friend sent.
+    old: Option<Page>,
     /// Seconds since anyone did anything small.
     rest: f32,
     turn: u64,
@@ -64,6 +68,7 @@ impl Game {
             harbour,
             phase: Phase::Morning,
             clock: 0.0,
+            old: None,
             rest: 0.0,
             turn: 0,
             morning: 0.0,
@@ -88,14 +93,9 @@ impl Game {
     }
 
     pub fn season(&self) -> Season {
-        match self.phase {
-            Phase::Again(scene) => self
-                .page(scene)
-                .map_or(Season::of(self.harbour.season()), |page| {
-                    Season::of(page.season)
-                }),
-            _ => Season::of(self.harbour.season()),
-        }
+        let playing = matches!(self.phase, Phase::Again(_) | Phase::Sent(_));
+        let old = self.old.as_ref().filter(|_| playing);
+        Season::of(old.map_or(self.harbour.season(), |page| page.season))
     }
 
     pub fn page(&self, scene: usize) -> Option<Page> {
@@ -146,7 +146,7 @@ impl Game {
     pub fn close(&self) -> Option<(f32, f32, f32)> {
         let playing = matches!(
             self.phase,
-            Phase::Scene(_) | Phase::Page(_) | Phase::Again(_)
+            Phase::Scene(_) | Phase::Page(_) | Phase::Again(_) | Phase::Sent(_)
         );
         let photo = self.timeline.photo;
         (playing && self.clock >= self.timeline.begins).then_some((photo.x, photo.y, photo.width))
@@ -273,18 +273,36 @@ impl Game {
             return;
         }
         if let Some(page) = self.page(scene) {
-            let marks: Vec<_> = page.marks.iter().map(String::as_str).collect();
-            let start = Stage::morning(&page.stood, &marks);
-            let told = perform(&scenes()[scene], page.spot, page.thing, start, &page.stood);
-            self.play(Phase::Again(scene), told);
+            self.play_page(Phase::Again(scene), page);
         }
     }
 
-    /// Something a friend sent has come.
-    pub fn wash_up(&mut self, thing: usize) {
-        if self.harbour.wash_up(thing).is_ok() {
+    fn play_page(&mut self, phase: Phase, page: Page) {
+        let marks: Vec<_> = page.marks.iter().map(String::as_str).collect();
+        let start = Stage::morning(&page.stood, &marks);
+        let scene = &scenes()[page.scene];
+        let told = perform(scene, page.spot, page.thing, start, &page.stood);
+        self.old = Some(page);
+        self.play(phase, told);
+    }
+
+    /// Something a friend sent has come: the tide brings the thing, and
+    /// what came of it there is shown, unless something is going on here.
+    pub fn open_bottle(&mut self, page: Page) {
+        if self.harbour.wash_up(page.thing).is_ok() {
             self.unsaved = true;
         }
+        if matches!(
+            self.phase,
+            Phase::Morning | Phase::Last | Phase::Over | Phase::Sent(_)
+        ) {
+            self.play_page(Phase::Sent(page.scene), page);
+        }
+    }
+
+    /// Whether what a friend sent has been played, and is there to be read.
+    pub fn read_out(&self) -> bool {
+        matches!(self.phase, Phase::Sent(_)) && self.clock >= self.timeline.length
     }
 
     /// Gives a standing thing back to the sea.
@@ -305,7 +323,8 @@ impl Game {
             Phase::Scene(_) | Phase::Last => self.clock = self.clock.max(self.timeline.length),
             Phase::Quiet if self.clock < self.timeline.length => self.clock = self.timeline.length,
             Phase::Quiet | Phase::Page(_) => self.dusk(),
-            Phase::Again(_) => self.end_again(),
+            Phase::Sent(_) if !self.read_out() => self.clock = self.timeline.length,
+            Phase::Again(_) | Phase::Sent(_) => self.end_again(),
             Phase::Dusk => self.clock = self.clock.max(DUSK),
             Phase::Dawn => self.clock = self.clock.max(self.timeline.length),
             Phase::Over => {

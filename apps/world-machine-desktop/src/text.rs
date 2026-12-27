@@ -34,6 +34,22 @@ pub const BOTTLED: Words = w(
     "Link copied: send it to a friend",
     "リンクをコピーしました",
 );
+/// Over a scene from a friend's harbour, and under it.
+pub const FROM_A_FRIEND: Words = w(
+    "这是朋友港口里的一幕。",
+    "This is from a friend's harbour.",
+    "これは友だちの港のひとこま。",
+);
+pub const YOUR_HARBOUR: Words = w("去我的港口", "To my harbour", "自分の港へ");
+pub const HOME_SCREEN: Words = w("主屏幕", "Home screen", "ホーム画面");
+pub const ADD: Words = w("添加", "Add", "追加");
+/// Where the browser has no button of its own for it.
+pub const HOME_SCREEN_HOW: Words = w(
+    "在浏览器的分享菜单里选“添加到主屏幕”，没网也能玩。在 iPhone 上，那里会是一个新的港口。",
+    "Choose Add to Home Screen in the browser's share menu to play without a connection. \
+     On an iPhone, the harbour there is a new one.",
+    "ブラウザの共有メニューから「ホーム画面に追加」を選ぶと、通信なしでも遊べます。iPhoneでは、新しい港から始まります。",
+);
 pub const WASHED_UP: Words = w(
     "带瓶子的那样，是朋友放进海里的。",
     "The one with the bottle was put in the sea by a friend.",
@@ -158,11 +174,6 @@ pub fn elsewhere(tongue: Tongue, scene: usize) -> Option<String> {
         (Tongue::Japanese, Some(place)) => format!("{place}に置いていたら、別の結末だった。"),
         (Tongue::Japanese, None) => "ほかの場所に置いていたら、別の結末だった。".into(),
     })
-}
-
-/// The address that brings `thing` to whoever opens it.
-pub fn bottle(thing: usize) -> String {
-    format!("https://{PAGE}#{}", THINGS[thing].id)
 }
 
 /// When a page was made, and what it came of.

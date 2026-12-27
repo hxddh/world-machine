@@ -22,7 +22,7 @@ A 64-bit PC with Windows 10 (1809) or newer.
 
 ## In a browser
 
-Open <https://hxddh.github.io/world-machine/>, or unpack `World-Machine-…-web.zip` and open `index.html` to play without a connection. The harbour is kept in that browser, and is not the app's.
+Open <https://hxddh.github.io/world-machine/>, or unpack `World-Machine-…-web.zip` and open `index.html` to play without a connection. The harbour is kept in that browser, and is not the app's. Once opened, the page also works without a connection; on a telephone, *Add to Home Screen* in the browser's menu opens it like an app. On an iPhone the harbour there is a new one, so add it before you get far.
 
 ## Updating
 

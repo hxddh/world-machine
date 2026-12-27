@@ -2,6 +2,19 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v3.4.0 (2026-12-27)
+
+A link shows the scene you wanted to show.
+
+- **Open it, and it plays.** A page put in the sea used to bring a friend only its thing. Now the link shows them the scene itself, where it happened and in its season, with what it says under it. Then their own tide brings the thing, and they play on. It is not a page of their album: that they have to come to themselves. Links made by 3.3 only open the game.
+- **A picture beside the link,** in the apps that show one.
+- **On the home screen.** The web page can be put on a telephone's home screen and opens there like an app. Once opened, it needs no connection. The settings say how, and nothing else does.
+- **Fewer days when nothing comes of it.** The tide chooses from everything there is, not from sixteen things a season, and favours what does something in more places. Somebody who puts anything anywhere now has a quiet day 1, 6, 15 and 27 times in a hundred in the four seasons of the first year; it was 13, 18, 25 and 33. In the later seasons this has a price: more of what comes does the same wherever it is put.
+
+A harbour from 3.2 or 3.3 opens here and goes on.
+
+**Not done, and not measured.** As for 3.3: nobody has played it but the machine that built it, it has not been run by hand on a Mac, a Windows PC or a real telephone, the home screen has not been tried on one, the sound has not been listened to, no native reader has gone over the three languages, and the builds are not signed or notarized. See [known issues](docs/KNOWN_ISSUES.md).
+
 ## v3.3.0 (2026-12-27)
 
 Your harbour is not the same as anybody else's, and you can send them something from it.

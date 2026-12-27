@@ -673,3 +673,29 @@ fn what_a_friend_sent_comes_with_the_tide() {
         harbour.world().state()
     );
 }
+
+/// Whoever puts anything anywhere mostly sees something new, all year.
+#[test]
+fn a_careless_year_is_seldom_quiet() {
+    let mut quiet = 0;
+    let seeds = 12;
+    for seed in 0..seeds {
+        let mut harbour = Harbour::new(seed);
+        for turn in 0..(SEASONS * DAYS) as usize {
+            if harbour.over() {
+                harbour.begin_season().unwrap();
+            }
+            let choices: Vec<_> = harbour
+                .offer()
+                .into_iter()
+                .flat_map(|thing| (0..SPOTS.len()).map(move |spot| (thing, spot)))
+                .filter(|(thing, spot)| harbour.room(*spot, Some(*thing)))
+                .collect();
+            let (thing, spot) = choices[(turn * 7 + seed as usize) % choices.len()];
+            quiet += usize::from(harbour.put(thing, spot).unwrap() == Day::Quiet);
+            harbour.next_day().unwrap();
+        }
+    }
+    let days = seeds as usize * (SEASONS * DAYS) as usize;
+    assert!(quiet * 100 < days * 18, "{quiet} of {days}");
+}

@@ -20,7 +20,7 @@ It plays in Chinese, English and Japanese, on Macs with Apple silicon, on Window
 
 **[Play it in your browser](https://hxddh.github.io/world-machine/)**, or download it from the [Releases page](https://github.com/hxddh/world-machine/releases); the [install guide](docs/INSTALL.md) has the one step the first launch asks for. The builds are not signed or notarized yet.
 
-Any page of the album can be saved as a picture, or as one that moves, to send to someone. Or put the thing it is about in the sea: that makes a link, and the tide brings the thing to whoever opens it.
+Any page of the album can be saved as a picture, or as one that moves, to send to someone. Or put it in the sea: that makes a link, which shows the scene to whoever opens it, and then the tide brings them the thing it was about.
 
 Drag a thing where you want it, or press `1`, `2` or `3`, the arrows and `Enter`. `A` opens the album and `Esc` the settings.
 

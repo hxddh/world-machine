@@ -6,6 +6,7 @@ use harbour::play::{Part, Sound};
 use harbour::{scenes, Harbour, Tongue, DAYS, SEASONS};
 use serde_json::{json, Value};
 use world_machine_desktop::album::{self, Picture};
+use world_machine_desktop::bottle;
 use world_machine_desktop::film::Film;
 use world_machine_desktop::game::{Game, Phase};
 use world_machine_desktop::table::{Fit, Table};
@@ -292,6 +293,8 @@ impl App {
             Phase::Last => ("last", None),
             Phase::Over => ("over", None),
             Phase::Again(scene) => ("again", Some(*scene)),
+            Phase::Sent(scene) if game.read_out() => ("read", Some(*scene)),
+            Phase::Sent(scene) => ("sent", Some(*scene)),
         };
         let (season, day) = text::today(tongue, harbour.season(), harbour.day());
         let box_of = |fit: Fit| [fit.left, fit.top, fit.right, fit.foot, fit.scale];
@@ -332,7 +335,7 @@ impl App {
                 "words": told.caption.of(tongue),
                 "why": text::because(tongue, page.season, page.day, &causes),
                 "elsewhere": text::elsewhere(tongue, scene),
-                "thing": THINGS[page.thing].id,
+                "bottle": bottle::name(&page),
             });
         }
         let later = !game.harbour().awaits(scene);
@@ -342,6 +345,16 @@ impl App {
             (text::UNSEEN, text::clue(tongue, scene))
         };
         json!({"seen": false, "later": later, "title": title.of(tongue), "words": words})
+    }
+
+    /// What is under a scene a friend has sent.
+    pub fn friends_page(&self, scene: usize) -> Value {
+        let (tongue, told) = (self.tongue, &scenes()[scene]);
+        json!({
+            "title": told.title.of(tongue),
+            "words": told.caption.of(tongue),
+            "why": text::FROM_A_FRIEND.of(tongue),
+        })
     }
 
     /// What the season's picture, the year's, or the last one says under it.
@@ -381,6 +394,8 @@ impl App {
             "on": of(text::ON), "off": of(text::OFF), "toalbum": of(text::TO_ALBUM),
             "harbour": of(text::HARBOUR), "moving": of(text::SAVE_MOVING),
             "send": of(text::SEND), "bottle": of(text::BOTTLE), "bottled": of(text::BOTTLED),
+            "yours": of(text::YOUR_HARBOUR),
+            "home": of(text::HOME_SCREEN), "add": of(text::ADD), "how": of(text::HOME_SCREEN_HOW),
         })
     }
 

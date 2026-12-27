@@ -15,8 +15,6 @@ pub const DAYS: i64 = 28;
 pub const SEASONS: i64 = 4;
 /// Days a thing stands before the tide takes it back.
 const STANDS: i64 = 6;
-/// Things the tide has to choose from in a season.
-const TRAY: usize = 16;
 
 const HARBOUR: EntityId = EntityId(1);
 const THING: u64 = 100;
@@ -97,7 +95,6 @@ impl Harbour {
                 .with_component("day", 0)
                 .with_component("done", true)
                 .with_component("marks", Value::List(Vec::new()))
-                .with_component("tray", Value::List(Vec::new()))
                 .with_component("offer", Value::List(Vec::new())),
         );
         for (index, thing) in THINGS.iter().enumerate() {
@@ -461,15 +458,10 @@ impl Harbour {
         self.tide(day)
     }
 
-    /// A new season, with other things in it.
+    /// The next season, from its first tide.
     pub fn begin_season(&mut self) -> Result<(), HarbourError> {
         let season = self.season() + 1;
-        let tray = self.tray(season);
-        self.act(
-            ActionRequest::new("begin_season")
-                .arg("season", season)
-                .arg("tray", list(&tray)),
-        )?;
+        self.act(ActionRequest::new("begin_season").arg("season", season))?;
         self.tide(1)
     }
 
@@ -489,53 +481,8 @@ impl Harbour {
         Dice(seed ^ (season as u64) << 32 ^ (day as u64) << 8)
     }
 
-    /// The things of a season: those with the most still to show, and for
-    /// each thing one it does something with.
-    fn tray(&self, season: i64) -> Vec<usize> {
-        let mut dice = self.dice(season, 0);
-        let scenes = script::scenes();
-        let unseen: Vec<&Scene> = scenes
-            .iter()
-            .enumerate()
-            .filter(|(index, _)| !self.told(*index))
-            .map(|(_, scene)| scene)
-            .collect();
-        // The fewer are left, the surer both halves of one come together.
-        let rare = 6.0 / unseen.len().max(1) as f32;
-        let last = numbers(self.held("tray"));
-        let mut tray: Vec<usize> = Vec::new();
-        while tray.len() < TRAY.min(THINGS.len()) {
-            let score = |thing: usize, dice: &mut Dice| {
-                let mut score = dice.unit() * 3.0;
-                for scene in &unseen {
-                    if !scene.things.contains(&thing) {
-                        continue;
-                    }
-                    let whole = scene
-                        .things
-                        .iter()
-                        .all(|other| *other == thing || tray.contains(other));
-                    score += if whole { 1.2 } else { 0.15 } + rare;
-                }
-                if last.contains(&thing) {
-                    score -= 1.5;
-                }
-                score
-            };
-            let best = (0..THINGS.len())
-                .filter(|thing| !tray.contains(thing))
-                .map(|thing| (score(thing, &mut dice), thing))
-                .max_by(|a, b| a.0.total_cmp(&b.0));
-            match best {
-                Some((_, thing)) => tray.push(thing),
-                None => break,
-            }
-        }
-        tray
-    }
-
-    /// Three of the season's things that are not standing, those with
-    /// something new to show first, and not all of yesterday's again.
+    /// Three things that are not standing, those with something new to show
+    /// first, and not all of yesterday's again.
     fn next_offer(&self, day: i64) -> Vec<usize> {
         let mut dice = self.dice(self.season(), day);
         let standing: Vec<usize> = self
@@ -545,30 +492,21 @@ impl Harbour {
             .map(|placed| placed.thing)
             .collect();
         let last = self.offer();
-        // What someone hopes for comes sooner, whether or not it is one of
-        // the season's.
+        // What someone hopes for comes sooner.
         let hoped: Vec<usize> = self
             .wishes_on(self.season(), day)
             .iter()
             .flat_map(|(_, _, scene)| script::scenes()[*scene].things.clone())
             .collect();
-        let mut things = numbers(self.held("tray"));
-        things.extend(
-            hoped
-                .iter()
-                .filter(|thing| !things.contains(thing))
-                .copied()
-                .collect::<Vec<_>>(),
-        );
-        things.sort_unstable();
-        things.dedup();
-        let mut free: Vec<(f32, usize)> = things
-            .into_iter()
+        let open: Vec<usize> = (0..SPOTS.len())
+            .filter(|spot| self.room(*spot, None))
+            .collect();
+        let mut free: Vec<(f32, usize)> = (0..THINGS.len())
             .filter(|thing| !standing.contains(thing))
             .map(|thing| {
-                let new = (0..SPOTS.len())
-                    .filter(|spot| self.room(*spot, None))
-                    .filter_map(|spot| self.would(thing, spot))
+                let new = open
+                    .iter()
+                    .filter_map(|spot| self.would(thing, *spot))
                     .map(|scene| script::scenes()[scene].particular())
                     .max()
                     .unwrap_or(0);
@@ -579,10 +517,15 @@ impl Harbour {
                     (_, true) => 0.8,
                     _ => 0.0,
                 };
-                (
-                    dice.unit() + (new as f32).min(4.0) * 0.3 + hoped - stale,
-                    thing,
-                )
+                // The later it is, the less is left to come of most things: in
+                // how many places something still does counts for as much.
+                let good = open
+                    .iter()
+                    .filter(|spot| self.comes_of(thing, **spot).is_some())
+                    .count();
+                let sure = good as f32 / open.len().max(1) as f32;
+                let new = (new as f32).min(4.0) * 0.3;
+                (dice.unit() + new + sure * 1.4 + hoped - stale, thing)
             })
             .collect();
         free.sort_by(|a, b| b.0.total_cmp(&a.0));
@@ -627,15 +570,8 @@ impl Harbour {
     /// Something still to be seen, for someone to wonder about aloud: one
     /// of `thing`'s, if it has any.
     pub fn hint(&self, thing: usize) -> Option<usize> {
-        let tray = numbers(self.held("tray"));
         let mut left: Vec<usize> = (0..script::scenes().len())
             .filter(|index| self.awaits(*index))
-            .filter(|index| {
-                script::scenes()[*index]
-                    .things
-                    .iter()
-                    .all(|thing| tray.contains(thing))
-            })
             .collect();
         left.sort_by_key(|index| {
             let scene = &script::scenes()[*index];
@@ -851,10 +787,6 @@ impl Action for BeginSeason {
         if season > 1 && !flag(state, "over") {
             return Err(invalid("this season is not over"));
         }
-        let tray = request.args.get("tray").cloned().unwrap_or(Value::Null);
-        if numbers(Some(&tray)).len() < 6 {
-            return Err(invalid("a season needs things"));
-        }
         let mut event = draft("season_began", request);
         event.payload.insert("season".into(), season.into());
         event.changes = vec![
@@ -862,7 +794,6 @@ impl Action for BeginSeason {
             set(HARBOUR, "day", 0),
             set(HARBOUR, "over", false),
             set(HARBOUR, "done", true),
-            set(HARBOUR, "tray", tray),
         ];
         for standing in placed(state) {
             event.changes.extend(lift(standing.thing));
