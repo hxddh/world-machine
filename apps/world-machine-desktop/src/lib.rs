@@ -7,6 +7,7 @@
 pub mod album;
 #[allow(unsafe_code)]
 pub mod allocator;
+pub mod bottle;
 pub mod files;
 pub mod film;
 pub mod game;

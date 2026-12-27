@@ -40,4 +40,7 @@ for language, family in {"zh": "WorldTextSC", "en": "WorldText", "ja": "WorldTex
     small.flavor = "woff2"
     small.save(out / "fonts" / f"{language}.woff2")
 PY
+# The page that is kept for later is known by what is in it.
+build="$(cd "$OUT" && find . -type f ! -name sw.js | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-16)"
+sed -i.was "s/'BUILD'/'$build'/" "$OUT/sw.js" && rm "$OUT/sw.js.was"
 du -sh "$OUT"

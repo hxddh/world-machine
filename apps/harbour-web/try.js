@@ -6,9 +6,9 @@
 const fs = require('fs'), http = require('http'), path = require('path');
 const { chromium } = (() => { try { return require('playwright') } catch { return require('playwright-core') } })();
 const [site, out, saves] = process.argv.slice(2);
-const KINDS = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2' };
+const KINDS = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((ask, answer) => {
-  const file = path.join(site, ask.url === '/' ? 'index.html' : ask.url.split(/[?#]/)[0]);
+  const file = path.join(site, ask.url.split(/[?#]/)[0].replace(/\/$/, '/index.html'));
   fs.readFile(file, (error, content) => {
     answer.writeHead(error ? 404 : 200, { 'content-type': KINDS[path.extname(file)] || 'text/plain' });
     answer.end(error ? '' : content);
@@ -92,18 +92,30 @@ const must = (is, what) => { if (!is) throw new Error(what) };
     must(/\.gif$/.test(file.suggestedFilename()), `not a moving picture: ${file.suggestedFilename()}`);
     await file.saveAs(path.join(out, 'moving.gif'));
     await page.context().close();
-    // What one player sends, another's tide brings.
+    // What one player sends, another is shown, and their tide brings.
     page = await open({ ...desk, permissions: ['clipboard-read', 'clipboard-write'] }, 'year.json');
     await until(page, 'over'); await page.click('#look .row button:nth-child(2)');
     await page.click('.tile.seen >> nth=0'); await page.click('#look .row button:nth-child(2)');
     await page.waitForTimeout(200); await shot(page, 'sent');
     const link = await page.evaluate(() => navigator.clipboard.readText());
-    must(/#[a-z]+$/.test(link), `not a link to a thing: ${link}`);
+    must(/#[a-z]+\.[a-z]+\.[1-4]$/.test(link), `not a link to a scene: ${link}`);
     await page.context().close();
     page = await (await browser.newContext(phone)).newPage();
     await page.goto(link); await page.waitForFunction(() => window.harbour?.state);
-    await page.waitForTimeout(400); await shot(page, 'washed-up');
+    must((await state(page)).phase === 'sent', 'what was sent is not shown');
+    await page.waitForTimeout(3500); await shot(page, 'opened');
+    await until(page, 'read'); await page.waitForTimeout(300); await shot(page, 'opened-page');
+    await page.tap('#card button'); await until(page, 'morning');
+    await page.waitForTimeout(900); await shot(page, 'washed-up');
     must(!page.url().includes('#') && /"sent"|"bottle"/.test(await page.evaluate(() => localStorage.getItem('harbour.save'))), 'nothing washed up');
+    must((await state(page)).count.includes('0/'), 'a scene from elsewhere became a page of the album');
+    // It opens again without a connection, where it was.
+    await page.tap('#toset'); await page.waitForTimeout(200); await shot(page, 'settings');
+    await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated');
+    await page.reload(); await page.waitForFunction(() => navigator.serviceWorker.controller);
+    await page.context().setOffline(true); await page.reload();
+    await page.waitForFunction(() => window.harbour?.state?.phase === 'morning');
+    await page.context().setOffline(false);
     await page.context().close();
     page = await open(desk, 'last.json');
     await until(page, 'last'); await page.waitForTimeout(3000); await shot(page, 'last-night');

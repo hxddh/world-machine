@@ -28,15 +28,21 @@
   };
   begin(keep.get('save'));
 
-  // What a friend put in the sea is named after the # of the address.
-  function washed() {
-    const name = new TextEncoder().encode(location.hash.slice(1, 40));
+  // The scene a friend put in the sea is named after the # of the address.
+  function opened() {
+    const name = new TextEncoder().encode(location.hash.slice(1, 60));
     if (!name.length) return;
     const at = wasm.room(name.length);
-    new Uint8Array(wasm.memory.buffer).set(name, at); wasm.wash_up(at, name.length);
+    new Uint8Array(wasm.memory.buffer).set(name, at); wasm.open_bottle(at, name.length);
     history.replaceState(null, '', location.pathname + location.search);
   }
-  washed(); addEventListener('hashchange', washed);
+  opened(); addEventListener('hashchange', opened);
+  // The browser is asked not to clear the harbour away by itself.
+  navigator.storage?.persist?.().catch(() => {});
+  // Once it has been opened, the page opens without a connection.
+  if (location.protocol !== 'file:') navigator.serviceWorker?.register('sw.js').catch(() => {});
+  let adds = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); adds = e });
 
   // ---- strokes ----
   const round = new Map();
@@ -218,9 +224,9 @@
     button.onclick = give;
     if (!sends) give(); // Sending waits for a press of its own.
   }
-  // The address that brings a page's thing to a friend's harbour.
-  async function bottle(thing, button) {
-    const url = location.href.split('#')[0] + '#' + thing;
+  // The address that shows a friend this page, and brings them its thing.
+  async function bottle(name, button) {
+    const url = location.href.split('#')[0] + '#' + name;
     if (navigator.share) return navigator.share({ url }).catch(() => {});
     try { await navigator.clipboard.writeText(url); button.textContent = words.bottled } catch { prompt(words.bottle, url) }
   }
@@ -237,7 +243,7 @@
     const page = ask(wasm.page(scene));
     picture($('#look canvas'), scene);
     $('#look h2').textContent = page.title; $('#look p').textContent = page.words; $('#look .why').textContent = page.why + (page.elsewhere ? '\n' + page.elsewhere : '');
-    buttons($('#look .row'), [[words.moving, e => moving(scene, page.title, e.currentTarget)], [words.bottle, e => bottle(page.thing, e.currentTarget)], [words.again, () => { lookFrom = false; open(null); wasm.again(scene) }], [words.toalbum, () => { lookFrom = false; open('album') }, true]]);
+    buttons($('#look .row'), [[words.moving, e => moving(scene, page.title, e.currentTarget)], [words.bottle, e => bottle(page.bottle, e.currentTarget)], [words.again, () => { lookFrom = false; open(null); wasm.again(scene) }], [words.toalbum, () => { lookFrom = false; open('album') }, true]]);
     open('look');
   }
   function ended() {
@@ -257,6 +263,12 @@
       ...row(words.language, LANGS.map((l, i) => [NAMES[i], () => { lang = l; keep.set('lang', l); say(); settings() }, l === lang])),
       ...flip(words.sound, sound, on => { sound = on; keep.set('sound', on ? 'on' : 'off') }),
       ...flip(words.music, music, on => { music = on; keep.set('music', on ? 'on' : 'off') }));
+    // Where there is a home screen, and this is not opened from it.
+    const how = $('#set .how'); how.hidden = true;
+    if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone) {
+      if (adds) $('#set .set').append(...row(words.home, [[words.add, () => { adds.prompt(); adds = null; settings() }]]));
+      else if (matchMedia('(pointer: coarse)').matches && location.protocol !== 'file:') { how.textContent = words.how; how.hidden = false }
+    }
     buttons($('#set .row'), sure === true
       ? [[words.cancel, () => settings()], [words.yes, () => { begin(''); listen(); open(null) }, true]]
       : [[words.over, () => settings(true)], [words.close, () => open(null), true]]);
@@ -347,11 +359,11 @@
     text('#corner b', state.corner[0]); text('#corner i', state.corner[1]); text('#toalbum', state.count);
     const strip = $('#strip'); strip.hidden = !state.strip;
     if (state.strip) { text('#strip', state.strip); const low = state.phase === 'quiet'; strip.style.top = low ? 'auto' : (wide < 760 ? 'calc(84px + var(--t))' : 'calc(16px + var(--t))'); strip.style.bottom = low ? 'calc(9% + var(--b))' : 'auto' }
-    $('#skip').hidden = !['scene', 'again', 'last'].includes(state.phase);
+    $('#skip').hidden = !['scene', 'again', 'last', 'sent'].includes(state.phase);
     if (state.phase !== was) {
       was = state.phase;
-      const card = $('#card'); card.hidden = was !== 'page';
-      if (was === 'page') { const page = ask(wasm.page(state.scene)); $('#card h2').textContent = page.title; $('#card p').textContent = page.words; $('#card .why').textContent = page.why; $('#card button').textContent = words.next }
+      const card = $('#card'); card.hidden = was !== 'page' && was !== 'read';
+      if (!card.hidden) { const page = ask(was === 'page' ? wasm.page(state.scene) : wasm.friends_page(state.scene)); $('#card h2').textContent = page.title; $('#card p').textContent = page.words; $('#card .why').textContent = page.why; $('#card button').textContent = was === 'page' ? words.next : words.yours }
       if (was === 'over') ended();
     }
     if (wasm.unsaved()) keep.set('save', told(wasm.save()));

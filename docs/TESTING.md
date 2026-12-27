@@ -15,6 +15,7 @@ scripts/soak.sh OUT               # the same for twenty minutes, watching memory
 | Everything a scene names is drawn | `worlds/harbour-art/src/tests.rs` |
 | A day from the tide to the next tide, and the last night; the hand; saves, spoiled saves; the album; a moving picture | `apps/world-machine-desktop/src` |
 | A day played with a finger, and the page's numbers | `apps/harbour-web/src/app.rs` |
+| Every page can be sent as a link, and is shown to whoever opens it | `apps/world-machine-desktop/src/bottle.rs` |
 | The type has every character shown; every crate is acknowledged | `apps/world-machine-desktop/tests/bundled.rs` |
 | Sound: loudness, no clicks, cost | `crates/world-sound/tests/bars.rs` |
 

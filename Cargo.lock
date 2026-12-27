@@ -2404,7 +2404,7 @@ dependencies = [
 
 [[package]]
 name = "harbour-web"
-version = "3.3.0"
+version = "3.4.0"
 dependencies = [
  "harbour",
  "harbour-art",
@@ -6763,7 +6763,7 @@ version = "0.1.0"
 
 [[package]]
 name = "world-machine-desktop"
-version = "3.3.0"
+version = "3.4.0"
 dependencies = [
  "color_quant",
  "cpal",

@@ -452,6 +452,7 @@ impl Table {
             }
             Phase::Morning if harbour.bottle().is_some() => Some(text::WASHED_UP.of(tongue)),
             Phase::Last => Some(text::LAST_NIGHT.of(tongue)),
+            Phase::Sent(_) if self.game.lively() => Some(text::FROM_A_FRIEND.of(tongue)),
             _ => None,
         }
     }

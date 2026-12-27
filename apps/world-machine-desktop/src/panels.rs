@@ -10,6 +10,7 @@ use gpui::{
 };
 use harbour::{leaves, scenes, Tongue, DAYS, SEASONS};
 use world_machine_desktop::album::{self, Picture};
+use world_machine_desktop::bottle;
 use world_machine_desktop::film::Film;
 use world_machine_desktop::game::Phase;
 use world_machine_desktop::{platform, release_version, text};
@@ -572,7 +573,7 @@ fn picture(
         .clamp(240.0, 900.0 * k);
     let photo = photo(this, kept.clone(), wide.round(), SHAPE, window, cx);
     let told = &scenes()[scene];
-    let sent = page.as_ref().map_or(told.things[0], |page| page.thing);
+    let sent = page.as_ref().map(bottle::address).unwrap_or_default();
     let name = told.title.of(tongue);
     // An old page can be played again only from a quiet morning.
     let free = matches!(
@@ -661,7 +662,7 @@ fn picture(
                     k,
                     cx,
                     move |this, _, cx| {
-                        cx.write_to_clipboard(ClipboardItem::new_string(text::bottle(sent)));
+                        cx.write_to_clipboard(ClipboardItem::new_string(sent.clone()));
                         this.noise("splash");
                         this.copied = true;
                         cx.notify();

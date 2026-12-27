@@ -94,12 +94,12 @@ pub extern "C" fn again(scene: usize) {
     with(|app| app.table.game.play_again(scene));
 }
 
-/// A friend has sent the thing whose name the page wrote.
+/// A friend has sent what the page wrote.
 #[no_mangle]
-pub extern "C" fn wash_up(name: *mut u8, size: usize) {
+pub extern "C" fn open_bottle(name: *mut u8, size: usize) {
     let name = String::from_utf8(written(name, size)).unwrap_or_default();
-    if let Some(thing) = harbour::cast::thing_named(&name) {
-        with(|app| app.table.game.wash_up(thing));
+    if let Some(page) = world_machine_desktop::bottle::read(&name) {
+        with(|app| app.table.game.open_bottle(page));
     }
 }
 
@@ -136,6 +136,12 @@ pub extern "C" fn state() -> *const u8 {
 #[no_mangle]
 pub extern "C" fn page(scene: usize) -> *const u8 {
     say(|app| app.page(scene).to_string())
+}
+
+/// What a friend's scene says.
+#[no_mangle]
+pub extern "C" fn friends_page(scene: usize) -> *const u8 {
+    say(|app| app.friends_page(scene).to_string())
 }
 
 #[no_mangle]
