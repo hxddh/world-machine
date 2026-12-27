@@ -114,6 +114,7 @@ impl Harbour {
         let added = actions
             .register(BeginSeason)
             .and_then(|()| actions.register(BringTide))
+            .and_then(|()| actions.register(WashUp))
             .and_then(|()| actions.register(PutDown))
             .and_then(|()| actions.register(Happen))
             .and_then(|()| actions.register(GiveBack))
@@ -164,6 +165,18 @@ impl Harbour {
         numbers(self.held("offer"))
     }
 
+    /// Which of the tide's three a friend has sent.
+    pub fn bottle(&self) -> Option<usize> {
+        self.held("bottle").and_then(integer).map(|it| it as usize)
+    }
+
+    /// A friend has put `thing` in the sea. It is one of today's three if
+    /// today is still open, or else of the next it can be.
+    pub fn wash_up(&mut self, thing: usize) -> Result<(), HarbourError> {
+        self.act(ActionRequest::new("wash_up").arg("thing", thing as i64))
+            .map(|_| ())
+    }
+
     /// What has changed for good.
     pub fn marks(&self) -> Vec<String> {
         match self.held("marks") {
@@ -210,6 +223,12 @@ impl Harbour {
 
     pub fn seen(&self, scene: usize) -> bool {
         self.world.state().entity(page_id(scene)).is_some()
+    }
+
+    /// Whether a scene is over and done with: it has been seen, or its story
+    /// has ended the other way.
+    pub fn told(&self, scene: usize) -> bool {
+        told(self.world.state(), scene)
     }
 
     /// Every page of the album, by scene.
@@ -259,7 +278,7 @@ impl Harbour {
     }
 
     fn awaits_on(&self, scene: usize, season: i64, day: i64) -> bool {
-        !self.seen(scene)
+        !self.told(scene)
             && follows(
                 self.world.state(),
                 &script::scenes()[scene],
@@ -267,25 +286,38 @@ impl Harbour {
             )
     }
 
-    /// What people hope for: who, which thing, and the scene it would make.
-    /// While what it goes with is not standing, that is what they think of.
-    pub fn wishes(&self) -> Vec<(usize, usize, usize)> {
+    /// What people hope for: who, which things, and the scene they would
+    /// make. What already stands is not thought of, unless it all does; and
+    /// nobody hopes for what there is no room for.
+    pub fn wishes(&self) -> Vec<(usize, Vec<usize>, usize)> {
+        let standing = self.standing();
+        let stands = |thing: &usize| standing.iter().any(|(other, _)| other == thing);
         self.wishes_on(self.season(), self.day())
+            .into_iter()
+            .filter_map(|(who, thing, index)| {
+                let scene = &script::scenes()[index];
+                let mut things: Vec<usize> = scene.things.clone();
+                things.retain(|thing| !stands(thing));
+                if things.is_empty() {
+                    things.push(thing);
+                }
+                let room = match things[..] {
+                    [thing] => self
+                        .set_at(scene, thing)
+                        .map_or(scene.spot.is_none(), |at| self.room(at, Some(thing))),
+                    _ => true,
+                };
+                room.then_some((who, things, index))
+            })
+            .collect()
     }
 
     fn wishes_on(&self, season: i64, day: i64) -> Vec<(usize, usize, usize)> {
-        let standing = self.standing();
-        let stands = |thing: &usize| standing.iter().any(|(other, _)| other == thing);
         script::scenes()
             .iter()
             .enumerate()
             .filter(|(index, _)| self.awaits_on(*index, season, day))
-            .filter_map(|(index, scene)| {
-                let (who, thing) = scene.wish?;
-                let mut with = scene.things.iter().filter(|other| **other != thing);
-                let first = with.find(|other| !stands(other));
-                Some((who, *first.unwrap_or(&thing), index))
-            })
+            .filter_map(|(index, scene)| scene.wish.map(|(who, thing)| (who, thing, index)))
             .collect()
     }
 
@@ -305,35 +337,53 @@ impl Harbour {
             .map(|(index, _)| index)
     }
 
-    /// Where someone who hopes for `thing` takes it, from a spot where
+    /// Where someone who hopes for `thing` takes it, from `spot`, where
     /// nothing would come of it: the scene, and its spot. After a year
     /// everyone knows their way about, and hoping is not needed.
-    pub fn wanted_at(&self, thing: usize) -> Option<(usize, usize)> {
+    pub fn wanted_at(&self, thing: usize, spot: usize) -> Option<(usize, usize)> {
         let known = |scene: &Scene| self.season() > SEASONS && scene.carrier().is_some();
-        self.taken_to(thing, |scene| scene.wish.is_some())
-            .or_else(|| self.taken_to(thing, known))
+        self.taken_to(thing, spot, |scene| scene.wish.is_some())
+            .or_else(|| self.taken_to(thing, spot, known))
     }
 
-    fn taken_to(&self, thing: usize, by: impl Fn(&Scene) -> bool) -> Option<(usize, usize)> {
-        let placed = self.placed();
-        let stands = |other: usize| placed.iter().find(|placed| placed.thing == other);
-        script::scenes()
-            .iter()
-            .enumerate()
-            .filter(|(index, scene)| {
-                by(scene) && scene.things.contains(&thing) && self.awaits(*index)
-            })
-            .find_map(|(index, scene)| {
-                let mut with = scene.things.iter().filter(|other| **other != thing);
-                let spot = match with.next() {
-                    Some(other) => {
-                        let at = stands(*other)?.spot;
-                        scene.spot.is_none_or(|only| only == at).then_some(at)?
-                    }
-                    None => scene.spot?,
-                };
-                self.room(spot, Some(thing)).then_some((index, spot))
-            })
+    fn taken_to(
+        &self,
+        thing: usize,
+        from: usize,
+        by: impl Fn(&Scene) -> bool,
+    ) -> Option<(usize, usize)> {
+        let scenes = script::scenes();
+        let at = |index: usize| {
+            let scene = &scenes[index];
+            let fits = by(scene) && scene.things.contains(&thing) && self.awaits(index);
+            let spot = fits.then(|| self.set_at(scene, thing))??;
+            self.room(spot, Some(thing)).then_some((index, spot))
+        };
+        let (index, spot) = (0..scenes.len()).find_map(at)?;
+        // Of two endings, the one that is nearer to where it was left.
+        let far = |spot: usize| {
+            let (a, b) = (&SPOTS[from], &SPOTS[spot]);
+            (a.x - b.x).hypot(a.y - b.y)
+        };
+        let other = scenes[index].other.and_then(at);
+        Some(
+            other
+                .filter(|(_, other)| far(*other) < far(spot))
+                .unwrap_or((index, spot)),
+        )
+    }
+
+    /// Where `thing` has to be for `scene`, as everything stands: beside what
+    /// it goes with, or at the scene's own spot.
+    fn set_at(&self, scene: &Scene, thing: usize) -> Option<usize> {
+        match scene.things.iter().find(|other| **other != thing) {
+            Some(other) => {
+                let placed = self.placed();
+                let at = placed.iter().find(|placed| placed.thing == *other)?.spot;
+                scene.spot.is_none_or(|only| only == at).then_some(at)
+            }
+            None => scene.spot,
+        }
     }
 
     /// What comes of putting `thing` down at `spot`, and where: there, or
@@ -341,7 +391,7 @@ impl Harbour {
     pub fn comes_of(&self, thing: usize, spot: usize) -> Option<(usize, usize)> {
         self.would(thing, spot)
             .map(|scene| (scene, spot))
-            .or_else(|| self.wanted_at(thing).filter(|(_, at)| *at != spot))
+            .or_else(|| self.wanted_at(thing, spot).filter(|(_, at)| *at != spot))
     }
 
     /// Puts `thing` down at `spot`: today's one thing.
@@ -447,7 +497,7 @@ impl Harbour {
         let unseen: Vec<&Scene> = scenes
             .iter()
             .enumerate()
-            .filter(|(index, _)| !self.seen(*index))
+            .filter(|(index, _)| !self.told(*index))
             .map(|(_, scene)| scene)
             .collect();
         // The fewer are left, the surer both halves of one come together.
@@ -524,7 +574,7 @@ impl Harbour {
                     .unwrap_or(0);
                 let stale = if last.contains(&thing) { 0.5 } else { 0.0 };
                 // Best of all is what would make someone's wish come true today.
-                let hoped = match (self.wanted_at(thing), hoped.contains(&thing)) {
+                let hoped = match (self.wanted_at(thing, 0), hoped.contains(&thing)) {
                     (Some(_), _) => 2.2,
                     (_, true) => 0.8,
                     _ => 0.0,
@@ -539,7 +589,7 @@ impl Harbour {
         let mut offer: Vec<usize> = free.into_iter().take(3).map(|(_, thing)| thing).collect();
         // While there is anything left to see, one of the three shows it.
         let shows = |thing: &usize| {
-            self.wanted_at(*thing).is_some()
+            self.wanted_at(*thing, 0).is_some()
                 || (0..SPOTS.len())
                     .any(|spot| self.room(spot, None) && self.would(*thing, spot).is_some())
         };
@@ -565,6 +615,11 @@ impl Harbour {
                     *place = thing;
                 }
             }
+        }
+        // What a friend sent and the tide has not brought yet.
+        let sent = self.held("sent").and_then(integer).map(|it| it as usize);
+        if let Some(sent) = sent.filter(|sent| !standing.contains(sent)) {
+            put_among(&mut offer, sent);
         }
         offer
     }
@@ -728,8 +783,13 @@ fn follows(state: &WorldState, scene: &Scene, when: i64) -> bool {
     })
 }
 
+fn told(state: &WorldState, scene: usize) -> bool {
+    let seen = |scene: usize| state.entity(page_id(scene)).is_some();
+    seen(scene) || script::scenes()[scene].other.is_some_and(seen)
+}
+
 fn full(state: &WorldState) -> bool {
-    (0..script::scenes().len()).all(|scene| state.entity(page_id(scene)).is_some())
+    (0..script::scenes().len()).all(|scene| told(state, scene))
 }
 
 fn ends(state: &WorldState) -> bool {
@@ -739,6 +799,16 @@ fn ends(state: &WorldState) -> bool {
         && (0..script::scenes().len())
             .map(page_id)
             .any(|page| (at(page, "season"), at(page, "day")) == today)
+}
+
+/// Makes `thing` one of the tide's three: in the middle, where it takes the
+/// place of neither what is hoped for nor what shows something new.
+fn put_among(offer: &mut [usize], thing: usize) {
+    if !offer.contains(&thing) {
+        if let Some(middle) = offer.get_mut(1) {
+            *middle = thing;
+        }
+    }
 }
 
 /// `thing` is no longer standing anywhere.
@@ -832,10 +902,56 @@ impl Action for BringTide {
             set(HARBOUR, "done", false),
             set(HARBOUR, "offer", offer),
         ];
+        // What a friend sent is here for a day.
+        let gone = |key: &str| StateChange::RemoveComponent {
+            entity: HARBOUR,
+            key: key.into(),
+        };
+        if number(state, HARBOUR, "bottle").is_some() {
+            event.changes.push(gone("bottle"));
+        }
+        if let Some(sent) = number(state, HARBOUR, "sent") {
+            if numbers(event.payload.get("offer")).contains(&(sent as usize)) {
+                event.changes.push(gone("sent"));
+                event.changes.push(set(HARBOUR, "bottle", sent));
+            }
+        }
         for old in placed(state) {
             if day - old.since >= STANDS {
                 event.changes.extend(lift(old.thing));
             }
+        }
+        Ok(event)
+    }
+}
+
+struct WashUp;
+
+impl Action for WashUp {
+    fn name(&self) -> &'static str {
+        "wash_up"
+    }
+
+    fn evaluate(
+        &self,
+        state: &WorldState,
+        request: &ActionRequest,
+    ) -> Result<EventDraft, ActionError> {
+        let thing = within(asked(request, "thing")?, THINGS.len(), "thing")?;
+        let mut event = draft("washed_up", request);
+        event.targets = vec![thing_id(thing)];
+        event.payload.insert("thing".into(), (thing as i64).into());
+        let stands = placed(state).iter().any(|placed| placed.thing == thing);
+        if !flag(state, "done") && !flag(state, "over") && !stands {
+            let harbour = state.entity(HARBOUR);
+            let mut offer = numbers(harbour.and_then(|harbour| harbour.component("offer")));
+            put_among(&mut offer, thing);
+            event.changes = vec![
+                set(HARBOUR, "bottle", thing as i64),
+                set(HARBOUR, "offer", list(&offer)),
+            ];
+        } else {
+            event.changes = vec![set(HARBOUR, "sent", thing as i64)];
         }
         Ok(event)
     }
@@ -923,7 +1039,7 @@ impl Action for Happen {
         let spot = within(asked(request, "spot")?, SPOTS.len(), "spot")?;
         let scene = &script::scenes()[index];
         let standing = placed(state);
-        if state.entity(page_id(index)).is_some() {
+        if told(state, index) {
             return Err(invalid("that has been seen"));
         }
         let when = number(state, HARBOUR, "season").unwrap_or_default() * DAYS

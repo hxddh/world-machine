@@ -2,6 +2,22 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v3.3.0 (2026-12-27)
+
+Your harbour is not the same as anybody else's, and you can send them something from it.
+
+- **Two endings.** Eight of the stories now end one way or the other, and where you put the thing decides which. The scarecrow comes home with a family, or, if it comes ashore on the beach, with a palm tree. Whichever it is leaves something for good, and the other never happens in that harbour. The page says where it would have gone otherwise. The album still has 156 pages, one for the two endings of a story, and is full with either.
+- **What people hope for comes true.** In 3.2 somebody could go on wishing for a lantern when no lantern would have done any good. Now nobody hopes for what cannot happen that day, and someone who needs two things thinks of both.
+- **Put it in the sea.** A page of the album can be sent to a friend as a link. When they open it, the thing it is about is among the three the tide brings them, with a small bottle beside it. The link carries the name of the thing and nothing else, and it opens in a browser.
+- **A closer look on a telephone.** Most scenes are shown about a third larger on a screen held upright.
+- **Moving pictures say where they are from.**
+
+A script that takes whatever is wished for to whoever wishes for it got nothing for it 36 times in a hundred in 3.2. Now it is 13, each time because it has only brought the first of two things. After eight seasons two harbours played by the script share about seven tenths of what stays in them, where in 3.2 they came to share all of it.
+
+A harbour from 3.2 opens here and goes on.
+
+**Not done, and not measured.** As for 3.2: nobody has played it but the machine that built it, it has not been run by hand on a Mac, a Windows PC or a real telephone, the sound has not been listened to, no native reader has gone over the three languages, and the builds are not signed or notarized. See [known issues](docs/KNOWN_ISSUES.md).
+
 ## v3.2.0 (2026-12-26)
 
 What happens is no longer over the next day, the harbour opens with a click, and it has an ending.

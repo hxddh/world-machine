@@ -331,6 +331,8 @@ impl App {
                 "title": told.title.of(tongue),
                 "words": told.caption.of(tongue),
                 "why": text::because(tongue, page.season, page.day, &causes),
+                "elsewhere": text::elsewhere(tongue, scene),
+                "thing": THINGS[page.thing].id,
             });
         }
         let later = !game.harbour().awaits(scene);
@@ -378,7 +380,7 @@ impl App {
             "language": of(text::LANGUAGE), "sound": of(text::SOUND), "music": of(text::MUSIC),
             "on": of(text::ON), "off": of(text::OFF), "toalbum": of(text::TO_ALBUM),
             "harbour": of(text::HARBOUR), "moving": of(text::SAVE_MOVING),
-            "send": of(text::SEND),
+            "send": of(text::SEND), "bottle": of(text::BOTTLE), "bottled": of(text::BOTTLED),
         })
     }
 

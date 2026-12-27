@@ -173,6 +173,8 @@ pub struct HarbourWindow {
     pub over: Over,
     /// Whether starting over has been asked for once.
     pub sure: bool,
+    /// Whether the link to the page that is shown has been copied.
+    pub copied: bool,
     pub update: Option<AvailableUpdate>,
     pub photos: Photos,
     pub focus: FocusHandle,
@@ -215,6 +217,7 @@ impl HarbourWindow {
             tongue,
             over: Over::Nothing,
             sure: false,
+            copied: false,
             update: None,
             photos: Photos::default(),
             focus,
@@ -279,6 +282,7 @@ impl HarbourWindow {
         self.table.let_go();
         self.over = over;
         self.sure = false;
+        self.copied = false;
         self.focus.focus(window, cx);
         cx.notify();
     }
@@ -469,8 +473,8 @@ impl HarbourWindow {
             _ if !said.is_empty() => said.join(" "),
             Phase::Morning => {
                 let mut told = vec![text::HARBOUR.of(tongue).to_string()];
-                for (who, thing) in self.table.game.minds() {
-                    told.push(text::mind(tongue, who, thing));
+                for (who, things) in self.table.game.minds() {
+                    told.push(text::mind(tongue, who, &things));
                 }
                 told.join(" ")
             }

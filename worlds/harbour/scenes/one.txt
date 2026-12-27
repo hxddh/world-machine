@@ -66,10 +66,10 @@ snap -30 -90 480
 say emma 我也是。 / Mine too. / わたしも。
 drop jam ; fly home
 
-# benchlantern | bench lantern | light | emma evan
+# benchlantern | bench lantern | - | emma evan
 = 三个位子 / Three seats / 三人がけ
 > 长椅后来搬到了石阶旁。每天都坐满。 / The bench was moved to the foot of the steps. It is full every day. / ベンチはその後、石段のそばへ移された。毎日満席だ。
-? 还是灯塔下那条长椅。只是这回要坐到很晚，得有盏灯。 / The same bench by the lighthouse. But they mean to stay late this time, and will want a light. / 灯台の下の、あのベンチ。今度は遅くまでいるつもりだから、明かりがほしい。
+? 还是那条长椅。只是这回要坐到很晚，得有盏灯。 / The same bench. But they mean to stay late this time, and will want a light. / 同じベンチ。でも今度は遅くまでいるつもりだから、明かりがほしい。
 ! after jamwatch
 ! wish emma lantern
 ! leaves seat

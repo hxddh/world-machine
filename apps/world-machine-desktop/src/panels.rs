@@ -5,10 +5,10 @@ use crate::window::{
     button, letters, measure, shade, HarbourWindow, Over, DEEP, FAINT, INK, PAPER,
 };
 use gpui::{
-    div, hsla, img, prelude::*, px, rgb, AnyElement, ClickEvent, Context, FontWeight, MouseButton,
-    ObjectFit, Role, SharedString, Window,
+    div, hsla, img, prelude::*, px, rgb, AnyElement, ClickEvent, ClipboardItem, Context,
+    FontWeight, MouseButton, ObjectFit, Role, SharedString, Window,
 };
-use harbour::{scenes, Tongue, DAYS, SEASONS};
+use harbour::{leaves, scenes, Tongue, DAYS, SEASONS};
 use world_machine_desktop::album::{self, Picture};
 use world_machine_desktop::film::Film;
 use world_machine_desktop::game::Phase;
@@ -350,12 +350,12 @@ pub fn turned(this: &HarbourWindow, by: isize, window: &Window) -> Option<Over> 
     match this.over {
         Over::Album(at) => {
             let grid = grid(measure(window), window);
-            let last = (scenes().len() - 1) / (grid.across * grid.down);
+            let last = (leaves() - 1) / (grid.across * grid.down);
             let next = at.min(last).checked_add_signed(by)?;
             (next <= last).then_some(Over::Album(next))
         }
         Over::Picture { scene, from } => {
-            let seen: Vec<_> = album::order()
+            let seen: Vec<_> = album::order(this.table.game.harbour())
                 .into_iter()
                 .filter(|scene| this.table.game.harbour().seen(*scene))
                 .collect();
@@ -377,7 +377,7 @@ fn pages(
     let tongue = this.tongue;
     let grid = grid(k, window);
     let each = grid.across * grid.down;
-    let order = album::order();
+    let order = album::order(this.table.game.harbour());
     let last = (order.len() - 1) / each;
     let at = at.min(last);
     let seen = this.table.game.harbour().pages().len();
@@ -572,6 +572,7 @@ fn picture(
         .clamp(240.0, 900.0 * k);
     let photo = photo(this, kept.clone(), wide.round(), SHAPE, window, cx);
     let told = &scenes()[scene];
+    let sent = page.as_ref().map_or(told.things[0], |page| page.thing);
     let name = told.title.of(tongue);
     // An old page can be played again only from a quiet morning.
     let free = matches!(
@@ -608,7 +609,8 @@ fn picture(
                         .mb(px(12.0 * k))
                         .text_size(px(14.0 * k))
                         .text_color(rgb(FAINT))
-                        .children(when),
+                        .children(when)
+                        .children(text::elsewhere(tongue, scene).map(|words| div().child(words))),
                 )
                 .when(free, |side| {
                     side.child(button(
@@ -647,6 +649,24 @@ fn picture(
                         },
                     ))
                 })
+                .child(button(
+                    "bottle",
+                    if this.copied {
+                        text::BOTTLED
+                    } else {
+                        text::BOTTLE
+                    }
+                    .of(tongue),
+                    false,
+                    k,
+                    cx,
+                    move |this, _, cx| {
+                        cx.write_to_clipboard(ClipboardItem::new_string(text::bottle(sent)));
+                        this.noise("splash");
+                        this.copied = true;
+                        cx.notify();
+                    },
+                ))
                 .child(button(
                     "album-again",
                     text::TO_ALBUM.of(tongue),

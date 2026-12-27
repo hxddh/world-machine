@@ -1,12 +1,15 @@
 //! Every word the app says itself, in each language.
 
-use harbour::cast::{RESIDENTS, THINGS};
-use harbour::{scenes, Tongue, Words, DAYS};
+use harbour::cast::{RESIDENTS, SPOTS, THINGS};
+use harbour::{leaves, scenes, Tongue, Words, DAYS};
 use harbour_art::Season;
 
 const fn w(zh: &'static str, en: &'static str, ja: &'static str) -> Words {
     Words { zh, en, ja }
 }
+
+/// Where anyone can open the game in a browser.
+pub const PAGE: &str = "hxddh.github.io/world-machine/";
 
 /// What the web page is called.
 pub const TITLE: Words = w(
@@ -24,6 +27,18 @@ pub const AGAIN: Words = w("再看一遍", "Watch again", "もう一度見る");
 pub const SAVE_PICTURE: Words = w("存成图片", "Save picture", "画像を保存");
 pub const SAVE_MOVING: Words = w("存成动图", "Save moving picture", "動く画像を保存");
 pub const SEND: Words = w("发给朋友", "Send to a friend", "友だちに送る");
+/// A friend's tide brings what the page is about.
+pub const BOTTLE: Words = w("装进漂流瓶", "Put it in the sea", "海に流す");
+pub const BOTTLED: Words = w(
+    "链接已复制，发给朋友吧",
+    "Link copied: send it to a friend",
+    "リンクをコピーしました",
+);
+pub const WASHED_UP: Words = w(
+    "带瓶子的那样，是朋友放进海里的。",
+    "The one with the bottle was put in the sea by a friend.",
+    "瓶がついているのは、友だちが海に流したもの。",
+);
 pub const NEXT_SEASON: Words = w("下一季", "Next season", "次の季節へ");
 pub const UNSEEN: Words = w("还没见过", "Not seen yet", "まだ見ていない");
 pub const LATER_ON: Words = w("后来的事", "Later on", "それからのこと");
@@ -53,6 +68,13 @@ pub const FIRST_DAY: Words = w(
     "潮水送来了三样东西。挑一样，放到港口里。",
     "The tide has brought three things. Pick one and put it in the harbour.",
     "潮が三つのものを運んできた。ひとつ選んで、港に置こう。",
+);
+/// The same for someone a friend has brought here.
+pub const FIRST_BOTTLE: Words = w(
+    "潮水送来了三样东西，带瓶子的是朋友送的。挑一样，放到港口里。",
+    "The tide has brought three things, and the one with the bottle is from a friend. \
+     Pick one and put it in the harbour.",
+    "潮が三つのものを運んできた。瓶がついているのは友だちから。ひとつ選んで、港に置こう。",
 );
 pub const WHERE: Words = w("放在哪儿？", "Where shall it go?", "どこに置く？");
 pub const HARBOUR: Words = w(
@@ -102,7 +124,7 @@ pub fn today(tongue: Tongue, season: i64, day: i64) -> (String, String) {
 }
 
 pub fn count(tongue: Tongue, seen: usize) -> String {
-    format!("{} {seen}/{}", ALBUM.of(tongue), scenes().len())
+    format!("{} {seen}/{}", ALBUM.of(tongue), leaves())
 }
 
 /// What there is to go on about a scene not seen yet.
@@ -111,16 +133,36 @@ pub fn clue(tongue: Tongue, scene: usize) -> &'static str {
 }
 
 /// What is on someone's mind, for whoever cannot see it over their head.
-pub fn mind(tongue: Tongue, who: usize, thing: usize) -> String {
-    let (who, thing) = (
-        RESIDENTS[who].name.of(tongue),
-        THINGS[thing].name.of(tongue),
-    );
+pub fn mind(tongue: Tongue, who: usize, things: &[usize]) -> String {
+    let who = RESIDENTS[who].name.of(tongue);
+    let things: Vec<_> = things
+        .iter()
+        .map(|thing| THINGS[*thing].name.of(tongue))
+        .collect();
     match tongue {
-        Tongue::Chinese => format!("{who}惦记着{thing}。"),
-        Tongue::English => format!("{who} is thinking of the {thing}."),
-        Tongue::Japanese => format!("{who}は{thing}のことを考えている。"),
+        Tongue::Chinese => format!("{who}惦记着{}。", things.join("和")),
+        Tongue::English => format!("{who} is thinking of the {}.", things.join(" and the ")),
+        Tongue::Japanese => format!("{who}は{}のことを考えている。", things.join("と")),
     }
+}
+
+/// Under a page whose story could have ended another way: where.
+pub fn elsewhere(tongue: Tongue, scene: usize) -> Option<String> {
+    let other = &scenes()[scenes()[scene].other?];
+    let place = other.spot.map(|spot| SPOTS[spot].name.of(tongue));
+    Some(match (tongue, place) {
+        (Tongue::Chinese, Some(place)) => format!("要是放在{place}，就是另一个结局了。"),
+        (Tongue::Chinese, None) => "要是放在别处，就是另一个结局了。".into(),
+        (Tongue::English, Some(place)) => format!("At {place}, it would have ended another way."),
+        (Tongue::English, None) => "Anywhere else, it would have ended another way.".into(),
+        (Tongue::Japanese, Some(place)) => format!("{place}に置いていたら、別の結末だった。"),
+        (Tongue::Japanese, None) => "ほかの場所に置いていたら、別の結末だった。".into(),
+    })
+}
+
+/// The address that brings `thing` to whoever opens it.
+pub fn bottle(thing: usize) -> String {
+    format!("https://{PAGE}#{}", THINGS[thing].id)
 }
 
 /// When a page was made, and what it came of.
@@ -153,7 +195,7 @@ pub fn because(tongue: Tongue, season: i64, day: i64, causes: &[(usize, i64)]) -
 /// What the season's picture is called, and what it says under it.
 pub fn ending(tongue: Tongue, season: i64, new: usize, seen: usize) -> (String, String) {
     let name = self::season(Season::of(season)).of(tongue);
-    let all = scenes().len();
+    let all = leaves();
     match tongue {
         Tongue::Chinese => (
             format!("第 {season} 季，{name}"),
@@ -193,7 +235,7 @@ pub fn ending(tongue: Tongue, season: i64, new: usize, seen: usize) -> (String, 
 
 /// The same for the picture of everyone, when a year has gone by.
 pub fn year(tongue: Tongue, year: i64, new: usize, seen: usize) -> (String, String) {
-    let all = scenes().len();
+    let all = leaves();
     match tongue {
         Tongue::Chinese => (
             format!("第 {year} 年，全体合影"),
@@ -215,22 +257,24 @@ pub fn year(tongue: Tongue, year: i64, new: usize, seen: usize) -> (String, Stri
 
 /// And for the last picture there is, `days` after the first tide.
 pub fn last(tongue: Tongue, days: i64) -> (String, String) {
-    let all = scenes().len();
+    let all = leaves();
+    let forks = scenes().len() - all;
     match tongue {
         Tongue::Chinese => (
             "最后一张".into(),
-            format!("{all} 页，一页不少，用了 {days} 天。照片里少了一个人：按快门的是你。"),
+            format!("{all} 页，一页不少，用了 {days} 天。照片里少了一个人：按快门的是你。有 {forks} 个故事，换个地方放就是另一个结局。"),
         ),
         Tongue::English => (
             "The last picture".into(),
             format!(
                 "All {all} pages, in {days} days. Someone is missing from this one: \
-                 you were holding the camera."
+                 you were holding the camera. {forks} of the stories would have \
+                 ended another way somewhere else."
             ),
         ),
         Tongue::Japanese => (
             "最後の一枚".into(),
-            format!("{days}日で、全{all}ページ。この写真には一人足りない。シャッターを押した、あなただ。"),
+            format!("{days}日で、全{all}ページ。この写真には一人足りない。シャッターを押した、あなただ。{forks}つの話は、置く場所がちがえば別の結末だった。"),
         ),
     }
 }

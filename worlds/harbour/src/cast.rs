@@ -147,7 +147,7 @@ pub const RESIDENTS: [Resident; 8] = [
 ];
 
 /// Small things a scene brings with it and takes away again.
-pub const PROPS: [&str; 35] = [
+pub const PROPS: [&str; 42] = [
     "boat",
     "ship",
     "bread",
@@ -183,6 +183,13 @@ pub const PROPS: [&str; 35] = [
     "dial",
     "chalk",
     "stall",
+    "score",
+    "palm",
+    "cloud",
+    "glass",
+    "cuckoo",
+    "castle",
+    "globe",
 ];
 
 /// Anyone or anything a scene can move, by number: residents, the gull and

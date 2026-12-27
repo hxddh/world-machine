@@ -94,6 +94,15 @@ pub extern "C" fn again(scene: usize) {
     with(|app| app.table.game.play_again(scene));
 }
 
+/// A friend has sent the thing whose name the page wrote.
+#[no_mangle]
+pub extern "C" fn wash_up(name: *mut u8, size: usize) {
+    let name = String::from_utf8(written(name, size)).unwrap_or_default();
+    if let Some(thing) = harbour::cast::thing_named(&name) {
+        with(|app| app.table.game.wash_up(thing));
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn unsaved() -> u32 {
     with(|app| app.table.game.take_unsaved().into())
@@ -142,7 +151,12 @@ pub extern "C" fn words() -> *const u8 {
 /// The scenes, in the album's order.
 #[no_mangle]
 pub extern "C" fn order() -> *const u8 {
-    say(|_| serde_json::json!(world_machine_desktop::album::order()).to_string())
+    say(|app| {
+        serde_json::json!(world_machine_desktop::album::order(
+            app.table.game.harbour()
+        ))
+        .to_string()
+    })
 }
 
 /// Lets `seconds` go by; the strokes of everything that moves.

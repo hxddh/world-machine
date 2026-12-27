@@ -2,6 +2,7 @@
 //! itself wherever it lands, with what the page says under it.
 
 use crate::lettering::Lettering;
+use crate::text;
 use gif::{DisposalMethod, Encoder, Frame, Repeat};
 use harbour::play::{perform, Frame as Moment, Photo, Stage, Timeline};
 use harbour::{scenes, Page, Tongue};
@@ -245,7 +246,8 @@ impl Film {
     }
 }
 
-/// The page's title and its words, as they are in the album.
+/// The page's title and its words, as they are in the album, and where the
+/// game is.
 fn under(letters: &Lettering, page: &Page, tongue: Tongue, width: u32) -> Pixmap {
     let scene = &scenes()[page.scene];
     let wide = width as f32;
@@ -259,7 +261,12 @@ fn under(letters: &Lettering, page: &Page, tongue: Tongue, width: u32) -> Pixmap
         y += small * 1.4;
         letters.write(&mut pen, &line, small, (edge, y), hex(FAINT));
     }
-    let high = (y + edge).ceil() as u32;
+    // Where whoever is sent it can find the game.
+    let (tiny, address) = (wide / 34.0, text::PAGE.trim_end_matches('/'));
+    y += tiny * 1.7;
+    let x = wide - edge - letters.width(address, tiny);
+    letters.write(&mut pen, address, tiny, (x, y), hex(FAINT));
+    let high = (y + edge * 0.7).ceil() as u32;
     let mut paper = Pen::new();
     paper.rect(0.0, 0.0, wide, high as f32, hex(PAPER));
     paper.ops.append(&mut pen.ops);

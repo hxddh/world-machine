@@ -402,7 +402,9 @@ impl Table {
         let (x, y, width) = self.game.close().filter(|_| !self.calm)?;
         // A small window has more to gain.
         let most = (1.4 / whole.scale).clamp(1.75, 2.4);
-        let zoom = (whole.right - whole.left) / (width * 1.7);
+        // And no room to spare for what is around it.
+        let around = if whole.narrow() { 1.05 } else { 1.7 };
+        let zoom = (whole.right - whole.left) / (width * around);
         Some((zoom.clamp(1.2, most), (x, y)))
     }
 
@@ -441,11 +443,14 @@ impl Table {
             Phase::Morning if harbour.day() == 1 && harbour.season() == 1 => {
                 let words = if self.held.is_some() {
                     text::WHERE
+                } else if harbour.bottle().is_some() {
+                    text::FIRST_BOTTLE
                 } else {
                     text::FIRST_DAY
                 };
                 Some(words.of(tongue))
             }
+            Phase::Morning if harbour.bottle().is_some() => Some(text::WASHED_UP.of(tongue)),
             Phase::Last => Some(text::LAST_NIGHT.of(tongue)),
             _ => None,
         }
@@ -483,17 +488,17 @@ impl Table {
             } else {
                 beat.min((7.0 - beat) * 1.2)
             };
-            for (who, thing) in self.game.minds() {
+            for (who, things) in self.game.minds() {
                 let who = Actor::resident(who);
                 let (x, y) = harbour_art::mouth(who, frame.stage.get(who));
-                minds.push(((x + 10.0, y - 10.0), thing, age));
+                minds.push(((x + 10.0, y - 10.0), things, age));
             }
         }
         let ears = held.map_or(Vec::new(), |held| self.ears(held.thing, frame.at));
         frame.moods.extend(ears.iter());
         harbour_art::frame(&mut pen, season, &frame, self.t);
-        for (at, thing, age) in minds {
-            harbour_art::thought(&mut pen, at, thing, age);
+        for (at, things, age) in minds {
+            harbour_art::thought(&mut pen, at, &things, age);
         }
         for line in &frame.lines {
             let (who, _) = line.what;
@@ -561,6 +566,15 @@ impl Table {
                 pen.rect(x, y - 5.0, 2.0, 17.0, hex(0x4c3530).fade(0.27));
             }
             pen.rect(x - 62.0, y + 11.0, 124.0, 2.5, hex(0xd9eef2).fade(0.66));
+            if self.game.harbour().bottle() == Some(thing) {
+                // It came with a bottle.
+                pen.at((x + 50.0, y - 2.0), |pen| {
+                    pen.scale(0.75, 0.75);
+                    pen.turn(0.12 + (self.t * 1.3).sin() * 0.06);
+                    let bottle = harbour::cast::thing_named("bottle").expect("it is a thing");
+                    harbour_art::thing(pen, bottle, harbour_art::Still::default());
+                });
+            }
             if self.held.is_some_and(|held| held.thing == thing) {
                 continue;
             }
