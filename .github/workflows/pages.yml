@@ -35,7 +35,7 @@ jobs:
         with:
           name: world-machine-web-package
           path: package
-      - run: unzip -q package/*-web.zip -d unpacked && mv unpacked/* site
+      - run: unzip -q package/*-web.zip -d unpacked && mv unpacked/* site && test -f site/index.html
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
