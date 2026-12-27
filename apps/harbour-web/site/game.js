@@ -28,6 +28,16 @@
   };
   begin(keep.get('save'));
 
+  // What a friend put in the sea is named after the # of the address.
+  function washed() {
+    const name = new TextEncoder().encode(location.hash.slice(1, 40));
+    if (!name.length) return;
+    const at = wasm.room(name.length);
+    new Uint8Array(wasm.memory.buffer).set(name, at); wasm.wash_up(at, name.length);
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  washed(); addEventListener('hashchange', washed);
+
   // ---- strokes ----
   const round = new Map();
   function glow(r, g, b) {
@@ -208,6 +218,12 @@
     button.onclick = give;
     if (!sends) give(); // Sending waits for a press of its own.
   }
+  // The address that brings a page's thing to a friend's harbour.
+  async function bottle(thing, button) {
+    const url = location.href.split('#')[0] + '#' + thing;
+    if (navigator.share) return navigator.share({ url }).catch(() => {});
+    try { await navigator.clipboard.writeText(url); button.textContent = words.bottled } catch { prompt(words.bottle, url) }
+  }
   let still = 0;
   function plain() {
     still++;
@@ -220,8 +236,8 @@
     plain();
     const page = ask(wasm.page(scene));
     picture($('#look canvas'), scene);
-    $('#look h2').textContent = page.title; $('#look p').textContent = page.words; $('#look .why').textContent = page.why;
-    buttons($('#look .row'), [[words.moving, e => moving(scene, page.title, e.currentTarget)], [words.again, () => { lookFrom = false; open(null); wasm.again(scene) }], [words.toalbum, () => { lookFrom = false; open('album') }, true]]);
+    $('#look h2').textContent = page.title; $('#look p').textContent = page.words; $('#look .why').textContent = page.why + (page.elsewhere ? '\n' + page.elsewhere : '');
+    buttons($('#look .row'), [[words.moving, e => moving(scene, page.title, e.currentTarget)], [words.bottle, e => bottle(page.thing, e.currentTarget)], [words.again, () => { lookFrom = false; open(null); wasm.again(scene) }], [words.toalbum, () => { lookFrom = false; open('album') }, true]]);
     open('look');
   }
   function ended() {

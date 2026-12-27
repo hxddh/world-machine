@@ -1,0 +1,145 @@
+/ Other endings. A harbour knows a scene by its number, so what is new goes last.
+
+# benchpier | bench lantern | pier | emma evan
+= 夜钓 / Night fishing / 夜釣り
+> 长椅从此留在了码头。两个人夜夜来钓鱼，谁也没带过鱼竿。 / The bench stayed on by the pier. They go fishing every night, and neither has ever brought a rod. / ベンチはそのまま桟橋のそばに残った。ふたりは毎晩釣りに来る。竿を持ってきたことは、まだない。
+? 也有人说，坐晚一点的话，码头尽头更安静。 / Others say that if you mean to stay late, it is quieter at the end of the pier. / 遅くまでいるなら、桟橋の先のほうが静かだという人もいる。
+! or benchlantern
+! after jamwatch
+! wish emma lantern
+! leaves berth
+night
+sit evan bench-46 left | sit emma bench+46 left
+wait 0.6 ; look emma left ; mood emma ?
+say emma 你的鱼竿呢？ / Where's your rod? / 竿は？
+look evan right
+say evan ……忘带了。九天了。 / ...I forgot it. Nine days now. / ……忘れた。これで九日目。
+mood emma ! 1 ; wait 0.4 ; splash -120 40 ; carry gull fish ; ~fly bench+0 -34 ; mood evan ! 1 ; wait 0.5 ; look evan left ; look emma left
+say gull 嗝。 / Burp. / げふ。
+look evan right ; look emma left ; mood evan heart 2 ; mood emma heart 2 ; wait 0.4
+snap bench+0 -64 400
+wait 1.1 ; drop fish ; fly home
+
+# chesspub | chess statue | pub | noah leo
+= 石像的第二胜 / The statue wins again / 石像の二勝目
+> 二比零。利奥把比分写在黑板上，每天擦亮一次。 / Two nil. Leo keeps the score on a board outside, and goes over it in fresh chalk every day. / 二対〇。レオは黒板に点数を書いて、毎日きれいになぞっている。
+? 利奥说，要下就到酒馆门口下，他来当裁判。 / If there is to be a match, says Leo, let it be outside the pub. He will be the referee. / やるなら酒場の前でやれ、審判は引き受ける、とレオは言う。
+! or chessagain
+! after chesstree
+! wish noah statue
+! leaves score
+sit noah chess-74 right ; walk leo 176 ; look leo left ; pose noah reach ; sound tick ; wait 0.3 ; pose noah sit ; mood noah ? 1.6 ; dusk
+mood noah ? 1 ; wait 0.7 ; pose noah sad
+say noah ……他一动没动。 / ...He never moved once. / ……一度も動かなかった。
+say leo 所以才稳。 / That's how good he is. / そこが強い。
+put score chess-150 ; to score scale=0.1 0 ; to score scale=1 0.3 ; sound bell ; pose leo cheer ; mood noah ! ; wait 0.3
+snap 0 -64 480
+wait 0.5 ; pose leo stand
+say leo 二比零。 / Two nil. / 二対〇。
+
+# scarebeach | scarecrow | beach | leo emma
+= 特产 / A souvenir / おみやげ
+> 它从南边带回一棵树。路上怎么带的，它一个字也不肯说。 / It has brought a tree back from the south. How it got it here, it will not say. / 南から木を一本持って帰ってきた。どうやって運んだのかは、ひと言も言わない。
+? 要是让它从沙滩上岸，说不定还拖着行李。 / Were it to come ashore on the beach, there might be room for its luggage. / 砂浜から上がってくるなら、大きな荷物があっても平気だ。
+! or scareback
+! after scarepost
+! wish leo scarecrow
+! leaves palm
+walk leo -86 ; look leo right ; mood leo heart 1.6 ; walk emma 168 ; look emma left
+say leo 去了那么久，带什么回来了？ / All that time away. What did you bring me? / ずいぶん長かったな。みやげは？
+wait 0.4 ; put palm 62 6 ; to palm scale=0.05 0 ; to palm scale=1 0.7 out ; sound pop ; mood leo ! 1.4 ; mood emma ! 1.4 ; wait 0.6
+say emma ……一棵树。 / ...A tree. / ……木。
+to palm tilt=-0.12 0.3 ; ~to palm tilt=0 0.4 ; put ball -76 ; mode ball 1 ; to ball lift=150 scale=0.6 0 ; to ball lift=66 0.3 in ; sound thud ; to leo tilt=-0.2 0.1 ; ~to ball x=-150 lift=0 0.5 in ; mood leo ! 1 ; to leo tilt=0 0.4 ; wait 0.3
+snap 0 -70 460
+say leo ……还带果子的！ / ...And it comes with fruit! / ……実までなってる！
+drop ball ; mood leo heart 1.4 ; wait 0.5
+
+# kiteroof | balloons kite | roof | mia evan emma
+= 它自己跟来的 / It followed me home / ついてきちゃった
+> 米娅从天上牵回来一朵云，拴在烟囱上。每次下雨，都是它先下。 / Mia came down with a cloud on a string. It lives by the chimney now, and whenever it rains, it starts first. / ミアは空から雲をひとつ連れて帰った。今は煙突につないである。雨の日は、いつもこの子が先に降らせる。
+? 屋顶离天更近。米娅说，从那儿走，没准能碰上谁。 / The roof is nearer the sky. From up there, says Mia, she might even meet somebody. / 屋根の上なら空に近い。だれかに会えるかも、とミアは言う。
+! or balloonkite
+! after cannonmia
+! wish mia balloons
+! leaves cloud
+mode mia goggles ; walk mia 0 ; walk evan -110 ; look evan right ; walk emma 116 ; look emma left
+to balloons x=0 near=3 0.4 | to kite x=60 lift=90 0.6 ; string mia kite ; sound whoosh ; pose mia up
+to mia lift=150 1.2 | to balloons lift=120 1.2 | to kite lift=170 1.2
+~to mia lift=330 0.7 in ; ~to balloons lift=300 0.7 in ; to kite lift=360 0.7 in ; mood evan ? 1.2 ; mood emma ? 1.2 ; wait 1.3
+string x kite cut ; ~to kite lift=0 x=74 1.2 ; to balloons x=-66 near=0 0 ; put cloud 20 ; to cloud lift=360 near=4 scale=1.15 0 ; ~to cloud lift=44 1.3 ; ~to balloons lift=0 1.3 ; to mia lift=0 1.3 ; mood evan ! ; mood emma !
+look mia right
+say mia 它自己跟来的！ / It followed me home! / ついてきちゃった！
+wait 0.3
+snap 0 -90 520
+say emma ……只许养在外面。 / ...It stays outside. / ……飼うなら外でね。
+mood mia heart 1.6 ; mood cloud heart 1.6 ; pose mia cheer ; wait 0.8
+
+# snowlight | bottle | light | mia
+= 瓶子里的冬天 / Winter in a bottle / 瓶の中の冬
+> 它就住在里面了。瓶子里每天下雪，夏天也下。 / It lives in there now. It snows in the bottle every day, summer included. / そのまま瓶の中に住んでいる。瓶の中は毎日雪。夏でも雪。
+? 也许是灯塔下，那儿的风连帽子都冻得住。 / Or perhaps by the lighthouse, where the wind would freeze your hat on. / それとも灯台の下か。あそこの風は、帽子まで凍らせる。
+! or snowbottle
+! after snowtub
+! wish mia bottle
+! takes bottle
+! leaves globe
+walk mia -72 ; look mia right
+say mia 外面热，你别出来。 / It's hot out. You stay in. / 外は暑いから、出ちゃだめ。
+night ; puff -20 -90 snow 26 ; puff 50 -100 snow 26 ; sound chime ; wait 0.3 ; puff 10 -90 snow 26 ; drop bottle ; put globe 0 ; to globe scale=0.35 0 ; to globe scale=1 0.8 out
+day ; mood mia ! ; pose mia reach ; wait 0.5
+snap 0 -50 380
+say mia 里面下雪了！ / It's snowing in there! / 中で雪が降ってる！
+pose mia cheer ; mood globe heart 2 ; mood mia heart 2 ; wait 1
+
+# mirrorhome | mirror | light | noah evan
+= 一只就够 / One is plenty / 一羽でじゅうぶん
+> 它想好了：就跟自己过。至少对方从来不抢它的鱼。 / It has thought it over, and will live with itself. The other one has never once stolen its fish. / よく考えて、自分と暮らすことにした。少なくとも、相手に魚を取られたことは一度もない。
+? 也可能它只想把镜子搬得离家近一点，就在灯塔下。 / Or it may only want the mirror nearer home, by the lighthouse. / それとも、鏡を家の近くに置きたいだけかもしれない。灯台の下に。
+! or mirrorroof
+! after mirrorpier
+! wish noah mirror
+! leaves glass
+carry gull fish ; fly -66 2 ; look gull right ; mood gull heart 1.6 ; mood mirror heart 1.6 ; wait 0.9
+walk noah -170 ; look noah right ; walk evan 120 ; look evan left
+say noah 今天谁先吃？ / Who'll go first today? / 今日はどっちが先だ？
+drop fish ; peck 0.9 ; mood gull ? 1 ; look gull left ; wait 0.4 ; look gull right ; mood gull ! 1 ; wait 0.5 ; mood gull heart 2.6 ; mood mirror heart 2.6 ; wait 0.4
+snap -10 -50 420
+say evan ……它俩同时吃完了。 / ...They finished together. / ……同時に食べ終わった。
+say gull 嗝。 / Burp. / げふ。
+wait 0.5
+
+# clocktree | clock | tree | noah leo
+= 报时的 / The one that tells the time / 時を告げるもの
+> 钟装进了树上的小屋，由海鸥报时。它饿了，就是五点。 / The clock went into a little house in the tree, and the gull calls the hour. When it is hungry, it is five. / 時計は木の上の小さな家に入り、カモメが時を告げる。おなかがすいたら、五時だ。
+? 挂到大树上也行，就是得有谁愿意在上面喊。 / The big tree would do as well, if there were somebody up there to call the hour. / 大きな木の上でもいい。だれかが上から時を告げてくれるなら。
+! or clocklight
+! after clockbell
+! wish leo clock
+! takes clock
+! leaves cuckoo
+mode clock 1 ; walk noah -100 ; look noah right ; walk leo 92 ; look leo left
+drop clock ; puff 0 -60 dust 14 ; put cuckoo 0 6 ; to cuckoo lift=70 near=20 scale=0.1 0 ; to cuckoo scale=1.25 0.4 ; sound chime ; look noah right
+say noah 现在到底几点？ / Now then. What time is it? / さて、いま何時だ？
+fly 8 -118 ; to gull near=160 0 ; look gull left ; sound tick ; wait 0.4 ; mood noah ! 1.2 ; mood leo ! 1.2
+say gull 布谷。 / Cuckoo. / ポッポー。
+snap 0 -84 440
+pose leo cheer ; mood gull heart 1.6
+say leo 听见了吧，开饭！ / You heard it. Dinner! / 聞いたか。飯だ！
+pose noah sad ; wait 0.5 ; pose noah stand ; pose leo stand ; fly home
+
+# doorsand | door | beach | evan mia
+= 海景房 / A sea view / 海の見える家
+> 墙是沙子砌的。第一个搬进来的是螃蟹，房租是一颗扣子。 / The walls are sand. The first to move in was a crab. The rent is one button. / 壁は砂でできている。最初に引っ越してきたのはカニ。家賃はボタンひとつ。
+? 沙滩上倒是有的是砌墙的东西，要多少有多少。 / On the beach, on the other hand, there is all the wall anyone could want. / 砂浜なら、壁の材料はいくらでもある。
+! or doortree
+! after doorbed
+! wish evan door
+! leaves castle
+walk evan -84 ; look evan right ; put castle 78 8 ; to castle scale=0.05 0 ; puff 60 -10 dust 20 ; to castle scale=0.6 0.4 ; puff 100 -20 dust 20 ; to castle scale=1.1 0.4 ; sound pop ; pose evan up
+say evan 这回是真的墙！ / Real walls, this time! / 今度は本物の壁だ！
+mode door 1 ; sound creak ; pose evan stand ; put crab -30 14 ; to crab near=8 0 ; to crab x=70 1.5 even ; mood evan ? 1.4 ; to crab scale=0.2 0.3 ; drop crab ; mode castle 1 ; walk mia 176 ; look mia left ; mood mia ! 1.4
+say mia 有人住进去了。 / Somebody's moved in. / だれか引っ越してきたよ。
+snap 30 -54 460
+pose evan sad
+say evan ……它敲门了吗？ / ...Did it knock? / ……ノックはした？
+wait 0.5 ; pose evan stand

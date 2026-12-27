@@ -26,7 +26,7 @@ const fn kept(mark: &'static str, what: &'static str, x: f32, y: f32) -> Kept {
     }
 }
 
-const KEPT: [Kept; 16] = [
+const KEPT: [Kept; 24] = [
     // The bench they made it up on, at the foot of the steps.
     kept("seat", "seat", 900.0, 690.0),
     // The light on the far shore.
@@ -57,6 +57,22 @@ const KEPT: [Kept; 16] = [
         mode: 2.0,
         ..kept("stall", "crab", 1064.0, 796.0)
     },
+    // What the other ending of a story leaves instead.
+    kept("berth", "seat", 296.0, 752.0),
+    kept("score", "score", 130.0, 526.0),
+    kept("palm", "palm", 815.0, 806.0),
+    kept("cloud", "cloud", 510.0, 208.0),
+    kept("glass", "glass", 1376.0, 308.0),
+    Kept {
+        near: 20.0,
+        lift: 84.0,
+        ..kept("cuckoo", "cuckoo", 512.0, 696.0)
+    },
+    Kept {
+        mode: 1.0,
+        ..kept("castle", "castle", 742.0, 800.0)
+    },
+    kept("globe", "globe", 1400.0, 758.0),
     // It wears the postman's cap whenever it is about.
     Kept {
         mode: 3.0,
@@ -83,10 +99,12 @@ const fn moved(mark: &'static str, who: &'static str, x: f32, y: f32, sits: Opti
 }
 
 /// The later in the list of two that hold is the one that counts.
-const MOVED: [Moved; 4] = [
+const MOVED: [Moved; 6] = [
     moved("pair", "evan", 876.0, 542.0, None),
     moved("seat", "evan", 877.0, 691.0, Some(1.0)),
     moved("seat", "emma", 923.0, 691.0, Some(-1.0)),
+    moved("berth", "evan", 273.0, 753.0, Some(1.0)),
+    moved("berth", "emma", 319.0, 753.0, Some(-1.0)),
     moved("table", "jonas", 1190.0, 542.0, Some(-1.0)),
 ];
 

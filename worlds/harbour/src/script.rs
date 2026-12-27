@@ -7,6 +7,7 @@
 //! ! takes jam            what the scene uses up (optional)
 //! ! leaves hat           what it changes for good (optional)
 //! ! after benchlight     the scene it follows from (optional)
+//! ! or benchlantern       the scene it is another ending of (optional)
 //! ! wish emma umbrella   who hopes for what, until it happens (optional)
 //! ? clue in 中文 / English / 日本語, for its page until it is seen (optional)
 //! walk sofia 70          one move to a line; the moves are in `play`
@@ -34,6 +35,11 @@ pub struct Scene {
     pub leaves: Option<&'static str>,
     /// The scene that has to have been seen first.
     pub after: Option<&'static str>,
+    /// The scene this is another ending of: it has that one's page.
+    pub or: Option<&'static str>,
+    /// The other ending of the same story, whichever of the two this is.
+    /// Only one of them ever happens in a harbour.
+    pub other: Option<usize>,
     /// Who hopes for it, and the thing they have in mind.
     pub wish: Option<(usize, usize)>,
     /// What its page says before it is seen.
@@ -73,11 +79,12 @@ pub struct Book {
     pub small_talk: Vec<(usize, Vec<Words>)>,
 }
 
-const PAGES: [(&str, &str); 5] = [
+const PAGES: [(&str, &str); 6] = [
     ("one", include_str!("../scenes/one.txt")),
     ("two", include_str!("../scenes/two.txt")),
     ("three", include_str!("../scenes/three.txt")),
     ("four", include_str!("../scenes/four.txt")),
+    ("five", include_str!("../scenes/five.txt")),
     ("talk", include_str!("../scenes/talk.txt")),
 ];
 
@@ -88,6 +95,11 @@ pub fn scenes() -> &'static [Scene] {
 
 pub fn scene(id: &str) -> Option<&'static Scene> {
     scenes().iter().find(|scene| scene.id == id)
+}
+
+/// How many pages an album has: two endings of a story have one between them.
+pub fn leaves() -> usize {
+    scenes().iter().filter(|scene| scene.or.is_none()).count()
 }
 
 /// What people say of `thing` when nothing happens.
@@ -146,6 +158,7 @@ pub fn read(pages: &[(&str, &'static str)]) -> Result<Book, String> {
                             Some(("takes", names)) => scene.takes = things(names).map_err(wrong)?,
                             Some(("leaves", mark)) => scene.leaves = Some(mark),
                             Some(("after", id)) => scene.after = Some(id),
+                            Some(("or", id)) => scene.or = Some(id),
                             Some(("wish", wish)) => {
                                 scene.wish = Some(hope(wish).ok_or_else(|| wrong(wish.into()))?);
                             }
@@ -156,6 +169,15 @@ pub fn read(pages: &[(&str, &'static str)]) -> Result<Book, String> {
                 }
             }
         }
+    }
+    for index in 0..book.scenes.len() {
+        let Some(id) = book.scenes[index].or else {
+            continue;
+        };
+        let first = book.scenes.iter().position(|scene| scene.id == id);
+        let first = first.ok_or_else(|| format!("no scene called {id}"))?;
+        book.scenes[first].other = Some(index);
+        book.scenes[index].other = Some(first);
     }
     Ok(book)
 }
@@ -192,6 +214,8 @@ fn heading(rest: &'static str) -> Result<Scene, String> {
         takes: Vec::new(),
         leaves: None,
         after: None,
+        or: None,
+        other: None,
         wish: None,
         clue: None,
         moves: Vec::new(),

@@ -6,9 +6,9 @@ Every day the tide brings three things to a small harbour. You put one of them s
 
 ![The harbour in its fourth season](docs/screenshots/harbour.jpg)
 
-A bench under the lighthouse seats two people who are not speaking. A bench on a roof seats two people who cannot get down. There are 36 things, eight people, a gull, and 156 small scenes; each scene you see becomes a page of your album.
+A bench under the lighthouse seats two people who are not speaking. A bench on a roof seats two people who cannot get down. There are 36 things, eight people, a gull, and 164 small scenes; each scene you see becomes a page of your album, which has 156.
 
-Some of what happens is not over the next day. Someone writes to the light across the bay, and it answers. The baker keeps cooking for two. People have something on their minds, and will carry it off themselves if you leave it in the wrong place. What comes of it stays: a table outside the bakery, a second gull, a clock that is always at five.
+Some of what happens is not over the next day. Someone writes to the light across the bay, and it answers. The baker keeps cooking for two. People have something on their minds, and will carry it off themselves if you leave it in the wrong place. What comes of it stays: a table outside the bakery, a second gull, a clock that is always at five. Eight of the stories end one way or the other, depending on where you put something, and leave something else behind: your harbour has a cloud tied to a chimney, or a kite on a roof, and never both.
 
 A season is 28 days. After four of them everyone stands together for a picture of the harbour as you left it, and then you play on or start over. When the album is full, there is one more picture to take.
 
@@ -20,7 +20,7 @@ It plays in Chinese, English and Japanese, on Macs with Apple silicon, on Window
 
 **[Play it in your browser](https://hxddh.github.io/world-machine/)**, or download it from the [Releases page](https://github.com/hxddh/world-machine/releases); the [install guide](docs/INSTALL.md) has the one step the first launch asks for. The builds are not signed or notarized yet.
 
-Any page of the album can be saved as a picture, or as one that moves, to send to someone.
+Any page of the album can be saved as a picture, or as one that moves, to send to someone. Or put the thing it is about in the sea: that makes a link, and the tide brings the thing to whoever opens it.
 
 Drag a thing where you want it, or press `1`, `2` or `3`, the arrows and `Enter`. `A` opens the album and `Esc` the settings.
 

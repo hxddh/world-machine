@@ -11,7 +11,7 @@ scripts/soak.sh OUT               # the same for twenty minutes, watching memory
 | What | Where |
 | --- | --- |
 | Actions, events, causes, replay | `crates/world-core` |
-| Every one of the 156 scenes can be reached, plays to its end, leaves nobody missing, and is acted more than told; a season always has something new to show; what a story leaves is there to be seen, and someone who puts things down anywhere still comes to the end of some; someone who looks at the clues fills the album within two years | `worlds/harbour/src/tests.rs` |
+| Every one of the 164 scenes can be reached, plays to its end, leaves nobody missing, and is acted more than told; a season always has something new to show; what a story leaves is there to be seen, and someone who puts things down anywhere still comes to the end of some; someone who looks at the clues fills the album within two years; a story with two endings ends one way; nobody hopes for what cannot come true; what a friend sent comes with the tide | `worlds/harbour/src/tests.rs` |
 | Everything a scene names is drawn | `worlds/harbour-art/src/tests.rs` |
 | A day from the tide to the next tide, and the last night; the hand; saves, spoiled saves; the album; a moving picture | `apps/world-machine-desktop/src` |
 | A day played with a finger, and the page's numbers | `apps/harbour-web/src/app.rs` |

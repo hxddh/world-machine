@@ -85,13 +85,24 @@ impl Picture {
 }
 
 /// The scenes in the order the album shows them: a thing's own together,
-/// by whichever of its things comes first.
-pub fn order() -> Vec<usize> {
-    let mut all: Vec<_> = (0..scenes().len()).collect();
+/// by whichever of its things comes first. A story with two endings has a
+/// page for the one that came about.
+pub fn order(harbour: &Harbour) -> Vec<usize> {
+    let mut all: Vec<_> = (0..scenes().len())
+        .filter(|scene| match scenes()[*scene].other {
+            Some(other) if harbour.seen(other) => false,
+            Some(_) => harbour.seen(*scene) || scenes()[*scene].or.is_none(),
+            None => true,
+        })
+        .collect();
     all.sort_by_key(|scene| {
         let things = &scenes()[*scene].things;
         let first = things.iter().min().copied().unwrap_or(THINGS.len());
-        (first, things.len(), *scene)
+        // In the same place whichever way it ended.
+        let place = scenes()[*scene]
+            .other
+            .map_or(*scene, |other| other.min(*scene));
+        (first, things.len(), place)
     });
     all
 }
@@ -135,8 +146,35 @@ mod tests {
 
     #[test]
     fn every_scene_has_one_place_in_the_album() {
-        let mut order = order();
-        order.sort_unstable();
-        assert!(order.into_iter().eq(0..scenes().len()));
+        let named = |id: &str| scenes().iter().position(|scene| scene.id == id).unwrap();
+        let (one, two) = (named("chessagain"), named("chesspub"));
+        let before = order(&Harbour::new(3));
+        assert_eq!(before.len(), harbour::leaves());
+        assert!(before.contains(&one) && !before.contains(&two));
+        // Whichever ending came about has the page, in the same place.
+        let mut harbour = Harbour::new(3);
+        for day in 0..200 {
+            if harbour.over() {
+                harbour.begin_season().unwrap();
+            }
+            let choices: Vec<_> = harbour
+                .offer()
+                .into_iter()
+                .flat_map(|thing| (0..7).map(move |spot| (thing, (spot + day) % 7)))
+                .filter(|(thing, spot)| harbour.room(*spot, Some(*thing)))
+                .collect();
+            let comes = |(thing, spot): &&(usize, usize)| harbour.comes_of(*thing, *spot).is_some();
+            let (thing, spot) = *choices.iter().find(comes).unwrap_or(&choices[0]);
+            harbour.put(thing, spot).unwrap();
+            harbour.next_day().unwrap();
+        }
+        let after = order(&harbour);
+        assert_eq!(after.len(), harbour::leaves());
+        let pages = harbour.pages();
+        assert!(pages.iter().all(|page| after.contains(&page.scene)));
+        assert!(pages.iter().any(|page| scenes()[page.scene].or.is_some()));
+        for (one, two) in before.iter().zip(&after) {
+            assert!(one == two || scenes()[*one].other == Some(*two));
+        }
     }
 }

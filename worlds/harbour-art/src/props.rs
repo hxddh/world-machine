@@ -174,7 +174,12 @@ pub fn prop(pen: &mut Pen, name: &str, how: Still) {
             -8.0,
             9.0,
             7.5,
-            Paint::across(hex(0xaaa5a8), hex(0x77727a)),
+            // Iron, or a coconut.
+            if mode > 0 {
+                Paint::across(hex(0x9a6a48), hex(0x5f3a28))
+            } else {
+                Paint::across(hex(0xaaa5a8), hex(0x77727a))
+            },
         ),
         "picture" => picture(pen, mode),
         "bees" => {

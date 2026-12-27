@@ -117,7 +117,7 @@ impl Game {
 
     /// Who has what on their mind today: first those whose thing is to be
     /// had, and only a few at once.
-    pub fn minds(&self) -> Vec<(usize, usize)> {
+    pub fn minds(&self) -> Vec<(usize, Vec<usize>)> {
         let day = (self.harbour.season() * harbour::DAYS + self.harbour.day()) as usize;
         let mut had = self.harbour.offer();
         had.extend(self.harbour.standing().iter().map(|(thing, _)| *thing));
@@ -127,14 +127,15 @@ impl Game {
             let from = day % wishes.len();
             wishes.rotate_left(from);
         }
-        wishes.sort_by_key(|(_, thing, _)| !had.contains(thing));
-        let mut minds: Vec<(usize, usize)> = Vec::new();
-        for (who, thing, _) in wishes {
+        let to_be_had = |things: &[usize]| things.iter().any(|thing| had.contains(thing));
+        wishes.sort_by_key(|(_, things, _)| !to_be_had(things));
+        let mut minds: Vec<(usize, Vec<usize>)> = Vec::new();
+        for (who, things, _) in wishes {
             let another = minds
                 .iter()
-                .all(|(other, same)| *other != who && *same != thing);
-            if another && minds.len() < if had.contains(&thing) { MINDS } else { 1 } {
-                minds.push((who, thing));
+                .all(|(other, same)| *other != who && *same != things);
+            if another && minds.len() < if to_be_had(&things) { MINDS } else { 1 } {
+                minds.push((who, things));
             }
         }
         minds
@@ -276,6 +277,13 @@ impl Game {
             let start = Stage::morning(&page.stood, &marks);
             let told = perform(&scenes()[scene], page.spot, page.thing, start, &page.stood);
             self.play(Phase::Again(scene), told);
+        }
+    }
+
+    /// Something a friend sent has come.
+    pub fn wash_up(&mut self, thing: usize) {
+        if self.harbour.wash_up(thing).is_ok() {
+            self.unsaved = true;
         }
     }
 

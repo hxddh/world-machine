@@ -150,6 +150,30 @@ pub fn kept(pen: &mut Pen, name: &str, how: Still) {
             pen.oval(24.0, -35.0, 4.0, 3.0, hex(0x2f7f86));
             pen.card(29.0, -42.0, 6.0, 10.0, 2.0, hex(0xe0708f));
         }
+        "score" => score(pen),
+        "palm" => palm(pen, t),
+        "cloud" => cloud(pen, t),
+        "glass" => {
+            let gold = Paint::across(hex(0xf0c560), hex(0xb57f2c));
+            pen.line(&[(-9.0, 0.0), (0.0, -8.0), (9.0, 0.0)], 3.0, hex(0xb57f2c));
+            pen.line(&[(0.0, -14.0), (0.0, -4.0)], 4.0, hex(0xb57f2c));
+            pen.oval(0.0, -31.0, 16.0, 19.0, gold);
+            let sky = Paint::down(hex(0xe6f5f7), hex(0x9cc9d4));
+            pen.oval(0.0, -31.0, 12.5, 15.5, sky);
+            // Whoever looks in is always there, looking out.
+            pen.oval(-1.0, -21.0, 9.0, 6.0, hex(0xffffff));
+            pen.oval(-2.0, -30.0, 6.0, 6.5, hex(0xffffff));
+            pen.poly(&[(3.0, -32.0), (3.0, -28.0), (10.0, -29.0)], hex(0xef8a34));
+            pen.oval(-0.5, -32.0, 1.3, 1.5, ink());
+            pen.line(
+                &[(-7.0, -38.0), (-2.0, -43.0)],
+                2.0,
+                hex(0xffffff).fade(0.8),
+            );
+        }
+        "cuckoo" => cuckoo(pen, t),
+        "castle" => castle(pen, t, how.mode > 0),
+        "globe" => globe(pen, t),
         other => unreachable!("nothing draws {other}"),
     }
 }
@@ -239,4 +263,219 @@ fn shop(pen: &mut Pen, t: f32) {
             loaf(pen, 9.0);
         }
     });
+}
+
+/// What the pub keeps count of: the harbour master nothing, the statue two.
+fn score(pen: &mut Pen) {
+    let wood = hex(0x8a5a3c);
+    let chalk = hex(0xf4efe4);
+    for x in [-22.0, 22.0] {
+        pen.line(&[(x * 0.8, -60.0), (x, 0.0)], 4.0, wood);
+    }
+    pen.card(-31.0, -74.0, 62.0, 56.0, 3.0, wood);
+    pen.card(-27.0, -70.0, 54.0, 48.0, 2.0, hex(0x33454a));
+    pen.line(&[(0.0, -65.0), (0.0, -27.0)], 1.8, chalk.fade(0.7));
+    pen.line(&[(-22.0, -50.0), (22.0, -50.0)], 1.8, chalk.fade(0.7));
+    // A cap, and a head of stone.
+    pen.oval(-13.0, -58.0, 7.0, 4.0, hex(0x6f9fc4));
+    pen.line(&[(-20.0, -55.0), (-5.0, -55.0)], 2.4, hex(0x6f9fc4));
+    pen.oval(13.0, -59.0, 5.0, 6.0, hex(0xb9b8b4));
+    pen.line(&[(6.0, -53.0), (20.0, -53.0)], 2.4, hex(0xb9b8b4));
+    pen.ring(-13.0, -37.0, 5.0, 8.0, 2.6, chalk);
+    pen.bend((8.0, -42.0), (14.0, -51.0), (18.0, -41.0), 2.6, chalk);
+    pen.line(&[(18.0, -41.0), (8.0, -29.5), (19.0, -29.5)], 2.6, chalk);
+}
+
+/// From the south, by way of a scarecrow.
+fn palm(pen: &mut Pen, t: f32) {
+    let sway = (t * 0.8).sin() * 3.0;
+    pen.oval(0.0, 0.0, 22.0, 5.0, ink().fade(0.16));
+    let bark = [hex(0xa9764a), hex(0x8f6040)];
+    for index in 0..9 {
+        let u = index as f32 / 8.0;
+        let x = 16.0 * u * u + sway * u;
+        let wide = 8.0 - 3.0 * u;
+        let y = -9.0 - 92.0 * u;
+        pen.poly(
+            &[
+                (x - wide - 1.5, y),
+                (x + wide + 1.5, y),
+                (x + wide - 1.0, y + 13.0),
+                (x - wide + 1.0, y + 13.0),
+            ],
+            bark[index % 2],
+        );
+    }
+    let top = (16.0 + sway, -106.0);
+    let leaves = [
+        (-52.0, 26.0, 0x3f7f4c),
+        (54.0, 24.0, 0x3f7f4c),
+        (-60.0, -2.0, 0x5a9c58),
+        (60.0, -4.0, 0x5a9c58),
+        (-36.0, -26.0, 0x72b063),
+        (38.0, -28.0, 0x72b063),
+    ];
+    for (index, (x, y, green)) in leaves.into_iter().enumerate() {
+        let (x, y) = (x, y + (t * 1.1 + index as f32).sin() * 2.5);
+        let up = -26.0 - y.min(0.0) * 0.4;
+        let tip = (top.0 + x, top.1 + y);
+        pen.fill(
+            Path::from(top)
+                .curve(
+                    (top.0 + x * 0.35, top.1 + up),
+                    (top.0 + x * 0.8, top.1 + up * 0.6),
+                    tip,
+                )
+                .curve(
+                    (top.0 + x * 0.7, top.1 + up * 0.1),
+                    (top.0 + x * 0.35, top.1 + up * 0.1),
+                    top,
+                )
+                .close(),
+            hex(green),
+        );
+    }
+    for (x, y) in [(-6.0, 5.0), (6.0, 6.0), (0.0, 9.0)] {
+        pen.oval(top.0 + x, top.1 + y, 5.5, 5.5, hex(0x6b3f2d));
+        pen.oval(top.0 + x - 1.5, top.1 + y - 2.0, 1.6, 1.6, hex(0xb98a63));
+    }
+}
+
+/// A small one, on a string. It rains a little, on nobody in particular.
+fn cloud(pen: &mut Pen, t: f32) {
+    let (x, y) = (-34.0 + (t * 0.5).sin() * 8.0, -92.0 + (t * 0.8).cos() * 4.0);
+    pen.bend(
+        (0.0, 0.0),
+        (x * 0.1, y * 0.5),
+        (x, y + 12.0),
+        1.8,
+        hex(0xffffff).fade(0.95),
+    );
+    for index in 0..5 {
+        let fall = (t * 0.7 + index as f32 * 0.37).fract();
+        let drop = (x - 26.0 + index as f32 * 13.0, y + 16.0 + fall * 34.0);
+        let blue = hex(0x5a9cc0).fade(0.85 * (1.0 - fall));
+        pen.line(&[drop, (drop.0 - 1.5, drop.1 + 6.0)], 2.2, blue);
+    }
+    for (dx, dy, rx, ry, colour) in [
+        (0.0, 5.0, 40.0, 13.0, 0xcbdbe6),
+        (-20.0, -1.0, 20.0, 15.0, 0xe4edf3),
+        (20.0, 0.0, 21.0, 14.0, 0xdbe7ef),
+        (0.0, -9.0, 23.0, 19.0, 0xf6fafc),
+        (0.0, 2.0, 37.0, 11.0, 0xeef4f8),
+    ] {
+        pen.oval(x + dx, y + dy, rx, ry, hex(colour));
+    }
+    for side in [-7.0, 7.0] {
+        pen.oval(x + side, y - 3.0, 2.0, 2.6, ink());
+        pen.oval(x + side * 2.0, y + 3.0, 4.0, 2.4, hex(0xe89a9a).fade(0.6));
+    }
+    pen.bend(
+        (x - 4.0, y + 2.5),
+        (x, y + 6.0),
+        (x + 4.0, y + 2.5),
+        1.8,
+        ink(),
+    );
+}
+
+/// It is five whenever the gull is hungry.
+fn cuckoo(pen: &mut Pen, t: f32) {
+    let wood = Paint::across(hex(0xa9764a), hex(0x7b4f34));
+    pen.card(-19.0, -44.0, 38.0, 46.0, 3.0, wood);
+    pen.poly(
+        &[(-27.0, -42.0), (27.0, -42.0), (0.0, -66.0)],
+        hex(0xb8483c),
+    );
+    pen.oval(0.0, -14.0, 13.0, 13.0, cream());
+    let (s, c) = (5.0 * std::f32::consts::TAU / 12.0).sin_cos();
+    pen.line(&[(0.0, -14.0), (s * 7.0, -14.0 - c * 7.0)], 2.6, ink());
+    pen.line(&[(0.0, -14.0), (0.0, -24.0)], 2.0, ink());
+    pen.oval(0.0, -36.0, 8.0, 7.0, hex(0x33292d));
+    // Out it comes, now and then.
+    let out = ((t * 0.5).sin() * 6.0 - 4.6).clamp(0.0, 1.0);
+    if out > 0.0 {
+        let x = -12.0 * out;
+        pen.oval(x * 0.5, -35.0, 8.0, 5.5, hex(0xffffff));
+        pen.oval(x, -38.0, 5.5, 5.5, hex(0xffffff));
+        pen.poly(
+            &[(x - 4.0, -40.0), (x - 4.0, -35.5), (x - 12.0, -36.5)],
+            hex(0xef8a34),
+        );
+        pen.oval(x - 1.5, -39.5, 1.2, 1.4, ink());
+    }
+    for x in [-7.0, 7.0] {
+        let low = 16.0 + (t * 0.6 + x).sin() * 4.0;
+        pen.line(&[(x, 2.0), (x, low)], 1.6, hex(0xc98a2d));
+        pen.oval(x, low + 4.0, 3.0, 5.0, hex(0x6b3f2d));
+    }
+}
+
+/// Walls of sand, and somebody behind them.
+fn castle(pen: &mut Pen, t: f32, let_out: bool) {
+    let sand = Paint::across(hex(0xf2dba6), hex(0xcfa869));
+    let shade = hex(0xb98f55);
+    pen.oval(0.0, 1.0, 58.0, 7.0, shade.fade(0.45));
+    let wall = |pen: &mut Pen, x: f32, wide: f32, high: f32| {
+        pen.poly(
+            &[
+                (x - wide - 3.0, 0.0),
+                (x + wide + 3.0, 0.0),
+                (x + wide, -high),
+                (x - wide, -high),
+            ],
+            sand,
+        );
+        let mut tooth = -wide;
+        while tooth < wide {
+            pen.rect(x + tooth, -high - 6.0, wide * 0.4, 7.0, hex(0xe6c78b));
+            tooth += wide * 0.8;
+        }
+    };
+    wall(pen, 0.0, 30.0, 34.0);
+    wall(pen, -36.0, 14.0, 48.0);
+    wall(pen, 36.0, 14.0, 48.0);
+    for x in [-36.0, 36.0] {
+        pen.oval(x, -34.0, 3.6, 5.0, hex(0x6b4a34));
+    }
+    // Whoever it is let to looks out of the front door.
+    pen.oval(0.0, -10.0, 13.0, 15.0, hex(0x6b4a34));
+    pen.rect(-14.0, 0.0, 28.0, 5.5, hex(0xe9cd96));
+    if let_out {
+        let up = (t * 0.7).sin() * 1.6;
+        pen.oval(0.0, -3.0 + up, 9.0, 6.0, hex(0xd6503f));
+        for x in [-4.0, 4.0] {
+            pen.line(&[(x, -6.0 + up), (x, -12.0 + up)], 1.8, hex(0xb8382c));
+            pen.oval(x, -13.0 + up, 3.0, 3.0, hex(0xffffff));
+            pen.oval(x, -13.0 + up, 1.3, 1.6, ink());
+        }
+    }
+    pen.line(&[(36.0, -52.0), (36.0, -80.0)], 2.4, hex(0x7b563c));
+    let wave = (t * 3.0).sin() * 3.0;
+    pen.poly(
+        &[(37.0, -80.0), (58.0, -73.0 + wave), (37.0, -66.0)],
+        hex(0x2f7f86),
+    );
+}
+
+/// A bottle it is always winter in.
+fn globe(pen: &mut Pen, t: f32) {
+    pen.oval(0.0, 1.0, 34.0, 6.0, ink().fade(0.2));
+    let glass = Paint::down(hex(0xdff1f5), hex(0x9fc8d6));
+    pen.card(-11.0, -84.0, 22.0, 24.0, 5.0, glass);
+    pen.card(-9.0, -94.0, 18.0, 14.0, 3.0, hex(0xb98a5b));
+    pen.card(-32.0, -66.0, 64.0, 67.0, 22.0, glass);
+    pen.oval(0.0, -7.0, 27.0, 7.0, hex(0xffffff));
+    pen.at((0.0, -7.0), |pen| {
+        kept(pen, "mini", Still::default());
+    });
+    for index in 0..11 {
+        let i = index as f32;
+        let fall = (t * 0.16 + i * 0.618).fract();
+        let x = ((i * 2.4).sin() * 23.0) + (t + i).sin() * 2.0;
+        pen.oval(x, -60.0 + fall * 50.0, 1.9, 1.9, hex(0xffffff));
+    }
+    let shine = hex(0xffffff).fade(0.6);
+    pen.line(&[(-25.0, -48.0), (-25.0, -26.0)], 3.4, shine);
+    pen.line(&[(-6.0, -78.0), (-6.0, -70.0)], 2.6, shine);
 }

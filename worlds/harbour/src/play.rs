@@ -528,6 +528,8 @@ pub fn shrug(
 ) -> Timeline {
     let mut hand = Hand::new(start, spot);
     let alone = Scene {
+        or: None,
+        other: None,
         id: "",
         things: vec![thing],
         spot: None,
