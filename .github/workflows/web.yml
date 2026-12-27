@@ -53,8 +53,12 @@ jobs:
           version="$(cargo metadata --no-deps --format-version 1 --locked \
             | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "harbour-web"))')"
           name="World-Machine-v$version-web"
+          # The cache brings back the folders of an earlier run, and a move
+          # into one of them would put the page a folder deeper.
+          rm -rf target/web-package
           mkdir -p target/web-package
           mv target/site "target/web-package/$name"
+          test -f "target/web-package/$name/index.html"
           (cd target/web-package && zip -qr "$name.zip" "$name" && sha256sum "$name.zip" > "$name.zip.sha256")
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
