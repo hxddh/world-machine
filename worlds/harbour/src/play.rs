@@ -24,6 +24,9 @@ use crate::cast::{self, Actor, RESIDENTS, SPOTS, THINGS, WIDE};
 use crate::marks;
 use crate::{Scene, Words};
 
+mod chain;
+pub use chain::act_out;
+
 /// What about an actor a scene can move.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Part {
@@ -329,6 +332,15 @@ pub struct Photo {
     pub width: f32,
 }
 
+/// From when, what is looked at: its middle, and how wide it is.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Aim {
+    pub at: f32,
+    pub x: f32,
+    pub y: f32,
+    pub width: f32,
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Sound {
     Once(&'static str),
@@ -351,7 +363,11 @@ pub struct Timeline {
     pub bursts: Vec<Shown<Burst>>,
     pub sounds: Vec<(f32, Sound)>,
     pub photo: Photo,
-    /// When the scene itself begins, if something was carried there first.
+    /// What is looked at, and from when, in a chain.
+    pub aims: Vec<Aim>,
+    /// When each link of a chain begins.
+    pub links: Vec<f32>,
+    /// When the scene itself begins, if something led to it.
     pub begins: f32,
     pub length: f32,
 }
@@ -389,6 +405,8 @@ impl Timeline {
                 y: cast::HIGH / 2.0,
                 width: WIDE,
             },
+            aims: Vec::new(),
+            links: Vec::new(),
             begins: 0.0,
             length: 0.0,
         }
@@ -477,95 +495,6 @@ pub fn perform(
     placed: &[(usize, usize)],
 ) -> Result<Timeline, String> {
     Hand::new(start, spot).act(scene, dropped, placed)
-}
-
-/// `scene`, for something let go of at `meant` and not where the scene is:
-/// someone who wants it there comes and carries it first.
-pub fn fetched(
-    scene: &Scene,
-    meant: usize,
-    spot: usize,
-    dropped: usize,
-    start: Stage,
-    placed: &[(usize, usize)],
-) -> Result<Timeline, String> {
-    let mut hand = Hand::new(start, meant);
-    let landed: Vec<_> = placed
-        .iter()
-        .map(|(thing, at)| (*thing, if *thing == dropped { meant } else { *at }))
-        .collect();
-    let thing = Actor::thing(dropped);
-    hand.set_down(dropped, scene, &landed);
-    let who = Actor::resident(scene.carrier().ok_or("nobody is there to carry it")?);
-    let x = hand.stage.x(thing);
-    let side = if hand.stage.x(who) < x { -30.0 } else { 30.0 };
-    hand.walk(who, x + side, hand.at.y + 4.0, 560.0);
-    hand.look(who, x);
-    hand.mood(who, Mood::Idea, 1.0);
-    hand.now += 0.5;
-    hand.made.carried.push(Shown {
-        start: hand.now,
-        end: f32::MAX,
-        what: (who, thing),
-    });
-    hand.hear(Sound::Once("pop"));
-    let to = Spot::of(spot);
-    hand.walk(who, to.x + side, to.y + 4.0, 500.0);
-    hand.release(thing);
-    hand.made.begins = hand.now;
-    (hand.spot, hand.at) = (spot, to);
-    hand.act(scene, dropped, placed)
-}
-
-/// `thing` put down where nothing new happens: someone looks, and says so.
-pub fn shrug(
-    thing: usize,
-    spot: usize,
-    start: Stage,
-    placed: &[(usize, usize)],
-    line: Words,
-    turn: usize,
-) -> Timeline {
-    let mut hand = Hand::new(start, spot);
-    let alone = Scene {
-        or: None,
-        other: None,
-        id: "",
-        things: vec![thing],
-        spot: None,
-        who: Vec::new(),
-        title: Words::default(),
-        caption: Words::default(),
-        takes: Vec::new(),
-        leaves: None,
-        after: None,
-        wish: None,
-        clue: None,
-        moves: Vec::new(),
-    };
-    hand.set_down(thing, &alone, placed);
-    let at = Spot::of(spot);
-    let mut near: Vec<_> = (0..RESIDENTS.len()).map(Actor::resident).collect();
-    near.sort_by(|a, b| {
-        let far = |who: &Actor| {
-            let (x, y) = (hand.stage.x(*who), hand.stage.y(*who));
-            (x - at.x).hypot((y - at.y) * 2.0)
-        };
-        far(a).total_cmp(&far(b))
-    });
-    let who = near[turn % 3];
-    let side = if hand.stage.x(who) < at.x {
-        -132.0
-    } else {
-        132.0
-    };
-    hand.walk(who, hand.across(side), hand.at.y + 6.0, 300.0);
-    hand.look(who, at.x);
-    hand.mood(who, Mood::Wonder, 1.1);
-    hand.now += 0.7;
-    hand.say(who, line);
-    let end = hand.now;
-    hand.made.finish(end + 0.4)
 }
 
 /// From wherever everyone was left to a new morning.
@@ -1263,6 +1192,12 @@ impl Hand {
             Part::X => (self.stage.x(who) + by).clamp(36.0, WIDE - 36.0),
             _ => self.stage.y(who) + by,
         })
+    }
+
+    /// When everything that has begun is over.
+    fn over(&self) -> f32 {
+        let moves = self.made.moves.iter().map(|step| step.end);
+        moves.fold(self.now, f32::max)
     }
 
     fn set(&mut self, who: Actor, part: Part, to: f32) {

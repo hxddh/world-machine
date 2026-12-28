@@ -1,91 +1,116 @@
 //! How a day goes: the tide has brought three things, one is put down, what
-//! comes of it is acted out and kept, and the night takes everyone home.
+//! it sets off is acted out, and the night takes everyone home.
 //!
 //! The harbour itself is [`Harbour`]'s, changed only by its actions. This
 //! holds what is showing: a clock, and the timeline it runs along.
 
 use harbour::cast::Actor;
+use harbour::chain::{trail, Chain};
 use harbour::play::{
-    dawn, fetched, gathered, last_night, pastime, perform, shrug, Frame, Part, Sound, Stage,
-    Timeline,
+    act_out, dawn, last_night, pastime, perform, Frame, Part, Sound, Stage, Timeline,
 };
-use harbour::{scenes, small_talk, Day, Harbour, HarbourError, Page};
+use harbour::{scenes, Harbour, HarbourError, Invite, Page};
 use harbour_art::Season;
 
 /// Seconds the evening takes.
 const DUSK: f32 = 1.1;
+/// Seconds before what came of the day can be left behind.
+const BREATH: f32 = 0.5;
 /// Seconds between one small thing to do and the next.
 const REST: f32 = 4.0;
-/// Seconds a quiet day is left to be read.
-const QUIET: f32 = 2.6;
-/// The most people who show what is on their minds at once.
-const MINDS: usize = 2;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Phase {
     /// The tide has come; nothing is down yet.
     Morning,
-    /// A new scene is playing.
-    Scene(usize),
-    /// Nothing new came of it.
-    Quiet,
-    /// The new page, being looked at.
-    Page(usize),
+    /// One thing sets off another.
+    Chain,
+    /// All of it has happened.
+    Done,
     Dusk,
     Dawn,
-    /// The night the album is full, before its picture is taken.
+    /// The night the album is full.
     Last,
-    /// The season's picture.
-    Over,
     /// An old page, being played again.
     Again(usize),
-    /// A page from a friend's harbour, played and then looked at.
-    Sent(usize),
+}
+
+/// What came of putting something down.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Outcome {
+    /// How many things happened after the first.
+    pub links: usize,
+    pub trail: Vec<Actor>,
+    /// The new page of the album it came to.
+    pub scene: Option<usize>,
+    /// Whether it went on for longer than anything before.
+    pub record: bool,
+    /// The longest anything had gone on until then.
+    pub before: usize,
+}
+
+/// A friend's harbour, on the morning they sent. Nothing in it is kept.
+struct Visit {
+    harbour: Harbour,
+    /// How far the friend's own thing went, and then the visitor's.
+    theirs: usize,
+    ours: Option<usize>,
 }
 
 pub struct Game {
-    harbour: Harbour,
+    own: Harbour,
+    visit: Option<Visit>,
     phase: Phase,
     timeline: Timeline,
     clock: f32,
-    /// The page that is played again, or that a friend sent.
-    old: Option<Page>,
+    outcome: Option<Outcome>,
+    /// The page that is played again, and what it is played over.
+    old: Option<(Page, Phase, Timeline, f32)>,
     /// Seconds since anyone did anything small.
     rest: f32,
-    turn: u64,
-    /// Seconds since the tide came.
-    morning: f32,
+    turn: usize,
     /// Nobody strolls about while the player thinks.
     pub calm: bool,
-    hint: Option<usize>,
     unsaved: bool,
+}
+
+fn names(marks: &[String]) -> Vec<&str> {
+    marks.iter().map(String::as_str).collect()
 }
 
 impl Game {
     pub fn new(harbour: Harbour) -> Self {
         let mut game = Self {
             timeline: Timeline::still(Stage::morning(&[], &[])),
-            harbour,
+            own: harbour,
+            visit: None,
             phase: Phase::Morning,
             clock: 0.0,
+            outcome: None,
             old: None,
             rest: 0.0,
             turn: 0,
-            morning: 0.0,
             calm: false,
-            hint: None,
             unsaved: true,
         };
-        // Left in the middle of a day that was already decided.
-        if game.harbour.done() && !game.harbour.over() {
-            let _ = game.harbour.next_day();
-        }
-        game.settle();
+        game.wake();
         game
     }
 
+    /// The player's own harbour.
+    pub fn own(&self) -> &Harbour {
+        &self.own
+    }
+
+    /// The harbour that is showing: their own, or a friend's.
     pub fn harbour(&self) -> &Harbour {
-        &self.harbour
+        self.visit.as_ref().map_or(&self.own, |it| &it.harbour)
+    }
+
+    /// In a friend's harbour, how far their thing went and how far the
+    /// visitor's, once it has gone.
+    pub fn visiting(&self) -> Option<(usize, Option<usize>)> {
+        self.visit.as_ref().map(|it| (it.theirs, it.ours))
     }
 
     pub fn phase(&self) -> &Phase {
@@ -93,63 +118,70 @@ impl Game {
     }
 
     pub fn season(&self) -> Season {
-        let playing = matches!(self.phase, Phase::Again(_) | Phase::Sent(_));
-        let old = self.old.as_ref().filter(|_| playing);
-        Season::of(old.map_or(self.harbour.season(), |page| page.season))
+        let old = self.old.as_ref().map(|(page, ..)| page.day);
+        Season::of(harbour::season(old.unwrap_or(self.harbour().day())))
     }
 
     pub fn page(&self, scene: usize) -> Option<Page> {
-        self.harbour
-            .pages()
-            .into_iter()
-            .find(|page| page.scene == scene)
+        let mut pages = self.own.pages().into_iter();
+        pages.find(|page| page.scene == scene)
     }
 
-    /// What someone said today about something still to be seen.
-    pub fn hint(&self) -> Option<usize> {
-        self.hint
+    /// What came of today's thing, once it has all happened.
+    pub fn outcome(&self) -> Option<&Outcome> {
+        self.outcome.as_ref().filter(|_| self.phase == Phase::Done)
     }
 
-    /// Seconds into the morning, while nothing is down yet.
-    pub fn morning(&self) -> f32 {
-        self.morning
+    /// The longest anything has gone on, and how many pages the album has:
+    /// what is still happening is not given away.
+    pub fn best(&self) -> usize {
+        self.going().map_or(self.harbour().best(), |it| it.before)
     }
 
-    /// Who has what on their mind today: first those whose thing is to be
-    /// had, and only a few at once.
-    pub fn minds(&self) -> Vec<(usize, Vec<usize>)> {
-        let day = (self.harbour.season() * harbour::DAYS + self.harbour.day()) as usize;
-        let mut had = self.harbour.offer();
-        had.extend(self.harbour.standing().iter().map(|(thing, _)| *thing));
-        let mut wishes = self.harbour.wishes();
-        // Not the same two every morning.
-        if !wishes.is_empty() {
-            let from = day % wishes.len();
-            wishes.rotate_left(from);
+    pub fn seen(&self) -> usize {
+        let new = self.going().is_some_and(|it| it.scene.is_some());
+        self.own.pages().len() - usize::from(new)
+    }
+
+    fn going(&self) -> Option<&Outcome> {
+        let here = self.phase == Phase::Chain && self.visit.is_none();
+        self.outcome.as_ref().filter(|_| here)
+    }
+
+    /// How many things have happened so far, while they do.
+    pub fn count(&self) -> usize {
+        if self.phase != Phase::Chain || self.at_scene() {
+            return 0;
         }
-        let to_be_had = |things: &[usize]| things.iter().any(|thing| had.contains(thing));
-        wishes.sort_by_key(|(_, things, _)| !to_be_had(things));
-        let mut minds: Vec<(usize, Vec<usize>)> = Vec::new();
-        for (who, things, _) in wishes {
-            let another = minds
-                .iter()
-                .all(|(other, same)| *other != who && *same != things);
-            if another && minds.len() < if to_be_had(&things) { MINDS } else { 1 } {
-                minds.push((who, things));
+        let begun = self.timeline.links.iter();
+        begun.filter(|at| **at <= self.clock).count().max(1) - 1
+    }
+
+    fn at_scene(&self) -> bool {
+        match self.phase {
+            Phase::Chain | Phase::Done => {
+                let scene = self.outcome.as_ref().and_then(|it| it.scene);
+                scene.is_some() && self.clock >= self.timeline.begins
             }
+            Phase::Again(_) => true,
+            _ => false,
         }
-        minds
     }
 
-    /// Where the picture is to be looked at closely, if anywhere: the middle
-    /// of the scene, and how much of the harbour across it needs.
+    /// Where to look, if anywhere: the middle of what happens, and how much
+    /// of the harbour across it needs.
     pub fn close(&self) -> Option<(f32, f32, f32)> {
-        let playing = matches!(
-            self.phase,
-            Phase::Scene(_) | Phase::Page(_) | Phase::Again(_) | Phase::Sent(_)
-        );
-        let photo = self.timeline.photo;
-        (playing && self.clock >= self.timeline.begins).then_some((photo.x, photo.y, photo.width))
+        if self.at_scene() {
+            let photo = self.timeline.photo;
+            return Some((photo.x, photo.y, photo.width * 1.6));
+        }
+        if self.phase != Phase::Chain {
+            return None;
+        }
+        // A little ahead of what happens.
+        let mut aims = self.timeline.aims.iter().rev();
+        let aim = aims.find(|aim| aim.at <= self.clock + 0.25)?;
+        Some((aim.x, aim.y - 30.0, aim.width))
     }
 
     /// Whether the harbour has changed since this was last asked.
@@ -185,30 +217,30 @@ impl Game {
 
     /// The harbour as it stands, with nothing going on.
     fn settle(&mut self) {
-        let marks = self.harbour.marks();
-        let marks: Vec<_> = marks.iter().map(String::as_str).collect();
-        let phase = if self.harbour.over() {
-            Phase::Over
-        } else {
-            Phase::Morning
-        };
-        let standing = self.harbour.standing();
-        self.morning = 0.0;
-        if phase == Phase::Over && self.harbour.ends() {
-            return self.show(Phase::Last, last_night(&standing, &marks));
-        }
-        let stage = if phase == Phase::Over && self.harbour.year_ends() {
-            gathered(&standing, &marks)
-        } else {
-            Stage::morning(&standing, &marks)
-        };
-        self.show(phase, Timeline::still(stage));
+        let (standing, marks) = (self.harbour().standing(), self.harbour().marks());
+        let stage = Stage::morning(&standing, &names(&marks));
+        self.show(Phase::Morning, Timeline::still(stage));
     }
 
-    /// Everyone where they are now, on their feet, with `placed` standing.
+    /// Their own harbour again: a day that was over is not gone back to.
+    fn wake(&mut self) {
+        if self.own.done() && self.own.ends() {
+            return self.last();
+        }
+        if self.own.done() && self.own.next_day().is_ok() {
+            self.unsaved = true;
+        }
+        self.settle();
+    }
+
+    fn last(&mut self) {
+        let (standing, marks) = (self.own.standing(), self.own.marks());
+        self.show(Phase::Last, last_night(&standing, &names(&marks)));
+    }
+
+    /// Everyone where they are now, on their feet, before `placed`.
     fn as_it_stands(&self, placed: &[(usize, usize)], marks: &[String]) -> Stage {
-        let marks: Vec<_> = marks.iter().map(String::as_str).collect();
-        let mut stage = Stage::morning(placed, &marks);
+        let mut stage = Stage::morning(placed, &names(marks));
         let here = self.timeline.at(self.clock).stage;
         for actor in Actor::all() {
             if actor.as_resident().is_some() || actor == Actor::GULL {
@@ -221,132 +253,145 @@ impl Game {
         stage
     }
 
-    /// Puts `thing` down at `spot`, and begins what comes of it.
+    /// Puts `thing` down at `spot`, and sets off what comes of it.
     pub fn put(&mut self, thing: usize, spot: usize) -> Result<(), HarbourError> {
         if !self.open() {
             return Ok(());
         }
-        let day = self.harbour.put(thing, spot)?;
-        self.unsaved = true;
-        self.turn += 1;
-        match day {
-            Day::Scene(scene) => {
-                if let Some(page) = self.page(scene) {
-                    let start = self.as_it_stands(&page.stood, &page.marks);
-                    let phase = Phase::Scene(scene);
-                    let told = if page.spot == spot {
-                        perform(&scenes()[scene], spot, thing, start, &page.stood)
-                    } else {
-                        let scene = &scenes()[scene];
-                        fetched(scene, spot, page.spot, thing, start, &page.stood)
-                    };
-                    self.play(phase, told);
-                }
+        let (board, marks) = (self.harbour().standing(), self.harbour().marks());
+        let (day, best) = (self.harbour().day(), self.harbour().best());
+        let start = self.as_it_stands(&board, &marks);
+        let made = match &mut self.visit {
+            Some(visit) => {
+                let made = visit.harbour.put(thing, spot)?;
+                visit.ours = Some(made.links.len() - 1);
+                made
             }
-            Day::Quiet => {
-                let placed = self.harbour.standing();
-                let start = self.as_it_stands(&placed, &self.harbour.marks());
-                let lines = small_talk(thing);
-                let line = lines[self.turn as usize % lines.len()];
-                self.hint = self.harbour.hint(thing);
-                let turn = self.turn as usize;
-                self.show(Phase::Quiet, shrug(thing, spot, start, &placed, line, turn));
+            None => {
+                let made = self.own.put(thing, spot)?;
+                self.unsaved = true;
+                made
             }
-        }
+        };
+        self.act(start, &board, &made, day as usize + spot, best);
         Ok(())
     }
 
-    fn play(&mut self, phase: Phase, told: Result<Timeline, String>) {
-        match told {
-            Ok(timeline) => self.show(phase, timeline),
-            // Every scene is played at every spot in the harbour's tests.
-            Err(error) => {
-                eprintln!("world-machine: {error}");
-                self.settle();
-            }
-        }
+    fn act(
+        &mut self,
+        start: Stage,
+        board: &[(usize, usize)],
+        made: &Chain,
+        turn: usize,
+        best: usize,
+    ) {
+        let links = made.links.len() - 1;
+        self.outcome = Some(Outcome {
+            links,
+            trail: trail(&made.links),
+            scene: made.scene.map(|(scene, ..)| scene),
+            // The first of all is no record yet.
+            record: self.visit.is_none() && best > 0 && links > best,
+            before: best,
+        });
+        self.show(Phase::Chain, act_out(start, board, made, turn));
     }
 
-    /// Plays an old page again, over whatever the harbour is now.
+    /// Plays an old page again, over whatever is showing.
     pub fn play_again(&mut self, scene: usize) {
-        if !matches!(self.phase, Phase::Morning | Phase::Page(_) | Phase::Over) {
+        if self.visit.is_some() || !matches!(self.phase, Phase::Morning | Phase::Done) {
             return;
         }
-        if let Some(page) = self.page(scene) {
-            self.play_page(Phase::Again(scene), page);
-        }
-    }
-
-    fn play_page(&mut self, phase: Phase, page: Page) {
-        let marks: Vec<_> = page.marks.iter().map(String::as_str).collect();
-        let start = Stage::morning(&page.stood, &marks);
-        let scene = &scenes()[page.scene];
-        let told = perform(scene, page.spot, page.thing, start, &page.stood);
-        self.old = Some(page);
-        self.play(phase, told);
-    }
-
-    /// Something a friend sent has come: the tide brings the thing, and
-    /// what came of it there is shown, unless something is going on here.
-    pub fn open_bottle(&mut self, page: Page) {
-        if self.harbour.wash_up(page.thing).is_ok() {
-            self.unsaved = true;
-        }
-        if matches!(
-            self.phase,
-            Phase::Morning | Phase::Last | Phase::Over | Phase::Sent(_)
-        ) {
-            self.play_page(Phase::Sent(page.scene), page);
-        }
-    }
-
-    /// Whether what a friend sent has been played, and is there to be read.
-    pub fn read_out(&self) -> bool {
-        matches!(self.phase, Phase::Sent(_)) && self.clock >= self.timeline.length
-    }
-
-    /// Gives a standing thing back to the sea.
-    pub fn give_back(&mut self, thing: usize) -> Result<(), HarbourError> {
-        if self.open() {
-            self.harbour.give_back(thing)?;
-            self.unsaved = true;
-            self.settle();
-        }
-        Ok(())
-    }
-
-    /// On to the next: ends what is playing, turns the page, begins the
-    /// next season.
-    pub fn go_on(&mut self) {
-        match self.phase {
-            Phase::Morning => {}
-            Phase::Scene(_) | Phase::Last => self.clock = self.clock.max(self.timeline.length),
-            Phase::Quiet if self.clock < self.timeline.length => self.clock = self.timeline.length,
-            Phase::Quiet | Phase::Page(_) => self.dusk(),
-            Phase::Sent(_) if !self.read_out() => self.clock = self.timeline.length,
-            Phase::Again(_) | Phase::Sent(_) => self.end_again(),
-            Phase::Dusk => self.clock = self.clock.max(DUSK),
-            Phase::Dawn => self.clock = self.clock.max(self.timeline.length),
-            Phase::Over => {
-                if self.harbour.begin_season().is_ok() {
-                    self.unsaved = true;
-                }
-                self.settle();
+        let Some(page) = self.page(scene) else { return };
+        let start = Stage::morning(&page.stood, &names(&page.marks));
+        match perform(&scenes()[scene], page.spot, page.thing, start, &page.stood) {
+            Ok(told) => {
+                let (phase, clock) = (self.phase.clone(), self.clock);
+                let shown = std::mem::replace(
+                    &mut self.timeline,
+                    Timeline::still(Stage::morning(&[], &[])),
+                );
+                self.old = Some((page, phase, shown, clock));
+                self.show(Phase::Again(scene), told);
             }
+            // Every scene is played at every spot in the harbour's tests.
+            Err(error) => eprintln!("world-machine: {error}"),
         }
-    }
-
-    fn dusk(&mut self) {
-        let end = self.timeline.at(self.timeline.length).stage;
-        self.show(Phase::Dusk, Timeline::still(end));
     }
 
     fn end_again(&mut self) {
-        self.settle();
-        // A page is only new until the day ends; a day cut short by an old
-        // page goes on from its evening.
-        if self.harbour.done() && !self.harbour.over() {
-            self.dusk();
+        if let Some((_, phase, timeline, clock)) = self.old.take() {
+            self.show(phase, timeline);
+            self.clock = clock;
+        }
+    }
+
+    /// A friend's morning: what they put down is seen first.
+    pub fn open_invite(&mut self, invite: &Invite) {
+        let mut harbour = Harbour::visit(invite);
+        let board = harbour.standing();
+        let Ok(made) = harbour.put(invite.thing, invite.spot) else {
+            return;
+        };
+        self.end_again();
+        self.visit = Some(Visit {
+            harbour,
+            theirs: made.links.len() - 1,
+            ours: None,
+        });
+        let start = Stage::morning(&board, &[]);
+        self.act(start, &board, &made, invite.day as usize + invite.spot, 0);
+    }
+
+    /// Back from a friend's harbour.
+    pub fn home(&mut self) {
+        if self.visit.take().is_some() {
+            self.outcome = None;
+            self.wake();
+        }
+    }
+
+    /// The same morning again, for something else.
+    pub fn once_more(&mut self) {
+        if self.phase != Phase::Done {
+            return;
+        }
+        let harbour = match &mut self.visit {
+            Some(visit) => &mut visit.harbour,
+            None => &mut self.own,
+        };
+        if let Err(error) = harbour.take_back() {
+            return eprintln!("world-machine: {error}");
+        }
+        self.unsaved |= self.visit.is_none();
+        let from = self.timeline.at(self.timeline.length).stage;
+        self.dawn(from);
+    }
+
+    fn dawn(&mut self, from: Stage) {
+        self.outcome = None;
+        let (standing, marks) = (self.harbour().standing(), self.harbour().marks());
+        self.show(Phase::Dawn, dawn(from, &standing, &names(&marks)));
+    }
+
+    /// On to the next: ends what is playing, or the day.
+    pub fn go_on(&mut self) {
+        let over = self.timeline.length;
+        match self.phase {
+            Phase::Morning => {}
+            Phase::Chain | Phase::Last | Phase::Dawn => self.clock = self.clock.max(over),
+            // Whoever hurried here has not seen it yet.
+            Phase::Done if self.clock < over + BREATH => {}
+            Phase::Done => match self.visiting() {
+                None => {
+                    let end = self.timeline.at(over).stage;
+                    self.show(Phase::Dusk, Timeline::still(end));
+                }
+                Some((_, None)) => self.once_more(),
+                Some(_) => self.home(),
+            },
+            Phase::Again(_) => self.end_again(),
+            Phase::Dusk => self.clock = self.clock.max(DUSK),
         }
     }
 
@@ -354,9 +399,6 @@ impl Game {
     pub fn tick(&mut self, seconds: f32) -> Vec<Sound> {
         let from = self.clock;
         self.clock += seconds;
-        if self.open() {
-            self.morning += seconds;
-        }
         let mut heard: Vec<_> = self.timeline.heard(from, self.clock).collect();
         let over = self.clock >= self.timeline.length;
         match self.phase {
@@ -365,58 +407,59 @@ impl Game {
                 if self.rest > REST && !self.calm {
                     self.turn += 1;
                     let stage = self.timeline.at(self.clock).stage;
-                    let placed = self.harbour.standing();
-                    self.show(Phase::Morning, pastime(stage, self.turn, &placed));
+                    let placed = self.harbour().standing();
+                    let told = pastime(stage, self.turn as u64, &placed);
+                    self.show(Phase::Morning, told);
                 }
             }
-            Phase::Scene(scene) if over => {
-                self.phase = Phase::Page(scene);
+            Phase::Chain if over => {
+                self.phase = Phase::Done;
                 heard.push(Sound::Music(false));
-                heard.push(Sound::Once("shutter"));
+                if self.outcome.as_ref().is_some_and(|it| it.scene.is_some()) {
+                    heard.push(Sound::Once("shutter"));
+                }
             }
-            Phase::Last if over => {
-                self.phase = Phase::Over;
-                heard.push(Sound::Music(false));
-                heard.push(Sound::Once("shutter"));
-            }
-            Phase::Quiet if self.clock > self.timeline.length + QUIET => self.dusk(),
             Phase::Again(_) if self.clock > self.timeline.length + 0.4 => {
                 heard.push(Sound::Music(false));
                 self.end_again();
             }
             Phase::Dusk if self.clock > DUSK => {
-                let mut night = self.frame().stage;
-                night.night = 1.0;
-                self.hint = None;
-                if self.harbour.next_day().is_ok() {
-                    self.unsaved = true;
-                }
-                if self.harbour.over() {
-                    self.settle();
+                if self.own.ends() {
+                    self.last();
                 } else {
-                    let marks = self.harbour.marks();
-                    let marks: Vec<_> = marks.iter().map(String::as_str).collect();
-                    let dawn = dawn(night, &self.harbour.standing(), &marks);
-                    self.show(Phase::Dawn, dawn);
-                    heard.push(Sound::Once("wave"));
+                    heard.push(self.tomorrow());
                 }
+            }
+            Phase::Last if over => {
+                heard.push(Sound::Music(false));
+                heard.push(self.tomorrow());
             }
             Phase::Dawn if over => self.settle(),
             _ => {}
         }
         heard
     }
+
+    fn tomorrow(&mut self) -> Sound {
+        let mut night = self.frame().stage;
+        night.night = 1.0;
+        if self.own.next_day().is_ok() {
+            self.unsaved = true;
+        }
+        self.dawn(night);
+        Sound::Once("wave")
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use harbour::{DAYS, SPOTS};
+    use harbour::SPOTS;
 
-    fn until(game: &mut Game, done: impl Fn(&Phase) -> bool) -> Vec<Sound> {
+    fn until(game: &mut Game, phase: Phase) -> Vec<Sound> {
         let mut heard = Vec::new();
-        for _ in 0..4000 {
-            if done(game.phase()) {
+        for _ in 0..6000 {
+            if *game.phase() == phase {
                 return heard;
             }
             heard.extend(game.tick(1.0 / 30.0));
@@ -424,61 +467,84 @@ mod tests {
         panic!("stuck at {:?}", game.phase());
     }
 
-    /// Something of today's that shows something new, if there is one.
-    fn something_new(game: &Game) -> Option<(usize, usize)> {
-        let harbour = game.harbour();
-        harbour.offer().into_iter().find_map(|thing| {
-            (0..SPOTS.len())
-                .filter(|spot| harbour.room(*spot, None))
-                .find(|spot| harbour.would(thing, *spot).is_some())
-                .map(|spot| (thing, spot))
-        })
+    /// On from what came of the day, once it has been seen.
+    fn leave(game: &mut Game) {
+        game.go_on();
+        assert_eq!(*game.phase(), Phase::Done, "not at once");
+        game.tick(1.0);
+        game.go_on();
+    }
+
+    /// Something of today's that comes to a scene, the longer the better.
+    fn best(harbour: &Harbour) -> (usize, usize) {
+        let offer = harbour.offer().into_iter();
+        let all = offer.flat_map(|thing| (0..SPOTS.len()).map(move |spot| (thing, spot)));
+        let worth = |(thing, spot): &(usize, usize)| {
+            let made = harbour.would(*thing, *spot);
+            (made.scene.is_some(), made.links.len())
+        };
+        all.max_by_key(worth).unwrap()
+    }
+
+    /// The first morning on which something comes to a scene.
+    fn game() -> Game {
+        let mut harbour = Harbour::new(3);
+        loop {
+            let (thing, spot) = best(&harbour);
+            if harbour.would(thing, spot).scene.is_some() {
+                return Game::new(harbour);
+            }
+            harbour.put(thing, spot).unwrap();
+            harbour.next_day().unwrap();
+        }
     }
 
     #[test]
     fn a_day_goes_from_the_tide_to_a_new_page_to_the_next_tide() {
-        let mut game = Game::new(Harbour::new(3));
+        let mut game = game();
         assert!(game.open() && game.take_unsaved());
-        let (thing, spot) = something_new(&game).unwrap();
+        let day = game.own().day();
+        let (thing, spot) = best(game.harbour());
         game.put(thing, spot).unwrap();
         assert!(game.take_unsaved());
-        let Phase::Scene(scene) = *game.phase() else {
-            panic!("{:?}", game.phase());
-        };
-        let heard = until(&mut game, |phase| matches!(phase, Phase::Page(_)));
-        assert!(heard.contains(&Sound::Once("thud")));
-        assert!(game.page(scene).is_some());
+        assert_eq!((game.phase(), game.outcome()), (&Phase::Chain, None));
+        let mut most = 0;
+        while *game.phase() == Phase::Chain {
+            assert!(game.close().is_some());
+            assert_eq!(game.seen(), 0);
+            most = most.max(game.count());
+            game.tick(1.0 / 30.0);
+        }
+        let outcome = game.outcome().unwrap().clone();
+        assert_eq!(outcome.links, most);
+        assert_eq!(outcome.trail[0], Actor::thing(thing));
+        assert!(game.page(outcome.scene.unwrap()).is_some());
+        // It stays until the player has had enough of it.
+        for _ in 0..900 {
+            game.tick(0.1);
+        }
+        assert_eq!(*game.phase(), Phase::Done);
         game.go_on();
-        until(&mut game, |phase| *phase == Phase::Dawn);
+        until(&mut game, Phase::Dawn);
         assert!(game.frame().stage.night > 0.9);
-        until(&mut game, |phase| *phase == Phase::Morning);
-        assert_eq!(game.harbour().day(), 2);
+        until(&mut game, Phase::Morning);
+        assert_eq!(game.own().day(), day + 1);
         assert_eq!(game.frame().stage.night, 0.0);
     }
 
     #[test]
-    fn a_season_ends_with_its_picture_and_another_begins() {
-        let mut game = Game::new(Harbour::new(11));
-        for day in 1..=DAYS {
-            assert_eq!(game.harbour().day(), day);
-            let (thing, spot) = something_new(&game).unwrap_or_else(|| {
-                let spot = (0..SPOTS.len()).find(|spot| game.harbour().room(*spot, None));
-                (game.harbour().offer()[0], spot.unwrap())
-            });
-            game.put(thing, spot).unwrap();
-            // Hurried through, as an impatient player would.
-            for _ in 0..12 {
-                if matches!(game.phase(), Phase::Morning | Phase::Over) {
-                    break;
-                }
-                game.go_on();
-                game.tick(0.02);
-            }
-        }
-        assert_eq!(*game.phase(), Phase::Over);
+    fn a_day_can_be_had_again() {
+        let mut game = game();
+        let (day, before) = (game.own().day(), game.own().standing());
+        let (thing, spot) = best(game.harbour());
+        game.put(thing, spot).unwrap();
         game.go_on();
-        assert_eq!(*game.phase(), Phase::Morning);
-        assert_eq!((game.harbour().season(), game.harbour().day()), (2, 1));
+        until(&mut game, Phase::Done);
+        game.once_more();
+        until(&mut game, Phase::Morning);
+        assert_eq!((game.own().day(), game.own().standing()), (day, before));
+        assert!(game.own().offer().contains(&thing));
+        assert!(game.own().best() > 0 && game.own().pages().len() == 1);
     }
 
     #[test]
@@ -487,26 +553,57 @@ mod tests {
         harbour.put(harbour.offer()[0], 2).unwrap();
         let game = Game::new(harbour);
         assert!(game.open());
-        assert_eq!(game.harbour().day(), 2);
+        assert_eq!(game.own().day(), 2);
     }
 
     #[test]
     fn an_old_page_plays_again_and_changes_nothing() {
-        let mut game = Game::new(Harbour::new(3));
-        let (thing, spot) = something_new(&game).unwrap();
+        let mut game = game();
+        let (thing, spot) = best(game.harbour());
         game.put(thing, spot).unwrap();
-        let Phase::Scene(scene) = *game.phase() else {
-            panic!("a scene");
-        };
-        until(&mut game, |phase| matches!(phase, Phase::Page(_)));
         game.go_on();
-        until(&mut game, |phase| *phase == Phase::Morning);
+        until(&mut game, Phase::Done);
+        let outcome = game.outcome().unwrap().clone();
+        let scene = outcome.scene.unwrap();
         game.take_unsaved();
-        let before = game.harbour().world().events().len();
+        let before = game.own().world().events().len();
         game.play_again(scene);
         assert_eq!(*game.phase(), Phase::Again(scene));
-        until(&mut game, |phase| *phase == Phase::Morning);
-        assert_eq!(game.harbour().world().events().len(), before);
+        until(&mut game, Phase::Done);
+        assert_eq!(game.outcome(), Some(&outcome));
+        assert_eq!(game.own().world().events().len(), before);
+        assert!(!game.take_unsaved());
+    }
+
+    /// A friend's morning is seen, tried once and left, and one's own
+    /// harbour is as it was.
+    #[test]
+    fn a_friends_morning_is_seen_and_then_tried() {
+        let mut theirs = Harbour::new(8);
+        let (thing, spot) = best(&theirs);
+        let made = theirs.put(thing, spot).unwrap();
+        let invite = Invite::read(&theirs.invite().unwrap().name()).unwrap();
+
+        let mut game = Game::new(Harbour::new(3));
+        let before = game.own().world().events().len();
+        game.take_unsaved();
+        game.open_invite(&invite);
+        until(&mut game, Phase::Done);
+        assert_eq!(game.outcome().unwrap().trail, trail(&made.links));
+        assert_eq!(game.visiting(), Some((made.links.len() - 1, None)));
+        leave(&mut game);
+        until(&mut game, Phase::Morning);
+        assert_eq!(game.harbour().offer(), theirs.offer());
+        let other = theirs.offer().into_iter().find(|it| *it != thing).unwrap();
+        game.put(other, 0).unwrap();
+        until(&mut game, Phase::Done);
+        let ours = game.outcome().unwrap().links;
+        assert_eq!(game.visiting(), Some((made.links.len() - 1, Some(ours))));
+        // It can be sent back.
+        assert_eq!(game.harbour().invite().unwrap().thing, other);
+        leave(&mut game);
+        assert!(game.open() && game.visiting().is_none());
+        assert_eq!(game.own().world().events().len(), before);
         assert!(!game.take_unsaved());
     }
 
@@ -532,12 +629,11 @@ mod tests {
     #[test]
     fn nobody_jumps_when_a_thing_is_put_down() {
         let mut game = Game::new(Harbour::new(3));
-        let (thing, spot) = something_new(&game).unwrap();
         for _ in 0..170 {
             game.tick(1.0 / 30.0);
         }
         let before = game.frame().stage;
-        game.put(thing, spot).unwrap();
+        game.put(game.harbour().offer()[0], 3).unwrap();
         let after = game.frame().stage;
         for who in 0..8 {
             let who = Actor::resident(who);
@@ -545,34 +641,26 @@ mod tests {
         }
     }
 
-    /// The night the album is full is seen before its picture is.
+    /// The night the album is full nobody goes home, and then it is another
+    /// day like any other.
     #[test]
-    fn the_last_night_plays_and_then_its_picture_is_taken() {
+    fn the_last_night_plays_and_the_days_go_on() {
         let mut harbour = Harbour::new(3);
-        while !harbour.full() {
-            if harbour.over() {
-                harbour.begin_season().unwrap();
-            }
-            let choices: Vec<_> = harbour
-                .offer()
-                .into_iter()
-                .flat_map(|thing| (0..SPOTS.len()).map(move |spot| (thing, spot)))
-                .filter(|(thing, spot)| harbour.room(*spot, Some(*thing)))
-                .collect();
-            let comes = |(thing, spot): &&(usize, usize)| harbour.comes_of(*thing, *spot).is_some();
-            let turn = harbour.day() as usize * 7 % choices.len();
-            let (thing, spot) = *choices.iter().find(comes).unwrap_or(&choices[turn]);
+        for _ in 0..3000 {
+            let (thing, spot) = best(&harbour);
             harbour.put(thing, spot).unwrap();
-            if !harbour.full() {
-                harbour.next_day().unwrap();
+            if harbour.full() {
+                break;
             }
+            harbour.next_day().unwrap();
         }
+        assert!(harbour.ends());
+        let day = harbour.day();
         let mut game = Game::new(harbour);
         assert_eq!(*game.phase(), Phase::Last);
         assert!(game.frame().stage.night > 0.9);
-        let heard = until(&mut game, |phase| *phase == Phase::Over);
-        assert!(heard.contains(&Sound::Once("shutter")));
-        game.go_on();
-        assert_eq!(*game.phase(), Phase::Morning);
+        until(&mut game, Phase::Morning);
+        assert_eq!(game.own().day(), day + 1);
+        assert!(game.own().full() && !game.own().ends());
     }
 }

@@ -4,15 +4,15 @@
 
 Every day the tide brings three things to a small harbour. You put one of them somewhere. Then you see who comes, and what happens.
 
-![The harbour in its fourth season](docs/screenshots/harbour.jpg)
+![The harbour in autumn](docs/screenshots/harbour.jpg)
 
-A bench under the lighthouse seats two people who are not speaking. A bench on a roof seats two people who cannot get down. There are 36 things, eight people, a gull, and 164 small scenes; each scene you see becomes a page of your album, which has 156.
+It does not stay where you put it. Leave jam by the lighthouse and the gull takes it, drops it on the bed, and Mara has to come and clean up. Put balloons beside a goat and the goat goes up. Things have tempers, everyone cares about one or two of them, and nobody does more than one thing a day, so it always comes to an end. How long it goes on is up to where you begin.
 
-Some of what happens is not over the next day. Someone writes to the light across the bay, and it answers. The baker keeps cooking for two. People have something on their minds, and will carry it off themselves if you leave it in the wrong place. What comes of it stays: a table outside the bakery, a second gull, a clock that is always at five. Eight of the stories end one way or the other, depending on where you put something, and leave something else behind: your harbour has a cloud tied to a chimney, or a kite on a roof, and never both.
+![One thing has led to another](docs/screenshots/chain.jpg)
 
-A season is 28 days. After four of them everyone stands together for a picture of the harbour as you left it, and then you play on or start over. When the album is full, there is one more picture to take.
+There are 36 things, eight people and a gull. Sometimes a run of it brings the right things together, and there is a small scene: 164 of them, each a page of your album. Some belong to stories that go on for weeks, and what comes of those stays. A season is fourteen days. The harbour never starts over by itself.
 
-![The picture at the end of a year](docs/screenshots/year.jpg)
+You can have the same day again and begin somewhere else. And you can send it to a friend: the link shows them what you set off, and then it is their turn, on the same morning with the same three things.
 
 It plays in Chinese, English and Japanese, on Macs with Apple silicon, on Windows, and in a browser, a telephone's too. There is no account and nothing is uploaded ([privacy](docs/PRIVACY.md)).
 
@@ -20,7 +20,7 @@ It plays in Chinese, English and Japanese, on Macs with Apple silicon, on Window
 
 **[Play it in your browser](https://hxddh.github.io/world-machine/)**, or download it from the [Releases page](https://github.com/hxddh/world-machine/releases); the [install guide](docs/INSTALL.md) has the one step the first launch asks for. The builds are not signed or notarized yet.
 
-Any page of the album can be saved as a picture, or as one that moves, to send to someone. Or put it in the sea: that makes a link, which shows the scene to whoever opens it, and then the tide brings them the thing it was about.
+Any page of the album can be saved as a picture, or as one that moves, to send to someone.
 
 Drag a thing where you want it, or press `1`, `2` or `3`, the arrows and `Enter`. `A` opens the album and `Esc` the settings.
 

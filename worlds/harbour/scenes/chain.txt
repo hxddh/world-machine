@@ -1,0 +1,187 @@
+/ What is said while one thing sets off another. Short, for nobody stops for it.
+
+@ gull steal
+没人看见。 / Nobody saw that. / だれも見てない。
+这是给我的吧。 / For me? You shouldn't have. / ぼくにだよね。
+我先尝，免得有毒。 / I'll taste it first, for safety. / 毒見してあげる。
+放在外面就是大家的。 / Left outside means shared. / 外にあるものはみんなのもの。
+借一下，明天还。 / Just borrowing it. / 借りるだけ。
+我数到三。三。 / I'll count to three. Three. / 三つ数えるよ。三。
+@ gull catch
+谢谢款待。 / Most kind of you. / ごちそうさま。
+正好饿了。 / Perfect timing. / ちょうど空腹。
+天上掉下来的。 / It fell from the sky. / 空から降ってきた。
+这叫外卖。 / Now that's delivery. / 出前だね。
+扔得真准。 / Good throw. / いい球だ。
+@ mara carry
+吃的归我管。 / Food is my department. / 食べものは私の担当。
+趁热！ / While it's warm! / 温かいうちに！
+这得放柜台上。 / This belongs on my counter. / これは棚に並べなきゃ。
+谁把它扔在这儿？ / Who leaves this lying about? / だれ、こんな所に置いたの。
+先摆出来，再定价。 / Display first, price later. / まず並べて、値段はあと。
+正好配我的面包。 / Just right with my bread. / うちのパンに合うわ。
+@ mara back
+那是我烤的！ / I baked that! / それ、私が焼いたの！
+站住！ / Come back here! / 待ちなさい！
+又是你。 / You again. / またあなたね。
+你昨天就没付钱。 / You didn't pay yesterday either. / 昨日の分もまだよ。
+放下，慢慢放下。 / Put it down. Slowly. / 置いて。そっとね。
+@ mara shoo
+你吃的是我的招牌！ / You ate my best seller! / うちの看板商品よ！
+吐出来！ / Spit it out! / 出しなさい！
+去！去！ / Shoo! Shoo! / しっ、しっ！
+那是给客人的！ / That was for customers! / お客さんの分よ！
+你连盘子都舔了？ / You licked the plate too? / お皿までなめたの？
+@ mara catch
+接住！别碎！ / Got it! Don't crack! / 取った！割れないで！
+够做十个蛋糕。 / That's ten cakes, right there. / ケーキ十個分ね。
+差一点就成煎蛋了。 / Nearly an omelette. / 危うくオムレツ。
+@ leo hush
+有人在睡觉。 / People are sleeping. / 寝てる人がいる。
+到海边响去。 / Go be loud at the sea. / 海で鳴らして。
+安静。 / Quiet, please. / 静かに。
+我刚数到第九百只羊。 / I was on sheep nine hundred. / 羊が九百まで来てたのに。
+海不介意，我介意。 / The sea won't mind. I do. / 海は平気、ぼくは無理。
+我在写信呢。 / I'm trying to write a letter. / 手紙を書いてるんだ。
+@ noah clear
+挡着门了。 / It's in the doorway. / 戸口をふさいでる。
+借过，借过。 / Coming through. / ちょっと通るよ。
+门口不能放东西。 / Not in front of the door. / 戸の前はだめだ。
+我是店主，不是仓库。 / I run a pub, not a shed. / うちは酒場、倉庫じゃない。
+客人会绊倒的。 / Someone will trip on it. / お客がつまずく。
+往那边挪一点点。 / Just over there a bit. / ちょっとそっちへ。
+@ noah carry
+树下好想棋。 / I think better under the tree. / 木の下のほうが読める。
+来一盘。 / A quick game, then. / 一局やろう。
+今天能赢。 / Today I win. / 今日は勝てる。
+@ noah rest
+该谁走了？ / Whose move is it? / どっちの番だ？
+跟自己下，也会输。 / I can lose to myself, too. / 自分にも負けるんだ。
+嗯……再想想。 / Hmm. Let me think. / うーん……待てよ。
+@ jonas carry
+该看看海了。 / It ought to see the sea. / 海を見せてやろう。
+船上正缺一个。 / We're short of one on the boat. / 船にひとつ足りなかった。
+跟我走。 / You're with me. / ついてきな。
+码头上什么都用得上。 / A pier can use anything. / 桟橋じゃ何でも使う。
+海里的东西，回海边。 / Things of the sea go to the sea. / 海のものは海辺へ。
+我以前开船也带过一个。 / I had one aboard once. / 昔、船にも載せてたよ。
+@ jonas catch
+抓到一条鱼！ / Caught one! / 一匹釣れた！
+抱歉，颠着你们了。 / Sorry about the swell, you two. / 揺らしてすまんね。
+一滴都没洒。 / Didn't spill a drop. / 一滴もこぼしてない。
+@ evan carry
+放树底下正好。 / Just right under the tree. / 木の下にちょうどいい。
+我帮它找个阴凉。 / I'll find it some shade. / 日陰に入れてやろう。
+这个我用得上。 / I have a use for this. / これ、使えるな。
+慢慢来，不急。 / No rush. Easy does it. / ゆっくり、ゆっくり。
+别人不要，我要。 / If nobody wants it, I do. / だれもいらないなら、ぼくが。
+@ evan mend
+我修得好。 / I can fix that. / 直せるよ。
+只是有点歪。 / It's only a bit bent. / 少し曲がっただけ。
+交给我。 / Leave it to me. / まかせて。
+多出来一颗螺丝，正常。 / One screw left over. Normal. / ねじが一本余る。よくある。
+声音不对，但还活着。 / Sounds wrong, but it lives. / 音は変だけど、生きてる。
+@ evan rest
+我就躺一会儿。 / Just for a minute. / ちょっとだけ。
+正好。 / Perfect. / ぴったりだ。
+谁也别叫我。 / Nobody wake me. / だれも起こさないで。
+我是在试它结不结实。 / I'm testing if it holds. / 丈夫か試してるんだ。
+@ evan wake
+……怎么了？ / What... what is it? / ……なに？
+……到站了？ / Is this my stop? / ……着いた？
+……我没睡。 / I wasn't asleep. / ……寝てない。
+……我的床会走？ / My bed can walk? / ……ベッドが歩いた？
+@ sofia carry
+这个配海。 / This goes with the sea. / これは海に合う。
+放那边更好看。 / Prettier over there. / あっちのほうがきれい。
+光线不对。 / The light is all wrong here. / ここは光がだめ。
+往左一点，再远一点。 / Left a bit. And far away a bit. / 少し左、もう少し遠く。
+灯塔缺的就是它。 / The lighthouse was missing this. / 灯台に足りなかったのはこれ。
+@ sofia catch
+接住了。七年好运。 / Caught it. Seven years' good luck. / 取った。七年いいことあるわ。
+小心，我在里面呢！ / Careful, I'm in there! / 気をつけて、私が映ってる！
+就差这么一点。 / That close. / あとこれだけだった。
+@ emma save
+离它远一点。 / Come away from that. / それから離れて。
+这边安全。 / It's safe over here. / こっちなら安全。
+吓着你了吧。 / Did it frighten you? / びっくりしたね。
+别怕，我在。 / I've got you. / 大丈夫、いるよ。
+我们换个邻居。 / Let's find you a better neighbour. / お隣を替えようね。
+它不是故意的。 / It didn't mean it. / わざとじゃないの。
+@ emma carry
+给它找个好地方。 / I know just the place. / いい場所があるの。
+沙滩上更开心。 / Happier on the beach. / 砂浜のほうが楽しいわ。
+顺路，我带你去。 / It's on my way. / ついでだから、連れてくね。
+等一封信，要在门口等。 / You wait for letters by a door. / 手紙は戸口で待つものよ。
+天黑了，码头才需要你。 / The pier will want you after dark. / 暗くなったら桟橋で役に立つわ。
+@ mia play
+一，二，跳！ / One, two, jump! / いち、に、ジャンプ！
+坐稳了吗？ / Sitting tight? / しっかり座ってる？
+看我的！ / Watch this! / 見てて！
+会飞哦。 / Something's going to fly. / 飛ぶよ。
+@ mia fire
+这根绳子是干嘛的？ / What does this string do? / このひも、なに？
+三，二，一！ / Three, two, one! / さん、に、いち！
+我就碰一下。 / I'll only touch it once. / ちょっとさわるだけ。
+捂住耳朵！ / Cover your ears! / 耳ふさいで！
+@ mia bang
+敲起来！ / Make some noise! / 鳴らせー！
+大家起床！ / Everybody up! / みんな起きて！
+它自己让我敲的。 / It asked me to. / 鳴らしてって言われた。
+我会一首。就一首。 / I know a song. One. / 一曲だけできる。
+听！ / Listen! / 聞いて！
+@ mia ride
+抓紧了！ / Hold tight! / つかまって！
+我轻，我来。 / I'm light. My turn. / 軽いから、わたしが。
+再见！ / Goodbye, everyone! / さよならー！
+只上去一下下。 / Only up for a second. / ちょっと上まで。
+@ mia up
+再来一次！ / Again! / もう一回！
+这里看得见海！ / I can see the sea! / 海が見える！
+我飞过来的！ / I flew here! / 飛んできたよ！
+下面的人好小！ / You're all so small! / みんな小さーい！
+@ mia dress
+我是船长！ / I'm the captain! / わたしが船長！
+这件是谁的？归我了。 / Whose is this? Mine now. / だれの？もうわたしの。
+猜猜我是谁？ / Guess who! / だーれだ？
+@ goat eat
+嗝。 / Burp. / げっぷ。
+还有吗？ / Is there more? / おかわりは？
+盘子也不错。 / The plate was good, too. / お皿もいける。
+什么蛋糕？ / What cake? / なんのこと？
+@ goat butt
+让一让。 / Move. / どいて。
+这儿是我的。 / My spot. / ここ、ぼくの。
+它先看我的。 / It looked at me first. / 先に見てきたのはあっち。
+咩。 / Baa. / メェ。
+@ splat
+……是甜的。 / It's sweet, at least. / ……甘い。
+……谁的生日？ / Whose birthday is it? / ……だれの誕生日？
+……再来一块。 / I'll have another slice. / ……もう一切れ。
+……我刚洗的头。 / I'd just washed my hair. / ……髪、洗ったばかり。
+……谢谢，我饱了。 / Thank you, I'm full. / ……もう、おなかいっぱい。
+@ sting
+不是我！是它！ / It wasn't me! It was that! / わたしじゃない！あれ！
+我没动你们的蜜！ / I never touched your honey! / 蜜なんか取ってない！
+快跑快跑！ / Run, run, run! / 逃げろー！
+去海里！去海里！ / To the sea! To the sea! / 海へ！海へ！
+就不能好好说吗？ / Can't we talk about this? / 話せばわかるって！
+@ wet
+……洗过了，谢谢。 / I've had my bath, thanks. / ……お風呂なら、もう。
+水还是热的。 / It's still warm. / まだ温かい。
+我的鞋！ / My shoes! / 靴が！
+今天本来要出门的。 / I was dressed to go out. / 出かけるところだったのに。
+@ paint
+这是我吗？ / Is that me? / これ、わたし？
+我站错地方了。 / I stood in the wrong place. / 立つ場所をまちがえた。
+这个颜色还挺配。 / The colour suits me, though. / この色、意外と似合う。
+现代派。 / Very modern. / 前衛的だ。
+@ dress
+戴上就不想摘了。 / I may never take it off. / もう脱ぎたくない。
+合适吗？ / Does it suit me? / 似合う？
+我只是打开看看。 / I only looked inside. / 開けてみただけ。
+今天请叫我船长。 / Call me captain today. / 今日は船長と呼んで。
+@ sign
+路牌说还得往前。 / The sign says further on. / 看板によると、もっと先。
+哦，不是这儿。 / Oh. Not here, then. / あ、ここじゃないのか。
+它指那边，那就那边。 / It points that way, so that way. / あっちと言うなら、あっち。

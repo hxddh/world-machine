@@ -11,11 +11,11 @@ scripts/soak.sh OUT               # the same for twenty minutes, watching memory
 | What | Where |
 | --- | --- |
 | Actions, events, causes, replay | `crates/world-core` |
-| Every one of the 164 scenes can be reached, plays to its end, leaves nobody missing, and is acted more than told; a season always has something new to show; what a story leaves is there to be seen, and someone who puts things down anywhere still comes to the end of some; someone who looks at the clues fills the album within two years; a story with two endings ends one way; nobody hopes for what cannot come true; what a friend sent comes with the tide | `worlds/harbour/src/tests.rs` |
+| A chain always ends, nobody acts twice in it, every link has a cause, and everything ends up where the rules say, in 1,500 of them; the tide brings what sets something off; every one of the 164 scenes can be reached, plays to its end and leaves nobody missing; a day can be had again; a link leads to the same morning and the same chain | `worlds/harbour/src/tests.rs`, `worlds/harbour/src/play/chain.rs` |
 | Everything a scene names is drawn | `worlds/harbour-art/src/tests.rs` |
-| A day from the tide to the next tide, and the last night; the hand; saves, spoiled saves; the album; a moving picture | `apps/world-machine-desktop/src` |
+| A day from the tide to the next tide, a friend's morning, and the last night; the hand; a chain is followed wherever it goes; saves, spoiled saves; the album; a moving picture | `apps/world-machine-desktop/src` |
 | A day played with a finger, and the page's numbers | `apps/harbour-web/src/app.rs` |
-| Every page can be sent as a link, and is shown to whoever opens it | `apps/world-machine-desktop/src/bottle.rs` |
+| The link to a day | `apps/world-machine-desktop/src/invite.rs` |
 | The type has every character shown; every crate is acknowledged | `apps/world-machine-desktop/tests/bundled.rs` |
 | Sound: loudness, no clicks, cost | `crates/world-sound/tests/bars.rs` |
 

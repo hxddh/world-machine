@@ -2,9 +2,10 @@
 //! them: a call returns where they begin, and `told_size`, `floats_size` or
 //! `bytes_size` how many there are, until the next call.
 
-use crate::app::{App, Touch};
+use crate::app::App;
 use harbour::Tongue;
 use std::cell::RefCell;
+use world_machine_desktop::table::Touch;
 
 thread_local!(static APP: RefCell<Option<App>> = const { RefCell::new(None) });
 
@@ -41,11 +42,11 @@ fn written(at: *mut u8, size: usize) -> Vec<u8> {
 /// Begins the game in the save the page wrote, or a new one.
 #[no_mangle]
 pub extern "C" fn begin(seed: f64, save: *mut u8, size: usize, words: usize, calm: u32) {
-    let save = String::from_utf8(written(save, size)).unwrap_or_default();
+    let save = crate::app::unpack(written(save, size));
     let mut app = App::new(seed as u64, &save, tongue(words), calm != 0);
     APP.with(|held| {
         if let Some(old) = held.borrow_mut().take() {
-            app.resize(old.size());
+            app.table.resize(old.table.size());
             app.sound = old.sound;
         }
         *held.borrow_mut() = Some(app);
@@ -54,7 +55,7 @@ pub extern "C" fn begin(seed: f64, save: *mut u8, size: usize, words: usize, cal
 
 #[no_mangle]
 pub extern "C" fn resize(width: f32, height: f32) {
-    with(|app| app.resize((width, height)));
+    with(|app| app.table.resize((width, height)));
 }
 
 /// `kind`: 0 down, 1 moved, 2 up, 3 lost.
@@ -66,7 +67,7 @@ pub extern "C" fn touch(kind: u32, x: f32, y: f32, finger: u32) {
         2 => Touch::Up,
         _ => Touch::Lost,
     };
-    with(|app| app.touch(touch, (x, y), finger != 0));
+    with(|app| app.table.touch(touch, (x, y), finger != 0));
 }
 
 #[no_mangle]
@@ -94,13 +95,28 @@ pub extern "C" fn again(scene: usize) {
     with(|app| app.table.game.play_again(scene));
 }
 
-/// A friend has sent what the page wrote.
+/// Has today again.
 #[no_mangle]
-pub extern "C" fn open_bottle(name: *mut u8, size: usize) {
-    let name = String::from_utf8(written(name, size)).unwrap_or_default();
-    if let Some(page) = world_machine_desktop::bottle::read(&name) {
-        with(|app| app.table.game.open_bottle(page));
-    }
+pub extern "C" fn once_more() {
+    with(|app| app.table.game.once_more());
+}
+
+/// Goes to the harbour a friend sent the address of, which the page wrote.
+#[no_mangle]
+pub extern "C" fn visit(address: *mut u8, size: usize) {
+    let address = String::from_utf8(written(address, size)).unwrap_or_default();
+    with(|app| app.visit(&address));
+}
+
+#[no_mangle]
+pub extern "C" fn home() {
+    with(|app| app.table.game.home());
+}
+
+/// What comes after the `#` of the address that shows a friend today.
+#[no_mangle]
+pub extern "C" fn invite() -> *const u8 {
+    say(|app| app.invite())
 }
 
 #[no_mangle]
@@ -123,9 +139,14 @@ pub extern "C" fn bytes_size() -> usize {
     with(|app| app.bytes.len())
 }
 
+/// The save, packed, `bytes_size` of it: a page is given little room to
+/// keep things in.
 #[no_mangle]
 pub extern "C" fn save() -> *const u8 {
-    say(|app| world_persistence::write(app.table.game.harbour().world()))
+    with(|app| {
+        app.pack();
+        app.bytes.as_ptr()
+    })
 }
 
 #[no_mangle]
@@ -138,17 +159,6 @@ pub extern "C" fn page(scene: usize) -> *const u8 {
     say(|app| app.page(scene).to_string())
 }
 
-/// What a friend's scene says.
-#[no_mangle]
-pub extern "C" fn friends_page(scene: usize) -> *const u8 {
-    say(|app| app.friends_page(scene).to_string())
-}
-
-#[no_mangle]
-pub extern "C" fn ending() -> *const u8 {
-    say(|app| app.ending().to_string())
-}
-
 #[no_mangle]
 pub extern "C" fn words() -> *const u8 {
     say(|app| app.words().to_string())
@@ -157,12 +167,7 @@ pub extern "C" fn words() -> *const u8 {
 /// The scenes, in the album's order.
 #[no_mangle]
 pub extern "C" fn order() -> *const u8 {
-    say(|app| {
-        serde_json::json!(world_machine_desktop::album::order(
-            app.table.game.harbour()
-        ))
-        .to_string()
-    })
+    say(|_| serde_json::json!(world_machine_desktop::album::order()).to_string())
 }
 
 /// Lets `seconds` go by; the strokes of everything that moves.
@@ -183,11 +188,11 @@ pub extern "C" fn place(night: u32, left: f32, top: f32, right: f32, foot: f32) 
     })
 }
 
-/// A page's picture, or the season's for one below nothing.
+/// A page's picture.
 #[no_mangle]
-pub extern "C" fn picture(scene: i32, width: u32, height: u32) -> *const u8 {
+pub extern "C" fn picture(scene: usize, width: u32, height: u32) -> *const u8 {
     with(|app| {
-        app.picture(usize::try_from(scene).ok(), width, height);
+        app.picture(scene, width, height);
         app.bytes.as_ptr()
     })
 }

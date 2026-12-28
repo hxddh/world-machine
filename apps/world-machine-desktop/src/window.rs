@@ -5,9 +5,10 @@ use crate::paint::{self, Backdrop, Glows, Photos};
 use crate::panels;
 use gpui::{
     actions, canvas, div, hsla, img, prelude::*, px, rgb, size, App, Bounds, BoxShadow, ClickEvent,
-    Context, CursorStyle, FocusHandle, FontWeight, IntoElement, KeyBinding, KeyDownEvent, Menu,
-    MenuItem, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Render,
-    Role, SharedString, Stateful, TitlebarOptions, Window, WindowBounds, WindowOptions,
+    ClipboardItem, Context, CursorStyle, FocusHandle, FontWeight, IntoElement, KeyBinding,
+    KeyDownEvent, Menu, MenuItem, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
+    Pixels, Point, Render, Role, SharedString, Stateful, TitlebarOptions, Window, WindowBounds,
+    WindowOptions,
 };
 use harbour::cast::{SPOTS, THINGS};
 use harbour::play::{Part, Sound};
@@ -19,15 +20,16 @@ use std::time::{Duration, Instant};
 use world_machine_desktop::files::{Files, Place, Settings};
 use world_machine_desktop::game::{Game, Phase};
 use world_machine_desktop::hearing::{self, Speaker};
-use world_machine_desktop::table::{Fit, Table};
+use world_machine_desktop::table::{Fit, Table, Touch, NEAR};
 use world_machine_desktop::updates::AvailableUpdate;
-use world_machine_desktop::{platform, text, updates};
+use world_machine_desktop::{invite, platform, text, updates};
 
 actions!(
     world_machine,
     [
         ShowAlbum,
         ShowSettings,
+        Paste,
         FullScreen,
         Quit,
         NextControl,
@@ -62,6 +64,7 @@ pub fn open(files: Files, cx: &mut App) {
         KeyBinding::new("secondary-q", Quit, None),
         KeyBinding::new("secondary-,", ShowSettings, None),
         KeyBinding::new("secondary-l", ShowAlbum, None),
+        KeyBinding::new("secondary-v", Paste, None),
         KeyBinding::new("tab", NextControl, None),
         KeyBinding::new("shift-tab", LastControl, None),
         #[cfg(target_os = "macos")]
@@ -173,14 +176,16 @@ pub struct HarbourWindow {
     pub over: Over,
     /// Whether starting over has been asked for once.
     pub sure: bool,
-    /// Whether the link to the page that is shown has been copied.
+    /// Whether the link to today has been copied.
     pub copied: bool,
+    /// Whether there was no link to be pasted.
+    pub no_link: bool,
     pub update: Option<AvailableUpdate>,
     pub photos: Photos,
     pub focus: FocusHandle,
     speaker: Speaker,
     backdrop: Backdrop,
-    /// The same, painted for where a scene is looked at from.
+    /// The same, painted for as near as it is looked at.
     close: Backdrop,
     glows: Rc<RefCell<Glows>>,
     last: Instant,
@@ -218,6 +223,7 @@ impl HarbourWindow {
             over: Over::Nothing,
             sure: false,
             copied: false,
+            no_link: false,
             update: None,
             photos: Photos::default(),
             focus,
@@ -282,7 +288,7 @@ impl HarbourWindow {
         self.table.let_go();
         self.over = over;
         self.sure = false;
-        self.copied = false;
+        self.no_link = false;
         self.focus.focus(window, cx);
         cx.notify();
     }
@@ -300,31 +306,58 @@ impl HarbourWindow {
         self.keep(cx);
     }
 
-    // ---- the hand ----
-
-    fn mouse_down(&mut self, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        if self.over == Over::Nothing {
-            let on = spot_of(event.position);
-            let at = self.table.view(fit(window)).in_harbour(on);
-            self.table.press(at, on);
-            self.keep(cx);
-        }
-    }
-
-    fn mouse_move(&mut self, event: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let on = spot_of(event.position);
-        let at = self.table.view(fit(window)).in_harbour(on);
-        if let Some(held) = &mut self.table.held {
-            // Let go outside the window: it is still in the hand.
-            held.down &= event.pressed_button == Some(MouseButton::Left);
-            self.table.moved(at, on, 0.0);
+    /// Has the link that shows a friend today ready to be sent.
+    pub fn copy_link(&mut self, cx: &mut Context<Self>) {
+        if let Some(sent) = invite::address(self.table.game.harbour()) {
+            cx.write_to_clipboard(ClipboardItem::new_string(sent));
+            self.noise("splash");
+            self.copied = true;
             cx.notify();
         }
     }
 
-    fn mouse_up(&mut self, _: &MouseUpEvent, _: &mut Window, cx: &mut Context<Self>) {
-        self.table.lifted();
+    /// Goes to the harbour of the link that was copied, if one was.
+    pub fn paste(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let copied = cx.read_from_clipboard().and_then(|it| it.text());
+        match copied.and_then(|link| invite::read(&link)) {
+            Some(invite) => {
+                self.show(Over::Nothing, window, cx);
+                self.table.game.open_invite(&invite);
+                self.keep(cx);
+            }
+            None => {
+                self.no_link = true;
+                cx.notify();
+            }
+        }
+    }
+
+    // ---- the hand ----
+
+    fn hand(&mut self, touch: Touch, on: Point<Pixels>, cx: &mut Context<Self>) {
+        self.table.touch(touch, (on.x.into(), on.y.into()), false);
         self.keep(cx);
+    }
+
+    fn mouse_down(&mut self, event: &MouseDownEvent, _: &mut Window, cx: &mut Context<Self>) {
+        if self.over == Over::Nothing {
+            self.hand(Touch::Down, event.position, cx);
+        }
+    }
+
+    fn mouse_move(&mut self, event: &MouseMoveEvent, _: &mut Window, cx: &mut Context<Self>) {
+        let pressed = event.pressed_button == Some(MouseButton::Left);
+        if let Some(held) = &mut self.table.held {
+            // Let go outside the window: it is still in the hand.
+            held.down &= pressed;
+        }
+        if pressed || self.table.held.is_some() {
+            self.hand(Touch::Moved, event.position, cx);
+        }
+    }
+
+    fn mouse_up(&mut self, event: &MouseUpEvent, _: &mut Window, cx: &mut Context<Self>) {
+        self.hand(Touch::Up, event.position, cx);
     }
 
     fn key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -353,12 +386,10 @@ impl HarbourWindow {
                     self.go_on(cx);
                 }
             }
-            "backspace" | "delete" => {
-                let held = self.table.held.map(|held| held.thing);
-                if let Some(thing) = held.filter(|thing| self.table.stands(*thing).is_some()) {
-                    self.table.give_back(thing);
-                    self.keep(cx);
-                }
+            "c" => self.copy_link(cx),
+            "r" if self.table.game.outcome().is_some() => {
+                self.table.game.once_more();
+                self.keep(cx);
             }
             "left" | "up" => self.turn_to(-1, cx),
             "right" | "down" => self.turn_to(1, cx),
@@ -404,11 +435,11 @@ impl HarbourWindow {
 
     // ---- time ----
 
-    fn pass_time(&mut self, whole: Fit, cx: &mut Context<Self>) {
+    fn pass_time(&mut self, cx: &mut Context<Self>) {
         let now = Instant::now();
         let seconds = now.duration_since(self.last).as_secs_f32().min(0.1);
         self.last = now;
-        for sound in self.table.tick(seconds, whole) {
+        for sound in self.table.tick(seconds) {
             match sound {
                 Sound::Once(name) => self.noise(name),
                 Sound::Music(_) => {}
@@ -427,9 +458,10 @@ impl HarbourWindow {
     /// Asks to be drawn again: at once while something is happening, and a
     /// little later while the harbour only breathes.
     fn again(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let moving = self.table.aimed(fit(window)).map_or(1.0, |(zoom, _)| zoom);
-        let moving = moving != self.table.zoom;
-        if moving || self.table.game.lively() || self.table.held.is_some_and(|held| held.down) {
+        if self.table.moves()
+            || self.table.game.lively()
+            || self.table.held.is_some_and(|held| held.down)
+        {
             window.request_animation_frame();
         } else if !self.waiting {
             self.waiting = true;
@@ -467,16 +499,12 @@ impl HarbourWindow {
             .map(|line| line.what.1.of(tongue))
             .collect();
         match self.table.game.phase() {
-            Phase::Scene(scene) | Phase::Again(scene) if said.is_empty() => {
-                scenes()[*scene].title.of(tongue).into()
-            }
+            Phase::Again(scene) if said.is_empty() => scenes()[*scene].title.of(tongue).into(),
             _ if !said.is_empty() => said.join(" "),
-            Phase::Morning => {
-                let mut told = vec![text::HARBOUR.of(tongue).to_string()];
-                for (who, things) in self.table.game.minds() {
-                    told.push(text::mind(tongue, who, &things));
-                }
-                told.join(" ")
+            Phase::Done => {
+                let said = text::said(tongue, &self.table.game);
+                let trail = said.trail.join(", ");
+                format!("{}. {} {} {trail}", said.title, said.page, said.line)
             }
             _ => text::HARBOUR.of(tongue).into(),
         }
@@ -488,11 +516,6 @@ fn fresh() -> Harbour {
     Harbour::new(since.map_or(1, |since| since.as_nanos() as u64))
 }
 
-pub fn fit(window: &Window) -> Fit {
-    let size = window.viewport_size();
-    Fit::new(size.width.into(), size.height.into())
-}
-
 /// The file of a language's type.
 pub fn letters(tongue: Tongue) -> &'static [u8] {
     match tongue {
@@ -500,10 +523,6 @@ pub fn letters(tongue: Tongue) -> &'static [u8] {
         Tongue::Chinese => FONTS[2],
         Tongue::Japanese => FONTS[4],
     }
-}
-
-fn spot_of(at: Point<Pixels>) -> (f32, f32) {
-    (at.x.into(), at.y.into())
 }
 
 fn point_at((x, y): (f32, f32)) -> Point<Pixels> {
@@ -654,26 +673,15 @@ impl HarbourWindow {
                         .into_any_element(),
                 );
             }
-            if let (Some(held), over) = (self.table.held, self.table.target) {
-                if let Some(spot) = over {
-                    let spot = &SPOTS[spot];
-                    let at = point_at(fit.on_screen((spot.x, spot.y + 24.0)));
-                    all.push(
-                        pinned(at, 260.0 * k, window)
-                            .top(at.y)
-                            .child(small(spot.name.of(self.tongue), true))
-                            .into_any_element(),
-                    );
-                } else if self.table.stands(held.thing).is_some() {
-                    let sea = self.table.over_sea(&held);
-                    let at = point_at(fit.on_screen((1130.0, 880.0)));
-                    all.push(
-                        pinned(at, 260.0 * k, window)
-                            .top(at.y)
-                            .child(small(text::SEA.of(self.tongue), sea))
-                            .into_any_element(),
-                    );
-                }
+            if let Some(spot) = self.table.target {
+                let spot = &SPOTS[spot];
+                let at = point_at(fit.on_screen((spot.x, spot.y + 24.0)));
+                all.push(
+                    pinned(at, 260.0 * k, window)
+                        .top(at.y)
+                        .child(small(spot.name.of(self.tongue), true))
+                        .into_any_element(),
+                );
             }
         }
         // What is being said.
@@ -702,20 +710,28 @@ impl HarbourWindow {
 
     fn corner(&self, k: f32) -> impl IntoElement {
         let harbour = self.table.game.harbour();
-        let (season, day) = text::today(self.tongue, harbour.season(), harbour.day());
+        let visiting = self.table.game.visiting().is_some();
+        let (day, longest) = text::today(self.tongue, harbour.day(), self.table.game.best());
+        let (day, longest) = if visiting {
+            (text::FRIENDS_HARBOUR.of(self.tongue).into(), day)
+        } else {
+            (day, longest)
+        };
         card(k)
             .absolute()
             .top(px(14.0 * k))
             .left(px(14.0 * k))
             .px(px(14.0 * k))
             .py(px(7.0 * k))
-            .child(div().text_size(px(19.0 * k)).child(season))
-            .child(
-                div()
-                    .text_size(px(13.0 * k))
-                    .text_color(rgb(FAINT))
-                    .child(day),
-            )
+            .child(div().text_size(px(19.0 * k)).child(day))
+            .when(!longest.is_empty(), |corner| {
+                corner.child(
+                    div()
+                        .text_size(px(13.0 * k))
+                        .text_color(rgb(FAINT))
+                        .child(longest),
+                )
+            })
     }
 }
 
@@ -724,13 +740,15 @@ impl Render for HarbourWindow {
         let awake = window.is_window_active();
         let shown = !matches!(self.over, Over::Album(_) | Over::Picture { .. });
         let runs = awake && self.over == Over::Nothing;
-        let whole = fit(window);
+        let size = window.viewport_size();
+        self.table.resize((size.width.into(), size.height.into()));
+        let whole = self.table.around();
         if runs {
-            self.pass_time(whole, cx);
+            self.pass_time(cx);
         }
         self.last = Instant::now();
         let season = self.table.game.season();
-        let view = self.table.view(whole);
+        let view = self.table.view();
         let k = measure(window);
         let night = self.table.game.frame().stage.night;
         self.speaker.set_scene(
@@ -739,13 +757,19 @@ impl Render for HarbourWindow {
         let backdrop = self
             .backdrop
             .of(season, whole, |this| &mut this.backdrop, window, cx);
-        // Enlarged, the backdrop is soft: another is painted for the scene.
-        let close = self.table.aimed(whole).and_then(|(zoom, about)| {
-            let there = whole.closer(zoom, about);
-            self.close
-                .of(season, there, |this| &mut this.close, window, cx)
-                .filter(|(fit, _)| *fit == there)
-        });
+        // Enlarged, the backdrop is soft where dots are large: there is
+        // another for that.
+        let there = Fit {
+            scale: whole.scale * NEAR,
+            ..whole
+        };
+        let close = (window.scale_factor() < 1.5)
+            .then(|| {
+                self.close
+                    .of(season, there, |this| &mut this.close, window, cx)
+            })
+            .flatten()
+            .filter(|(fit, _)| *fit == there && view.scale > whole.scale * 1.04);
         if runs && self.backdrop.ready() {
             self.again(window, cx);
         }
@@ -773,6 +797,7 @@ impl Render for HarbourWindow {
                 .on_action(cx.listener(|this, _: &ShowSettings, window, cx| {
                     this.show(Over::Settings, window, cx)
                 }))
+                .on_action(cx.listener(|this, _: &Paste, window, cx| this.paste(window, cx)))
                 .on_action(|_: &FullScreen, window, _| window.toggle_fullscreen())
                 .on_action(|_: &NextControl, window, cx| window.focus_next(cx))
                 .on_action(|_: &LastControl, window, cx| window.focus_prev(cx));
@@ -782,7 +807,11 @@ impl Render for HarbourWindow {
         let Some(backdrop) = backdrop else {
             return root;
         };
-        let sides = (whole.left, whole.right, whole.foot);
+        let sides = (
+            view.left.min(whole.left),
+            view.right.max(whole.right),
+            view.foot.max(whole.foot),
+        );
         let ops = self.table.moving(sides, self.over != Over::Nothing).ops;
         let glows = self.glows.clone();
         let canvas = canvas(
@@ -798,8 +827,6 @@ impl Render for HarbourWindow {
                 )
             },
         );
-        let quiet = matches!(self.table.game.phase(), Phase::Morning | Phase::Quiet)
-            && self.over == Over::Nothing;
         root.cursor(hand)
             .on_mouse_down(MouseButton::Left, cx.listener(Self::mouse_down))
             .on_mouse_move(cx.listener(Self::mouse_move))
@@ -822,37 +849,22 @@ impl Render for HarbourWindow {
             .child(canvas.absolute().inset_0().size_full())
             .children(self.labels(view, k, window, cx))
             .child(self.corner(k))
-            .children(
-                self.table
-                    .strip(self.tongue)
-                    .filter(|_| quiet)
-                    .map(|words| {
-                        let up = if self.table.game.open() { 0.79 } else { 0.9 };
-                        div()
-                            .absolute()
-                            .w_full()
-                            .top(gpui::relative(if self.table.game.open() {
-                                0.0
-                            } else {
-                                up
-                            }))
-                            .pt(px(if self.table.game.open() {
-                                18.0 * k
-                            } else {
-                                0.0
-                            }))
-                            .flex()
-                            .justify_center()
-                            .child(
-                                card(k)
-                                    .px(px(16.0 * k))
-                                    .py(px(7.0 * k))
-                                    .max_w(gpui::relative(0.5))
-                                    .text_size(px(17.0 * k))
-                                    .child(words),
-                            )
-                    }),
-            )
+            .children(self.table.strip(self.tongue).map(|words| {
+                div()
+                    .absolute()
+                    .w_full()
+                    .top(px(18.0 * k))
+                    .flex()
+                    .justify_center()
+                    .child(
+                        card(k)
+                            .px(px(16.0 * k))
+                            .py(px(7.0 * k))
+                            .max_w(gpui::relative(0.5))
+                            .text_size(px(17.0 * k))
+                            .child(words),
+                    )
+            }))
             .children(panels::corner(self, k, cx))
             .child(panels::over(self, k, window, cx))
     }

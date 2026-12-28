@@ -269,8 +269,7 @@ mod tests {
         let folder = folder("other");
         let mut harbour = Harbour::new(7);
         while harbour.pages().is_empty() {
-            let spot = (0..7).find(|spot| harbour.room(*spot, None)).unwrap();
-            harbour.put(harbour.offer()[0], spot).unwrap();
+            harbour.put(harbour.offer()[0], 3).unwrap();
             harbour.next_day().unwrap();
         }
         let mut files = Files::new(folder.clone());

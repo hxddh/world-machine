@@ -5,7 +5,7 @@ use crate::lettering::Lettering;
 use crate::text;
 use gif::{DisposalMethod, Encoder, Frame, Repeat};
 use harbour::play::{perform, Frame as Moment, Photo, Stage, Timeline};
-use harbour::{scenes, Page, Tongue};
+use harbour::{scenes, season, Page, Tongue};
 use harbour_art::{figures, ground, mouth, Season};
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -65,7 +65,7 @@ impl Film {
         photo.width *= WIDER;
         let height = width * 5 / 6;
         let words = under(&letters, page, tongue, width);
-        let season = Season::of(page.season);
+        let season = Season::of(season(page.day));
         let places = [false, true].map(|night| ground(season, night, &photo, width, height));
         let count = (told.length * 100.0 / f32::from(EACH)).ceil() as usize;
         Ok(Self {
@@ -146,7 +146,7 @@ impl Film {
                 *dot = ((u32::from(*a) * (256 - much) + u32::from(*b) * much) >> 8) as u8;
             }
         }
-        let season = Season::of(self.page.season);
+        let season = Season::of(season(self.page.day));
         figures(&mut sheet, season, &moment, &self.photo, 1.0 + at);
         self.speak(&mut sheet, &moment);
         let (dots, words) = (sheet.data().as_chunks::<4>(), self.words.data().as_chunks());
@@ -291,13 +291,17 @@ mod tests {
     #[test]
     fn a_scene_becomes_a_moving_picture_that_is_small_enough_to_send() {
         let mut harbour = Harbour::new(3);
-        let (thing, spot) = harbour
-            .offer()
-            .into_iter()
-            .flat_map(|thing| (0..7).map(move |spot| (thing, spot)))
-            .find(|(thing, spot)| harbour.would(*thing, *spot).is_some())
-            .unwrap();
-        harbour.put(thing, spot).unwrap();
+        while harbour.pages().is_empty() {
+            let offer = harbour.offer().into_iter();
+            let mut all = offer.flat_map(|thing| (0..7).map(move |spot| (thing, spot)));
+            let shows = |(thing, spot): &(usize, usize)| {
+                let made = harbour.would(*thing, *spot);
+                made.scene.is_some()
+            };
+            let (thing, spot) = all.find(shows).unwrap_or((harbour.offer()[0], 0));
+            harbour.put(thing, spot).unwrap();
+            harbour.next_day().unwrap();
+        }
         let typeface = include_bytes!("../fonts/WorldText-400.ttf");
         let page = &harbour.pages()[0];
         let film = Film::new(page, Tongue::English, typeface.as_slice(), 240).unwrap();

@@ -4,10 +4,9 @@
 
 use crate::game::{Game, Phase};
 use crate::text;
-use harbour::cast::{Actor, HIGH, SPOTS, THINGS, WIDE};
-use harbour::play::{Mood, Part, Shown, Sound};
-use harbour::{scenes, Tongue};
-use harbour_art::SEA;
+use harbour::cast::{HIGH, SPOTS, THINGS, WIDE};
+use harbour::play::Sound;
+use harbour::Tongue;
 use std::sync::OnceLock;
 use world_paint::{hex, Colour, Path, Pen, Seg};
 
@@ -16,6 +15,10 @@ const DRAG: f32 = 6.0;
 /// The least of the harbour that is looked at at once: what is smaller than
 /// this makes it can no longer be made out.
 const LEAST: f32 = 740.0;
+/// The least and the most a narrow window looks at while things happen.
+const NARROW: (f32, f32) = (540.0, 900.0);
+/// How much nearer than all of it a wide window looks.
+pub const NEAR: f32 = 1.6;
 
 /// How the harbour sits in the window: all of it, as large as it goes,
 /// with more shore at the sides or more sky and sea where there is room.
@@ -30,18 +33,10 @@ pub struct Fit {
 }
 
 impl Fit {
-    pub fn new(width: f32, height: f32) -> Self {
-        Self::across(width, height, WIDE, WIDE / 2.0)
-    }
-
     /// As much of it as can still be made out in a window as narrow as a
     /// telephone, around `pan`.
     pub fn part(width: f32, height: f32, pan: f32) -> Self {
         let across = (WIDE * width / height / 1.2).clamp(LEAST, WIDE);
-        Self::across(width, height, across, pan)
-    }
-
-    fn across(width: f32, height: f32, across: f32, pan: f32) -> Self {
         let scale = (width / across).min(height / HIGH).max(0.05);
         let (wide, high) = (width / scale, height / scale);
         let left = if wide < WIDE {
@@ -65,24 +60,26 @@ impl Fit {
         self.right - self.left < WIDE - 1.0
     }
 
-    /// The same window looking at less of the harbour, `zoom` times as near,
-    /// as much around `about` as there is.
-    pub fn closer(&self, zoom: f32, about: (f32, f32)) -> Self {
-        let wide = (self.right - self.left) / zoom;
-        let high = (self.foot - self.top) / zoom;
-        let (least, most) = (self.left.min(0.0), self.right.max(WIDE));
-        // At no nearer there is no play at all, and rounding must not matter.
-        let left = (about.0 - wide / 2.0).min(most - wide).max(least);
-        // Heads and what they say want more room than feet.
-        let top = (about.1 - high * 0.55).min(self.foot - high).max(self.top);
-        // A narrow window goes there from where it is, without a jump.
-        let gone = ((zoom - 1.0) / 0.2).clamp(0.0, 1.0);
-        let left = self.left + (left - self.left) * gone;
+    /// The harbour around `eye` in a window of this size.
+    fn seen((width, height): (f32, f32), eye: Eye) -> Self {
+        let scale = width / eye.across;
+        let high = height / scale;
+        let left = if eye.across < WIDE {
+            (eye.x - eye.across / 2.0).clamp(0.0, WIDE - eye.across)
+        } else {
+            (WIDE - eye.across) / 2.0
+        };
+        let top = if high < HIGH {
+            (eye.y - high * 0.52).clamp(0.0, HIGH - high)
+        } else {
+            (HIGH - high) * 0.7
+        };
+        let top = top + high * eye.low;
         Self {
-            scale: self.scale * zoom,
+            scale,
             left,
             top,
-            right: left + wide,
+            right: left + eye.across,
             foot: top + high,
         }
     }
@@ -94,6 +91,26 @@ impl Fit {
     pub fn in_harbour(&self, (x, y): (f32, f32)) -> (f32, f32) {
         (x / self.scale + self.left, y / self.scale + self.top)
     }
+}
+
+/// Where the harbour is looked at from.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Eye {
+    x: f32,
+    y: f32,
+    /// How much is seen from one side to the other.
+    across: f32,
+    /// How much of the window is spoken for at its foot.
+    low: f32,
+}
+
+/// What a finger or a mouse did.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Touch {
+    Down,
+    Moved,
+    Up,
+    Lost,
 }
 
 /// A thing in the hand.
@@ -113,13 +130,13 @@ pub struct Table {
     pub held: Option<Held>,
     /// The spot the thing in the hand would go to.
     pub target: Option<usize>,
-    /// How near the harbour is looked at, and around where.
-    pub zoom: f32,
-    pub about: (f32, f32),
-    /// The middle of what the tide brings.
-    pub middle: f32,
-    /// How near a spot a thing has to be let go of.
-    pub reach: f32,
+    size: (f32, f32),
+    eye: Eye,
+    /// Where the middle of a narrow window is, along the harbour.
+    pan: f32,
+    /// Where the harbour itself was taken hold of, and where it was then.
+    grab: Option<(f32, f32)>,
+    finger: (f32, f32),
     /// Seconds, for whatever sways.
     pub t: f32,
     /// Nothing moves that does not have to.
@@ -143,26 +160,192 @@ fn on_raft(thing: usize) -> f32 {
 impl Table {
     pub fn new(mut game: Game, calm: bool) -> Self {
         game.calm = calm;
-        Self {
+        let mut table = Self {
             game,
             held: None,
             target: None,
-            zoom: 1.0,
-            about: (0.0, 0.0),
-            middle: 750.0,
-            reach: 86.0,
+            size: (0.0, 0.0),
+            eye: Eye {
+                x: 0.0,
+                y: 0.0,
+                across: WIDE,
+                low: 0.0,
+            },
+            pan: 700.0,
+            grab: None,
+            finger: (0.0, 0.0),
             t: 0.0,
             calm,
             music: false,
             noises: Vec::new(),
+        };
+        table.resize((1280.0, 800.0));
+        table
+    }
+
+    // ---- where it is looked at from ----
+
+    /// The window is this large now.
+    pub fn resize(&mut self, size: (f32, f32)) {
+        if self.size != size {
+            self.size = size;
+            self.eye = self.rest();
         }
+    }
+
+    pub fn size(&self) -> (f32, f32) {
+        self.size
+    }
+
+    /// How the harbour sits in the window when nothing is happening.
+    pub fn whole(&self) -> Fit {
+        Fit::part(self.size.0, self.size.1, self.pan)
+    }
+
+    /// How it sits in it at this moment.
+    pub fn view(&self) -> Fit {
+        Fit::seen(self.size, self.eye)
+    }
+
+    /// All of the harbour there is ever to be seen, at the scale it is seen
+    /// at when nothing happens.
+    pub fn around(&self) -> Fit {
+        let whole = self.whole();
+        let below = if whole.narrow() {
+            400.0
+        } else {
+            HIGH * self.low()
+        };
+        Fit {
+            left: whole.left.min(0.0),
+            top: whole.top.min(0.0),
+            right: whole.right.max(WIDE),
+            foot: whole.foot.max(HIGH) + below,
+            ..whole
+        }
+    }
+
+    /// The largest it is ever shown.
+    pub fn nearest(&self) -> f32 {
+        let whole = self.whole();
+        if whole.narrow() {
+            self.size.0 / NARROW.0
+        } else {
+            whole.scale * NEAR
+        }
+    }
+
+    /// How much of the window the words after a chain take up.
+    fn low(&self) -> f32 {
+        if self.whole().narrow() {
+            0.17
+        } else {
+            (150.0 / self.size.1 - 0.1).clamp(0.0, 0.25)
+        }
+    }
+
+    fn rest(&self) -> Eye {
+        let whole = self.whole();
+        Eye {
+            x: (whole.left + whole.right) / 2.0,
+            y: HIGH / 2.0,
+            across: whole.right - whole.left,
+            low: 0.0,
+        }
+    }
+
+    fn goal(&self) -> Eye {
+        let (rest, narrow) = (self.rest(), self.whole().narrow());
+        let done = *self.game.phase() == Phase::Done;
+        let low = if done { self.low() } else { 0.0 };
+        match self.game.close() {
+            // Nothing moves that does not have to, but it has to be in sight.
+            Some((x, ..)) if self.calm && narrow => Eye { x, low, ..rest },
+            Some((x, y, wide)) if !self.calm => {
+                let (least, most) = if narrow {
+                    NARROW
+                } else {
+                    (rest.across / NEAR, rest.across)
+                };
+                Eye {
+                    x,
+                    y,
+                    across: wide.clamp(least, most),
+                    low,
+                }
+            }
+            _ => Eye { low, ..rest },
+        }
+    }
+
+    /// Moves in on what is happening, and back out when it is over.
+    fn look(&mut self, seconds: f32) {
+        let goal = self.goal();
+        let quick = if self.grab.is_some() || self.held.is_some() {
+            14.0
+        } else if self.whole().narrow() {
+            4.6
+        } else {
+            3.2
+        };
+        let step = 1.0 - (-quick * seconds).exp();
+        let near = |to: f32, from: &mut f32, enough: f32| {
+            *from += (to - *from) * step;
+            if (to - *from).abs() < enough {
+                *from = to;
+            }
+        };
+        near(goal.x, &mut self.eye.x, 0.4);
+        near(goal.y, &mut self.eye.y, 0.4);
+        near(goal.across, &mut self.eye.across, 0.6);
+        near(goal.low, &mut self.eye.low, 0.001);
+        if self.game.close().is_some() {
+            // A narrow window is where it all was when it is over.
+            self.go(self.eye.x);
+        }
+    }
+
+    /// Whether it is on its way somewhere.
+    pub fn moves(&self) -> bool {
+        self.eye != self.goal()
+    }
+
+    /// Shows another part of the harbour, if it is not all in sight.
+    fn go(&mut self, pan: f32) {
+        self.pan = pan;
+        let whole = self.whole();
+        if whole.narrow() {
+            self.pan = (whole.left + whole.right) / 2.0;
+        }
+    }
+
+    /// What the hand holds near an edge brings more of the quay in.
+    fn edge(&mut self, seconds: f32) {
+        let dragged = self.held.is_some_and(|held| held.down && held.dragged);
+        let edge = self.size.0 * 0.16;
+        let by = (self.finger.0 - self.size.0 + edge).max(0.0) - (edge - self.finger.0).max(0.0);
+        if !dragged || by == 0.0 || !self.whole().narrow() {
+            return;
+        }
+        self.go(self.pan + by / edge * 620.0 * seconds);
+        let (x, _) = self.view().in_harbour(self.finger);
+        if let Some(held) = &mut self.held {
+            held.at.0 = x;
+        }
+        self.aim();
     }
 
     /// Where the raft with today's thing number `index` floats.
     pub fn raft(&self, index: usize, t: f32) -> (f32, f32) {
+        let view = self.view();
+        let middle = if self.whole().narrow() {
+            (view.left + view.right) / 2.0
+        } else {
+            WIDE / 2.0
+        };
         let index = index as f32;
         (
-            self.middle + (index - 1.0) * 190.0,
+            middle + (index - 1.0) * 190.0,
             882.0 + (t * 1.5 + index * 2.0).sin() * 3.0,
         )
     }
@@ -179,58 +362,22 @@ impl Table {
         self.target = None;
     }
 
-    /// What can be picked up at `at`, the nearest to the front first. A pot of
-    /// jam is a few dots high on a telephone, so there is a `least` that a
-    /// finger can find; on a raft, as much as for the tallest.
+    /// What can be picked up at `at`. A pot of jam is a few dots high on a
+    /// telephone, so there is as much for a finger to find as for the
+    /// tallest.
     fn under(&self, (x, y): (f32, f32)) -> Option<usize> {
-        let within = |thing: usize, (left, foot): (f32, f32), size: f32, least: f32, below: f32| {
-            let (half, high) = half_and_high(thing);
-            (x - left).abs() < (half * size).max(30.0) + 10.0
-                && y < foot + below
-                && y > foot - (high * size).max(least) - 12.0
-        };
-        for (index, thing) in self.game.harbour().offer().into_iter().enumerate() {
-            let (left, foot) = self.raft(index, self.t);
-            if (x - left).abs() < 74.0 && y > foot - 14.0 && y < foot + 40.0 {
-                return Some(thing);
-            }
-            if within(thing, (left, foot), on_raft(thing), 88.0, 14.0) {
-                return Some(thing);
-            }
-        }
-        let frame = self.game.frame();
-        let standing = self.game.harbour().standing().into_iter();
-        standing
-            .map(|(thing, _)| {
-                let being = frame.stage.get(Actor::thing(thing));
-                (thing, (being.get(Part::X), being.get(Part::Y)))
+        let offer = self.game.harbour().offer().into_iter().enumerate();
+        offer
+            .map(|(index, thing)| (self.raft(index, self.t), thing))
+            .find(|((left, foot), thing)| {
+                let (half, _) = half_and_high(*thing);
+                let wide = (half * on_raft(*thing) + 10.0).max(74.0);
+                (x - left).abs() < wide && y > foot - 112.0 && y < foot + 40.0
             })
-            .filter(|(thing, foot)| within(*thing, *foot, 1.0, 56.0, 12.0))
-            .max_by(|a, b| a.1 .1.total_cmp(&b.1 .1))
-            .map(|(thing, _)| thing)
+            .map(|(_, thing)| thing)
     }
 
-    /// Where `thing` stands, if it does.
-    pub fn stands(&self, thing: usize) -> Option<usize> {
-        let standing = self.game.harbour().standing();
-        standing
-            .into_iter()
-            .find(|(other, _)| *other == thing)
-            .map(|(_, spot)| spot)
-    }
-
-    /// The spots `thing` may go to, from left to right.
-    pub fn free(&self, thing: usize) -> Vec<usize> {
-        let harbour = self.game.harbour();
-        let from = self.stands(thing);
-        let mut free: Vec<_> = (0..SPOTS.len())
-            .filter(|spot| Some(*spot) != from && harbour.room(*spot, Some(thing)))
-            .collect();
-        free.sort_by(|a, b| SPOTS[*a].x.total_cmp(&SPOTS[*b].x));
-        free
-    }
-
-    pub fn aim(&mut self) {
+    fn aim(&mut self) {
         let Some(held) = self.held else { return };
         let (x, y) = held.at;
         let near = |spot: usize| {
@@ -238,10 +385,10 @@ impl Table {
             // A thing in the hand is held by its middle.
             ((spot.x - x) / 1.5).hypot(spot.y - y - 24.0)
         };
-        self.target = self
-            .free(held.thing)
-            .into_iter()
-            .filter(|spot| near(*spot) < self.reach)
+        // A finger is not as sure of itself as a mouse.
+        let reach = if self.whole().narrow() { 106.0 } else { 88.0 };
+        self.target = (0..SPOTS.len())
+            .filter(|spot| near(*spot) < reach)
             .min_by(|a, b| near(*a).total_cmp(&near(*b)));
     }
 
@@ -257,8 +404,8 @@ impl Table {
         self.aim();
     }
 
-    /// Lets go of the thing where it is: at a spot, over the sea, or
-    /// nowhere, and then it goes back where it was.
+    /// Lets go of the thing where it is: at a spot, or nowhere, and then it
+    /// goes back to its raft.
     pub fn drop_here(&mut self) {
         let Some(held) = self.held else { return };
         let target = self.target;
@@ -267,30 +414,45 @@ impl Table {
             if let Err(error) = self.game.put(held.thing, spot) {
                 eprintln!("world-machine: {error}");
             }
-        } else if self.stands(held.thing).is_some() && self.over_sea(&held) {
-            self.give_back(held.thing);
         }
     }
 
-    /// Whether what is in the hand would be given back to the sea.
-    pub fn over_sea(&self, held: &Held) -> bool {
-        held.at.1 > SEA + 24.0
-    }
-
-    pub fn give_back(&mut self, thing: usize) {
-        self.let_go();
-        self.noises.push("wave");
-        if let Err(error) = self.game.give_back(thing) {
-            eprintln!("world-machine: {error}");
+    /// A finger or a mouse is `on` the window. A finger hides what is under
+    /// it, so what it holds is held above it.
+    pub fn touch(&mut self, touch: Touch, on: (f32, f32), finger: bool) {
+        self.finger = on;
+        let view = self.view();
+        let at = view.in_harbour(on);
+        match touch {
+            Touch::Down => {
+                if !self.press(at, on) && self.game.open() {
+                    self.grab = Some((on.0, self.pan));
+                }
+            }
+            Touch::Moved => {
+                if let Some((from, pan)) = self.grab {
+                    self.go(pan - (on.0 - from) / view.scale);
+                }
+                let lift = if finger { 46.0 / view.scale } else { 0.0 };
+                self.moved(at, on, lift);
+            }
+            Touch::Up => {
+                self.grab = None;
+                self.lifted();
+            }
+            Touch::Lost => {
+                self.grab = None;
+                self.let_go();
+            }
         }
     }
 
     /// A press on the harbour at `at`, which is `on` in the window; whether
     /// there was anything for it to do.
-    pub fn press(&mut self, at: (f32, f32), on: (f32, f32)) -> bool {
+    fn press(&mut self, at: (f32, f32), on: (f32, f32)) -> bool {
         if !self.game.open() {
-            // A press anywhere hurries the night along, never a scene.
-            let hurries = matches!(self.game.phase(), Phase::Quiet | Phase::Dusk | Phase::Dawn);
+            // A press anywhere hurries the night along, never what happens.
+            let hurries = matches!(self.game.phase(), Phase::Dusk | Phase::Dawn);
             if hurries {
                 self.game.go_on();
             }
@@ -319,7 +481,7 @@ impl Table {
 
     /// The hand has gone to `at`, which is `on` in the window. What it holds
     /// is held `lift` above a finger, which would hide it.
-    pub fn moved(&mut self, at: (f32, f32), on: (f32, f32), lift: f32) {
+    fn moved(&mut self, at: (f32, f32), on: (f32, f32), lift: f32) {
         let Some(held) = &mut self.held else { return };
         if held.down && (on.0 - held.pressed.0).hypot(on.1 - held.pressed.1) > DRAG {
             held.dragged = true;
@@ -330,7 +492,7 @@ impl Table {
 
     /// The press is over. One that never moved leaves the thing in the hand,
     /// for a second press to put down.
-    pub fn lifted(&mut self) {
+    fn lifted(&mut self) {
         let Some(held) = &mut self.held else { return };
         held.down = false;
         if held.dragged {
@@ -338,12 +500,9 @@ impl Table {
         }
     }
 
-    /// Takes thing number `index`: the tide's first, then those standing.
+    /// Takes the tide's thing number `index`.
     pub fn take_number(&mut self, index: usize) {
-        let harbour = self.game.harbour();
-        let mut all = harbour.offer();
-        all.extend(harbour.standing().iter().map(|(thing, _)| *thing));
-        if let Some(thing) = all.get(index) {
+        if let Some(thing) = self.game.harbour().offer().get(index) {
             self.take(*thing);
         }
     }
@@ -357,34 +516,31 @@ impl Table {
         }
     }
 
-    /// The next free spot along, for the thing in the hand.
+    /// The next spot along, for the thing in the hand.
     pub fn turn_to(&mut self, by: isize) {
         let Some(held) = self.held else { return };
-        let free = self.free(held.thing);
-        if free.is_empty() {
-            return;
-        }
-        let now = free.iter().position(|spot| Some(*spot) == self.target);
+        let mut all: Vec<_> = (0..SPOTS.len()).collect();
+        all.sort_by(|a, b| SPOTS[*a].x.total_cmp(&SPOTS[*b].x));
+        let now = all.iter().position(|spot| Some(*spot) == self.target);
         let next = match now {
-            Some(now) => (now as isize + by).rem_euclid(free.len() as isize) as usize,
+            Some(now) => (now as isize + by).rem_euclid(all.len() as isize) as usize,
             None if by > 0 => 0,
-            None => free.len() - 1,
+            None => all.len() - 1,
         };
-        let spot = &SPOTS[free[next]];
-        self.target = Some(free[next]);
+        let spot = &SPOTS[all[next]];
+        self.target = Some(all[next]);
         self.held = Some(Held {
             at: (spot.x, spot.y - 40.0),
             ..held
         });
+        self.go(spot.x);
     }
 
     // ---- time ----
 
-    /// Lets `seconds` go by in a window that shows `whole`, and tells what
-    /// is heard in them.
-    pub fn tick(&mut self, seconds: f32, whole: Fit) -> Vec<Sound> {
+    /// Lets `seconds` go by, and tells what is heard in them.
+    pub fn tick(&mut self, seconds: f32) -> Vec<Sound> {
         self.t += seconds;
-        self.look(seconds, whole);
         let heard = self.game.tick(seconds);
         for sound in &heard {
             if let Sound::Music(on) = sound {
@@ -393,68 +549,31 @@ impl Table {
         }
         if !self.game.open() {
             self.let_go();
+            self.grab = None;
         }
+        self.edge(seconds);
+        self.look(seconds);
         heard
-    }
-
-    /// Where a scene that is playing is looked at from: how near, and what.
-    pub fn aimed(&self, whole: Fit) -> Option<(f32, (f32, f32))> {
-        let (x, y, width) = self.game.close().filter(|_| !self.calm)?;
-        // A small window has more to gain.
-        let most = (1.4 / whole.scale).clamp(1.75, 2.4);
-        // And no room to spare for what is around it.
-        let around = if whole.narrow() { 1.05 } else { 1.7 };
-        let zoom = (whole.right - whole.left) / (width * around);
-        Some((zoom.clamp(1.2, most), (x, y)))
-    }
-
-    /// Moves in on what is happening, and back out when it is over.
-    fn look(&mut self, seconds: f32, whole: Fit) {
-        let aimed = self.aimed(whole);
-        let step = 1.0 - (-2.6 * seconds).exp();
-        if let Some((_, about)) = aimed {
-            if self.zoom < 1.02 {
-                self.about = about;
-            }
-            self.about.0 += (about.0 - self.about.0) * step;
-            self.about.1 += (about.1 - self.about.1) * step;
-        }
-        let zoom = aimed.map_or(1.0, |(zoom, _)| zoom);
-        self.zoom += (zoom - self.zoom) * step;
-        if (self.zoom - zoom).abs() < 0.002 {
-            self.zoom = zoom;
-        }
-    }
-
-    /// How the harbour sits in the window at this moment.
-    pub fn view(&self, whole: Fit) -> Fit {
-        whole.closer(self.zoom, self.about)
     }
 
     // ---- what is shown ----
 
     /// Words over the harbour, when there is something to say.
-    pub fn strip(&self, tongue: Tongue) -> Option<&'static str> {
-        let harbour = self.game.harbour();
-        match self.game.phase() {
-            Phase::Quiet if !self.game.lively() => {
-                self.game.hint().map(|scene| text::clue(tongue, scene))
+    pub fn strip(&self, tongue: Tongue) -> Option<String> {
+        let words = match self.game.phase() {
+            Phase::Chain if self.game.count() > 1 => {
+                return Some(text::going(tongue, self.game.count()));
             }
-            Phase::Morning if harbour.day() == 1 && harbour.season() == 1 => {
-                let words = if self.held.is_some() {
-                    text::WHERE
-                } else if harbour.bottle().is_some() {
-                    text::FIRST_BOTTLE
-                } else {
-                    text::FIRST_DAY
-                };
-                Some(words.of(tongue))
+            Phase::Chain if self.game.visiting().is_some_and(|(_, ours)| ours.is_none()) => {
+                text::FROM_A_FRIEND
             }
-            Phase::Morning if harbour.bottle().is_some() => Some(text::WASHED_UP.of(tongue)),
-            Phase::Last => Some(text::LAST_NIGHT.of(tongue)),
-            Phase::Sent(_) if self.game.lively() => Some(text::FROM_A_FRIEND.of(tongue)),
-            _ => None,
-        }
+            Phase::Morning if self.game.visiting().is_some() => text::YOUR_TURN,
+            Phase::Morning if self.game.own().day() == 1 => text::FIRST_DAY,
+            Phase::Last => text::LAST_NIGHT,
+            _ => return None,
+        };
+        let asks = self.game.open() && self.held.is_some();
+        Some(if asks { text::WHERE } else { words }.of(tongue).into())
     }
 
     /// Everything that moves, in the harbour's own coordinates, from `left`
@@ -463,44 +582,20 @@ impl Table {
     pub fn moving(&self, (left, right, foot): (f32, f32, f32), covered: bool) -> Pen {
         let mut pen = Pen::new();
         let season = self.game.season();
-        let mut frame = self.game.frame();
+        let frame = self.game.frame();
         let night = frame.stage.night;
         harbour_art::water(&mut pen, night, self.t, left, right, foot);
         let open = self.game.open() && !covered;
         let held = self.held.filter(|_| open);
-        if let Some(held) = held {
-            for spot in self.free(held.thing) {
+        if held.is_some() {
+            for (spot, place) in SPOTS.iter().enumerate() {
                 let chosen = self.target == Some(spot);
                 let colour = hex(if chosen { 0xd9503f } else { 0xfbf5e6 });
                 let beat = 0.72 + 0.22 * (self.t * 5.0).sin();
-                let spot = &SPOTS[spot];
-                dashes(&mut pen, spot.x, spot.y + 2.0, chosen, colour.fade(beat));
-            }
-            // It is in the hand, not where it stood.
-            let being = &mut frame.stage.beings[Actor::thing(held.thing).index()];
-            being.0[Part::Show as usize] = 0.0;
-        }
-        // What is on people's minds, now and then.
-        let mut minds = Vec::new();
-        let beat = (self.game.morning() - 1.2).rem_euclid(11.0);
-        if open && self.held.is_none() && self.game.morning() > 1.2 && (beat < 7.0 || self.calm) {
-            let age = if self.calm {
-                1.0
-            } else {
-                beat.min((7.0 - beat) * 1.2)
-            };
-            for (who, things) in self.game.minds() {
-                let who = Actor::resident(who);
-                let (x, y) = harbour_art::mouth(who, frame.stage.get(who));
-                minds.push(((x + 10.0, y - 10.0), things, age));
+                dashes(&mut pen, place.x, place.y + 2.0, chosen, colour.fade(beat));
             }
         }
-        let ears = held.map_or(Vec::new(), |held| self.ears(held.thing, frame.at));
-        frame.moods.extend(ears.iter());
         harbour_art::frame(&mut pen, season, &frame, self.t);
-        for (at, things, age) in minds {
-            harbour_art::thought(&mut pen, at, &things, age);
-        }
         for line in &frame.lines {
             let (who, _) = line.what;
             let (x, y) = harbour_art::mouth(who, frame.stage.get(who));
@@ -533,29 +628,6 @@ impl Table {
         pen
     }
 
-    /// Whoever it would mean something to pricks up their ears.
-    fn ears(&self, thing: usize, now: f32) -> Vec<Shown<(Actor, Mood)>> {
-        let comes = |spot| self.game.harbour().comes_of(thing, spot);
-        let Some((spot, (scene, at))) = self.target.and_then(|spot| Some((spot, comes(spot)?)))
-        else {
-            return Vec::new();
-        };
-        let scene = &scenes()[scene];
-        let ear = |who: usize, mood: Mood| Shown {
-            start: now - 1.0,
-            end: now + 9.0,
-            what: (Actor::resident(who), mood),
-        };
-        match scene.carrier() {
-            // They have somewhere else in mind for it.
-            Some(who) if at != spot => vec![ear(who, Mood::Idea)],
-            _ => {
-                let near = scene.who.iter().take(2);
-                near.map(|who| ear(*who, Mood::Surprise)).collect()
-            }
-        }
-    }
-
     /// What the tide has brought, afloat.
     fn rafts(&self, pen: &mut Pen, night: f32) {
         for (index, thing) in self.game.harbour().offer().into_iter().enumerate() {
@@ -567,15 +639,6 @@ impl Table {
                 pen.rect(x, y - 5.0, 2.0, 17.0, hex(0x4c3530).fade(0.27));
             }
             pen.rect(x - 62.0, y + 11.0, 124.0, 2.5, hex(0xd9eef2).fade(0.66));
-            if self.game.harbour().bottle() == Some(thing) {
-                // It came with a bottle.
-                pen.at((x + 50.0, y - 2.0), |pen| {
-                    pen.scale(0.75, 0.75);
-                    pen.turn(0.12 + (self.t * 1.3).sin() * 0.06);
-                    let bottle = harbour::cast::thing_named("bottle").expect("it is a thing");
-                    harbour_art::thing(pen, bottle, harbour_art::Still::default());
-                });
-            }
             if self.held.is_some_and(|held| held.thing == thing) {
                 continue;
             }
@@ -620,58 +683,101 @@ mod tests {
     }
 
     #[test]
-    fn the_whole_harbour_is_in_any_window() {
-        for (width, height) in [(1280.0, 800.0), (900.0, 900.0), (2200.0, 700.0)] {
-            let fit = Fit::new(width, height);
+    fn the_whole_harbour_is_in_any_wide_window() {
+        for size in [(1280.0, 800.0), (1400.0, 900.0), (2200.0, 700.0)] {
+            let mut table = table();
+            table.resize(size);
+            let view = table.view();
             for corner in [(0.0, 0.0), (WIDE, HIGH)] {
-                let at = fit.on_screen(corner);
-                assert!(at.0 > -0.5 && at.0 < width + 0.5);
-                assert!(at.1 > -0.5 && at.1 < height + 0.5);
-                let back = fit.in_harbour(at);
+                let at = view.on_screen(corner);
+                assert!(at.0 > -0.5 && at.0 < size.0 + 0.5);
+                assert!(at.1 > -0.5 && at.1 < size.1 + 0.5);
+                let back = view.in_harbour(at);
                 assert!((back.0 - corner.0).abs() < 0.1 && (back.1 - corner.1).abs() < 0.1);
-                // However near, nothing beyond the window's edge is shown.
-                let near = fit.closer(1.75, corner);
-                assert!(near.left >= fit.left - 0.1 && near.right <= fit.right + 0.1);
-                assert!(near.top >= fit.top - 0.1 && near.foot <= fit.foot + 0.1);
-                let same = fit.closer(1.0, corner);
-                assert!((same.left - fit.left).abs() < 0.1 && (same.top - fit.top).abs() < 0.1);
-            }
-        }
-        // Any size a window can be dragged to.
-        for width in (760..2600).step_by(7) {
-            for height in [500.0, 777.0, 1131.0] {
-                Fit::new(width as f32, height).closer(1.0, (0.0, 0.0));
             }
         }
     }
 
     #[test]
     fn a_narrow_window_shows_a_part_and_a_wide_one_all_of_it() {
-        let whole = Fit::new(1280.0, 800.0);
+        let whole = Fit::part(1280.0, 800.0, 100.0);
         assert!(!whole.narrow() && whole.left <= 0.0 && whole.right >= WIDE);
-        assert_eq!(Fit::part(1280.0, 800.0, 100.0), whole);
         let phone = Fit::part(390.0, 844.0, 0.0);
         assert!(phone.narrow() && phone.left == 0.0 && phone.right >= LEAST - 1.0);
         assert!((Fit::part(390.0, 844.0, WIDE).right - WIDE).abs() < 0.1);
-        let at = (321.0, 456.0);
-        for fit in [whole, phone, phone.closer(1.8, (700.0, 600.0))] {
-            let back = fit.in_harbour(fit.on_screen(at));
-            assert!((back.0 - at.0).abs() < 0.01 && (back.1 - at.1).abs() < 0.01);
+        // Any size a window can be dragged to looks the same at rest,
+        // however it is reckoned.
+        let mut table = table();
+        for width in (380..2600).step_by(7) {
+            for height in [390.0, 500.0, 777.0, 1131.0] {
+                table.resize((width as f32, height));
+                let (view, whole) = (table.view(), table.whole());
+                assert!((view.scale - whole.scale).abs() < 0.001);
+                assert!((view.left - whole.left).abs() < 0.1, "{width} {height}");
+                assert!((view.top - whole.top).abs() < 0.1, "{width} {height}");
+            }
         }
-        assert_eq!(phone.closer(1.0, (700.0, 600.0)).left, phone.left);
+    }
+
+    /// The quay is dragged along, and no further than there is.
+    #[test]
+    fn a_narrow_window_is_dragged_along_the_quay() {
+        let mut table = table();
+        table.resize((390.0, 844.0));
+        table.touch(Touch::Down, (300.0, 40.0), true);
+        table.touch(Touch::Moved, (100.0, 40.0), true);
+        assert!(table.whole().left > 500.0);
+        table.touch(Touch::Moved, (-4000.0, 40.0), true);
+        assert!((table.whole().right - WIDE).abs() < 1.0);
+        table.touch(Touch::Up, (0.0, 40.0), true);
+        for _ in 0..100 {
+            table.tick(0.05);
+        }
+        assert!((table.view().right - WIDE).abs() < 1.0 && !table.moves());
+        assert!(table.game.open());
+    }
+
+    /// Everything that happens is in sight while it happens.
+    #[test]
+    fn a_chain_is_followed_wherever_it_goes() {
+        for (size, calm) in [
+            ((1280.0, 800.0), false),
+            ((390.0, 844.0), false),
+            ((390.0, 844.0), true),
+        ] {
+            for seed in 0..12 {
+                let mut table = Table::new(Game::new(Harbour::new(seed)), calm);
+                table.resize(size);
+                let thing = table.game.harbour().offer()[seed as usize % 3];
+                table.game.put(thing, seed as usize % 7).unwrap();
+                let (mut out, mut all) = (0, 0);
+                while *table.game.phase() == Phase::Chain {
+                    table.tick(1.0 / 30.0);
+                    let view = table.view();
+                    assert!(view.left >= -0.1 || view.right > WIDE);
+                    if let Some((x, ..)) = table.game.close() {
+                        all += 1;
+                        out += usize::from(x < view.left || x > view.right);
+                    }
+                }
+                assert!(out * 10 < all, "{size:?} {seed}: {out} of {all}");
+            }
+        }
     }
 
     #[test]
     fn a_thing_is_dragged_from_its_raft_to_a_spot() {
         let mut table = table();
         let thing = table.game.harbour().offer()[1];
-        let from = table.raft(1, 0.0);
-        assert!(table.press(from, (0.0, 0.0)));
+        let on = |table: &Table, at| table.view().on_screen(at);
+        let from = on(&table, table.raft(1, 0.0));
+        table.touch(Touch::Down, from, false);
         assert_eq!(table.held.map(|held| held.thing), Some(thing));
         let spot = &SPOTS[4];
-        table.moved((spot.x, spot.y - 24.0), (100.0, 0.0), 0.0);
+        let to = on(&table, (spot.x, spot.y - 24.0));
+        table.touch(Touch::Moved, to, false);
         assert_eq!(table.target, Some(4));
-        table.lifted();
+        table.touch(Touch::Up, to, false);
         assert!(table.held.is_none() && table.game.harbour().done());
         assert_eq!(table.take_noises(), ["lift"]);
     }

@@ -2,6 +2,25 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v4.0.0 (2026-12-28)
+
+Put one thing down, and the whole harbour sets off.
+
+- **One thing leads to another.** What you put down used to bring one scene, or nothing. Now it is only the beginning. The gull steals the jam and drops it on the bed; Sofia carries the mirror to the lighthouse, and that pushes the drum down the quay, and the drum wakes Jonas. Three rules make all of it: things have tempers, everyone cares for one or two kinds of thing, and nobody and nothing acts twice in a day. So it always stops, and with a little thought you can see some of it coming.
+- **The scenes are what it can come to.** All 164 are still here, and each is a page of the album. They happen when a run brings the right things together, and the picture follows it there.
+- **Today again.** The same morning, the same three things: begin somewhere else. What you have seen stays in the album. The corner keeps your longest run.
+- **Your turn.** A day can be sent to a friend as a link. They see what you set off, then have the same morning themselves, once, and can send theirs back. There is no server, no account and no list of who is best.
+- **A place for everything.** Any thing can go anywhere. A full place moves something on, which is half the fun. After a week the tide takes a thing back.
+- **Seasons turn by themselves,** every fourteen days, and nothing stops for them.
+
+**Gone:** the thoughts over people's heads and carrying things to whoever was thinking of them; stories with only one of two endings, both of which can now be seen; giving things back to the sea; the season's and the year's picture; the bottle.
+
+**A harbour from 3.x does not open here.** On a computer its file is put aside, and 3.4 still opens it. In a browser the harbour begins again.
+
+A script that puts anything anywhere for a year, in eight harbours, sets off 4.4 things a day on average. Nothing at all happens on 2 days in a hundred. Its longest runs are of 15 to 20, and it sees 27 pages of the album in the first four weeks. A script that goes after new pages fills the album in about 180 days.
+
+**Not done, and not measured.** Nobody has played it but the machine that built it, it has not been run by hand on a Mac, a Windows PC or a real telephone, the sound has not been listened to, no native reader has gone over the three languages, and the builds are not signed or notarized. See [known issues](docs/KNOWN_ISSUES.md).
+
 ## v3.4.0 (2026-12-27)
 
 A link shows the scene you wanted to show.

@@ -17,7 +17,7 @@ world-persistence      harbour-art       ├── world-machine-desktop
 | `crates/world-persistence` | A World as text and back, and files written whole or not at all. | Any world or window |
 | `crates/world-paint` | A picture as a list of strokes, and a rasteriser for it. | Any world or window |
 | `crates/world-sound` | The sound as a pure function of commands. | Any world, window or sound device |
-| `worlds/harbour` | The harbour: its rules, its 156 scenes, what each story leaves behind (`marks.rs`) (`scenes/*.txt`), and how a scene plays over time. | How any of it looks |
+| `worlds/harbour` | The harbour: its rules, what one thing sets off (`chain.rs`), its 164 scenes and what is said (`scenes/*.txt`), what each story leaves behind (`marks.rs`), and how all of it plays over time. | How any of it looks |
 | `worlds/harbour-art` | The harbour drawn: place, people, things, weather. | The window |
 | `apps/world-machine-desktop` | The library: how a day goes (`game.rs`), what the hand does and everything that moves (`table.rs`), the album, moving pictures, words, files. The program: the window (GPUI), sound output, updates. | |
 | `apps/harbour-web` | The same library behind a web page: a day, a hand and a clock as WebAssembly, and a page that draws the strokes it is given. | The window |
@@ -26,10 +26,12 @@ world-persistence      harbour-art       ├── world-machine-desktop
 
 ## How a day goes
 
-1. The rules offer three things, chosen by the World's own seed and what the album still lacks.
-2. The player proposes an Action: *put this thing there*. The World checks it and records an Event with the changes it makes: the thing stands there, and a scene, if one fits, is seen. The scene's Event names the Events that made it possible in `caused_by`: when each of its things was put down. The album's "because…" line reads that.
-3. `play::perform` turns the scene's script into a timeline, a pure function of time. The window draws it at 60 frames a second and the album draws one moment of it; neither can change what happened.
-4. The next day is an Action too. So is giving a thing back to the sea, and beginning a season.
+1. The rules offer three things, chosen by the World's own seed, how much each would set off, and what the album still lacks.
+2. The player proposes an Action: *put this thing there*. The World checks it and records an Event with the changes it makes. `chain::chain` then says what that sets off, one link after another: a pure function of what stands where. Three rules make it: things have tempers, everyone cares for one or two kinds of thing, and nobody and nothing acts twice in a day, so it always ends. Each link is an Action of its own, and its Event names the one that caused it in `caused_by`. If the chain brings the right things together, it comes to a scene, and that is the last Event of the day.
+3. `play::act_out` turns the links and the scene's script into a timeline, a pure function of time. The window draws it at 60 frames a second and the album draws one moment of it; neither can change what happened.
+4. The next day is an Action too, and so is having the same day again.
+
+A link to a friend holds the morning (what stood where, and what the tide brought) and what was put down, not what came of it: that comes out the same. The friend's visit is a World of its own that is never kept.
 
 An old page is played again from its Event. Nothing is decided again, and nothing is recorded.
 
@@ -45,4 +47,4 @@ In a browser the page draws the same strokes on a canvas, and the sound is made 
 
 ## Adding a scene
 
-A scene is a few lines in `worlds/harbour/scenes/`: what it needs, its title, caption and clue in three languages, what it follows from and who hopes for it, what it leaves behind for good, and its moves, one after another. The tests refuse one that nobody can reach, that overlaps another, that talks too much, or that leaves somebody missing.
+A scene is a few lines in `worlds/harbour/scenes/`: what it needs, its title, caption and clue in three languages, what it follows from, what it leaves behind for good, and its moves, one after another. The tests refuse one that nobody can reach, that overlaps another, that talks too much, or that leaves somebody missing.

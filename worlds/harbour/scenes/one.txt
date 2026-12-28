@@ -1,10 +1,9 @@
 / The first eight things.
 
-# benchlight | bench | light | evan emma
+# benchlight | bench | light
 = 各坐一头 / One end each / 端と端
 > 吵了三天的两个人，灯塔下只有一条长椅。 / Three days into a quarrel, and only one bench by the lighthouse. / けんかして三日目のふたり。灯台の下にベンチはひとつだけ。
 ? 有两个人三天没说话了。给他们一个不得不挨着的地方。 / Two people have not spoken for three days. They need somewhere they can't help sitting together. / 三日も口をきいていないふたりがいる。いやでも隣り合う場所があれば。
-! wish emma bench
 sit evan -50 left | sit emma 50 right
 mood evan cross ; mood emma cross ; wait 0.9
 say emma 那个派是你吃的。 / You ate my pie. / あのパイ、食べたでしょ。
@@ -15,12 +14,11 @@ snap -40 -50 440
 say gull 嗝。 / Burp. / げふ。
 wait 0.5
 
-# benchumbrella | bench umbrella | - | emma evan
+# benchumbrella | bench umbrella | -
 = 十分钟的雨 / Ten minutes of rain / 十分間の雨
 > 雨下了十分钟。伞一直撑到天黑。 / It rained for ten minutes. The parasol stayed up until dark. / 雨は十分。傘は暗くなるまで開いていた。
 ? 要下雨了。长椅上的两个人，谁也不肯先走。 / It is going to rain, and neither of the two on the bench will be the first to leave. / 雨が来そうだ。ベンチのふたりは、どちらも先に立とうとしない。
 ! after benchlight
-! wish emma umbrella
 sit evan bench-32 left | sit emma bench+32 right
 puff -110 -200 water 26 ; puff -50 -220 water 26 ; sound splash ; wait 0.4
 puff -120 -210 water 26 ; look emma left ; mood emma ?
@@ -31,12 +29,11 @@ snap bench+0 -80 420
 say emma 我是怕椅子淋湿。 / It's for the bench. / ベンチが濡れるから。
 wait 0.4
 
-# cakepeace | cake | - | evan emma
+# cakepeace | cake | -
 = 真凶 / The real culprit / 真犯人
 > 案子破了。没有人再提那三天。 / Case closed. Nobody ever mentioned the three days again. / 事件は解決した。あの三日間のことは、もうだれも口にしない。
 ? 埃文决定赔礼道歉，虽然不是他干的。得有个蛋糕。 / Evan has decided to say sorry, though he didn't do it. He will need a cake. / エヴァンは謝ることにした。やっていないのに。それにはケーキがいる。
 ! after benchumbrella
-! wish evan cake
 ! takes cake
 ! leaves pair
 walk evan -92 ; look evan right | wait 0.3 ; walk emma 92 ; look emma left
@@ -48,12 +45,11 @@ snap 0 -60 400
 say emma ……哦。 / ...Oh. / ……あ。
 drop cake ; fly home ; mood evan heart 1.4 ; mood emma heart 1.4 ; pose emma stand ; wait 0.8
 
-# jamwatch | jam | - | evan emma
+# jamwatch | jam | -
 = 守了一夜 / Up all night / 寝ずの番
 > 海鸥来过三趟。他们光顾着聊天，一趟也没看见。 / The gull came three times. They were talking, and missed all three. / カモメは三度来た。ふたりは話に夢中で、一度も見ていない。
 ? 这回要当场抓住它。用甜的。 / This time they will catch it in the act. With something sweet. / 今度こそ現場を押さえる。甘いもので。
 ! after cakepeace
-! wish evan jam
 ! takes jam
 sit evan -138 right | sit emma -98 right
 night
@@ -66,12 +62,11 @@ snap -30 -90 480
 say emma 我也是。 / Mine too. / わたしも。
 drop jam ; fly home
 
-# benchlantern | bench lantern | - | emma evan
+# benchlantern | bench lantern | -
 = 三个位子 / Three seats / 三人がけ
 > 长椅后来搬到了石阶旁。每天都坐满。 / The bench was moved to the foot of the steps. It is full every day. / ベンチはその後、石段のそばへ移された。毎日満席だ。
 ? 还是那条长椅。只是这回要坐到很晚，得有盏灯。 / The same bench. But they mean to stay late this time, and will want a light. / 同じベンチ。でも今度は遅くまでいるつもりだから、明かりがほしい。
 ! after jamwatch
-! wish emma lantern
 ! leaves seat
 night
 sit evan bench-46 right | sit emma bench+46 left
@@ -84,7 +79,7 @@ mood gull heart 2 ; mood emma heart 2 ; mood evan heart 2 ; wait 0.6
 snap bench+10 -64 380
 wait 1
 
-# bench | bench | - | jonas leo
+# bench | bench | -
 = 先到先得 / First come, first served / 早い者勝ち
 > 两个人抢着让座，坐下的是第三位。 / Two people offered each other the seat. A third took it. / ふたりが席を譲り合い、座ったのは三番目の客。
 ? 两个人都很客气，椅子却只有一把。 / Two very polite people, and one seat. / とても礼儀正しいふたりに、席はひとつ。
@@ -96,7 +91,7 @@ sound squawk ; fly 0 -26 ; mood jonas ! ; mood leo ! ; wait 0.5
 snap 0 -60 440
 wait 1.2
 
-# benchroof | bench | roof | evan noah
+# benchroof | bench | roof
 = 梯子呢 / Where is the ladder / はしごは？
 > 风景很好，所以也没有人急着找梯子。 / The view was good, so nobody hurried to look for the ladder. / 眺めがいいので、だれもはしごを急いで探さなかった。
 ? 从高处坐着看对岸，据说很美。下来的事以后再说。 / They say the far shore looks lovely from up high, sitting down. Getting down is another matter. / 高いところに座って見る向こう岸は、きれいらしい。下り方は、あとで考える。
@@ -111,12 +106,11 @@ mood evan ? ; wait 0.4
 snap 10 -30 460
 say evan ……梯子呢？ / ...Where's the ladder? / ……はしごは？
 
-# benchscare | bench scarecrow | - | leo
+# benchscare | bench scarecrow | -
 = 肩膀 / A shoulder / 肩
 > 它一动没动，怕吵醒他。 / It did not move at all, so as not to wake him. / 起こさないように、ぴくりとも動かなかった。
 ? 利奥和那位不爱说话的朋友，想坐一会儿。 / Leo and his quiet friend would like to sit for a while. / レオと、あの無口な友だち。少し座りたいらしい。
 ! after scarecrow
-! wish leo bench
 sit leo bench+30 right
 say leo 借我靠会儿。 / Lend me that a while. / ちょっと貸してくれ。
 pose leo sleep ; to leo tilt=0.12 0.5 ; mood leo zz 6
@@ -126,7 +120,7 @@ put blanket leo ; sound whoosh ; wait 0.4
 snap 0 -60 420
 say emma （谢谢你陪他。） / (Thank you for sitting with him.) / （そばにいてくれて、ありがとう。）
 
-# jam | jam | - | sofia
+# jam | jam | -
 = 果酱失窃 / The jam is taken / ジャム盗難
 > 早上刚熬好的。作案时间，四秒。 / Made fresh this morning. The whole job took four seconds. / けさ煮たばかり。犯行時間、四秒。
 ? 索菲亚熬了一早上。有一双眼睛也看了一早上。 / Sofia has been cooking all morning. Someone has been watching all morning. / ソフィアは朝から煮ていた。それを朝から見ていた目がある。
@@ -141,7 +135,7 @@ sound squawk
 say sofia 那是我早上刚熬的！ / I made that this morning! / けさ煮たばっかりなのに！
 fly home ; peck 0.6 ; drop jam
 
-# jamscare | jam scarecrow | - | sofia
+# jamscare | jam scarecrow | -
 = 新朋友 / A new friend / 新しい友だち
 > 稻草人上班第一天，交到了一个朋友。海鸥从此有了帽子。 / On its first day at work the scarecrow made a friend. The gull has had a hat ever since. / かかしは初仕事の日に友だちができた。それ以来、カモメは帽子をかぶっている。
 ? 得有人看着这东西，最好是不眨眼的。 / Somebody should guard it. Somebody who never blinks. / だれかに見張ってもらわないと。まばたきしない人がいい。
@@ -156,7 +150,7 @@ say sofia 你不是该吓它吗？ / Weren't you meant to scare it? / おどか�
 mode scarecrow 1 ; mode gull 1 ; sound pop ; puff scarecrow -110 straw ; mood gull heart ; wait 0.6
 fly home ; drop jam
 
-# jambakery | jam | bakery | mara sofia
+# jambakery | jam | bakery
 = 功劳是谁的 / Who gets the credit / だれの手柄か
 > 趁她们争论，评委把面包吃了。 / While they argued, the judge ate the bread. / 言い争っているあいだに、審査員がパンを食べた。
 ? 两位高手，到底是谁的功劳？ / Two fine cooks. Which of them deserves the credit? / 名人がふたり。手柄はどちらのもの？
@@ -171,7 +165,7 @@ fly -30 2 ; pose gull peck ; wait 0.5
 snap 0 -60 420
 wait 0.5 ; drop bread ; pose gull stand ; look mara 0 ; look sofia 0 ; mood mara ! ; mood sofia ! ; wait 0.9
 
-# jamtub | tub jam | - | mara sofia
+# jamtub | tub jam | -
 = 一大锅 / A big batch / 大鍋で
 > 先试一勺，后来试没了。 / They tried a spoonful first, and in the end tried all of it. / まずは味見をひと口。味見で全部なくなった。
 ? 锅太小了。索菲亚看上了一样更大的。 / The pan is too small. Sofia has her eye on something larger. / 鍋が小さすぎる。ソフィアはもっと大きいものに目をつけた。
@@ -187,7 +181,7 @@ snap 60 -60 520
 say leo 我先替大家试一勺。 / I'll try a spoonful, on everyone's behalf. / みんなを代表して、まず私がひと口。
 drop tub ; drop spoon ; pose mara stand ; mood mara ? ; wait 0.7
 
-# scarecrow | scarecrow | - | leo
+# scarecrow | scarecrow | -
 = 好听众 / A good listener / 聞き上手
 > 利奥没戴眼镜，聊了一下午。 / Leo had left his glasses at home. They talked all afternoon. / 眼鏡を忘れたレオは、午後いっぱい話しこんだ。
 ? 利奥今天忘了戴眼镜。 / Leo has come out without his glasses. / 今日のレオは、眼鏡を忘れている。
@@ -197,7 +191,7 @@ wait 1 ; walk mia 104 ; look mia 0 ; mood mia ? 2 ; wait 0.4
 snap 0 -64 420
 say leo 我就喜欢你这样的，不插嘴。 / What I like about you is, you don't interrupt. / きみのいいところは、話の腰を折らないところだ。
 
-# scarepub | scarecrow | pub | leo
+# scarepub | scarecrow | pub
 = 赊账的客人 / On the slate / つけの客
 > 它坐了整整一晚，一口没喝。 / It stayed all evening and never touched a drop. / ひと晩じゅういて、一滴も飲まなかった。
 ? 有位客人，坐了一晚上，一句话也没说。 / A customer who sits all evening and never says a word. / ひと晩じゅう座って、ひと言もしゃべらない客。
@@ -209,7 +203,7 @@ snap 20 -60 440
 say leo 第三杯了，还没给钱。 / That's its third, and it hasn't paid. / 三杯目だが、まだ払ってくれない。
 say noah 它也没喝啊。 / It hasn't drunk any either. / 飲んでもいないがな。
 
-# scareroof | scarecrow | roof | mia emma
+# scareroof | scarecrow | roof
 = 他来早了 / Early this year / 早すぎる
 > 米娅连夜把袜子洗了。 / Mia washed her stockings that very night. / ミアはその晩のうちに靴下を洗った。
 ? 夜里抬头一看，房顶上站着个人。 / You look up at night, and there is somebody on the roof. / 夜、見上げると、屋根にだれか立っている。
@@ -221,12 +215,11 @@ snap 10 130 520
 say mia 圣诞老人来早了！ / Santa's early! / サンタさん、もう来た！
 say emma ……睡着了他才下来。 / ...He only comes down once you're asleep. / ……寝ないと下りてこないよ。
 
-# scarekite | kite scarecrow | - | leo
+# scarekite | kite scarecrow | -
 = 它走了 / Gone / 旅立ち
 > 往南去了，没留地址。 / Gone south. It left no address. / 南へ行った。住所は残さなかった。
 ? 有风的日子，有人会想家。 / On a windy day some people think of going far away. / 風の強い日には、遠くへ行きたくなる者もいる。
 ! after benchscare
-! wish leo kite
 ! takes kite scarecrow
 walk leo 152 ; look leo left
 to kite x=scarecrow+10 lift=170 0.8 ; string scarecrow kite ; sound whoosh ; wait 0.6
@@ -236,7 +229,7 @@ snap 40 -190 580
 say leo 一路顺风啊，老兄！ / Safe journey, old friend! / 達者でな、相棒！
 wait 0.6 ; drop kite ; drop scarecrow ; string x kite cut
 
-# gram | gramophone | - | mara
+# gram | gramophone | -
 = 没有人在看 / Nobody was looking / だれも見ていない
 > 玛拉说她只是在活动手腕。 / Mara says she was only loosening her wrists. / 手首をほぐしていただけ、とマーラは言う。
 ? 玛拉以为没有人在看。 / Mara thinks nobody is looking. / マーラは、だれも見ていないと思っている。
@@ -249,7 +242,7 @@ say jonas 再来一段！ / Again! / もう一曲！
 music off ; mode gramophone 0 ; pose mara stand ; look mara left
 say mara 我什么都没跳。 / I wasn't dancing. / 踊ってなんかいない。
 
-# grambench | gramophone bench | - | noah leo
+# grambench | gramophone bench | -
 = 老唱片 / An old record / 古いレコード
 > 他们说这首歌从来没听完过。 / Neither of them has ever heard how it ends. / ふたりとも、この曲を最後まで聴いたことがない。
 ? 听老歌，最好坐着。 / Old songs are best heard sitting down. / 古い歌は、座って聴くのがいちばん。
@@ -262,7 +255,7 @@ snap 10 -60 440
 say mia 嘘。 / Shh. / しーっ。
 music off
 
-# gramlantern | gramophone lantern | - | mara jonas
+# gramlantern | gramophone lantern | -
 = 码头舞会 / The harbour ball / 港の舞踏会
 > 没有人发起，后来谁也没走。 / Nobody started it, and then nobody left. / だれが始めたわけでもなく、だれも帰らなかった。
 ? 有灯，有音乐，码头上的人就会自己跳起来。 / Give them a light and some music, and they will do the rest. / 灯りと音楽があれば、みんな勝手に踊りだす。
@@ -274,7 +267,7 @@ mood emma note ; mood jonas note ; wait 0.9 ; look evan right ; look noah left ;
 snap 0 -70 620
 say noah 我说过，我能跳一整晚！ / I told you I could dance all night! / 言っただろう、ひと晩じゅう踊れるって！
 
-# grampier | gramophone | pier | jonas
+# grampier | gramophone | pier
 = 远道而来的听众 / From a long way off / 遠来の客
 > 它游了四百海里，来唱第二声部。 / It swam four hundred miles to sing the second part. / 四百海里を泳いで、二つ目のパートを歌いに来た。
 ? 海里也有喜欢音乐的，只是住得远。 / There are music lovers in the sea, too. They live a long way off. / 海にも音楽好きがいる。ただ、住まいが遠い。
@@ -288,7 +281,7 @@ sound whale
 say jonas ……它唱得比我好。 / ...It sings better than I do. / ……おれよりうまい。
 mode whale 0 ; to whale lift=0 1.1 in ; splash =520 =850 ; to whale show=0 0
 
-# tub | tub | - | mia
+# tub | tub | -
 = 船长米娅 / Captain Mia / ミア船長
 > 本船没有船底以外的缺点。 / A fine ship, apart from the bottom. / 船底のほかに欠点のない船。
 ? 米娅需要一条船。没有船底也行，不，有船底才行。 / Mia needs a ship. It need not have a sail. / ミアには船がいる。帆はなくてもいい。
@@ -300,7 +293,7 @@ walk evan -124 ; look evan 0
 snap -10 -60 420
 say evan 我就是来问问，这缸还要不要。 / I only came to ask if you still want this bath. / この風呂、まだ使うのか聞きに来ただけなんだけど。
 
-# tubpier | tub | pier | jonas
+# tubpier | tub | pier
 = 启航 / Setting out / 出航
 > 乔纳斯洗了个澡，顺便去了趟对岸。 / Jonas had a bath, and went to the far shore while he was at it. / ヨナスはひと風呂浴びて、ついでに向こう岸まで行ってきた。
 ? 乔纳斯想泡个澡，看看海。 / Jonas would like a bath with a view of the sea. / ヨナスは、海を見ながらひと風呂浴びたい。
@@ -319,7 +312,7 @@ walk noah =560 =758 ; look noah right
 say noah 路上小心！ / Mind how you go! / 気をつけてな！
 drop tub ; walk jonas =620 =752
 
-# tublantern | tub lantern | - | mia leo
+# tublantern | tub lantern | -
 = 捞月亮 / Fishing for the moon / 月をすくう
 > 抓到过三次，每次都从指缝里跑了。 / Caught three times. Each time it slipped through their fingers. / 三回つかまえて、三回とも指のあいだから逃げた。
 ? 天上有一个。水里要是也有一个，就能捞了。 / There is one in the sky. If there were one in the water, you could catch it. / 空にひとつある。水の中にもあれば、すくえるのに。
@@ -332,7 +325,7 @@ walk leo tub+92 24 ; look leo tub ; pose leo reach ; pose mia reach ; splash tub
 snap -30 -64 440
 say leo 你堵那头！ / You block that end! / そっちをふさげ！
 
-# kite | kite | - | mia evan
+# kite | kite | -
 = 抓紧 / Hold tight / しっかりつかまって
 > 风筝放得很好。米娅也是。 / The kite flew well. So did Mia. / 凧はよく揚がった。ミアも揚がった。
 ? 今天的风很大，米娅很轻。 / The wind is strong today, and Mia is light. / 今日は風が強い。そしてミアは軽い。
@@ -348,7 +341,7 @@ say emma 放手！不对，别放！ / Let go! No, don't! / 放して！やっ�
 to mia lift=0 1.1 in | to evan lift=0 1 in | to kite x=60 lift=60 1.1
 string x kite cut ; to kite lift=0 0.3 ; pose evan stand ; pose mia cheer ; wait 0.6
 
-# kitetree | kite | tree | mia jonas
+# kitetree | kite | tree
 = 再高一点点 / A little higher / もうちょっと上
 > 三个人够不着的，一只鸟够得着。 / Three people could not reach it. One bird could. / 三人で届かなくて、一羽で届いた。
 ? 三个人叠起来，差一点点就够着了。 / Three people high, and still just short. / 三人重なっても、あとほんの少し届かない。
@@ -364,7 +357,7 @@ say mia 再高一点点…… / A little higher... / もうちょっと上……
 fly -80 -200 ; carry gull kite ; fly 130 -60 stay ; release kite ; to kite lift=0 0.4 ; to kite near=0 0
 sound squawk ; mood jonas ? ; wait 0.8
 
-# lanternkite | lantern kite | - | emma evan
+# lanternkite | lantern kite | -
 = 新星 / A new star / 新しい星
 > 星图没有收录，港口的人都记得。 / It is on no chart, but everyone in the harbour remembers it. / 星図には載っていない。港のみんなは覚えている。
 ? 埃文想送给艾玛一颗星星。得先让它亮，再让它上去。 / Evan would like to give Emma a star. It has to shine, and it has to go up. / エヴァンはエマに星を贈りたい。光って、空に上がらなくては。
@@ -377,7 +370,7 @@ say emma 那颗星叫什么？ / What's that star called? / あの星、なん�
 say evan 叫……风筝。 / It's called... Kite. / あれは……凧座。
 mood emma heart 1.6 ; wait 0.9
 
-# mirror | mirror | - | noah
+# mirror | mirror | -
 = 势均力敌 / Evenly matched / いい勝負
 > 第一回合，平。第二回合，也平。 / Round one, a draw. Round two, also a draw. / 第一ラウンド、引き分け。第二ラウンドも引き分け。
 ? 海鸥一直没遇到过像样的对手。 / The gull has never met its match. / カモメは、手ごたえのある相手に会ったことがない。
@@ -389,7 +382,7 @@ snap 0 -60 400
 pose gull stand
 say noah 平手。都回去练练。 / A draw. Go home and train, both of you. / 引き分けだ。どっちも帰って稽古しろ。
 
-# mirrorbench | mirror bench | - | emma evan
+# mirrorbench | mirror bench | -
 = 只是路过 / Just passing / 通りすがり
 > 那天下午，每个人都路过了一次。 / Everyone happened to pass by that afternoon, once. / その日の午後は、だれもが一度ずつ通りかかった。
 ? 想多照一会儿，又不想被人看见在照。坐着就自然多了。 / You would like a good look at yourself without seeming to. It helps to be sitting down. / じっくり見たいけれど、見ているところは見られたくない。座っていれば自然だ。
@@ -400,7 +393,7 @@ walk emma 190 ; walk evan 40 ; look evan left ; pose evan up ; walk noah 126 ; l
 snap 20 -64 460
 say noah 我不路过，我排队。 / I'm not passing. I'm queueing. / わしは通りすがりじゃない。並んどるんだ。
 
-# mirrorlight | mirror | light | jonas
+# mirrorlight | mirror | light
 = 光拐了个弯 / The light took a turning / 曲がった光
 > 三十年来，第一次有船开进了街里。 / The first ship in thirty years to come up the street. / 三十年で初めて、船が通りに入ってきた。
 ? 光照到哪儿，船就往哪儿开。 / Ships go where the light goes. / 船は、光のさすほうへ進む。
@@ -413,7 +406,7 @@ snap =820 =720 640
 say jonas 停！停！这儿是街上！ / Stop! Stop! This is a street! / 止まれ、止まれ！ここは道だぞ！
 to ship x==300 y==880 tilt=0 1.2 in ; drop beam
 
-# lantern | lantern | - | mia emma
+# lantern | lantern | -
 = 它们在开会 / They are in a meeting / 会議中
 > 萤火虫的议题：这一只为什么这么大。 / On the fireflies' agenda: why is this one so large? / 蛍たちの議題、「この一匹はなぜこんなに大きいのか」。
 ? 萤火虫听说，来了一位大人物。 / The fireflies have heard that somebody important is here. / 蛍たちは、大物が来たと聞いた。
@@ -425,7 +418,7 @@ snap 20 -74 420
 say mia 它们在开会。 / They're having a meeting. / 会議してる。
 say emma 那我们小声点。 / Then we'll keep our voices down. / じゃあ、静かにしようね。
 
-# lanternpier | lantern | pier | mara jonas
+# lanternpier | lantern | pier
 = 顺手 / While I was passing / ついでに
 > 玛拉说灯是顺手点的。灯油是满的。 / Mara says she lit it in passing. It had been filled to the brim. / マーラは「ついでに点けた」と言う。油は満タンだった。
 ? 有人回来得晚，玛拉说她正好路过。 / Somebody is late coming in. Mara says she just happened to be passing. / だれかの帰りが遅い。マーラは、たまたま通りかかっただけだと言う。

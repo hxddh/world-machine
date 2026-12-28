@@ -43,7 +43,11 @@ button.strong{background:var(--deep);border-color:var(--deep);color:var(--paper)
 .box canvas,.box img{display:block;width:100%;border-radius:4px}.box img{-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
 .box h2{font-weight:400;font-size:1.45em;margin:12px 0 2px}.box p{margin:4px 0}.box p.why{white-space:pre-line;color:var(--faint);font-size:.86em}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
-#card{place-items:end center;background:none;pointer-events:none}#card .box{pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px;max-width:680px}#card h2{margin-top:0}#card .row{margin:0}
+#done{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--b));width:min(94vw,calc(920px*var(--k)));padding:14px 16px;display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 20px #2b1f1a40}
+#done canvas{flex:none;width:calc(132px*var(--k));border:5px solid #fff;box-shadow:0 2px 5px #4b2f2540}
+#done>div{flex:1 1 200px;min-width:0}#done h2{font-weight:400;font-size:1.35em;margin:0;line-height:1.3}#done p{margin:2px 0 0;line-height:1.4}#done p.faint{color:var(--faint);font-size:.88em}
+#done span{white-space:nowrap}#done wbr+span::before{content:"›";margin:0 .4em;opacity:.6}
+#done nav{display:flex;gap:8px;flex:0 0 auto;margin-left:auto}
 #album{display:flex;flex-direction:column;align-items:stretch;background:#ebdcc0;padding:0}
 #album header{display:flex;gap:10px;align-items:center;padding:calc(14px + var(--t)) calc(18px + var(--r)) 10px calc(18px + var(--l));flex-wrap:wrap}
 #album h1{font-weight:400;font-size:1.6em;margin:0;flex:1}#album header p{order:3;flex-basis:100%;margin:0;color:var(--faint);font-size:.9em}
@@ -55,7 +59,7 @@ button.strong{background:var(--deep);border-color:var(--deep);color:var(--paper)
 .set{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align-items:center}.set div{display:flex;gap:6px;flex-wrap:wrap}
 #set .how{margin:14px 0 0;font-size:.86em;color:var(--faint)}
 #set a{display:block;margin-top:14px;font-size:.82em;color:var(--faint)}
-@media(max-width:480px){.row{gap:7px}.row button{padding:0 9px}}
+@media(max-width:480px){#done{padding:12px}#done canvas{width:104px}#done nav{flex:1 1 100%}#done nav button{flex:1;padding:0 6px}.row{gap:7px}.row button{padding:0 9px}}
 [hidden]{display:none!important}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#b9dfec;transition:opacity .5s}#load.gone{opacity:0;pointer-events:none}
 </style>
@@ -67,7 +71,7 @@ button.strong{background:var(--deep);border-color:var(--deep);color:var(--paper)
 <nav id="top"><button id="toset"></button><button id="toalbum"></button></nav>
 <div id="strip" class="card" role="status" hidden></div>
 <button id="skip" hidden></button>
-<section id="card" class="sheet" hidden><div class="box card"><div><h2></h2><p></p><p class="why"></p></div><div class="row"><button class="strong"></button></div></div></section>
+<section id="done" class="card" role="status" hidden><canvas width="288" height="240"></canvas><div><h2></h2><p></p><p class="faint"></p><p class="faint"></p></div><nav></nav></section>
 <section id="album" class="sheet" hidden><header><h1></h1><button class="strong"></button><p></p></header><div id="tiles"></div></section>
 <section id="look" class="sheet" hidden><div class="box card"><canvas width="1056" height="660"></canvas><img hidden alt=""><h2></h2><p></p><p class="why"></p><div class="row"></div></div></section>
 <section id="set" class="sheet" hidden><div class="box card" style="max-width:440px"><div class="set"></div><p class="how" hidden></p><div class="row"></div><a href="licences.txt" target="_blank" rel="noopener"></a></div></section>

@@ -1,7 +1,7 @@
 // Plays the built page in a browser, as a person would, and takes pictures:
 //   node apps/harbour-web/try.js SITE PICTURES [SAVES]
-// SITE is what build.sh made. SAVES is a folder with `year.json` and
-// `last.json`, saves on a year's and on the album's last evening.
+// SITE is what build.sh made. SAVES is a folder with `days.json` and
+// `last.json`, saves some days on and on the evening the album is full.
 // Needs `playwright` (or `playwright-core`, with CHROME naming a browser).
 const fs = require('fs'), http = require('http'), path = require('path');
 const { chromium } = (() => { try { return require('playwright') } catch { return require('playwright-core') } })();
@@ -35,8 +35,16 @@ const must = (is, what) => { if (!is) throw new Error(what) };
   const until = (page, phase) => page.waitForFunction(phase => harbour.state.phase === phase, phase, { timeout: 60000 });
   const shot = (page, name) => page.screenshot({ path: path.join(out, name + '.png') });
 
-  // Two days with a finger or a mouse: whatever is offered goes to a spot
-  // where the page shows something, by trying them.
+  const day = async page => Number((await state(page)).corner[0].match(/\d+/)[0]);
+  // Puts the first thing down somewhere, and waits until it is all over.
+  async function put(page) {
+    await until(page, 'morning');
+    await page.keyboard.press('1'); await page.keyboard.press('Enter');
+    await until(page, 'chain'); await page.click('#skip'); await until(page, 'done');
+    await page.waitForTimeout(1200);
+  }
+
+  // Two days with a finger or a mouse, and the second of them once more.
   async function days(name, how) {
     const page = await open(how), touch = !!how.hasTouch;
     const hand = touch ? await page.context().newCDPSession(page) : null;
@@ -44,7 +52,7 @@ const must = (is, what) => { if (!is) throw new Error(what) };
       ? hand.send('Input.dispatchTouchEvent', { type: { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[kind], touchPoints: kind === 'up' ? [] : [{ x, y }] })
       : kind === 'move' ? page.mouse.move(x, y) : page.mouse[kind]();
     await shot(page, name + '-morning');
-    for (let day = 1; day <= 2; day++) {
+    for (let turn = 1; turn <= 2; turn++) {
       await until(page, 'morning');
       const raft = (await state(page)).labels[1];
       if (!touch) await at('move', raft.x, raft.y - 30);
@@ -56,20 +64,18 @@ const must = (is, what) => { if (!is) throw new Error(what) };
         await page.waitForTimeout(40);
       }
       must((await state(page)).labels.some(label => label.red), `${name}: no spot under the hand`);
-      if (day === 1) await shot(page, name + '-hand');
+      if (turn === 1) await shot(page, name + '-hand');
       await at('up');
-      await page.waitForFunction(() => harbour.state.phase !== 'morning');
-      const phase = (await state(page)).phase;
-      if (phase === 'scene') {
-        await page.waitForTimeout(3500); await shot(page, `${name}-scene${day}`);
-        await until(page, 'page'); await shot(page, `${name}-page${day}`);
-        await page.click('#card button');
-      }
-      await page.waitForFunction(day => harbour.state.phase === 'morning' && harbour.state.corner[1].includes(day), String(day + 1), { timeout: 60000 });
+      await until(page, 'chain');
+      for (let n = 1; n <= 3; n++) { await page.waitForTimeout(1900); if ((await state(page)).phase === 'chain') await shot(page, `${name}-chain${turn}${n}`) }
+      await until(page, 'done'); await page.waitForTimeout(1300); await shot(page, `${name}-done${turn}`);
+      if (turn === 1) { await page.click('#done nav .strong'); await page.waitForFunction(() => harbour.state.phase === 'morning' && harbour.state.corner[0].includes('2')) }
     }
-    const kept = (await state(page)).count;
+    const kept = await state(page);
+    await page.click('#done nav button:first-child'); await until(page, 'morning');
+    must(await day(page) === 2 && JSON.stringify((await state(page)).labels.map(label => label.words)) !== '[]', `${name}: the day was not had again`);
     await page.reload(); await page.waitForFunction(() => window.harbour?.state);
-    must((await state(page)).count === kept, `${name}: the day was not kept`);
+    must((await state(page)).count === kept.count && await day(page) === 2, `${name}: the day was not kept`);
     await page.context().close();
   }
 
@@ -77,38 +83,42 @@ const must = (is, what) => { if (!is) throw new Error(what) };
   const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'zh-CN' };
   const side = { ...phone, viewport: { width: 844, height: 390 }, locale: 'ja-JP' };
 
-  // The year's end, the album, a page that moves, and the last night.
-  async function later() {
-    let page = await open(desk, 'year.json');
-    await until(page, 'over'); await page.waitForTimeout(700); await shot(page, 'year');
-    await page.click('#look .row button:nth-child(2)'); await page.waitForTimeout(1500); await shot(page, 'album');
+  // The album, a page of it, and that as a moving picture.
+  async function album() {
+    let page = await open(desk, 'days.json');
+    await shot(page, 'later'); await page.click('#toalbum'); await page.waitForTimeout(1500); await shot(page, 'album');
     await page.context().close();
-    page = await open(phone, 'year.json');
-    await until(page, 'over'); await page.click('#look .row button:nth-child(2)');
+    page = await open(phone, 'days.json');
+    await page.tap('#toalbum'); await page.waitForTimeout(700); await shot(page, 'phone-album');
     await page.tap('.tile.seen >> nth=2'); await shot(page, 'picture');
     const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.tap('#look .row button:nth-child(1)')]);
     must(await page.isVisible('#look img'), 'the picture does not move');
     await page.waitForTimeout(2500); await shot(page, 'moving');
     must(/\.gif$/.test(file.suggestedFilename()), `not a moving picture: ${file.suggestedFilename()}`);
     await file.saveAs(path.join(out, 'moving.gif'));
+    await page.tap('#look .row button:nth-child(2)'); await until(page, 'again'); await page.tap('#skip'); await until(page, 'morning');
     await page.context().close();
-    // What one player sends, another is shown, and their tide brings.
-    page = await open({ ...desk, permissions: ['clipboard-read', 'clipboard-write'] }, 'year.json');
-    await until(page, 'over'); await page.click('#look .row button:nth-child(2)');
-    await page.click('.tile.seen >> nth=0'); await page.click('#look .row button:nth-child(2)');
+  }
+
+  // What one player sends, another is shown, tries, and sends back.
+  async function friends() {
+    let page = await open({ ...desk, permissions: ['clipboard-read', 'clipboard-write'] }, 'days.json');
+    await put(page); await page.click('#done nav button:nth-child(2)');
     await page.waitForTimeout(200); await shot(page, 'sent');
     const link = await page.evaluate(() => navigator.clipboard.readText());
-    must(/#[a-z]+\.[a-z]+\.[1-4]$/.test(link), `not a link to a scene: ${link}`);
+    must(/#\d+\.\w*\.\w{3}\.\w\w\.\w*$/.test(link), `not a link to a morning: ${link}`);
     await page.context().close();
     page = await (await browser.newContext(phone)).newPage();
     await page.goto(link); await page.waitForFunction(() => window.harbour?.state);
-    must((await state(page)).phase === 'sent', 'what was sent is not shown');
-    await page.waitForTimeout(3500); await shot(page, 'opened');
-    await until(page, 'read'); await page.waitForTimeout(300); await shot(page, 'opened-page');
-    await page.tap('#card button'); await until(page, 'morning');
-    await page.waitForTimeout(900); await shot(page, 'washed-up');
-    must(!page.url().includes('#') && /"sent"|"bottle"/.test(await page.evaluate(() => localStorage.getItem('harbour.save'))), 'nothing washed up');
-    must((await state(page)).count.includes('0/'), 'a scene from elsewhere became a page of the album');
+    must((await state(page)).phase === 'chain' && (await state(page)).visit === 1, 'what was sent is not shown');
+    await page.waitForTimeout(1500); await shot(page, 'opened');
+    await until(page, 'done'); await page.waitForTimeout(1000); await shot(page, 'opened-done');
+    await page.tap('#done nav .strong'); await until(page, 'morning');
+    await page.waitForTimeout(900); await shot(page, 'your-turn');
+    await put(page); await shot(page, 'versus');
+    must((await state(page)).visit === 2, 'the turn was not taken');
+    await page.tap('#done nav .strong'); await until(page, 'morning');
+    must(!page.url().includes('#') && await day(page) === 1 && (await state(page)).count.includes(' 0/'), 'a friend\'s harbour was kept');
     // It opens again without a connection, where it was.
     await page.tap('#toset'); await page.waitForTimeout(200); await shot(page, 'settings');
     await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated');
@@ -117,13 +127,15 @@ const must = (is, what) => { if (!is) throw new Error(what) };
     await page.waitForFunction(() => window.harbour?.state?.phase === 'morning');
     await page.context().setOffline(false);
     await page.context().close();
-    page = await open(desk, 'last.json');
+  }
+
+  async function last() {
+    const page = await open(desk, 'last.json');
     await until(page, 'last'); await page.waitForTimeout(3000); await shot(page, 'last-night');
-    await until(page, 'over'); await page.waitForTimeout(300); await shot(page, 'last-picture');
-    await page.click('#look .row button.strong'); await until(page, 'morning');
+    await page.click('#skip'); await until(page, 'morning');
     await page.context().close();
   }
-  await Promise.all([days('desk', desk), days('phone', phone), days('side', side), ...(saves ? [later()] : [])]);
+  await Promise.all([days('desk', desk), days('phone', phone), days('side', side), ...(saves ? [album(), friends(), last()] : [])]);
   await browser.close(); server.close();
   must(!wrong.length, wrong.join('\n'));
   console.log(`played: ${fs.readdirSync(out).length} pictures in ${out}`);

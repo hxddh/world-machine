@@ -4,43 +4,6 @@
 use harbour::play::{Burst, Mood, BURST, COLOURS};
 use world_paint::{hex, Colour, Path, Pen, P};
 
-/// A thing on someone's mind, in a cloud over their head at `at`.
-pub fn thought(pen: &mut Pen, at: P, things: &[usize], age: f32) {
-    let pop = (age / 0.3).clamp(0.0, 1.0);
-    pen.at((at.0, at.1 - (age * 1.6).sin() * 2.0), |pen| {
-        let k = pop.max(0.01) * 1.3;
-        pen.scale(k, k);
-        let cloud = [
-            (0.0, -44.0, 34.0, 25.0),
-            (-26.0, -40.0, 17.0, 16.0),
-            (26.0, -42.0, 18.0, 17.0),
-            (-12.0, -57.0, 20.0, 15.0),
-            (14.0, -58.0, 19.0, 14.0),
-            (4.0, -11.0, 6.5, 5.5),
-            (-1.0, 0.0, 3.6, 3.2),
-        ];
-        for (grown, colour) in [(2.0, hex(0x3a3140).fade(0.22)), (0.0, white())] {
-            for (x, y, rx, ry) in cloud {
-                pen.oval(x, y, rx + grown, ry + grown, colour);
-            }
-        }
-        // Two that go together, side by side.
-        let (wide, tall) = match things.len() {
-            1 => (23.0, 38.0),
-            _ => (13.5, 32.0),
-        };
-        for (index, thing) in things.iter().enumerate() {
-            let (half, high) = crate::size(*thing);
-            let k = (wide / half).min(tall / high);
-            let x = (index as f32 - (things.len() - 1) as f32 / 2.0) * 31.0;
-            pen.at((x, -45.0 + high * k / 2.0), |pen| {
-                pen.scale(k, k);
-                crate::thing(pen, *thing, crate::Still::default());
-            });
-        }
-    });
-}
-
 /// `age` seconds in, with `left` to go.
 pub fn mood(pen: &mut Pen, at: P, mood: Mood, age: f32, left: f32) {
     let pop = (age / 0.18).clamp(0.0, 1.0);
