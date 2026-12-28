@@ -1,21 +1,20 @@
 //! The little scenes, read from `scenes/*.txt`.
 //!
 //! ```text
-//! # id | things | spot (or -) | who looks up first
+//! # id | things | spot (or -)
 //! = title in 中文 / English / 日本語
 //! > caption in 中文 / English / 日本語
 //! ! takes jam            what the scene uses up (optional)
 //! ! leaves hat           what it changes for good (optional)
 //! ! after benchlight     the scene it follows from (optional)
-//! ! or benchlantern       the scene it is another ending of (optional)
-//! ! wish emma umbrella   who hopes for what, until it happens (optional)
-//! ? clue in 中文 / English / 日本語, for its page until it is seen (optional)
+//! ? clue in 中文 / English / 日本語, for its page until it is seen
 //! walk sofia 70          one move to a line; the moves are in `play`
 //! ```
 //!
-//! `@ thing` opens the two things people say of it when nothing happens.
+//! `@ thing` opens the two things people say of it when nothing happens, and
+//! `@ who does` what they say when they have a part in a chain.
 
-use crate::cast::{self, RESIDENTS};
+use crate::cast;
 use crate::Words;
 use std::sync::OnceLock;
 
@@ -27,23 +26,14 @@ pub struct Scene {
     pub things: Vec<usize>,
     /// The one spot it happens at, if it is choosy.
     pub spot: Option<usize>,
-    /// Who shows an interest while the thing is still in the hand.
-    pub who: Vec<usize>,
     pub title: Words,
     pub caption: Words,
     pub takes: Vec<usize>,
     pub leaves: Option<&'static str>,
     /// The scene that has to have been seen first.
     pub after: Option<&'static str>,
-    /// The scene this is another ending of: it has that one's page.
-    pub or: Option<&'static str>,
-    /// The other ending of the same story, whichever of the two this is.
-    /// Only one of them ever happens in a harbour.
-    pub other: Option<usize>,
-    /// Who hopes for it, and the thing they have in mind.
-    pub wish: Option<(usize, usize)>,
     /// What its page says before it is seen.
-    pub clue: Option<Words>,
+    pub clue: Words,
     pub moves: Vec<(usize, &'static str)>,
 }
 
@@ -55,37 +45,27 @@ impl Scene {
             + 8 * usize::from(self.after.is_some())
     }
 
-    /// Who would carry a thing to where it happens: whoever hopes for it, or
-    /// else whoever shows an interest.
-    pub fn carrier(&self) -> Option<usize> {
-        let hopes = self.wish.map(|(who, _)| who);
-        hopes.or_else(|| self.who.first().copied())
-    }
-
-    /// Whether `thing`, put at `spot` beside `beside`, sets it off.
-    pub fn suits(&self, thing: usize, spot: usize, beside: Option<usize>) -> bool {
-        self.things.contains(&thing)
-            && self.spot.is_none_or(|only| only == spot)
-            && self
-                .things
-                .iter()
-                .all(|needed| *needed == thing || Some(*needed) == beside)
+    /// Whether it wants more than one thing just anywhere.
+    pub fn choosy(&self) -> bool {
+        self.spot.is_some() || self.things.len() > 1
     }
 }
 
 #[derive(Debug, Default)]
 pub struct Book {
     pub scenes: Vec<Scene>,
-    pub small_talk: Vec<(usize, Vec<Words>)>,
+    /// What is said of a thing, or by whoever does something in a chain.
+    pub talk: Vec<(&'static str, Vec<Words>)>,
 }
 
-const PAGES: [(&str, &str); 6] = [
+const PAGES: [(&str, &str); 7] = [
     ("one", include_str!("../scenes/one.txt")),
     ("two", include_str!("../scenes/two.txt")),
     ("three", include_str!("../scenes/three.txt")),
     ("four", include_str!("../scenes/four.txt")),
     ("five", include_str!("../scenes/five.txt")),
     ("talk", include_str!("../scenes/talk.txt")),
+    ("chain", include_str!("../scenes/chain.txt")),
 ];
 
 /// Every scene, in the album's order.
@@ -97,17 +77,15 @@ pub fn scene(id: &str) -> Option<&'static Scene> {
     scenes().iter().find(|scene| scene.id == id)
 }
 
-/// How many pages an album has: two endings of a story have one between them.
-pub fn leaves() -> usize {
-    scenes().iter().filter(|scene| scene.or.is_none()).count()
-}
-
 /// What people say of `thing` when nothing happens.
 pub fn small_talk(thing: usize) -> &'static [Words] {
-    book()
-        .small_talk
-        .iter()
-        .find(|(of, _)| *of == thing)
+    talk(cast::THINGS[thing].id)
+}
+
+/// What is said of a thing, or by whoever does something in a chain.
+pub fn talk(of: &str) -> &'static [Words] {
+    let mut all = book().talk.iter();
+    all.find(|(name, _)| *name == of)
         .map(|(_, lines)| lines.as_slice())
         .unwrap_or_default()
 }
@@ -133,13 +111,11 @@ pub fn read(pages: &[(&str, &'static str)]) -> Result<Book, String> {
             match mark {
                 '/' => {}
                 '@' => {
-                    let thing = cast::thing_named(rest)
-                        .ok_or_else(|| wrong(format!("no thing called {rest}")))?;
-                    book.small_talk.push((thing, Vec::new()));
+                    book.talk.push((rest, Vec::new()));
                     talking = true;
                 }
                 _ if talking => book
-                    .small_talk
+                    .talk
                     .last_mut()
                     .expect("opened by @")
                     .1
@@ -153,15 +129,11 @@ pub fn read(pages: &[(&str, &'static str)]) -> Result<Book, String> {
                     match mark {
                         '=' => scene.title = Words::read(rest).map_err(wrong)?,
                         '>' => scene.caption = Words::read(rest).map_err(wrong)?,
-                        '?' => scene.clue = Some(Words::read(rest).map_err(wrong)?),
+                        '?' => scene.clue = Words::read(rest).map_err(wrong)?,
                         '!' => match rest.split_once(' ') {
                             Some(("takes", names)) => scene.takes = things(names).map_err(wrong)?,
                             Some(("leaves", mark)) => scene.leaves = Some(mark),
                             Some(("after", id)) => scene.after = Some(id),
-                            Some(("or", id)) => scene.or = Some(id),
-                            Some(("wish", wish)) => {
-                                scene.wish = Some(hope(wish).ok_or_else(|| wrong(wish.into()))?);
-                            }
                             _ => return Err(wrong(format!("not `takes` or `leaves`: {rest}"))),
                         },
                         _ => scene.moves.push((number, line)),
@@ -170,28 +142,13 @@ pub fn read(pages: &[(&str, &'static str)]) -> Result<Book, String> {
             }
         }
     }
-    for index in 0..book.scenes.len() {
-        let Some(id) = book.scenes[index].or else {
-            continue;
-        };
-        let first = book.scenes.iter().position(|scene| scene.id == id);
-        let first = first.ok_or_else(|| format!("no scene called {id}"))?;
-        book.scenes[first].other = Some(index);
-        book.scenes[index].other = Some(first);
-    }
     Ok(book)
-}
-
-fn hope(wish: &str) -> Option<(usize, usize)> {
-    let (who, thing) = wish.split_once(' ')?;
-    let who = RESIDENTS.iter().position(|resident| resident.id == who)?;
-    Some((who, cast::thing_named(thing)?))
 }
 
 fn heading(rest: &'static str) -> Result<Scene, String> {
     let parts: Vec<_> = rest.split('|').map(str::trim).collect();
-    let [id, needs, spot, who] = parts[..] else {
-        return Err(format!("wants `id | things | spot | who`: {rest}"));
+    let [id, needs, spot] = parts[..] else {
+        return Err(format!("wants `id | things | spot`: {rest}"));
     };
     Ok(Scene {
         id,
@@ -200,24 +157,12 @@ fn heading(rest: &'static str) -> Result<Scene, String> {
             "-" => None,
             name => Some(cast::spot(name).ok_or_else(|| format!("no spot called {name}"))?),
         },
-        who: who
-            .split_whitespace()
-            .map(|name| {
-                cast::RESIDENTS
-                    .iter()
-                    .position(|who| who.id == name)
-                    .ok_or_else(|| format!("nobody called {name}"))
-            })
-            .collect::<Result<_, _>>()?,
         title: Words::default(),
         caption: Words::default(),
         takes: Vec::new(),
         leaves: None,
         after: None,
-        or: None,
-        other: None,
-        wish: None,
-        clue: None,
+        clue: Words::default(),
         moves: Vec::new(),
     })
 }

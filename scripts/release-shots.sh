@@ -3,10 +3,10 @@
 #
 #   scripts/release-shots.sh OUTPUT [first|pages|sizes]...
 #
-#   first   a new harbour's first two days, in each language: something is
-#           put down, a scene plays, its page is shown, the next day comes
-#   pages   each season, the season's picture and the year's, the last night and
-#           its picture, the album, a page of it, the settings
+#   first   a new harbour's first day, in each language: something is put
+#           down, it all happens, what came of it is told, the next day comes
+#   pages   each season, the last night, the album, a page of it, the
+#           settings, and a friend's harbour
 #   sizes   the harbour and the album in small, wide and tall windows
 #
 # It fails if the app stops, a picture is not painted, or the days do not
@@ -29,13 +29,15 @@ first() {
         shot "$OUT/first-$language-2-where.png"
         key Return
         sleep 3
-        shot "$OUT/first-$language-3-scene.png"
-        # Whatever it was, it is over by now.
-        sleep 22
-        shot "$OUT/first-$language-4-page.png"
+        shot "$OUT/first-$language-3-chain.png"
+        sleep 5
+        shot "$OUT/first-$language-4-later.png"
+        # Whatever it is, it is over by then.
+        sleep 40
+        shot "$OUT/first-$language-5-done.png"
         key Return
         sleep 6
-        shot "$OUT/first-$language-5-next.png"
+        shot "$OUT/first-$language-6-next.png"
         stop
         read -r days pages <<< "$(told "$folder")"
         (( days == 2 )) || fail "after a day it was day $days, with $pages pages"
@@ -44,37 +46,24 @@ first() {
 }
 
 pages() {
-    for days in 5 40 70 100; do
+    for days in 6 20 34 48; do
         save "$WORK/season-$days" "$days" zh-Hans
         start "$WORK/season-$days" 1440 900
         shot "$OUT/season-$days.png"
         stop
     done
-    save "$WORK/over" 28 zh-Hans
-    start "$WORK/over" 1440 900
-    shot "$OUT/season-over.png"
-    key Return
-    sleep 2
-    shot "$OUT/season-next.png"
-    stop
-    save "$WORK/year" 115 zh-Hans
-    start "$WORK/year" 1440 900
-    shot "$OUT/year-over.png"
-    stop
     save "$WORK/last" last zh-Hans
     start "$WORK/last" 1440 900
     shot "$OUT/last-night.png"
-    sleep 8
-    shot "$OUT/last-picture.png"
     stop
-    start "$WORK/season-100" 1440 900
+    start "$WORK/season-48" 1440 900
     key a
     sleep 5
     shot "$OUT/album.png"
     key Right
     sleep 5
     shot "$OUT/album-2.png"
-    click 140 200
+    click 518 186
     sleep 3
     shot "$OUT/page.png"
     key Escape
@@ -82,6 +71,20 @@ pages() {
     sleep 1
     shot "$OUT/settings.png"
     key Escape
+    # The link the app copies is one it can open.
+    key 1
+    key Return
+    sleep 2
+    key Return
+    sleep 3
+    shot "$OUT/done.png"
+    key c
+    key ctrl+v
+    sleep 3
+    shot "$OUT/friend.png"
+    key Return
+    sleep 3
+    shot "$OUT/friend-done.png"
     stop
 }
 

@@ -33,7 +33,7 @@ Install the new release over the old one. Your harbour is not inside the app, so
 | Mac | `~/Library/Application Support/World Machine` |
 | Windows | `%APPDATA%\World Machine` |
 
-**Settings → Save folder** opens it. 3.0 is a new game and does not open Worlds from 2.1 or earlier. Their files are left where they are, and the release that made one still opens it.
+**Settings → Save folder** opens it. 4.0 is played by other rules and does not open a harbour from an earlier version. Its file is put aside in that folder, and the release that made it still opens it. In a browser there is no such folder: the harbour there begins again.
 
 ## If something goes wrong
 

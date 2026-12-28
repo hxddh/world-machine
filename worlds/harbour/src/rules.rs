@@ -1,20 +1,24 @@
 //! The harbour as a World: what the tide brought, what was put where, and
-//! what came of it, each an event with what caused it.
+//! everything it set off, each an event with what caused it.
 
-use crate::cast::{SPOTS, THINGS};
-use crate::script::{self, Scene};
+use crate::cast::{Actor, SPOTS, THINGS};
+use crate::chain::{chain, Chain, Deed};
+use crate::script::{self, scenes};
 use std::fmt;
 use world_core::{
     Action, ActionError, ActionRegistry, ActionRequest, Entity, EntityId, Event, EventDraft,
     EventId, StateChange, Value, World, WorldState,
 };
 
-/// Days in a season, which is one game.
-pub const DAYS: i64 = 28;
-/// The seasons in a year.
-pub const SEASONS: i64 = 4;
+/// Days before the season turns.
+pub const DAYS: i64 = 14;
 /// Days a thing stands before the tide takes it back.
-const STANDS: i64 = 6;
+const STANDS: i64 = 7;
+/// How many things there are to begin with, for the first one to set off.
+const FIRST: usize = 4;
+/// How far a thing put down should reach, on the whole: the tide brings
+/// what comes near it.
+const REACH: f32 = 4.5;
 
 const HARBOUR: EntityId = EntityId(1);
 const THING: u64 = 100;
@@ -44,21 +48,13 @@ fn refused(error: impl fmt::Display) -> HarbourError {
     HarbourError(error.to_string())
 }
 
-/// A thing standing in the harbour.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Placed {
-    pub thing: usize,
-    pub spot: usize,
-    pub since: i64,
-}
-
 /// A scene someone has seen, and when.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Page {
     pub scene: usize,
-    pub season: i64,
     pub day: i64,
     pub spot: usize,
+    /// The thing that brought it about.
     pub thing: usize,
     /// Everything that stood in the harbour then, in the order it stood.
     pub stood: Vec<(usize, usize)>,
@@ -66,12 +62,75 @@ pub struct Page {
     pub marks: Vec<String>,
 }
 
-/// What came of putting something down.
+/// One morning of a harbour and what was done with it, for somebody else to
+/// see and to try for themselves.
 #[derive(Clone, Debug, PartialEq)]
-pub enum Day {
-    /// Something new.
-    Scene(usize),
-    Quiet,
+pub struct Invite {
+    pub day: i64,
+    /// What stood where before anything was put down.
+    pub board: Vec<(usize, usize)>,
+    pub offer: Vec<usize>,
+    pub thing: usize,
+    pub spot: usize,
+    /// The scene it came to.
+    pub scene: Option<usize>,
+}
+
+impl Invite {
+    /// As it goes in an address.
+    pub fn name(&self) -> String {
+        let letter = |thing: usize| char::from_digit(thing as u32, 36).expect("one of 36");
+        let place = |(thing, spot): &(usize, usize)| format!("{}{spot}", letter(*thing));
+        let board: String = self.board.iter().map(place).collect();
+        let offer: String = self.offer.iter().map(|thing| letter(*thing)).collect();
+        let put = place(&(self.thing, self.spot));
+        let scene = self.scene.map_or("", |scene| scenes()[scene].id);
+        format!("{}.{board}.{offer}.{put}.{scene}", self.day)
+    }
+
+    pub fn read(name: &str) -> Option<Self> {
+        let parts: Vec<&str> = name.split('.').collect();
+        let [day, board, offer, put, scene] = parts[..] else {
+            return None;
+        };
+        let letter = |c: char| {
+            let thing = c.to_digit(36)? as usize;
+            (thing < THINGS.len()).then_some(thing)
+        };
+        let places = |text: &str| -> Option<Vec<(usize, usize)>> {
+            let all: Vec<char> = text.chars().collect();
+            let (pairs, rest) = all.as_chunks::<2>();
+            let place = |[thing, spot]: &[char; 2]| {
+                let spot = spot.to_digit(10)? as usize;
+                Some((letter(*thing)?, Some(spot).filter(|it| *it < SPOTS.len())?))
+            };
+            rest.is_empty().then_some(())?;
+            pairs.iter().map(place).collect()
+        };
+        let board = places(board)?;
+        let offer: Vec<usize> = offer.chars().map(letter).collect::<Option<_>>()?;
+        let [(thing, spot)] = places(put)?[..] else {
+            return None;
+        };
+        let mut all: Vec<usize> = board.iter().map(|(thing, _)| *thing).collect();
+        all.extend(&offer);
+        all.sort_unstable();
+        let once = all.windows(2).all(|two| two[0] != two[1]);
+        let fits = |spot| board.iter().filter(|(_, at)| *at == spot).count() <= 2;
+        let sound = once && (0..SPOTS.len()).all(fits) && offer.len() == 3;
+        (sound && offer.contains(&thing)).then_some(())?;
+        Some(Self {
+            day: day.parse().ok().filter(|day| (1..100_000).contains(day))?,
+            board,
+            offer,
+            thing,
+            spot,
+            scene: match scene {
+                "" => None,
+                id => Some(scenes().iter().position(|scene| scene.id == id)?),
+            },
+        })
+    }
 }
 
 pub struct Harbour {
@@ -80,28 +139,33 @@ pub struct Harbour {
 }
 
 impl Harbour {
-    /// A new harbour, on the first day of its first season.
+    /// A harbour nobody has been to, on its first morning.
     pub fn new(seed: u64) -> Self {
-        let mut state = WorldState::default();
-        let mut seeded = |entity| {
-            state
-                .seed_entity(entity)
-                .expect("each is seeded once, below");
-        };
-        seeded(
-            Entity::new(HARBOUR, "harbour")
-                .with_component("seed", (seed >> 1) as i64)
-                .with_component("season", 0)
-                .with_component("day", 0)
-                .with_component("done", true)
-                .with_component("marks", Value::List(Vec::new()))
-                .with_component("offer", Value::List(Vec::new())),
-        );
-        for (index, thing) in THINGS.iter().enumerate() {
-            seeded(Entity::new(thing_id(index), "thing").with_component("name", thing.id));
+        let mut dice = Dice(seed ^ 0x5eed);
+        let mut board: Vec<(usize, usize)> = Vec::new();
+        while board.len() < FIRST {
+            let thing = dice.below(THINGS.len());
+            // The roof is kept for whatever gets up there.
+            let spot = 1 + dice.below(SPOTS.len() - 1);
+            if board.iter().all(|it| it.0 != thing && it.1 != spot) {
+                board.push((thing, spot));
+            }
         }
+        let mut harbour = Self::from_world(World::new(baseline(seed, 0, &board)));
+        harbour.next_day().expect("a new harbour begins");
+        harbour
+    }
+
+    /// The morning somebody else had, to be tried. Nothing in it is kept.
+    pub fn visit(invite: &Invite) -> Self {
+        let mut state = baseline(0, invite.day - 1, &invite.board);
+        let only = invite.scene.map_or(-1, |scene| scene as i64);
+        let guest = Entity::new(EntityId(2), "guest").with_component("only", only);
+        state.seed_entity(guest).expect("it is seeded once");
         let mut harbour = Self::from_world(World::new(state));
-        harbour.begin_season().expect("a new harbour begins");
+        harbour
+            .tide(invite.day, &invite.offer)
+            .expect("an invitation is read before it is taken up");
         harbour
     }
 
@@ -109,13 +173,11 @@ impl Harbour {
     pub fn from_world(world: World) -> Self {
         let mut actions = ActionRegistry::new();
         let added = actions
-            .register(BeginSeason)
-            .and_then(|()| actions.register(BringTide))
-            .and_then(|()| actions.register(WashUp))
+            .register(BringTide)
             .and_then(|()| actions.register(PutDown))
+            .and_then(|()| actions.register(SetOff))
             .and_then(|()| actions.register(Happen))
-            .and_then(|()| actions.register(GiveBack))
-            .and_then(|()| actions.register(EndSeason));
+            .and_then(|()| actions.register(TakeBack));
         added.expect("each action has its own name");
         Self { world, actions }
     }
@@ -139,13 +201,14 @@ impl Harbour {
         number(self.world.state(), HARBOUR, key).unwrap_or_default()
     }
 
-    /// Which game this is, from 1.
-    pub fn season(&self) -> i64 {
-        self.number("season")
-    }
-
+    /// The first is 1, and there is no last.
     pub fn day(&self) -> i64 {
         self.number("day")
+    }
+
+    /// Which season it is, from 1.
+    pub fn season(&self) -> i64 {
+        season(self.day())
     }
 
     /// Whether today's thing has been put down.
@@ -153,435 +216,329 @@ impl Harbour {
         self.held("done") == Some(&Value::Bool(true))
     }
 
-    /// Whether the season is over and its picture is showing.
-    pub fn over(&self) -> bool {
-        self.held("over") == Some(&Value::Bool(true))
-    }
-
     pub fn offer(&self) -> Vec<usize> {
         numbers(self.held("offer"))
     }
 
-    /// Which of the tide's three a friend has sent.
-    pub fn bottle(&self) -> Option<usize> {
-        self.held("bottle").and_then(integer).map(|it| it as usize)
+    /// How many links today's chain had, without the putting down.
+    pub fn links(&self) -> usize {
+        self.number("links") as usize
     }
 
-    /// A friend has put `thing` in the sea. It is one of today's three if
-    /// today is still open, or else of the next it can be.
-    pub fn wash_up(&mut self, thing: usize) -> Result<(), HarbourError> {
-        self.act(ActionRequest::new("wash_up").arg("thing", thing as i64))
-            .map(|_| ())
+    /// The most a chain here has had.
+    pub fn best(&self) -> usize {
+        self.number("best") as usize
     }
 
     /// What has changed for good.
     pub fn marks(&self) -> Vec<String> {
-        match self.held("marks") {
-            Some(Value::List(marks)) => marks.iter().filter_map(text).collect(),
-            _ => Vec::new(),
-        }
-    }
-
-    /// Whether the season is the last of a year.
-    pub fn year_ends(&self) -> bool {
-        self.season() % SEASONS == 0
-    }
-
-    /// Whether there is nothing left to see.
-    pub fn full(&self) -> bool {
-        full(self.world.state())
-    }
-
-    /// Whether the last page there is was seen today, or on the day whose
-    /// picture is showing: the story ends with it, whatever day it is.
-    pub fn ends(&self) -> bool {
-        ends(self.world.state())
+        marks(self.world.state())
     }
 
     /// Everything standing, the first put down first.
-    pub fn placed(&self) -> Vec<Placed> {
-        placed(self.world.state())
-    }
-
     pub fn standing(&self) -> Vec<(usize, usize)> {
-        self.placed()
-            .iter()
-            .map(|placed| (placed.thing, placed.spot))
-            .collect()
+        let all = placed(self.world.state());
+        all.iter().map(|it| (it.thing, it.spot)).collect()
     }
 
-    pub fn room(&self, spot: usize, but: Option<usize>) -> bool {
-        self.placed()
-            .iter()
-            .filter(|placed| placed.spot == spot && Some(placed.thing) != but)
-            .count()
-            < 2
+    /// What stood before today's thing was put down.
+    pub fn morning(&self) -> Vec<(usize, usize)> {
+        let all = morning(self.world.state());
+        all.iter().map(|it| (it.thing, it.spot)).collect()
     }
 
     pub fn seen(&self, scene: usize) -> bool {
         self.world.state().entity(page_id(scene)).is_some()
     }
 
-    /// Whether a scene is over and done with: it has been seen, or its story
-    /// has ended the other way.
-    pub fn told(&self, scene: usize) -> bool {
-        told(self.world.state(), scene)
+    /// Whether there is nothing left to see.
+    pub fn full(&self) -> bool {
+        (0..scenes().len()).all(|scene| self.seen(scene))
     }
 
-    /// Every page of the album, by scene.
-    pub fn pages(&self) -> Vec<Page> {
-        self.world
-            .history_index()
-            .of_kind("scene_seen")
-            .iter()
-            .filter_map(|id| page(self.world.event(*id)?))
+    /// Whether the last page there is was seen today.
+    pub fn ends(&self) -> bool {
+        let today = self.day();
+        let of = |scene| number(self.world.state(), page_id(scene), "day");
+        self.full() && (0..scenes().len()).any(|scene| of(scene) == Some(today))
+    }
+
+    /// The scenes that may be come to today.
+    pub fn open(&self) -> Vec<usize> {
+        let state = self.world.state();
+        let only = number(state, EntityId(2), "only");
+        (0..scenes().len())
+            .filter(|scene| match only {
+                Some(only) => only == *scene as i64 && !self.seen(*scene),
+                None => awaits(state, *scene),
+            })
             .collect()
+    }
+
+    /// What would come of `thing` at `spot`.
+    pub fn would(&self, thing: usize, spot: usize) -> Chain {
+        chain(&self.standing(), thing, spot, &self.open())
+    }
+
+    /// Every page of the album, in the order they were seen.
+    pub fn pages(&self) -> Vec<Page> {
+        let index = self.world.history_index();
+        let seen = index.of_kind("scene_seen").iter();
+        seen.filter_map(|id| page(self.world.event(*id)?)).collect()
     }
 
     /// Whether every scene it has seen is one there is, and is where it was:
     /// not so for a harbour from a version with other scenes.
     pub fn is_whole(&self) -> bool {
         let pages = self.pages();
-        pages.len() == self.world.history_index().of_kind("scene_seen").len()
+        self.held("links").is_some()
+            && pages.len() == self.world.history_index().of_kind("scene_seen").len()
             && pages.iter().all(|page| self.seen(page.scene))
     }
 
-    /// Why a page is in the album: the days its things were put down.
-    pub fn because(&self, scene: usize) -> Vec<(usize, i64)> {
+    /// The thing a page began with: what was put down, before everything
+    /// that came of it brought the page about.
+    pub fn began(&self, scene: usize) -> Option<usize> {
         let index = self.world.history_index();
-        let Some(event) = index
-            .of_kind("scene_seen")
-            .iter()
-            .filter_map(|id| self.world.event(*id))
-            .find(|event| page(event).is_some_and(|page| page.scene == scene))
-        else {
-            return Vec::new();
-        };
-        event
-            .caused_by
-            .iter()
-            .filter_map(|id| {
-                let cause = self.world.event(*id)?;
-                let thing = said(cause, "thing")? as usize;
-                Some((thing, said(cause, "day")?))
-            })
-            .collect()
+        let mut seen = index.of_kind("scene_seen").iter();
+        let mut event = seen.find_map(|id| {
+            let event = self.world.event(*id)?;
+            (said(event, "scene")? == scene as i64).then_some(event)
+        })?;
+        while event.kind.as_str() != "put_down" {
+            event = self.world.event(*event.caused_by.last()?)?;
+        }
+        said(event, "thing").map(|thing| thing as usize)
     }
 
-    /// Whether a scene has not been seen, and what it follows from has been
-    /// for a day.
-    pub fn awaits(&self, scene: usize) -> bool {
-        self.awaits_on(scene, self.season(), self.day())
+    /// Today as somebody else could try it, once something is down.
+    pub fn invite(&self) -> Option<Invite> {
+        let index = self.world.history_index();
+        let put = self.world.event(*index.of_kind("put_down").last()?)?;
+        self.done().then_some(())?;
+        let scene = index.of_kind("scene_seen").last();
+        let scene = scene.filter(|id| **id > put.id);
+        Some(Invite {
+            day: self.day(),
+            board: self.morning(),
+            offer: self.offer(),
+            thing: said(put, "thing")? as usize,
+            spot: said(put, "spot")? as usize,
+            scene: scene
+                .and_then(|id| said(self.world.event(*id)?, "scene"))
+                .map(|scene| scene as usize),
+        })
     }
 
-    fn awaits_on(&self, scene: usize, season: i64, day: i64) -> bool {
-        !self.told(scene)
-            && follows(
-                self.world.state(),
-                &script::scenes()[scene],
-                season * DAYS + day,
-            )
+    /// Puts `thing` down at `spot`, and lets everything happen that comes
+    /// of it.
+    pub fn put(&mut self, thing: usize, spot: usize) -> Result<Chain, HarbourError> {
+        let made = self.would(thing.min(THINGS.len() - 1), spot.min(SPOTS.len() - 1));
+        let before = self.world.checkpoint();
+        let kept = self.keep(thing, spot, &made);
+        if kept.is_err() {
+            self.world.rollback(before);
+        }
+        kept.map(|()| made)
     }
 
-    /// What people hope for: who, which things, and the scene they would
-    /// make. What already stands is not thought of, unless it all does; and
-    /// nobody hopes for what there is no room for.
-    pub fn wishes(&self) -> Vec<(usize, Vec<usize>, usize)> {
-        let standing = self.standing();
-        let stands = |thing: &usize| standing.iter().any(|(other, _)| other == thing);
-        self.wishes_on(self.season(), self.day())
-            .into_iter()
-            .filter_map(|(who, thing, index)| {
-                let scene = &script::scenes()[index];
-                let mut things: Vec<usize> = scene.things.clone();
-                things.retain(|thing| !stands(thing));
-                if things.is_empty() {
-                    things.push(thing);
-                }
-                let room = match things[..] {
-                    [thing] => self
-                        .set_at(scene, thing)
-                        .map_or(scene.spot.is_none(), |at| self.room(at, Some(thing))),
-                    _ => true,
-                };
-                room.then_some((who, things, index))
-            })
-            .collect()
-    }
-
-    fn wishes_on(&self, season: i64, day: i64) -> Vec<(usize, usize, usize)> {
-        script::scenes()
-            .iter()
-            .enumerate()
-            .filter(|(index, _)| self.awaits_on(*index, season, day))
-            .filter_map(|(index, scene)| scene.wish.map(|(who, thing)| (who, thing, index)))
-            .collect()
-    }
-
-    /// The scene `thing` would set off at `spot`: one not seen yet if there
-    /// is one, the most particular first.
-    pub fn would(&self, thing: usize, spot: usize) -> Option<usize> {
-        let beside = self
-            .placed()
-            .iter()
-            .find(|placed| placed.spot == spot && placed.thing != thing)
-            .map(|placed| placed.thing);
-        script::scenes()
-            .iter()
-            .enumerate()
-            .filter(|(index, scene)| scene.suits(thing, spot, beside) && self.awaits(*index))
-            .max_by_key(|(index, scene)| (scene.particular(), std::cmp::Reverse(*index)))
-            .map(|(index, _)| index)
-    }
-
-    /// Where someone who hopes for `thing` takes it, from `spot`, where
-    /// nothing would come of it: the scene, and its spot. After a year
-    /// everyone knows their way about, and hoping is not needed.
-    pub fn wanted_at(&self, thing: usize, spot: usize) -> Option<(usize, usize)> {
-        let known = |scene: &Scene| self.season() > SEASONS && scene.carrier().is_some();
-        self.taken_to(thing, spot, |scene| scene.wish.is_some())
-            .or_else(|| self.taken_to(thing, spot, known))
-    }
-
-    fn taken_to(
-        &self,
-        thing: usize,
-        from: usize,
-        by: impl Fn(&Scene) -> bool,
-    ) -> Option<(usize, usize)> {
-        let scenes = script::scenes();
-        let at = |index: usize| {
-            let scene = &scenes[index];
-            let fits = by(scene) && scene.things.contains(&thing) && self.awaits(index);
-            let spot = fits.then(|| self.set_at(scene, thing))??;
-            self.room(spot, Some(thing)).then_some((index, spot))
-        };
-        let (index, spot) = (0..scenes.len()).find_map(at)?;
-        // Of two endings, the one that is nearer to where it was left.
-        let far = |spot: usize| {
-            let (a, b) = (&SPOTS[from], &SPOTS[spot]);
-            (a.x - b.x).hypot(a.y - b.y)
-        };
-        let other = scenes[index].other.and_then(at);
-        Some(
-            other
-                .filter(|(_, other)| far(*other) < far(spot))
-                .unwrap_or((index, spot)),
-        )
-    }
-
-    /// Where `thing` has to be for `scene`, as everything stands: beside what
-    /// it goes with, or at the scene's own spot.
-    fn set_at(&self, scene: &Scene, thing: usize) -> Option<usize> {
-        match scene.things.iter().find(|other| **other != thing) {
-            Some(other) => {
-                let placed = self.placed();
-                let at = placed.iter().find(|placed| placed.thing == *other)?.spot;
-                scene.spot.is_none_or(|only| only == at).then_some(at)
+    fn keep(&mut self, thing: usize, spot: usize, made: &Chain) -> Result<(), HarbourError> {
+        let put = ActionRequest::new("put_down")
+            .arg("thing", thing as i64)
+            .arg("spot", spot as i64);
+        let mut events = vec![self.act(put)?];
+        for link in &made.links[1..] {
+            let mut request = ActionRequest::new("set_off")
+                .arg("deed", link.deed.id())
+                .arg("by", i64::from(link.by.0))
+                .arg("thing", link.thing as i64)
+                .arg("from", link.from as i64)
+                .caused_by(events[link.cause]);
+            if let Some(to) = link.to {
+                request = request.arg("to", to as i64);
             }
-            None => scene.spot,
+            if let Some(whom) = link.whom {
+                request = request.arg("whom", i64::from(whom.0));
+            }
+            events.push(self.act(request)?);
         }
-    }
-
-    /// What comes of putting `thing` down at `spot`, and where: there, or
-    /// where someone carries it.
-    pub fn comes_of(&self, thing: usize, spot: usize) -> Option<(usize, usize)> {
-        self.would(thing, spot)
-            .map(|scene| (scene, spot))
-            .or_else(|| self.wanted_at(thing, spot).filter(|(_, at)| *at != spot))
-    }
-
-    /// Puts `thing` down at `spot`: today's one thing.
-    pub fn put(&mut self, thing: usize, spot: usize) -> Result<Day, HarbourError> {
-        if !self.room(spot, Some(thing)) || self.standing().contains(&(thing, spot)) {
-            return Err(refused("it cannot be put there"));
+        if let Some((scene, spot, thing)) = made.scene {
+            let last = made.links.iter().rposition(|link| link.thing == thing);
+            let request = ActionRequest::new("happen")
+                .arg("scene", scene as i64)
+                .arg("spot", spot as i64)
+                .arg("thing", thing as i64)
+                .caused_by(events[last.unwrap_or_default()]);
+            self.act(request)?;
         }
-        let meant = spot;
-        let comes = self.comes_of(thing, spot);
-        let spot = comes.map_or(spot, |(_, at)| at);
-        let beside = self
-            .placed()
-            .iter()
-            .find(|placed| placed.spot == spot && placed.thing != thing)
-            .map(|placed| placed.thing);
-        let mut request = ActionRequest::new("put_down")
-            .arg("thing", thing as i64)
-            .arg("spot", spot as i64)
-            .arg("meant", meant as i64);
-        if let Some(tide) = self.world.history_index().of_kind("tide_came").last() {
-            request = request.caused_by(*tide);
-        }
-        let down = self.act(request)?;
-        let Some((scene, _)) = comes else {
-            return Ok(Day::Quiet);
-        };
-        let mut request = ActionRequest::new("happen")
-            .arg("scene", scene as i64)
-            .arg("thing", thing as i64)
-            .arg("spot", spot as i64)
-            .caused_by(down);
-        if let Some(earlier) = beside
-            .filter(|beside| script::scenes()[scene].things.contains(beside))
-            .and_then(|beside| self.put_down(beside))
-        {
-            request = request.caused_by(earlier);
-        }
-        self.act(request)?;
-        Ok(Day::Scene(scene))
+        Ok(())
     }
 
-    /// The event that put `thing` where it stands.
-    fn put_down(&self, thing: usize) -> Option<EventId> {
-        self.world
-            .history_index()
-            .of_kind("put_down")
-            .iter()
-            .rev()
-            .copied()
-            .find(|id| {
-                self.world.event(*id).and_then(|event| said(event, "thing")) == Some(thing as i64)
-            })
+    /// Has today again, as it was before anything was put down. What was
+    /// seen has been seen.
+    pub fn take_back(&mut self) -> Result<(), HarbourError> {
+        self.act(ActionRequest::new("take_back")).map(|_| ())
     }
 
-    /// Gives a standing thing back to the sea. It costs no day.
-    pub fn give_back(&mut self, thing: usize) -> Result<(), HarbourError> {
-        self.act(ActionRequest::new("give_back").arg("thing", thing as i64))
-            .map(|_| ())
-    }
-
-    /// The next morning, or the end of the season.
+    /// Lets the night go by.
     pub fn next_day(&mut self) -> Result<(), HarbourError> {
-        if self.day() >= DAYS || self.ends() {
-            return self.act(ActionRequest::new("end_season")).map(|_| ());
-        }
         let day = self.day() + 1;
-        self.tide(day)
-    }
-
-    /// The next season, from its first tide.
-    pub fn begin_season(&mut self) -> Result<(), HarbourError> {
-        let season = self.season() + 1;
-        self.act(ActionRequest::new("begin_season").arg("season", season))?;
-        self.tide(1)
-    }
-
-    fn tide(&mut self, day: i64) -> Result<(), HarbourError> {
         let offer = self.next_offer(day);
-        let mut request = ActionRequest::new("bring_tide")
+        self.tide(day, &offer)
+    }
+
+    fn tide(&mut self, day: i64, offer: &[usize]) -> Result<(), HarbourError> {
+        let request = ActionRequest::new("bring_tide")
             .arg("day", day)
-            .arg("offer", list(&offer));
-        if let Some(last) = self.world.events().last() {
-            request = request.caused_by(last.id);
-        }
+            .arg("offer", list(offer));
         self.act(request).map(|_| ())
     }
 
-    fn dice(&self, season: i64, day: i64) -> Dice {
-        let seed = self.number("seed") as u64;
-        Dice(seed ^ (season as u64) << 32 ^ (day as u64) << 8)
-    }
-
-    /// Three things that are not standing, those with something new to show
-    /// first, and not all of yesterday's again.
+    /// The tide is kind: of all it could bring it brings what sets off
+    /// something wherever it is put, and what there is still to see.
     fn next_offer(&self, day: i64) -> Vec<usize> {
-        let mut dice = self.dice(self.season(), day);
-        let standing: Vec<usize> = self
-            .placed()
-            .iter()
-            .filter(|placed| day - placed.since < STANDS)
-            .map(|placed| placed.thing)
+        let seed = self.number("seed") as u64;
+        let mut dice = Dice(seed ^ (day as u64).wrapping_mul(0x9e37_79b9));
+        let state = self.world.state();
+        let standing = placed(state).into_iter();
+        let board: Vec<_> = standing
+            .filter(|it| day - it.since < STANDS)
+            .map(|it| (it.thing, it.spot))
             .collect();
-        let last = self.offer();
-        // What someone hopes for comes sooner.
-        let hoped: Vec<usize> = self
-            .wishes_on(self.season(), day)
-            .iter()
-            .flat_map(|(_, _, scene)| script::scenes()[*scene].things.clone())
+        let open: Vec<usize> = (0..scenes().len())
+            .filter(|scene| !self.seen(*scene) && follows(state, *scene, day))
             .collect();
-        let open: Vec<usize> = (0..SPOTS.len())
-            .filter(|spot| self.room(*spot, None))
-            .collect();
-        let mut free: Vec<(f32, usize)> = (0..THINGS.len())
-            .filter(|thing| !standing.contains(thing))
+        // The fewer there are still to see, the more it brings what they take.
+        let wants = |thing: usize| {
+            let some = open
+                .iter()
+                .filter(|it| scenes()[**it].things.contains(&thing));
+            some.count() as f32 / open.len().max(1) as f32
+        };
+        let before = self.offer();
+        let mut all: Vec<(f32, usize)> = (0..THINGS.len())
+            .filter(|thing| board.iter().all(|(other, _)| other != thing))
             .map(|thing| {
-                let new = open
-                    .iter()
-                    .filter_map(|spot| self.would(thing, *spot))
-                    .map(|scene| script::scenes()[scene].particular())
-                    .max()
-                    .unwrap_or(0);
-                let stale = if last.contains(&thing) { 0.5 } else { 0.0 };
-                // Best of all is what would make someone's wish come true today.
-                let hoped = match (self.wanted_at(thing, 0), hoped.contains(&thing)) {
-                    (Some(_), _) => 2.2,
-                    (_, true) => 0.8,
-                    _ => 0.0,
-                };
-                // The later it is, the less is left to come of most things: in
-                // how many places something still does counts for as much.
-                let good = open
-                    .iter()
-                    .filter(|spot| self.comes_of(thing, **spot).is_some())
-                    .count();
-                let sure = good as f32 / open.len().max(1) as f32;
-                let new = (new as f32).min(4.0) * 0.3;
-                (dice.unit() + new + sure * 1.4 + hoped - stale, thing)
+                let (mut links, mut new) = (0, 0);
+                for spot in 0..SPOTS.len() {
+                    let made = chain(&board, thing, spot, &open);
+                    links += made.links.len() - 1;
+                    let scene = made.scene.map(|(scene, ..)| &scenes()[scene]);
+                    new += usize::from(scene.is_some_and(script::Scene::choosy));
+                }
+                let many = SPOTS.len() as f32;
+                let good = 1.5 * new as f32 / many - 0.15 * (links as f32 / many - REACH).abs();
+                let again = if before.contains(&thing) { 0.7 } else { 0.0 };
+                (1.5 * dice.unit() + good + wants(thing) - again, thing)
             })
             .collect();
-        free.sort_by(|a, b| b.0.total_cmp(&a.0));
-        let mut offer: Vec<usize> = free.into_iter().take(3).map(|(_, thing)| thing).collect();
-        // While there is anything left to see, one of the three shows it.
-        let shows = |thing: &usize| {
-            self.wanted_at(*thing, 0).is_some()
-                || (0..SPOTS.len())
-                    .any(|spot| self.room(spot, None) && self.would(*thing, spot).is_some())
-        };
-        if !offer.iter().any(shows) {
-            let from = (dice.unit() * THINGS.len() as f32) as usize;
-            let other = (0..THINGS.len())
-                .map(|step| (from + step) % THINGS.len())
-                .find(|thing| !standing.contains(thing) && shows(thing));
-            if let (Some(other), Some(last)) = (other, offer.last_mut()) {
-                *last = other;
-            } else {
-                // Or else what goes with something still to come.
-                let mut halves: Vec<usize> = script::scenes()
-                    .iter()
-                    .enumerate()
-                    .filter(|(index, _)| self.awaits_on(*index, self.season(), day))
-                    .flat_map(|(_, scene)| scene.things.clone())
-                    .filter(|thing| !standing.contains(thing) && !offer.contains(thing))
-                    .collect();
-                halves.sort_unstable();
-                halves.dedup();
-                for (place, thing) in offer.iter_mut().rev().zip(halves) {
-                    *place = thing;
-                }
-            }
-        }
-        // What a friend sent and the tide has not brought yet.
-        let sent = self.held("sent").and_then(integer).map(|it| it as usize);
-        if let Some(sent) = sent.filter(|sent| !standing.contains(sent)) {
-            put_among(&mut offer, sent);
-        }
-        offer
-    }
-
-    /// Something still to be seen, for someone to wonder about aloud: one
-    /// of `thing`'s, if it has any.
-    pub fn hint(&self, thing: usize) -> Option<usize> {
-        let mut left: Vec<usize> = (0..script::scenes().len())
-            .filter(|index| self.awaits(*index))
-            .collect();
-        left.sort_by_key(|index| {
-            let scene = &script::scenes()[*index];
-            (!scene.things.contains(&thing), scene.particular())
-        });
-        left.first().copied()
+        all.sort_by(|a, b| b.0.total_cmp(&a.0));
+        all.truncate(3);
+        all.into_iter().map(|(_, thing)| thing).collect()
     }
 }
 
-/// A run of numbers that is the same for the same start.
+/// Which season a day is in, from 1.
+pub fn season(day: i64) -> i64 {
+    (day - 1).max(0) / DAYS + 1
+}
+
+/// A harbour before the tide of the day after `day`.
+fn baseline(seed: u64, day: i64, board: &[(usize, usize)]) -> WorldState {
+    let mut state = WorldState::default();
+    let mut seeded = |entity| {
+        state
+            .seed_entity(entity)
+            .expect("each is seeded once, below");
+    };
+    seeded(
+        Entity::new(HARBOUR, "harbour")
+            .with_component("seed", (seed >> 1) as i64)
+            .with_component("day", day)
+            .with_component("done", true)
+            .with_component("links", 0)
+            .with_component("best", 0)
+            .with_component("marks", Value::List(Vec::new()))
+            .with_component("morning", Value::List(Vec::new()))
+            .with_component("offer", Value::List(Vec::new())),
+    );
+    for (index, thing) in THINGS.iter().enumerate() {
+        let mut entity = Entity::new(thing_id(index), "thing").with_component("name", thing.id);
+        if let Some(order) = board.iter().position(|(thing, _)| *thing == index) {
+            entity = entity
+                .with_component("spot", board[order].1 as i64)
+                // Not all of them go on one day.
+                .with_component("since", day - 3 + order as i64 % 4)
+                .with_component("order", order as i64);
+        }
+        seeded(entity);
+    }
+    state
+}
+
+/// A thing standing in the harbour.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct Placed {
+    thing: usize,
+    spot: usize,
+    since: i64,
+}
+
+fn placed(state: &WorldState) -> Vec<Placed> {
+    let mut all: Vec<(i64, Placed)> = (0..THINGS.len())
+        .filter_map(|thing| {
+            let of = |key| number(state, thing_id(thing), key);
+            let (spot, since) = (of("spot")? as usize, of("since")?);
+            Some((of("order")?, Placed { thing, spot, since }))
+        })
+        .collect();
+    all.sort_by_key(|(order, _)| *order);
+    all.into_iter().map(|(_, placed)| placed).collect()
+}
+
+fn morning(state: &WorldState) -> Vec<Placed> {
+    let held = state.entity(HARBOUR).and_then(|it| it.component("morning"));
+    let Some(Value::List(all)) = held else {
+        return Vec::new();
+    };
+    let all: Vec<i64> = all.iter().filter_map(integer).collect();
+    let (each, _) = all.as_chunks::<3>();
+    each.iter()
+        .map(|[thing, spot, since]| Placed {
+            thing: *thing as usize,
+            spot: *spot as usize,
+            since: *since,
+        })
+        .collect()
+}
+
+fn marks(state: &WorldState) -> Vec<String> {
+    match state.entity(HARBOUR).and_then(|it| it.component("marks")) {
+        Some(Value::List(marks)) => marks.iter().filter_map(text).collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn page(event: &Event) -> Option<Page> {
+    let scene = said(event, "scene")? as usize;
+    let name = event.payload.get("name").and_then(text)?;
+    (scenes().get(scene)?.id == name).then_some(())?;
+    let stood = numbers(event.payload.get("stood"));
+    let stood = stood.as_chunks::<2>().0.iter();
+    Some(Page {
+        scene,
+        day: said(event, "day")?,
+        spot: said(event, "spot")? as usize,
+        thing: said(event, "thing")? as usize,
+        stood: stood.map(|[thing, spot]| (*thing, *spot)).collect(),
+        marks: match event.payload.get("marks") {
+            Some(Value::List(marks)) => marks.iter().filter_map(text).collect(),
+            _ => Vec::new(),
+        },
+    })
+}
+
+/// Numbers nobody can foresee and anyone can have again.
 struct Dice(u64);
 
 impl Dice {
@@ -591,6 +548,10 @@ impl Dice {
         z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
         ((z ^ (z >> 31)) >> 40) as f32 / (1u64 << 24) as f32
+    }
+
+    fn below(&mut self, many: usize) -> usize {
+        ((self.unit() * many as f32) as usize).min(many - 1)
     }
 }
 
@@ -620,11 +581,8 @@ fn numbers(value: Option<&Value>) -> Vec<usize> {
 }
 
 fn list(all: &[usize]) -> Value {
-    Value::List(
-        all.iter()
-            .map(|number| Value::Integer(*number as i64))
-            .collect(),
-    )
+    let numbers = all.iter().map(|number| Value::Integer(*number as i64));
+    Value::List(numbers.collect())
 }
 
 fn number(state: &WorldState, entity: EntityId, key: &str) -> Option<i64> {
@@ -635,59 +593,13 @@ fn said(event: &Event, key: &str) -> Option<i64> {
     event.payload.get(key).and_then(integer)
 }
 
-fn page(event: &Event) -> Option<Page> {
-    let stood = numbers(event.payload.get("stood"));
-    Some(Page {
-        // By name: a later version may keep its scenes in another order.
-        scene: match event.payload.get("name")? {
-            Value::Text(name) => script::scenes().iter().position(|scene| scene.id == name)?,
-            _ => return None,
-        },
-        season: said(event, "season")?,
-        day: said(event, "day")?,
-        spot: said(event, "spot")? as usize,
-        thing: said(event, "thing")? as usize,
-        stood: stood
-            .as_chunks()
-            .0
-            .iter()
-            .map(|[thing, spot]| (*thing, *spot))
-            .collect(),
-        marks: match event.payload.get("marks") {
-            Some(Value::List(marks)) => marks.iter().filter_map(text).collect(),
-            _ => Vec::new(),
-        },
-    })
-}
-
-fn placed(state: &WorldState) -> Vec<Placed> {
-    let mut found: Vec<(i64, Placed)> = (0..THINGS.len())
-        .filter_map(|thing| {
-            let id = thing_id(thing);
-            Some((
-                number(state, id, "order")?,
-                Placed {
-                    thing,
-                    spot: number(state, id, "spot")? as usize,
-                    since: number(state, id, "since")?,
-                },
-            ))
-        })
-        .collect();
-    found.sort_by_key(|(order, _)| *order);
-    found.into_iter().map(|(_, placed)| placed).collect()
-}
-
-fn invalid(what: impl Into<String>) -> ActionError {
-    ActionError::Invalid(what.into())
+fn invalid(why: impl Into<String>) -> ActionError {
+    ActionError::Invalid(why.into())
 }
 
 fn asked(request: &ActionRequest, key: &str) -> Result<i64, ActionError> {
-    request
-        .args
-        .get(key)
-        .and_then(integer)
-        .ok_or_else(|| invalid(format!("{key} is missing")))
+    let value = request.args.get(key).and_then(integer);
+    value.ok_or_else(|| invalid(format!("{key} is missing")))
 }
 
 fn within(value: i64, many: usize, what: &str) -> Result<usize, ActionError> {
@@ -705,46 +617,15 @@ fn set(entity: EntityId, key: &str, value: impl Into<Value>) -> StateChange {
     }
 }
 
-/// Whether what `scene` follows from has been seen, and slept on.
-fn follows(state: &WorldState, scene: &Scene, when: i64) -> bool {
-    scene.after.is_none_or(|before| {
-        script::scenes()
-            .iter()
-            .position(|other| other.id == before)
-            .map(page_id)
-            .and_then(|page| {
-                Some(number(state, page, "season")? * DAYS + number(state, page, "day")?)
-            })
-            .is_some_and(|seen| when - seen >= 2)
-    })
-}
-
-fn told(state: &WorldState, scene: usize) -> bool {
-    let seen = |scene: usize| state.entity(page_id(scene)).is_some();
-    seen(scene) || script::scenes()[scene].other.is_some_and(seen)
-}
-
-fn full(state: &WorldState) -> bool {
-    (0..script::scenes().len()).all(|scene| told(state, scene))
-}
-
-fn ends(state: &WorldState) -> bool {
-    let at = |entity, key| number(state, entity, key);
-    let today = (at(HARBOUR, "season"), at(HARBOUR, "day"));
-    full(state)
-        && (0..script::scenes().len())
-            .map(page_id)
-            .any(|page| (at(page, "season"), at(page, "day")) == today)
-}
-
-/// Makes `thing` one of the tide's three: in the middle, where it takes the
-/// place of neither what is hoped for nor what shows something new.
-fn put_among(offer: &mut [usize], thing: usize) {
-    if !offer.contains(&thing) {
-        if let Some(middle) = offer.get_mut(1) {
-            *middle = thing;
-        }
-    }
+/// `thing` stands at `spot`, the last to have come there.
+fn stand(state: &WorldState, thing: usize, spot: usize, since: i64) -> [StateChange; 3] {
+    let of = |other: usize| number(state, thing_id(other), "order");
+    let last = (0..THINGS.len()).filter_map(of).max().unwrap_or_default();
+    [
+        set(thing_id(thing), "spot", spot as i64),
+        set(thing_id(thing), "since", since),
+        set(thing_id(thing), "order", last + 1),
+    ]
 }
 
 /// `thing` is no longer standing anywhere.
@@ -755,51 +636,31 @@ fn lift(thing: usize) -> [StateChange; 3] {
     })
 }
 
+/// Whether what `scene` follows from has been seen, and slept on.
+fn follows(state: &WorldState, scene: usize, day: i64) -> bool {
+    scenes()[scene].after.is_none_or(|before| {
+        let before = scenes().iter().position(|other| other.id == before);
+        before
+            .and_then(|before| number(state, page_id(before), "day"))
+            .is_some_and(|seen| day > seen)
+    })
+}
+
+/// Whether `scene` is still to be seen, and could be today.
+fn awaits(state: &WorldState, scene: usize) -> bool {
+    let today = number(state, HARBOUR, "day").unwrap_or_default();
+    state.entity(page_id(scene)).is_none() && follows(state, scene, today)
+}
+
 fn draft(kind: &str, request: &ActionRequest) -> EventDraft {
     let mut draft = EventDraft::new(kind);
     draft.caused_by.clone_from(&request.caused_by);
     draft
 }
 
-fn flag(state: &WorldState, key: &str) -> bool {
-    state
-        .entity(HARBOUR)
-        .and_then(|harbour| harbour.component(key))
-        == Some(&Value::Bool(true))
-}
-
-struct BeginSeason;
-
-impl Action for BeginSeason {
-    fn name(&self) -> &'static str {
-        "begin_season"
-    }
-
-    fn evaluate(
-        &self,
-        state: &WorldState,
-        request: &ActionRequest,
-    ) -> Result<EventDraft, ActionError> {
-        let season = asked(request, "season")?;
-        if number(state, HARBOUR, "season") != Some(season - 1) {
-            return Err(invalid("seasons come in order"));
-        }
-        if season > 1 && !flag(state, "over") {
-            return Err(invalid("this season is not over"));
-        }
-        let mut event = draft("season_began", request);
-        event.payload.insert("season".into(), season.into());
-        event.changes = vec![
-            set(HARBOUR, "season", season),
-            set(HARBOUR, "day", 0),
-            set(HARBOUR, "over", false),
-            set(HARBOUR, "done", true),
-        ];
-        for standing in placed(state) {
-            event.changes.extend(lift(standing.thing));
-        }
-        Ok(event)
-    }
+fn done(state: &WorldState) -> bool {
+    let harbour = state.entity(HARBOUR);
+    harbour.and_then(|harbour| harbour.component("done")) == Some(&Value::Bool(true))
 }
 
 struct BringTide;
@@ -815,75 +676,43 @@ impl Action for BringTide {
         request: &ActionRequest,
     ) -> Result<EventDraft, ActionError> {
         let day = asked(request, "day")?;
-        if number(state, HARBOUR, "day") != Some(day - 1) || day > DAYS {
+        if number(state, HARBOUR, "day") != Some(day - 1) {
             return Err(invalid("days come in order"));
         }
-        if !flag(state, "done") {
+        if !done(state) {
             return Err(invalid("today is not done"));
         }
-        let offer = request.args.get("offer").cloned().unwrap_or(Value::Null);
-        if numbers(Some(&offer)).is_empty() {
+        let offer = numbers(request.args.get("offer"));
+        let stands = |thing: &usize| number(state, thing_id(*thing), "spot").is_some();
+        if offer.is_empty() || offer.iter().any(|thing| *thing >= THINGS.len()) {
             return Err(invalid("the tide brings something"));
         }
         let mut event = draft("tide_came", request);
         event.payload.insert("day".into(), day.into());
-        event.payload.insert("offer".into(), offer.clone());
+        event.payload.insert("offer".into(), list(&offer));
+        let (mut stay, mut gone) = (Vec::new(), Vec::new());
+        for it in placed(state) {
+            if day - it.since < STANDS {
+                stay.extend([it.thing as i64, it.spot as i64, it.since]);
+            } else {
+                gone.push(it.thing);
+            }
+        }
+        if offer.iter().any(|it| stands(it) && !gone.contains(it)) {
+            return Err(invalid("that is here already"));
+        }
         event.changes = vec![
             set(HARBOUR, "day", day),
             set(HARBOUR, "done", false),
-            set(HARBOUR, "offer", offer),
+            set(HARBOUR, "links", 0),
+            set(HARBOUR, "offer", list(&offer)),
+            set(
+                HARBOUR,
+                "morning",
+                Value::List(stay.into_iter().map(Value::Integer).collect()),
+            ),
         ];
-        // What a friend sent is here for a day.
-        let gone = |key: &str| StateChange::RemoveComponent {
-            entity: HARBOUR,
-            key: key.into(),
-        };
-        if number(state, HARBOUR, "bottle").is_some() {
-            event.changes.push(gone("bottle"));
-        }
-        if let Some(sent) = number(state, HARBOUR, "sent") {
-            if numbers(event.payload.get("offer")).contains(&(sent as usize)) {
-                event.changes.push(gone("sent"));
-                event.changes.push(set(HARBOUR, "bottle", sent));
-            }
-        }
-        for old in placed(state) {
-            if day - old.since >= STANDS {
-                event.changes.extend(lift(old.thing));
-            }
-        }
-        Ok(event)
-    }
-}
-
-struct WashUp;
-
-impl Action for WashUp {
-    fn name(&self) -> &'static str {
-        "wash_up"
-    }
-
-    fn evaluate(
-        &self,
-        state: &WorldState,
-        request: &ActionRequest,
-    ) -> Result<EventDraft, ActionError> {
-        let thing = within(asked(request, "thing")?, THINGS.len(), "thing")?;
-        let mut event = draft("washed_up", request);
-        event.targets = vec![thing_id(thing)];
-        event.payload.insert("thing".into(), (thing as i64).into());
-        let stands = placed(state).iter().any(|placed| placed.thing == thing);
-        if !flag(state, "done") && !flag(state, "over") && !stands {
-            let harbour = state.entity(HARBOUR);
-            let mut offer = numbers(harbour.and_then(|harbour| harbour.component("offer")));
-            put_among(&mut offer, thing);
-            event.changes = vec![
-                set(HARBOUR, "bottle", thing as i64),
-                set(HARBOUR, "offer", list(&offer)),
-            ];
-        } else {
-            event.changes = vec![set(HARBOUR, "sent", thing as i64)];
-        }
+        event.changes.extend(gone.into_iter().flat_map(lift));
         Ok(event)
     }
 }
@@ -902,53 +731,74 @@ impl Action for PutDown {
     ) -> Result<EventDraft, ActionError> {
         let thing = within(asked(request, "thing")?, THINGS.len(), "thing")?;
         let spot = within(asked(request, "spot")?, SPOTS.len(), "spot")?;
-        // Where it was let go of, before anyone carried it off.
-        let meant = within(asked(request, "meant")?, SPOTS.len(), "spot")?;
-        if flag(state, "done") || flag(state, "over") {
+        if done(state) {
             return Err(invalid("today's thing is already down"));
         }
-        let standing = placed(state);
-        let offer = numbers(
-            state
-                .entity(HARBOUR)
-                .and_then(|harbour| harbour.component("offer")),
-        );
-        let before = standing.iter().find(|placed| placed.thing == thing);
-        if before.is_none() && !offer.contains(&thing) {
+        let harbour = state.entity(HARBOUR);
+        if !numbers(harbour.and_then(|it| it.component("offer"))).contains(&thing) {
             return Err(invalid("the tide did not bring that today"));
         }
-        if before.is_some_and(|before| before.spot == spot) {
-            return Err(invalid("it stands there already"));
-        }
-        let here = standing
-            .iter()
-            .filter(|placed| placed.spot == spot && placed.thing != thing)
-            .count();
-        if here >= 2 {
-            return Err(invalid("there is no room there"));
-        }
         let day = number(state, HARBOUR, "day").unwrap_or_default();
-        let order = standing
-            .iter()
-            .filter_map(|placed| number(state, thing_id(placed.thing), "order"))
-            .max()
-            .unwrap_or_default();
         let mut event = draft("put_down", request);
         event.targets = vec![thing_id(thing)];
-        for (key, value) in [
-            ("thing", thing as i64),
-            ("spot", spot as i64),
-            ("meant", meant as i64),
-            ("day", day),
-        ] {
-            event.payload.insert(key.into(), value.into());
+        event.payload.insert("thing".into(), (thing as i64).into());
+        event.payload.insert("spot".into(), (spot as i64).into());
+        event.changes = stand(state, thing, spot, day).to_vec();
+        event.changes.push(set(HARBOUR, "done", true));
+        Ok(event)
+    }
+}
+
+/// One link of a chain: somebody or something does something to a thing.
+struct SetOff;
+
+impl Action for SetOff {
+    fn name(&self) -> &'static str {
+        "set_off"
+    }
+
+    fn evaluate(
+        &self,
+        state: &WorldState,
+        request: &ActionRequest,
+    ) -> Result<EventDraft, ActionError> {
+        let deed = request.args.get("deed").and_then(text);
+        let deed = deed.and_then(|deed| Deed::named(&deed));
+        let deed = deed.ok_or_else(|| invalid("nobody can do that"))?;
+        let by = within(asked(request, "by")?, Actor::COUNT, "one")?;
+        let thing = within(asked(request, "thing")?, THINGS.len(), "thing")?;
+        let from = within(asked(request, "from")?, SPOTS.len(), "spot")?;
+        if !done(state) || request.caused_by.is_empty() {
+            return Err(invalid("nothing has set it off"));
         }
-        event.changes = vec![
-            set(thing_id(thing), "spot", spot as i64),
-            set(thing_id(thing), "since", day),
-            set(thing_id(thing), "order", order + 1),
-            set(HARBOUR, "done", true),
-        ];
+        if number(state, thing_id(thing), "spot") != Some(from as i64) {
+            return Err(invalid("it is not there"));
+        }
+        let mut event = draft("set_off", request);
+        event.targets = vec![thing_id(thing)];
+        event.payload.insert("deed".into(), deed.id().into());
+        for (key, value) in [("by", by), ("thing", thing), ("from", from)] {
+            event.payload.insert(key.into(), (value as i64).into());
+        }
+        if request.args.contains_key("whom") {
+            let whom = within(asked(request, "whom")?, Actor::COUNT, "one")?;
+            event.payload.insert("whom".into(), (whom as i64).into());
+        }
+        if request.args.contains_key("to") {
+            let to = within(asked(request, "to")?, SPOTS.len(), "spot")?;
+            event.payload.insert("to".into(), (to as i64).into());
+            if to != from {
+                let since = number(state, thing_id(thing), "since").unwrap_or_default();
+                event.changes.extend(stand(state, thing, to, since));
+            }
+        } else {
+            event.changes.extend(lift(thing));
+        }
+        let links = number(state, HARBOUR, "links").unwrap_or_default() + 1;
+        event.changes.push(set(HARBOUR, "links", links));
+        if number(state, HARBOUR, "best").is_none_or(|best| best < links) {
+            event.changes.push(set(HARBOUR, "best", links));
+        }
         Ok(event)
     }
 }
@@ -965,83 +815,69 @@ impl Action for Happen {
         state: &WorldState,
         request: &ActionRequest,
     ) -> Result<EventDraft, ActionError> {
-        let index = within(asked(request, "scene")?, script::scenes().len(), "scene")?;
+        let index = within(asked(request, "scene")?, scenes().len(), "scene")?;
         let thing = within(asked(request, "thing")?, THINGS.len(), "thing")?;
         let spot = within(asked(request, "spot")?, SPOTS.len(), "spot")?;
-        let scene = &script::scenes()[index];
-        let standing = placed(state);
-        if told(state, index) {
+        let scene = &scenes()[index];
+        let today = number(state, HARBOUR, "day").unwrap_or_default();
+        if state.entity(page_id(index)).is_some() {
             return Err(invalid("that has been seen"));
         }
-        let when = number(state, HARBOUR, "season").unwrap_or_default() * DAYS
-            + number(state, HARBOUR, "day").unwrap_or_default();
-        if !follows(state, scene, when) {
+        // Somebody else's harbour has a past that is not told here.
+        let guest = state.entity(EntityId(2)).is_some();
+        if !guest && !follows(state, index, today) {
             return Err(invalid("something else comes first"));
         }
-        let beside = standing
-            .iter()
-            .find(|placed| placed.spot == spot && placed.thing != thing)
-            .map(|placed| placed.thing);
-        let stands = standing
-            .iter()
-            .any(|placed| placed.thing == thing && placed.spot == spot);
-        if !stands || !scene.suits(thing, spot, beside) {
+        let standing = placed(state);
+        let stands = |thing: &usize| {
+            standing
+                .iter()
+                .any(|it| (it.thing, it.spot) == (*thing, spot))
+        };
+        let there = scene.things.contains(&thing) && scene.things.iter().all(stands);
+        if !there || scene.spot.is_some_and(|only| only != spot) {
             return Err(invalid("what it needs is not there"));
         }
-        let harbour = state.entity(HARBOUR).ok_or_else(|| invalid("no harbour"))?;
-        let marks = match harbour.component("marks") {
-            Some(Value::List(marks)) => marks.clone(),
-            _ => Vec::new(),
-        };
-        let stood: Vec<usize> = standing
-            .iter()
-            .flat_map(|placed| [placed.thing, placed.spot])
-            .collect();
-        let day = number(state, HARBOUR, "day").unwrap_or_default();
-        let season = number(state, HARBOUR, "season").unwrap_or_default();
+        let mut marks: Vec<Value> = marks(state).into_iter().map(Value::Text).collect();
+        let stood = standing.iter().flat_map(|it| [it.thing, it.spot]);
         let mut event = draft("scene_seen", request);
         for (key, value) in [
             ("scene", index as i64),
             ("thing", thing as i64),
             ("spot", spot as i64),
-            ("day", day),
-            ("season", season),
+            ("day", today),
         ] {
             event.payload.insert(key.into(), value.into());
         }
+        let stood: Vec<usize> = stood.collect();
         event.payload.insert("name".into(), scene.id.into());
         event.payload.insert("stood".into(), list(&stood));
         event
             .payload
             .insert("marks".into(), Value::List(marks.clone()));
-        event.changes = vec![StateChange::CreateEntity(
-            Entity::new(page_id(index), "page")
-                .with_component("scene", scene.id)
-                .with_component("season", season)
-                .with_component("day", day),
-        )];
+        let page = Entity::new(page_id(index), "page")
+            .with_component("scene", scene.id)
+            .with_component("day", today);
+        event.changes = vec![StateChange::CreateEntity(page)];
         for used in &scene.takes {
             event.changes.extend(lift(*used));
         }
-        if let Some(mark) = scene.leaves {
-            let mark = Value::from(mark);
+        if let Some(mark) = scene.leaves.map(Value::from) {
             if !marks.contains(&mark) {
-                let mut marks = marks;
                 marks.push(mark);
-                event
-                    .changes
-                    .push(set(HARBOUR, "marks", Value::List(marks)));
+                let marks = Value::List(marks);
+                event.changes.push(set(HARBOUR, "marks", marks));
             }
         }
         Ok(event)
     }
 }
 
-struct GiveBack;
+struct TakeBack;
 
-impl Action for GiveBack {
+impl Action for TakeBack {
     fn name(&self) -> &'static str {
-        "give_back"
+        "take_back"
     }
 
     fn evaluate(
@@ -1049,46 +885,22 @@ impl Action for GiveBack {
         state: &WorldState,
         request: &ActionRequest,
     ) -> Result<EventDraft, ActionError> {
-        let thing = within(asked(request, "thing")?, THINGS.len(), "thing")?;
-        if !placed(state).iter().any(|placed| placed.thing == thing) {
-            return Err(invalid("it is not standing anywhere"));
+        if !done(state) {
+            return Err(invalid("nothing is down yet"));
         }
-        let mut event = draft("given_back", request);
-        event.targets = vec![thing_id(thing)];
-        event.payload.insert("thing".into(), (thing as i64).into());
-        event.changes = lift(thing).to_vec();
-        Ok(event)
-    }
-}
-
-struct EndSeason;
-
-impl Action for EndSeason {
-    fn name(&self) -> &'static str {
-        "end_season"
-    }
-
-    fn evaluate(
-        &self,
-        state: &WorldState,
-        request: &ActionRequest,
-    ) -> Result<EventDraft, ActionError> {
-        let last = number(state, HARBOUR, "day") == Some(DAYS) || ends(state);
-        if !last || !flag(state, "done") {
-            return Err(invalid("the season has days left"));
+        let mut event = draft("taken_back", request);
+        event.changes = vec![set(HARBOUR, "done", false), set(HARBOUR, "links", 0)];
+        for it in placed(state) {
+            event.changes.extend(lift(it.thing));
         }
-        if flag(state, "over") {
-            return Err(invalid("the season is over"));
+        for (order, it) in morning(state).into_iter().enumerate() {
+            let id = thing_id(it.thing);
+            event.changes.extend([
+                set(id, "spot", it.spot as i64),
+                set(id, "since", it.since),
+                set(id, "order", order as i64),
+            ]);
         }
-        let mut event = draft("season_ended", request);
-        event.payload.insert(
-            "season".into(),
-            number(state, HARBOUR, "season").unwrap_or_default().into(),
-        );
-        event.changes = vec![
-            set(HARBOUR, "over", true),
-            set(HARBOUR, "offer", Value::List(Vec::new())),
-        ];
         Ok(event)
     }
 }

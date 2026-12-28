@@ -29,11 +29,11 @@ jobs:
           shared-key: web
       - run: python3 -m pip install --disable-pip-version-check fonttools==4.60.1 brotli==1.1.0
       - run: bash apps/harbour-web/build.sh
-      - name: Make a year's end and the album's
+      - name: Make a harbour some days on, and one on its last night
         run: |
           cargo build --locked -p world-machine-desktop --example harbour
           mkdir -p target/saves
-          for save in year:115 last:last; do
+          for save in days:48 last:last; do
               target/debug/examples/harbour "target/saves/${save%:*}" "${save#*:}" zh-Hans
               cp "target/saves/${save%:*}/Harbour.world" "target/saves/${save%:*}.json"
           done

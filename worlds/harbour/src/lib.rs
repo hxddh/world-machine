@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 pub mod cast;
+pub mod chain;
 mod marks;
 pub mod play;
 pub mod rules;
@@ -19,6 +20,6 @@ mod tests;
 mod words;
 
 pub use cast::{Actor, Spot, Thing, SPOTS, THINGS};
-pub use rules::{Day, Harbour, HarbourError, Page, Placed, DAYS, SEASONS};
-pub use script::{leaves, scenes, small_talk, Scene};
+pub use rules::{season, Harbour, HarbourError, Invite, Page, DAYS};
+pub use script::{scenes, small_talk, talk, Scene};
 pub use words::{Tongue, Words};

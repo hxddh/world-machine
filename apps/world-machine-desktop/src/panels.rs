@@ -1,16 +1,15 @@
-//! What is laid over the harbour: the card a new page is shown on, the
-//! season's picture, the album and the settings.
+//! What is laid over the harbour: what came of the day, the album and the
+//! settings.
 
 use crate::window::{
-    button, letters, measure, shade, HarbourWindow, Over, DEEP, FAINT, INK, PAPER,
+    button, card, letters, measure, shade, HarbourWindow, Over, DEEP, FAINT, INK, PAPER,
 };
 use gpui::{
-    div, hsla, img, prelude::*, px, rgb, AnyElement, ClickEvent, ClipboardItem, Context,
-    FontWeight, MouseButton, ObjectFit, Role, SharedString, Window,
+    div, hsla, img, prelude::*, px, rgb, AnyElement, ClickEvent, Context, FontWeight, MouseButton,
+    ObjectFit, Role, SharedString, Window,
 };
-use harbour::{leaves, scenes, Tongue, DAYS, SEASONS};
+use harbour::{scenes, Tongue};
 use world_machine_desktop::album::{self, Picture};
-use world_machine_desktop::bottle;
 use world_machine_desktop::film::Film;
 use world_machine_desktop::game::Phase;
 use world_machine_desktop::{platform, release_version, text};
@@ -20,9 +19,6 @@ const LINEN: u32 = 0xe9dcc0;
 const GROUND: u32 = 0xccbd98;
 /// How wide a photograph is for its height.
 const SHAPE: f32 = 1.2;
-/// The same for the picture of a whole harbour.
-const WHOLE: f32 = harbour::cast::WIDE / harbour::cast::HIGH;
-
 fn dots(points: f32, window: &Window) -> u32 {
     (points * window.scale_factor()).round().max(1.0) as u32
 }
@@ -55,8 +51,10 @@ pub fn corner(this: &HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -> 
     if this.over != Over::Nothing {
         return None;
     }
-    let seen = this.table.game.harbour().pages().len();
-    let playing = matches!(this.table.game.phase(), Phase::Again(_));
+    let game = &this.table.game;
+    let seen = game.seen();
+    let playing = matches!(game.phase(), Phase::Again(_));
+    let skips = matches!(game.phase(), Phase::Chain | Phase::Last);
     let row = div()
         .absolute()
         .top(px(14.0 * k))
@@ -71,6 +69,18 @@ pub fn corner(this: &HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -> 
             k,
             cx,
             |this, _, cx| this.go_on(cx),
+        ))
+    } else if game.visiting().is_some() {
+        row.child(button(
+            "home",
+            text::YOUR_HARBOUR.of(this.tongue),
+            false,
+            k,
+            cx,
+            |this, _, cx| {
+                this.table.game.home();
+                this.keep(cx);
+            },
         ))
     } else {
         row.child(button(
@@ -90,7 +100,21 @@ pub fn corner(this: &HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -> 
             |this, window, cx| this.show(Over::Album(0), window, cx),
         ))
     };
-    Some(row.into_any_element())
+    let skip = skips.then(|| {
+        button(
+            "skip",
+            text::SKIP.of(this.tongue),
+            false,
+            k,
+            cx,
+            |this, _, cx| this.go_on(cx),
+        )
+        .absolute()
+        .right(px(14.0 * k))
+        .bottom(px(14.0 * k))
+    });
+    let all = div().absolute().inset_0().child(row).children(skip);
+    Some(all.into_any_element())
 }
 
 /// Whatever is over the harbour now.
@@ -101,14 +125,8 @@ pub fn over(
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     match this.over {
-        Over::Nothing => match *this.table.game.phase() {
-            Phase::Page(scene) => new_page(this, scene, k, window, cx),
-            // Its photograph is made while it plays, to be there at the end.
-            Phase::Scene(scene) => {
-                let _ = new_page(this, scene, k, window, cx);
-                div().into_any_element()
-            }
-            Phase::Over => season(this, k, window, cx),
+        Over::Nothing => match this.table.game.phase() {
+            Phase::Done => came_of_it(this, k, window, cx),
             _ => div().into_any_element(),
         },
         Over::Album(at) => pages(this, at, k, window, cx),
@@ -137,136 +155,124 @@ fn sheet(inside: gpui::Div, dim: f32) -> AnyElement {
         .into_any_element()
 }
 
-fn new_page(
+fn came_of_it(
     this: &mut HarbourWindow,
-    scene: usize,
     k: f32,
     window: &mut Window,
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     let tongue = this.tongue;
-    let picture = Picture::of(this.table.game.harbour(), scene);
-    let wide = 440.0 * k;
-    let photo = photo(this, picture, wide, SHAPE, window, cx);
-    let told = &scenes()[scene];
-    sheet(
+    let said = text::said(tongue, &this.table.game);
+    let photo = said.scene.map(|scene| {
+        let picture = Picture::of(this.table.game.own(), scene);
+        let photo = photo(this, picture, 132.0 * k, SHAPE, window, cx);
         div()
-            .p(px(14.0 * k))
-            .rounded(px(5.0 * k))
-            .w(px(wide + 28.0 * k))
-            .flex()
-            .flex_col()
-            .gap(px(4.0 * k))
+            .flex_none()
+            .p(px(5.0 * k))
+            .bg(rgb(0xffffff))
+            .shadow(shade(2.0 * k))
             .child(photo)
-            .child(
-                div()
-                    .mt(px(8.0 * k))
-                    .text_size(px(23.0 * k))
-                    .child(told.title.of(tongue)),
-            )
-            .child(
-                div()
-                    .text_size(px(16.0 * k))
-                    .text_color(rgb(FAINT))
-                    .child(told.caption.of(tongue)),
-            )
-            .child(div().mt(px(10.0 * k)).flex().justify_end().child(button(
-                "next",
-                text::NEXT_DAY.of(tongue),
-                true,
+    });
+    let trail = said.trail.iter().enumerate().map(|(index, name)| {
+        div()
+            .flex()
+            .children((index > 0).then(|| div().px(px(5.0 * k)).opacity(0.6).child("›")))
+            .child(*name)
+    });
+    let words = div()
+        .flex_1()
+        .min_w_0()
+        .child(div().text_size(px(22.0 * k)).child(said.title))
+        .when(!said.page.is_empty(), |words| {
+            words.child(div().text_size(px(16.0 * k)).child(said.page))
+        })
+        .child(
+            div()
+                .text_size(px(14.0 * k))
+                .text_color(rgb(FAINT))
+                .child(said.line),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .text_size(px(14.0 * k))
+                .text_color(rgb(FAINT))
+                .children(trail),
+        );
+    let visiting = this.table.game.visiting();
+    let row = div().flex_none().flex().gap(px(9.0 * k));
+    let theirs = matches!(visiting, Some((_, None)));
+    let row = if visiting.is_none() {
+        row.child(button(
+            "once-more",
+            text::ONCE_MORE.of(tongue),
+            false,
+            k,
+            cx,
+            |this, _, cx| {
+                this.table.game.once_more();
+                this.copied = false;
+                this.keep(cx);
+            },
+        ))
+    } else {
+        row
+    };
+    let row = row
+        .when(!theirs, |row| {
+            let words = match (this.copied, visiting) {
+                (true, _) => text::INVITED,
+                (_, None) => text::INVITE,
+                _ => text::REPLY,
+            };
+            row.child(button(
+                "invite",
+                words.of(tongue),
+                false,
                 k,
                 cx,
-                |this, _, cx| this.go_on(cx),
-            ))),
-        0.22,
-    )
-}
-
-fn season(
-    this: &mut HarbourWindow,
-    k: f32,
-    window: &mut Window,
-    cx: &mut Context<HarbourWindow>,
-) -> AnyElement {
-    let tongue = this.tongue;
-    let harbour = this.table.game.harbour();
-    let (season, seen) = (harbour.season(), harbour.pages().len());
-    let (year, last) = (harbour.year_ends(), harbour.ends());
-    let (title, line) = if last {
-        text::last(tongue, (season - 1) * DAYS + harbour.day())
-    } else if year {
-        let new = album::new_in(harbour, SEASONS);
-        text::year(tongue, season / SEASONS, new, seen)
-    } else {
-        text::ending(tongue, season, album::new_in(harbour, 1), seen)
-    };
-    let picture = Picture::season(harbour);
-    let wide = 760.0 * k;
-    let photo = photo(this, picture.clone(), wide, WHOLE, window, cx);
-    let name = title.clone();
-    sheet(
-        div()
-            .p(px(16.0 * k))
-            .rounded(px(5.0 * k))
-            .w(px(wide + 32.0 * k))
-            .flex()
-            .flex_col()
-            .gap(px(4.0 * k))
-            .child(photo)
-            .child(div().mt(px(8.0 * k)).text_size(px(25.0 * k)).child(title))
-            .child(
-                div()
-                    .text_size(px(16.0 * k))
-                    .text_color(rgb(FAINT))
-                    .child(line),
-            )
-            .child(
-                div()
-                    .mt(px(10.0 * k))
-                    .flex()
-                    .justify_end()
-                    .gap(px(10.0 * k))
-                    .when(year || last, |row| {
-                        row.child(button(
-                            "over",
-                            text::START_OVER.of(tongue),
-                            false,
-                            k,
-                            cx,
-                            |this, window, cx| {
-                                this.show(Over::Settings, window, cx);
-                                this.sure = true;
-                            },
-                        ))
-                    })
-                    .child(button(
-                        "save",
-                        text::SAVE_PICTURE.of(tongue),
-                        false,
-                        k,
-                        cx,
-                        move |_, _, cx| {
-                            save(&name, "png", still(picture.clone(), (2400, 1504)), cx)
-                        },
-                    ))
-                    .child(button(
-                        "season",
-                        if last {
-                            text::STAY
-                        } else if year {
-                            text::ANOTHER_YEAR
-                        } else {
-                            text::NEXT_SEASON
-                        }
-                        .of(tongue),
-                        true,
-                        k,
-                        cx,
-                        |this, _, cx| this.go_on(cx),
-                    )),
-            ),
-        0.3,
-    )
+                |this, _, cx| this.copy_link(cx),
+            ))
+        })
+        .child(button(
+            "next",
+            match visiting {
+                None => text::TOMORROW,
+                Some((_, None)) => text::MY_TURN,
+                Some(_) => text::YOUR_HARBOUR,
+            }
+            .of(tongue),
+            true,
+            k,
+            cx,
+            |this, _, cx| {
+                this.copied = false;
+                this.go_on(cx);
+            },
+        ));
+    div()
+        .absolute()
+        .left_0()
+        .right_0()
+        .bottom(px(16.0 * k))
+        .flex()
+        .justify_center()
+        .child(
+            card(k)
+                .w(gpui::relative(0.94))
+                .max_w(px(920.0 * k))
+                .p(px(14.0 * k))
+                .flex()
+                .items_center()
+                .gap(px(18.0 * k))
+                .shadow(shade(6.0 * k))
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .children(photo)
+                .child(words)
+                .child(row),
+        )
+        .into_any_element()
 }
 
 /// A picture painted large, as a file.
@@ -351,14 +357,14 @@ pub fn turned(this: &HarbourWindow, by: isize, window: &Window) -> Option<Over> 
     match this.over {
         Over::Album(at) => {
             let grid = grid(measure(window), window);
-            let last = (leaves() - 1) / (grid.across * grid.down);
+            let last = (scenes().len() - 1) / (grid.across * grid.down);
             let next = at.min(last).checked_add_signed(by)?;
             (next <= last).then_some(Over::Album(next))
         }
         Over::Picture { scene, from } => {
-            let seen: Vec<_> = album::order(this.table.game.harbour())
+            let seen: Vec<_> = album::order()
                 .into_iter()
-                .filter(|scene| this.table.game.harbour().seen(*scene))
+                .filter(|scene| this.table.game.own().seen(*scene))
                 .collect();
             let at = seen.iter().position(|other| *other == scene)?;
             let scene = *seen.get(at.checked_add_signed(by)?)?;
@@ -378,10 +384,10 @@ fn pages(
     let tongue = this.tongue;
     let grid = grid(k, window);
     let each = grid.across * grid.down;
-    let order = album::order(this.table.game.harbour());
+    let order = album::order();
     let last = (order.len() - 1) / each;
     let at = at.min(last);
-    let seen = this.table.game.harbour().pages().len();
+    let seen = this.table.game.own().pages().len();
     let mut tiles = Vec::new();
     for scene in order.into_iter().skip(at * each).take(each) {
         tiles.push(tile(this, scene, at, &grid, k, window, cx));
@@ -469,11 +475,11 @@ fn tile(
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     let tongue = this.tongue;
-    let picture = Picture::of(this.table.game.harbour(), scene);
+    let picture = Picture::of(this.table.game.own(), scene);
     let seen = matches!(picture, Picture::Seen(_));
     let frame = 7.0 * k;
     // What comes after something not seen yet is nobody's to tell.
-    let later = !seen && !this.table.game.harbour().awaits(scene);
+    let later = !seen && !this.table.game.own().open().contains(&scene);
     let wide = grid.wide - frame * 2.0 - 4.0;
     let photo = if later {
         div()
@@ -561,25 +567,22 @@ fn picture(
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     let tongue = this.tongue;
-    let harbour = this.table.game.harbour();
+    let harbour = this.table.game.own();
     let kept = Picture::of(harbour, scene);
+    let began = harbour.began(scene);
     let page = this.table.game.page(scene);
     let when = page
         .as_ref()
-        .map(|page| text::because(tongue, page.season, page.day, &harbour.because(scene)));
+        .map(|page| text::because(tongue, page.day, began));
     let size = window.viewport_size();
     let wide = ((f32::from(size.height) - 210.0 * k) * SHAPE)
         .min(f32::from(size.width) - 400.0 * k)
         .clamp(240.0, 900.0 * k);
     let photo = photo(this, kept.clone(), wide.round(), SHAPE, window, cx);
     let told = &scenes()[scene];
-    let sent = page.as_ref().map(bottle::address).unwrap_or_default();
     let name = told.title.of(tongue);
     // An old page can be played again only from a quiet morning.
-    let free = matches!(
-        this.table.game.phase(),
-        Phase::Morning | Phase::Page(_) | Phase::Over
-    );
+    let free = matches!(this.table.game.phase(), Phase::Morning | Phase::Done);
     div()
         .absolute()
         .inset_0()
@@ -610,8 +613,7 @@ fn picture(
                         .mb(px(12.0 * k))
                         .text_size(px(14.0 * k))
                         .text_color(rgb(FAINT))
-                        .children(when)
-                        .children(text::elsewhere(tongue, scene).map(|words| div().child(words))),
+                        .children(when),
                 )
                 .when(free, |side| {
                     side.child(button(
@@ -650,24 +652,6 @@ fn picture(
                         },
                     ))
                 })
-                .child(button(
-                    "bottle",
-                    if this.copied {
-                        text::BOTTLED
-                    } else {
-                        text::BOTTLE
-                    }
-                    .of(tongue),
-                    false,
-                    k,
-                    cx,
-                    move |this, _, cx| {
-                        cx.write_to_clipboard(ClipboardItem::new_string(sent.clone()));
-                        this.noise("splash");
-                        this.copied = true;
-                        cx.notify();
-                    },
-                ))
                 .child(button(
                     "album-again",
                     text::TO_ALBUM.of(tongue),
@@ -800,6 +784,19 @@ fn settings(this: &mut HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -
                 k,
                 cx,
                 |_, window, _| window.toggle_fullscreen(),
+            ))
+            .child(button(
+                "paste",
+                if this.no_link {
+                    text::NO_LINK
+                } else {
+                    text::PASTE
+                }
+                .of(tongue),
+                false,
+                k,
+                cx,
+                |this, window, cx| this.paste(window, cx),
             ))
             .child(button(
                 "saves",

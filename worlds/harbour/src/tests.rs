@@ -1,11 +1,11 @@
 use crate::cast::{spot, thing_named, Actor, RESIDENTS, SPOTS, THINGS, WIDE};
+use crate::chain::{chain, trail, Deed};
 use crate::marks;
-use crate::play::{fetched, gathered, pastime, perform, shrug, Part, Stage, Timeline};
-use crate::rules::{Day, Harbour, DAYS, SEASONS};
-use crate::script::{leaves, scenes, small_talk};
+use crate::play::{gathered, pastime, perform, Part, Stage, Timeline};
+use crate::rules::{Harbour, Invite, DAYS};
+use crate::script::{scenes, small_talk, talk};
 use std::collections::BTreeSet;
 
-/// Everything a scene needs, standing at `spot`, the last just put down.
 fn set(scene: usize, spot: usize) -> Vec<(usize, usize)> {
     scenes()[scene]
         .things
@@ -42,8 +42,7 @@ fn every_scene_has_its_own_name() {
     assert_eq!(titles.len(), scenes().len());
     for scene in scenes() {
         assert!(!scene.caption.en.is_empty(), "{}", scene.id);
-        assert!(!scene.who.is_empty(), "{}", scene.id);
-        assert!(scene.clue.is_some(), "{} has no clue", scene.id);
+        assert!(!scene.clue.en.is_empty(), "{} has no clue", scene.id);
     }
 }
 
@@ -125,8 +124,6 @@ fn whatever_a_scene_uses_up_is_gone_at_its_end_and_nothing_else_is() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// The one who speaks is in the harbour to be heard, and nobody says more
-/// than a scene has room for.
 #[test]
 fn a_scene_is_acted_more_than_it_is_told() {
     let mut wrong = Vec::new();
@@ -165,167 +162,6 @@ fn a_moment_is_the_same_whenever_it_is_read() {
     assert_eq!(timeline.at(6.0).stage, later);
 }
 
-/// Plays one season by itself, always with the most particular scene.
-fn season(harbour: &mut Harbour, careful: bool) -> usize {
-    let before = harbour.pages().len();
-    let mut turn = 0;
-    while !harbour.over() {
-        let mut choices = Vec::new();
-        for thing in harbour.offer() {
-            for spot in 0..SPOTS.len() {
-                if harbour.room(spot, None) {
-                    let good = harbour
-                        .would(thing, spot)
-                        .map_or(0, |scene| scenes()[scene].particular());
-                    choices.push((good, thing, spot));
-                }
-            }
-        }
-        turn += 1;
-        let (_, thing, spot) = if careful {
-            *choices.iter().max_by_key(|choice| choice.0).unwrap()
-        } else {
-            choices[(turn * 7) % choices.len()]
-        };
-        harbour.put(thing, spot).unwrap();
-        harbour.next_day().unwrap();
-    }
-    harbour.pages().len() - before
-}
-
-#[test]
-fn a_season_is_twenty_eight_days_and_most_of_them_show_something_new() {
-    for seed in 0..12 {
-        let mut harbour = Harbour::new(seed);
-        // Someone who puts things down anywhere at all.
-        let found = season(&mut harbour, false);
-        assert!(harbour.over() && harbour.day() == DAYS);
-        assert!(
-            found >= 14,
-            "seed {seed}: only {found} new scenes in a season"
-        );
-    }
-}
-
-#[test]
-fn everything_can_be_seen_in_the_end() {
-    let mut harbour = Harbour::new(7);
-    let mut seasons = 0;
-    while !harbour.full() {
-        seasons += 1;
-        assert!(
-            seasons <= 12,
-            "after {seasons} seasons {} are still unseen: {:?}",
-            leaves() - harbour.pages().len(),
-            (0..scenes().len())
-                .filter(|index| !harbour.told(*index))
-                .map(|index| scenes()[index].id)
-                .collect::<Vec<_>>()
-        );
-        season(&mut harbour, true);
-        harbour.begin_season().unwrap();
-    }
-}
-
-#[test]
-fn seasons_bring_different_things() {
-    let mut harbour = Harbour::new(3);
-    let mut offered = Vec::new();
-    for _ in 0..2 {
-        let mut these = BTreeSet::new();
-        while !harbour.over() {
-            these.extend(harbour.offer());
-            let thing = harbour.offer()[0];
-            let spot = (0..SPOTS.len())
-                .find(|spot| harbour.room(*spot, None))
-                .unwrap();
-            harbour.put(thing, spot).unwrap();
-            harbour.next_day().unwrap();
-        }
-        offered.push(these);
-        harbour.begin_season().unwrap();
-    }
-    assert!(offered[1].difference(&offered[0]).count() >= 6);
-}
-
-#[test]
-fn what_happened_is_recorded_with_why_and_plays_back_without_deciding_again() {
-    let mut harbour = Harbour::new(11);
-    season(&mut harbour, true);
-    let world = harbour.world();
-    let again = world.replay().unwrap();
-    assert_eq!(again.state(), world.state());
-    let harbour = Harbour::from_world(again);
-    let mut pairs = 0;
-    for page in harbour.pages() {
-        let because = harbour.because(page.scene);
-        let scene = &scenes()[page.scene];
-        assert!(!because.is_empty(), "{} has no cause", scene.id);
-        for (thing, day) in &because {
-            assert!(
-                scene.things.contains(thing) && *day <= page.day,
-                "{}",
-                scene.id
-            );
-        }
-        if scene.things.len() == 2 {
-            pairs += 1;
-            assert_eq!(because.len(), 2, "{}: both things are why", scene.id);
-        }
-        // The page alone says enough to play the scene again.
-        let marks: Vec<&str> = page.marks.iter().map(String::as_str).collect();
-        perform(
-            scene,
-            page.spot,
-            page.thing,
-            Stage::morning(&page.stood, &marks),
-            &page.stood,
-        )
-        .unwrap();
-    }
-    assert!(pairs > 3);
-}
-
-#[test]
-fn the_rules_refuse_what_the_window_should_not_ask() {
-    let mut harbour = Harbour::new(5);
-    let offer = harbour.offer();
-    let other = (0..THINGS.len())
-        .find(|thing| !offer.contains(thing))
-        .unwrap();
-    assert!(harbour.put(other, 0).is_err(), "the tide did not bring it");
-    assert!(harbour.next_day().is_err(), "today is not done");
-    assert!(harbour.give_back(offer[0]).is_err(), "it is not standing");
-    harbour.put(offer[0], 2).unwrap();
-    assert!(harbour.put(offer[1], 3).is_err(), "one thing a day");
-    assert!(harbour.begin_season().is_err(), "this one is not over");
-}
-
-#[test]
-fn a_quiet_day_still_has_someone_in_it() {
-    let placed = [(0, 1)];
-    let line = small_talk(0)[0];
-    let timeline = shrug(0, 1, Stage::morning(&placed, &[]), &placed, line, 2);
-    assert_eq!(timeline.lines.len(), 1);
-    assert!(timeline.length < 7.0);
-}
-
-#[test]
-fn a_thing_given_back_makes_room_and_costs_no_day() {
-    let mut harbour = Harbour::new(9);
-    let thing = harbour.offer()[0];
-    let day = harbour.put(thing, 4).unwrap();
-    harbour.next_day().unwrap();
-    if harbour.standing().contains(&(thing, 4)) {
-        let before = harbour.day();
-        harbour.give_back(thing).unwrap();
-        assert!(harbour.standing().is_empty());
-        assert_eq!(harbour.day(), before);
-    } else {
-        assert!(matches!(day, Day::Scene(_)));
-    }
-}
-
 #[test]
 fn whatever_they_do_to_pass_the_time_they_are_back_where_they_were() {
     let morning = Stage::morning(&[(0, 3)], &[]);
@@ -345,36 +181,6 @@ fn whatever_they_do_to_pass_the_time_they_are_back_where_they_were() {
     }
 }
 
-/// A story is told in order, a night between one part and the next, and
-/// whoever hopes for something is given it by what they hope for.
-#[test]
-fn what_follows_from_a_scene_waits_for_it_and_for_a_night() {
-    let named = |id: &str| scenes().iter().position(|scene| scene.id == id).unwrap();
-    for scene in scenes() {
-        if let Some(before) = scene.after {
-            named(before);
-        }
-        if let Some((who, thing)) = scene.wish {
-            assert!(scene.things.contains(&thing), "{}", scene.id);
-            assert!(scene.who.contains(&who), "{}", scene.id);
-            assert!(scene.clue.is_some(), "{}", scene.id);
-        }
-    }
-    let (first, second) = (named("benchlight"), named("benchumbrella"));
-    let (bench, light) = (thing_named("bench").unwrap(), spot("light").unwrap());
-    let mut harbour = Harbour::new(2);
-    assert!(harbour.awaits(first) && !harbour.awaits(second));
-    assert!(matches!(harbour.put(bench, light).unwrap(), Day::Scene(scene) if scene == first));
-    harbour.next_day().unwrap();
-    assert!(!harbour.awaits(second));
-    let other = harbour.offer()[0];
-    harbour.put(other, 6).unwrap();
-    harbour.next_day().unwrap();
-    assert!(harbour.awaits(second));
-    let umbrella = thing_named("umbrella").unwrap();
-    assert!(harbour.wishes().contains(&(1, vec![umbrella], second)));
-}
-
 #[test]
 fn whatever_a_story_leaves_is_there_to_be_seen() {
     let all: Vec<_> = scenes().iter().filter_map(|scene| scene.leaves).collect();
@@ -391,311 +197,325 @@ fn whatever_a_story_leaves_is_there_to_be_seen() {
     }
 }
 
-/// Whoever hopes for something takes it from wherever it was left to where
-/// it is wanted, and that is what is recorded.
+/// Somebody who puts things anywhere, or looks for what is still to be seen.
+fn live(harbour: &mut Harbour, days: usize, careful: bool) {
+    for turn in 0..days {
+        let offer = harbour.offer();
+        let all = |thing: usize| (0..SPOTS.len()).map(move |spot| (thing, spot));
+        let new = |(thing, spot): &(usize, usize)| {
+            let scene = harbour.would(*thing, *spot).scene;
+            scene.is_some_and(|(scene, ..)| scenes()[scene].choosy())
+        };
+        let found = if careful {
+            offer.iter().flat_map(|thing| all(*thing)).find(new)
+        } else {
+            None
+        };
+        let any = (offer[turn % 3], turn * 5 % SPOTS.len());
+        let (thing, spot) = found.unwrap_or(any);
+        harbour.put(thing, spot).unwrap();
+        harbour.next_day().unwrap();
+    }
+}
+
+/// A chain is what the game is: most days something sets off something
+/// else, few days nothing happens at all, and nothing goes on for ever.
 #[test]
-fn whoever_hopes_for_a_thing_carries_it_where_they_want_it() {
-    let mut carried = 0;
-    for seed in 0..6 {
+fn a_thing_put_down_anywhere_sets_off_a_few_more() {
+    let (mut days, mut links, mut quiet, mut long) = (0, 0, 0, 0);
+    let mut told = BTreeSet::new();
+    for seed in 0..8 {
         let mut harbour = Harbour::new(seed);
         for turn in 0..60 {
-            if harbour.over() {
-                harbour.begin_season().unwrap();
+            let (thing, spot) = (harbour.offer()[turn % 3], (turn * 5 + seed as usize) % 7);
+            let made = harbour.put(thing, spot).unwrap();
+            for spot in 0..SPOTS.len() {
+                let here = made.board.iter().filter(|(_, at)| *at == spot);
+                assert!(here.count() <= 2);
             }
-            let thing = harbour.offer()[turn % 3];
-            let spot = (0..SPOTS.len())
-                .map(|spot| (spot + turn) % SPOTS.len())
-                .find(|spot| harbour.room(*spot, None))
-                .unwrap();
-            let expected = harbour.comes_of(thing, spot);
-            let start = Stage::morning(&harbour.standing(), &[]);
-            let day = harbour.put(thing, spot).unwrap();
-            assert_eq!(
-                day,
-                expected.map_or(Day::Quiet, |(scene, _)| Day::Scene(scene))
-            );
-            if let Some((index, at)) = expected.filter(|(_, at)| *at != spot) {
-                carried += 1;
-                assert!(
-                    harbour.standing().contains(&(thing, at)) || !scenes()[index].takes.is_empty()
-                );
-                let page = harbour.pages().pop().unwrap();
-                assert_eq!((page.scene, page.spot), (index, at));
-                let scene = &scenes()[index];
-                let told = fetched(scene, spot, at, thing, start, &page.stood)
-                    .unwrap_or_else(|error| panic!("{error}"));
-                assert!(told.begins > 1.0 && told.begins < 9.0, "{}", told.begins);
-                assert!(told.photo.at > told.begins && told.length < 28.0);
-            }
+            let many = made.links.len() - 1;
+            assert_eq!(harbour.links(), many);
+            assert_eq!(harbour.standing(), made.board);
+            days += 1;
+            links += many;
+            quiet += usize::from(many == 0 && made.scene.is_none());
+            long += usize::from(many > 12);
+            told.insert(format!("{:?}", trail(&made.links)));
             harbour.next_day().unwrap();
         }
     }
-    assert!(carried > 12, "{carried}");
+    assert!((3 * days..6 * days).contains(&links), "{links} in {days}");
+    assert!(quiet * 20 < days, "{quiet} quiet of {days}");
+    assert!(long * 20 < days, "{long} long of {days}");
+    assert!(told.len() * 2 > days, "{} kinds of {days}", told.len());
 }
 
-/// Nobody has to be told there are stories: someone who puts things down
-/// anywhere comes to the end of some within a year.
+/// Where a thing goes makes a difference, and so does what stands there.
 #[test]
-fn a_careless_year_still_reaches_the_end_of_some_stories() {
-    let followed: Vec<_> = scenes().iter().filter_map(|scene| scene.after).collect();
-    let last = |scene: usize| {
-        let scene = &scenes()[scene];
-        scene.after.is_some() && !followed.contains(&scene.id)
-    };
-    for seed in 0..6 {
-        let mut harbour = Harbour::new(seed);
-        for part in 0..SEASONS {
-            if part > 0 {
-                harbour.begin_season().unwrap();
-            }
-            season(&mut harbour, false);
-        }
-        assert!(harbour.year_ends());
-        let ended = harbour
-            .pages()
-            .iter()
-            .filter(|page| last(page.scene))
-            .count();
-        assert!(ended >= 5, "seed {seed}: {ended}");
-    }
-}
-
-/// Someone who looks at the clues has seen everything before the second year
-/// is out. The story ends that day, and the harbour is still there after it.
-#[test]
-fn the_album_is_full_within_two_years_and_that_is_the_end() {
-    for seed in 0..4 {
-        let mut harbour = Harbour::new(seed);
-        let mut quiet = 0;
-        while !harbour.over() || !harbour.ends() {
-            assert!(harbour.season() <= 2 * SEASONS, "seed {seed}");
-            if harbour.over() {
-                harbour.begin_season().unwrap();
-            }
-            let standing = harbour.standing();
-            let choices: Vec<_> = harbour
-                .offer()
-                .into_iter()
-                .chain(standing.iter().map(|(thing, _)| *thing))
-                .flat_map(|thing| (0..SPOTS.len()).map(move |spot| (thing, spot)))
-                .filter(|(thing, spot)| {
-                    harbour.room(*spot, Some(*thing)) && !standing.contains(&(*thing, *spot))
-                })
+fn what_comes_of_it_depends_on_where_and_on_what_is_there() {
+    let (mut other, mut empty, mut all) = (0, 0, 0);
+    for seed in 0..40 {
+        let harbour = Harbour::new(seed);
+        for thing in harbour.offer() {
+            let ways: BTreeSet<_> = (0..SPOTS.len())
+                .map(|spot| format!("{:?}", trail(&harbour.would(thing, spot).links)))
                 .collect();
-            let wanted = |(thing, spot): &&(usize, usize)| {
-                scenes().iter().enumerate().any(|(index, scene)| {
-                    let set = |(other, at): &(usize, usize)| {
-                        other == thing && scene.spot.is_none_or(|only| only == *at)
-                    };
-                    scene.things.contains(thing)
-                        && scene.spot.is_none_or(|only| only == *spot)
-                        && harbour.awaits(index)
-                        && !standing.iter().any(set)
-                })
-            };
-            let (thing, spot) = choices
-                .iter()
-                .find(|(thing, spot)| harbour.comes_of(*thing, *spot).is_some())
-                .or_else(|| choices.iter().find(wanted))
-                .copied()
-                .unwrap_or(choices[0]);
-            quiet += usize::from(harbour.put(thing, spot).unwrap() == Day::Quiet);
-            assert_eq!(harbour.ends(), harbour.full());
-            harbour.next_day().unwrap();
+            other += usize::from(ways.len() > 2);
+            all += 1;
+            let alone = chain(&[], thing, 3, &[]);
+            let here = chain(&harbour.standing(), thing, 3, &[]);
+            empty += usize::from(trail(&alone.links) != trail(&here.links));
         }
-        assert_eq!(harbour.pages().len(), leaves());
-        assert!(harbour.season() > SEASONS && quiet < 45, "{quiet}");
-        harbour.begin_season().unwrap();
-        assert!(harbour.full() && !harbour.ends());
-        assert_eq!((harbour.day(), harbour.offer().len()), (1, 3));
-        season(&mut harbour, false);
-        assert!(harbour.over() && !harbour.ends(), "a season like any other");
     }
+    assert!(
+        other * 4 > all * 3 && empty * 4 > all,
+        "{other} {empty} {all}"
+    );
 }
 
-/// Two endings of a story ask the same of whoever tells it but the place,
-/// and leave something else behind.
 #[test]
-fn a_story_with_two_endings_ends_one_way() {
-    let mut forks = 0;
-    for (index, scene) in scenes().iter().enumerate() {
-        let Some(other) = scene.or.and(scene.other) else {
-            continue;
-        };
-        forks += 1;
-        let first = &scenes()[other];
-        assert!(index >= leaves(), "{} moves what a save knows", scene.id);
-        assert_eq!(first.other, Some(index), "{}", scene.id);
-        assert_eq!((&scene.things, scene.after), (&first.things, first.after));
-        assert_eq!((scene.wish, &scene.takes), (first.wish, &first.takes));
-        assert!(scene.spot.is_some() && scene.spot != first.spot);
-        assert!(scene.leaves.is_some() && first.leaves.is_some());
-        assert_ne!(scene.leaves, first.leaves, "{}", scene.id);
-        // What comes next must not depend on how it ended.
-        let followed = |id| scenes().iter().any(|scene| scene.after == Some(id));
-        assert!(!followed(scene.id) && !followed(first.id), "{}", scene.id);
-    }
-    assert_eq!((forks, leaves()), (8, scenes().len() - 8));
-
-    let mut endings = BTreeSet::new();
-    for seed in 0..4 {
-        let mut harbour = Harbour::new(seed);
-        for part in 0..2 * SEASONS {
-            if part > 0 {
-                harbour.begin_season().unwrap();
-            }
-            season(&mut harbour, true);
-        }
-        for page in harbour.pages() {
-            let scene = &scenes()[page.scene];
-            assert!(scene.other.is_none_or(|other| !harbour.seen(other)));
-        }
-        endings.insert(harbour.marks());
-    }
-    assert!(endings.len() > 1, "every harbour ends the same");
-}
-
-/// A thing left between the two places goes to the nearer one.
-#[test]
-fn whoever_carries_it_goes_to_the_nearer_ending() {
-    let door = thing_named("door").unwrap();
-    let mut both = BTreeSet::new();
+fn everything_a_thing_can_do_happens_and_everyone_has_a_part() {
+    let mut deeds = BTreeSet::new();
+    let mut who = BTreeSet::new();
     for seed in 0..12 {
         let mut harbour = Harbour::new(seed);
-        for _ in 0..8 * DAYS {
-            if harbour.over() {
-                harbour.begin_season().unwrap();
-            }
-            let doors = [("bakery", "beach"), ("roof", "tree")];
-            for (left, taken) in doors {
-                let Some((scene, at)) = harbour.wanted_at(door, spot(left).unwrap()) else {
-                    continue;
+        for turn in 0..80 {
+            let made = harbour
+                .put(harbour.offer()[turn % 3], turn * 3 % 7)
+                .unwrap();
+            deeds.extend(made.links.iter().map(|link| link.deed.id()));
+            who.extend(trail(&made.links));
+            harbour.next_day().unwrap();
+        }
+    }
+    let all: BTreeSet<_> = Deed::ALL.iter().map(|(_, id)| *id).collect();
+    assert_eq!(deeds, all);
+    assert!(who.contains(&Actor::GULL));
+    for (index, resident) in RESIDENTS.iter().enumerate() {
+        assert!(who.contains(&Actor::resident(index)), "{}", resident.id);
+    }
+    for (index, thing) in THINGS.iter().enumerate() {
+        assert!(who.contains(&Actor::thing(index)), "{}", thing.id);
+    }
+}
+
+#[test]
+fn whoever_has_a_part_has_more_than_one_thing_to_say() {
+    let said = include_str!("play/chain.rs");
+    let words = include_str!("../scenes/chain.txt");
+    let mut lines = 0;
+    for of in words.lines().filter_map(|line| line.strip_prefix("@ ")) {
+        assert!(talk(of).len() >= 3, "{of}");
+        lines += talk(of).len();
+        let does = of.split_once(' ').map_or(of, |(_, does)| does);
+        assert!(said.contains(does), "nobody ever says {of}");
+    }
+    assert!(lines > 130, "{lines}");
+}
+
+/// A scene that can be brought about by hand is: what it needs is not
+/// carried off first.
+#[test]
+fn a_thing_put_where_its_scene_is_stays_for_it() {
+    for (index, scene) in scenes().iter().enumerate() {
+        let at = scene.spot.unwrap_or(3);
+        let (last, before) = scene.things.split_last().unwrap();
+        let board: Vec<_> = before.iter().map(|thing| (*thing, at)).collect();
+        let made = chain(&board, *last, at, &[index]);
+        assert_eq!(made.scene.map(|it| it.0), Some(index), "{}", scene.id);
+        for taken in &scene.takes {
+            assert!(made.board.iter().all(|(thing, _)| thing != taken));
+        }
+        // And knowing only that it came to this, it comes to it again.
+        let all: Vec<_> = (0..scenes().len()).collect();
+        if let Some((found, ..)) = chain(&board, *last, at, &all).scene {
+            let whole = chain(&board, *last, at, &all);
+            assert_eq!(whole, chain(&board, *last, at, &[found]), "{}", scene.id);
+        }
+    }
+}
+
+#[test]
+fn what_happened_is_recorded_with_why_and_plays_back_without_deciding_again() {
+    let mut harbour = Harbour::new(11);
+    live(&mut harbour, 60, true);
+    let world = harbour.world();
+    let again = world.replay().unwrap();
+    assert_eq!(again.state(), world.state());
+    let mut links = 0;
+    for event in world.events() {
+        match event.kind.as_str() {
+            "tide_came" | "put_down" => assert!(event.caused_by.is_empty()),
+            _ => {
+                links += 1;
+                let [cause] = event.caused_by[..] else {
+                    panic!("{event:?}");
                 };
-                if scenes()[scene].other.is_some() && harbour.room(spot(taken).unwrap(), None) {
-                    assert_eq!(at, spot(taken).unwrap(), "from {left}");
-                    both.insert(taken);
-                }
+                assert!(cause < event.id);
+                assert_ne!(world.event(cause).unwrap().kind.as_str(), "tide_came");
             }
-            let offer = harbour.offer();
-            let choices = offer
-                .iter()
-                .flat_map(|thing| (0..SPOTS.len()).map(move |spot| (*thing, spot)))
-                .filter(|(thing, spot)| harbour.room(*spot, Some(*thing)))
-                .collect::<Vec<_>>();
-            let comes = |(thing, spot): &&(usize, usize)| {
-                *thing != door && harbour.comes_of(*thing, *spot).is_some()
-            };
-            let (thing, at) = *choices.iter().find(comes).unwrap_or(&choices[0]);
-            harbour.put(thing, at).unwrap();
-            harbour.next_day().unwrap();
         }
     }
-    assert_eq!(both.len(), 2, "{both:?}");
+    assert!(links > 150, "{links}");
+    let harbour = Harbour::from_world(again);
+    assert!(harbour.is_whole() && harbour.pages().len() > 30);
+    for page in harbour.pages() {
+        let scene = &scenes()[page.scene];
+        assert!(harbour.began(page.scene).is_some(), "{}", scene.id);
+        // The page alone says enough to play the scene again.
+        let marks: Vec<&str> = page.marks.iter().map(String::as_str).collect();
+        let start = Stage::morning(&page.stood, &marks);
+        perform(scene, page.spot, page.thing, start, &page.stood).unwrap();
+    }
 }
 
-/// What is on someone's mind can be had, and put where it comes true.
 #[test]
-fn nobody_hopes_for_what_cannot_come_true() {
-    let mut last = 0;
-    for seed in 0..10 {
-        let mut harbour = Harbour::new(seed);
-        for turn in 0..4 * DAYS as usize {
-            if harbour.over() {
-                harbour.begin_season().unwrap();
-            }
-            for (_, things, index) in harbour.wishes() {
-                let scene = &scenes()[index];
-                assert!(things.iter().all(|thing| scene.things.contains(thing)));
-                let [thing] = things[..] else { continue };
-                let stands = |other: &usize| harbour.standing().iter().any(|(it, _)| it == other);
-                if stands(&thing) {
-                    continue;
-                }
-                // The place it is wanted at, or the wisher takes it there.
-                let comes = (0..SPOTS.len())
-                    .filter(|spot| harbour.room(*spot, Some(thing)))
-                    .any(|spot| {
-                        harbour.comes_of(thing, spot).is_some_and(|(scene, _)| {
-                            scene == index || scenes()[scene].particular() > 9
-                        })
-                    });
-                assert!(comes, "seed {seed}: {}", scene.id);
-                last += 1;
-            }
-            let offer = harbour.offer();
-            let choices = offer
-                .iter()
-                .flat_map(|thing| (0..SPOTS.len()).map(move |spot| (*thing, spot)))
-                .filter(|(thing, spot)| harbour.room(*spot, Some(*thing)))
-                .collect::<Vec<_>>();
-            let (thing, at) = choices[turn * 7 % choices.len()];
-            harbour.put(thing, at).unwrap();
-            harbour.next_day().unwrap();
+fn the_rules_refuse_what_the_window_should_not_ask() {
+    let mut harbour = Harbour::new(5);
+    let offer = harbour.offer();
+    let other = (0..THINGS.len()).find(|thing| !offer.contains(thing));
+    assert!(harbour.put(other.unwrap(), 0).is_err(), "it did not come");
+    assert!(harbour.next_day().is_err(), "today is not done");
+    assert!(harbour.take_back().is_err(), "nothing is down");
+    assert!(harbour.invite().is_none());
+    harbour.put(offer[0], 2).unwrap();
+    assert!(harbour.put(offer[1], 3).is_err(), "one thing a day");
+}
+
+/// The same morning as often as one likes: what was seen stays seen, and
+/// everything else is as it was.
+#[test]
+fn a_day_can_be_had_again() {
+    let mut harbour = Harbour::new(9);
+    live(&mut harbour, 12, false);
+    let (morning, offer) = (harbour.standing(), harbour.offer());
+    assert_eq!(harbour.morning(), morning);
+    let mut best = harbour.best();
+    for thing in offer.clone() {
+        for spot in 0..SPOTS.len() {
+            let pages = harbour.pages().len();
+            let made = harbour.put(thing, spot).unwrap();
+            best = best.max(made.links.len() - 1);
+            harbour.take_back().unwrap();
+            assert_eq!(
+                (harbour.standing(), harbour.offer()),
+                (morning.clone(), offer.clone())
+            );
+            assert_eq!(
+                harbour.pages().len(),
+                pages + usize::from(made.scene.is_some())
+            );
+            assert!(!harbour.done() && harbour.day() == 13);
         }
     }
-    assert!(last > 500, "{last}");
-}
-
-/// What a friend sent is one of today's three, or of tomorrow's if today's
-/// is down; and it comes once.
-#[test]
-fn what_a_friend_sent_comes_with_the_tide() {
-    let mut harbour = Harbour::new(4);
-    let away = |harbour: &Harbour| {
-        (0..THINGS.len())
-            .find(|thing| {
-                !harbour.offer().contains(thing)
-                    && !harbour.standing().iter().any(|it| it.0 == *thing)
-            })
-            .unwrap()
-    };
-    let sent = away(&harbour);
-    harbour.wash_up(sent).unwrap();
-    assert!(harbour.offer().contains(&sent) && harbour.offer().len() == 3);
-    let kept = harbour.offer()[0];
-    harbour.put(kept, 2).unwrap();
-    let next = away(&harbour);
-    assert_eq!(harbour.bottle(), Some(sent));
+    assert_eq!(harbour.best(), best);
+    harbour.put(offer[0], 1).unwrap();
     harbour.next_day().unwrap();
-    assert_eq!(harbour.bottle(), None);
-    let thing = harbour.offer()[0];
-    harbour.put(thing, 3).unwrap();
-    harbour.wash_up(next).unwrap();
-    assert_eq!(harbour.bottle(), None, "today is over");
-    harbour.next_day().unwrap();
-    if !harbour.standing().iter().any(|(thing, _)| *thing == next) {
-        assert!(harbour.offer().contains(&next));
-        assert_eq!(harbour.bottle(), Some(next));
-    }
-    assert!(harbour.wash_up(THINGS.len()).is_err());
     assert_eq!(
         harbour.world().replay().unwrap().state(),
         harbour.world().state()
     );
 }
 
-/// Whoever puts anything anywhere mostly sees something new, all year.
+/// A friend who is sent a morning sees what happened in it, link by link,
+/// and can put something down in the same one.
 #[test]
-fn a_careless_year_is_seldom_quiet() {
-    let mut quiet = 0;
-    let seeds = 12;
-    for seed in 0..seeds {
-        let mut harbour = Harbour::new(seed);
-        for turn in 0..(SEASONS * DAYS) as usize {
-            if harbour.over() {
-                harbour.begin_season().unwrap();
-            }
-            let choices: Vec<_> = harbour
-                .offer()
-                .into_iter()
-                .flat_map(|thing| (0..SPOTS.len()).map(move |spot| (thing, spot)))
-                .filter(|(thing, spot)| harbour.room(*spot, Some(*thing)))
-                .collect();
-            let (thing, spot) = choices[(turn * 7 + seed as usize) % choices.len()];
-            quiet += usize::from(harbour.put(thing, spot).unwrap() == Day::Quiet);
-            harbour.next_day().unwrap();
-        }
+fn a_morning_can_be_sent_to_a_friend() {
+    let mut harbour = Harbour::new(4);
+    for turn in 0..40 {
+        let made = harbour.put(harbour.offer()[turn % 3], turn % 7).unwrap();
+        let sent = harbour.invite().unwrap();
+        assert_eq!(sent.scene, made.scene.map(|it| it.0));
+        let name = sent.name();
+        assert!(name.len() < 60, "{name}");
+        assert_eq!(Invite::read(&name), Some(sent.clone()), "{name}");
+        let mut there = Harbour::visit(&sent);
+        assert_eq!(
+            (there.standing(), there.offer()),
+            (sent.board.clone(), sent.offer.clone())
+        );
+        assert_eq!(there.put(sent.thing, sent.spot).unwrap(), made, "{name}");
+        there.take_back().unwrap();
+        let other = sent.offer[(turn + 1) % 3];
+        there.put(other, 3).unwrap();
+        assert_eq!(there.invite().unwrap().board, sent.board);
+        harbour.next_day().unwrap();
     }
-    let days = seeds as usize * (SEASONS * DAYS) as usize;
-    assert!(quiet * 100 < days * 18, "{quiet} of {days}");
+    let not = [
+        "",
+        "1",
+        "1....",
+        "1.a1.bcd.b2",
+        "0.a1.bcd.b2.",
+        "1.a1.bcd.a2.",
+        "1.a9.bcd.b2.",
+        "1.a1a2.bcd.b2.",
+        "1.a1.bbd.b2.",
+        "1.a1.bcd.b2.nothing",
+        "1.a1e1f1.bcd.b2.",
+        "x.a1.bcd.b2.",
+        "1.a.bcd.b2.",
+        "1.\u{e9}1.bcd.b2.",
+    ];
+    for name in not {
+        assert_eq!(Invite::read(name), None, "{name}");
+    }
+}
+
+/// A story is told in order, a night between one part and the next.
+#[test]
+fn what_follows_from_a_scene_waits_for_it_and_for_a_night() {
+    let named = |id: &str| scenes().iter().position(|scene| scene.id == id).unwrap();
+    for before in scenes().iter().filter_map(|scene| scene.after) {
+        named(before);
+    }
+    let (first, second) = (named("benchlight"), named("benchumbrella"));
+    let (bench, light) = (thing_named("bench").unwrap(), spot("light").unwrap());
+    let mut harbour = (0..)
+        .map(Harbour::new)
+        .find(|harbour| harbour.offer().contains(&bench))
+        .unwrap();
+    assert!(harbour.open().contains(&first) && !harbour.open().contains(&second));
+    harbour.put(bench, light).unwrap();
+    assert!(harbour.seen(first));
+    assert!(!harbour.open().contains(&second));
+    harbour.next_day().unwrap();
+    assert!(harbour.open().contains(&second) && !harbour.open().contains(&first));
+}
+
+/// There is much to see at first, and more all year; whoever looks at the
+/// clues has seen everything before the second year is out.
+#[test]
+fn the_album_fills_and_that_is_an_end_but_not_the_last_day() {
+    for seed in 0..2 {
+        let mut careless = Harbour::new(seed);
+        live(&mut careless, 28, false);
+        assert!(careless.pages().len() >= 20, "{}", careless.pages().len());
+        let mut harbour = Harbour::new(seed);
+        while !harbour.full() {
+            assert!(harbour.day() < 500, "{} pages", harbour.pages().len());
+            assert!(!harbour.ends());
+            live(&mut harbour, 1, true);
+        }
+        assert!(harbour.day() > 100 && harbour.pages().len() == scenes().len());
+        live(&mut harbour, 3, false);
+        assert!(harbour.full() && !harbour.ends() && harbour.offer().len() == 3);
+    }
+}
+
+#[test]
+fn the_tide_brings_different_things_and_the_seasons_turn() {
+    let mut harbour = Harbour::new(3);
+    let mut met = BTreeSet::new();
+    for day in 1..=60 {
+        assert_eq!(
+            (harbour.day(), harbour.season()),
+            (day, (day - 1) / DAYS + 1)
+        );
+        let offer = harbour.offer();
+        assert_eq!(offer.iter().collect::<BTreeSet<_>>().len(), 3);
+        met.extend(offer);
+        live(&mut harbour, 1, false);
+    }
+    assert!(met.len() >= 33, "{}", met.len());
 }

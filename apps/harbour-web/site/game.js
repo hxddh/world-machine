@@ -21,19 +21,20 @@
   let sound = keep.get('sound') !== 'off', music = keep.get('music') !== 'off';
 
   const begin = save => {
-    const text = new TextEncoder().encode(save || '');
+    let text = new Uint8Array();
+    try { text = (save || '')[0] === '{' ? new TextEncoder().encode(save) : Uint8Array.from(atob(save), c => c.charCodeAt(0)) } catch {}
     const at = text.length ? wasm.room(text.length) : 0;
     new Uint8Array(wasm.memory.buffer).set(text, at);
     wasm.begin(Date.now() % 1e9 + Math.random() * 1e6 | 0, at, text.length, LANGS.indexOf(lang), calm ? 1 : 0);
   };
   begin(keep.get('save'));
 
-  // The scene a friend put in the sea is named after the # of the address.
+  // The morning a friend sent is told after the # of the address.
   function opened() {
-    const name = new TextEncoder().encode(location.hash.slice(1, 60));
+    const name = new TextEncoder().encode(location.hash.slice(1, 100));
     if (!name.length) return;
     const at = wasm.room(name.length);
-    new Uint8Array(wasm.memory.buffer).set(name, at); wasm.open_bottle(at, name.length);
+    new Uint8Array(wasm.memory.buffer).set(name, at); wasm.visit(at, name.length);
     history.replaceState(null, '', location.pathname + location.search);
   }
   opened(); addEventListener('hashchange', opened);
@@ -90,12 +91,12 @@
   }
 
   // ---- the place, which stands still: painted once, by day and by night ----
-  const laid = { whole: null, near: null };
+  let laid = null;
   let dots = 1, most = 2, wide = 0, high = 0;
-  function lay(name, season, box, night) {
+  function lay(season, box, night) {
     const key = season + ':' + box.map(v => v.toFixed(2)).join() + ':' + dots;
-    let it = laid[name];
-    if (!it || it.key !== key) it = laid[name] = { key, box, sheets: [] };
+    let it = laid;
+    if (!it || it.key !== key) it = laid = { key, box, sheets: [] };
     if (!it.sheets[night]) {
       const [l, t, r, f, scale] = box, sheet = document.createElement('canvas');
       const k = Math.min(scale * dots, 4096 / (r - l));
@@ -119,7 +120,7 @@
     const k = Math.min(1.35, Math.max(.86, Math.min(high / 860, wide / 1280)));
     document.documentElement.style.setProperty('--k', k);
     wasm.resize(wide, high);
-    laid.near = laid.whole = null;
+    laid = null;
   }
   addEventListener('resize', size); size();
 
@@ -161,7 +162,7 @@
     for (const it of ['album', 'look', 'set']) $('#' + it).hidden = it !== name && !(name === 'look' && it === 'album' && over !== null && lookFrom);
     if (name !== 'look') plain();
     over = name; wasm.cover(name ? 1 : 0);
-    // The season's picture is there again after the album is closed.
+    // What is said after a chain is there again.
     if (!name) { was = ''; sea.focus({ preventScroll: true }) }
   };
   let lookFrom = false;
@@ -224,11 +225,11 @@
     button.onclick = give;
     if (!sends) give(); // Sending waits for a press of its own.
   }
-  // The address that shows a friend this page, and brings them its thing.
-  async function bottle(name, button) {
-    const url = location.href.split('#')[0] + '#' + name;
+  // The address that shows a friend today, for them to try.
+  async function invite(button) {
+    const url = location.href.split('#')[0] + '#' + told(wasm.invite());
     if (navigator.share) return navigator.share({ url }).catch(() => {});
-    try { await navigator.clipboard.writeText(url); button.textContent = words.bottled } catch { prompt(words.bottle, url) }
+    try { await navigator.clipboard.writeText(url); button.textContent = words.invited } catch { prompt(words.invite, url) }
   }
   let still = 0;
   function plain() {
@@ -242,18 +243,20 @@
     plain();
     const page = ask(wasm.page(scene));
     picture($('#look canvas'), scene);
-    $('#look h2').textContent = page.title; $('#look p').textContent = page.words; $('#look .why').textContent = page.why + (page.elsewhere ? '\n' + page.elsewhere : '');
-    buttons($('#look .row'), [[words.moving, e => moving(scene, page.title, e.currentTarget)], [words.bottle, e => bottle(page.bottle, e.currentTarget)], [words.again, () => { lookFrom = false; open(null); wasm.again(scene) }], [words.toalbum, () => { lookFrom = false; open('album') }, true]]);
+    $('#look h2').textContent = page.title; $('#look p').textContent = page.words; $('#look .why').textContent = page.why;
+    buttons($('#look .row'), [[words.moving, e => moving(scene, page.title, e.currentTarget)], [words.again, () => { lookFrom = false; open(null); wasm.again(scene) }], [words.toalbum, () => { lookFrom = false; open('album') }, true]]);
     open('look');
   }
-  function ended() {
-    const it = ask(wasm.ending());
-    lookFrom = false; plain();
-    picture($('#look canvas'), -1);
-    $('#look h2').textContent = it.title; $('#look p').textContent = it.words; $('#look .why').textContent = '';
-    const all = [[words.album, album], [it.next, () => { open(null); wasm.go_on() }, true]];
-    if (it.over) all.unshift([words.over, () => settings(true)]);
-    buttons($('#look .row'), all); open('look');
+  // What came of it, and what there is to do about it.
+  function done({ title, page, line, trail, scene }, visit) {
+    const [first, second, third] = $('#done').querySelectorAll('p'), shot = $('#done canvas');
+    $('#done h2').textContent = title;
+    for (const [it, words] of [[first, page], [second, line]]) { it.textContent = words; it.hidden = !words }
+    third.replaceChildren(...trail.flatMap(name => { const it = document.createElement('span'); it.textContent = name; return [it, document.createElement('wbr')] })); third.hidden = !trail.length;
+    shot.hidden = scene === null; if (scene !== null) picture(shot, scene);
+    const next = [[words.next, words.turn, words.yours][visit], () => wasm.go_on(), true];
+    const send = [visit ? words.reply : words.invite, e => invite(e.currentTarget)];
+    buttons($('#done nav'), visit === 1 ? [next] : visit ? [send, next] : [[words.more, () => wasm.once_more()], send, next]);
   }
   function settings(sure) {
     lookFrom = false;
@@ -275,11 +278,10 @@
     $('#set a').textContent = words.licences;
     open('set');
   }
-  $('#toset').onclick = () => settings(); $('#toalbum').onclick = album;
+  $('#toset').onclick = () => settings(); $('#toalbum').onclick = () => state.visit ? wasm.home() : album();
   $('#album header button').onclick = () => open(null);
   $('#skip').onclick = () => wasm.go_on();
-  $('#card button').onclick = () => wasm.go_on();
-
+  
   // ---- the hand ----
   let holds = null;
   sea.addEventListener('pointerdown', e => {
@@ -293,8 +295,8 @@
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     listen();
-    if (over) { if (e.key === 'Escape' && !(state.phase === 'over')) { if (over === 'look' && lookFrom) { lookFrom = false; open('album') } else open(null) } return }
-    if (e.key === 'a') album();
+    if (over) { if (e.key === 'Escape') { if (over === 'look' && lookFrom) { lookFrom = false; open('album') } else open(null) } return }
+    if (e.key === 'a') state.visit || album();
     else if (e.key === 'Escape') state.held ? wasm.key(13) : settings();
     else if (e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
     else if (e.key >= '1' && e.key <= '9') wasm.key(+e.key);
@@ -329,6 +331,13 @@
   }
   document.addEventListener('visibilitychange', () => { if (out) document.hidden ? out.suspend() : sound && out.resume(); last = performance.now() });
 
+  function packed() {
+    const at = wasm.save(), all = new Uint8Array(wasm.memory.buffer, at, wasm.bytes_size());
+    let text = '';
+    for (let i = 0; i < all.length; i += 8192) text += String.fromCharCode(...all.subarray(i, i + 8192));
+    return btoa(text);
+  }
+
   // ---- time ----
   let last = performance.now(), slow = 0;
   function beat(now) {
@@ -344,29 +353,23 @@
     state = ask(wasm.state());
     const [l, t, , , k] = state.view, d = k * dots;
     const night = Math.min(1, state.night);
-    const whole = lay('whole', state.season, state.whole, 0);
-    if (night > .004) lay('whole', state.season, state.whole, 1);
+    const whole = lay(state.season, state.whole, 0);
+    if (night > .004) lay(state.season, state.whole, 1);
     pen.setTransform(d, 0, 0, d, -l * d, -t * d);
     put(whole, 0); if (night > .004) { pen.globalAlpha = night; put(whole, 1); pen.globalAlpha = 1 }
-    if (state.near) {
-      const near = lay('near', state.season, state.near, 0);
-      if (night > .004) lay('near', state.season, state.near, 1);
-      put(near, 0); if (night > .004) { pen.globalAlpha = night; put(near, 1); pen.globalAlpha = 1 }
-    }
     draw(pen, moving);
     hear();
     show('pin', state.labels, false); show('said', state.lines, true);
-    text('#corner b', state.corner[0]); text('#corner i', state.corner[1]); text('#toalbum', state.count);
+    text('#corner b', state.corner[0]); text('#corner i', state.corner[1]); text('#toalbum', state.visit ? words.yours : state.count);
+    $('#corner i').hidden = !state.corner[1]; $('#toset').hidden = !!state.visit;
     const strip = $('#strip'); strip.hidden = !state.strip;
-    if (state.strip) { text('#strip', state.strip); const low = state.phase === 'quiet'; strip.style.top = low ? 'auto' : (wide < 760 ? 'calc(84px + var(--t))' : 'calc(16px + var(--t))'); strip.style.bottom = low ? 'calc(9% + var(--b))' : 'auto' }
-    $('#skip').hidden = !['scene', 'again', 'last', 'sent'].includes(state.phase);
+    if (state.strip) { text('#strip', state.strip); strip.style.top = wide < 760 ? 'calc(88px + var(--t))' : 'calc(16px + var(--t))' }
+    $('#skip').hidden = !['chain', 'again', 'last'].includes(state.phase);
     if (state.phase !== was) {
-      was = state.phase;
-      const card = $('#card'); card.hidden = was !== 'page' && was !== 'read';
-      if (!card.hidden) { const page = ask(was === 'page' ? wasm.page(state.scene) : wasm.friends_page(state.scene)); $('#card h2').textContent = page.title; $('#card p').textContent = page.words; $('#card .why').textContent = page.why; $('#card button').textContent = was === 'page' ? words.next : words.yours }
-      if (was === 'over') ended();
+      was = state.phase; $('#done').hidden = was !== 'done';
+      if (was === 'done') done(state.said, state.visit);
     }
-    if (wasm.unsaved()) keep.set('save', told(wasm.save()));
+    if (wasm.unsaved()) keep.set('save', packed());
   }
   try { await Promise.race([document.fonts.load('16px "WT ' + lang + '"', '潮a'), new Promise(done => setTimeout(done, 2500))]) } catch {}
   requestAnimationFrame(now => { last = now; beat(now); $('#load').classList.add('gone') });
