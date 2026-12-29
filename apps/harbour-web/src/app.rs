@@ -178,11 +178,11 @@ impl App {
             Some((_, None)) => 1,
             Some(_) => 2,
         };
-        let (day, longest) = text::today(tongue, harbour.day(), game.best());
+        let day = text::today(tongue, harbour.day());
         let corner = if visit > 0 {
             [text::FRIENDS_HARBOUR.of(tongue).into(), day]
         } else {
-            [day, longest]
+            [day, String::new()]
         };
         let said = game.outcome().map(|_| {
             let said = text::said(tongue, game);

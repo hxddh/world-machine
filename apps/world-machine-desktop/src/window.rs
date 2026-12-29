@@ -711,11 +711,12 @@ impl HarbourWindow {
     fn corner(&self, k: f32) -> impl IntoElement {
         let harbour = self.table.game.harbour();
         let visiting = self.table.game.visiting().is_some();
-        let (day, longest) = text::today(self.tongue, harbour.day(), self.table.game.best());
-        let (day, longest) = if visiting {
+        let day = text::today(self.tongue, harbour.day());
+        // A friend's harbour says whose it is, and then the day.
+        let (day, under) = if visiting {
             (text::FRIENDS_HARBOUR.of(self.tongue).into(), day)
         } else {
-            (day, longest)
+            (day, String::new())
         };
         card(k)
             .absolute()
@@ -724,12 +725,12 @@ impl HarbourWindow {
             .px(px(14.0 * k))
             .py(px(7.0 * k))
             .child(div().text_size(px(19.0 * k)).child(day))
-            .when(!longest.is_empty(), |corner| {
+            .when(!under.is_empty(), |corner| {
                 corner.child(
                     div()
                         .text_size(px(13.0 * k))
                         .text_color(rgb(FAINT))
-                        .child(longest),
+                        .child(under),
                 )
             })
     }

@@ -122,24 +122,14 @@ pub fn season(season: Season) -> Words {
     }
 }
 
-/// The corner's two lines: which day, and the longest anything went on.
-pub fn today(tongue: Tongue, day: i64, best: usize) -> (String, String) {
+/// The corner's line: which day, and in which season.
+pub fn today(tongue: Tongue, day: i64) -> String {
     let name = season(Season::of(harbour::season(day))).of(tongue);
-    let (day, longest) = match tongue {
-        Tongue::Chinese => (
-            format!("第 {day} 天 · {name}"),
-            format!("最长连着动了 {best} 下"),
-        ),
-        Tongue::English => (
-            format!("Day {day} · {name}"),
-            format!("Longest run: {best}"),
-        ),
-        Tongue::Japanese => (
-            format!("{day}日目・{name}"),
-            format!("いちばん長くて{best}つ続いた"),
-        ),
-    };
-    (day, if best > 1 { longest } else { String::new() })
+    match tongue {
+        Tongue::Chinese => format!("第 {day} 天 · {name}"),
+        Tongue::English => format!("Day {day} · {name}"),
+        Tongue::Japanese => format!("{day}日目・{name}"),
+    }
 }
 
 pub fn count(tongue: Tongue, seen: usize) -> String {
@@ -163,13 +153,7 @@ pub fn went(tongue: Tongue, outcome: &Outcome) -> String {
     if outcome.links == 1 {
         return ONE.of(tongue).into();
     }
-    let went = going(tongue, outcome.links);
-    match (tongue, outcome.record) {
-        (_, false) => went,
-        (Tongue::Chinese, true) => format!("{went}，最长的一次"),
-        (Tongue::English, true) => format!("{went}, the longest yet"),
-        (Tongue::Japanese, true) => format!("{went}。今までで最長"),
-    }
+    going(tongue, outcome.links)
 }
 
 const ONE: Words = w("只动了一下", "Just the one", "ひとつだけ動いた");
@@ -259,7 +243,7 @@ pub fn clue(tongue: Tongue, scene: usize) -> &'static str {
 
 /// When a page was made, and what it began with.
 pub fn because(tongue: Tongue, day: i64, began: Option<usize>) -> String {
-    let (when, _) = today(tongue, day, 0);
+    let when = today(tongue, day);
     let Some(thing) = began.map(|thing| THINGS[thing].name.of(tongue)) else {
         return when;
     };
@@ -307,19 +291,12 @@ mod tests {
         let mut outcome = Outcome {
             links: 9,
             trail: vec![Actor::thing(0), Actor::GULL, Actor::resident(0)],
-            record: true,
             ..Outcome::default()
         };
-        assert_eq!(
-            went(Tongue::English, &outcome),
-            "9 in a row, the longest yet"
-        );
+        assert_eq!(went(Tongue::English, &outcome), "9 in a row");
         assert_eq!(trail(Tongue::Chinese, &outcome.trail)[1], "海鸥");
         outcome.links = 0;
         assert_eq!(went(Tongue::English, &outcome), "Nothing stirred");
-        assert_eq!(
-            today(Tongue::English, 15, 0),
-            ("Day 15 · Autumn".into(), String::new())
-        );
+        assert_eq!(today(Tongue::English, 15), "Day 15 · Autumn");
     }
 }

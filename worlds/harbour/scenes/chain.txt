@@ -37,24 +37,23 @@
 够做十个蛋糕。 / That's ten cakes, right there. / ケーキ十個分ね。
 差一点就成煎蛋了。 / Nearly an omelette. / 危うくオムレツ。
 @ leo hush
-有人在睡觉。 / People are sleeping. / 寝てる人がいる。
-到海边响去。 / Go be loud at the sea. / 海で鳴らして。
+坐着，它就不响了。 / It's quiet if you sit on it. / 座ってれば鳴らない。
+有人在睡觉。我。 / People are sleeping. Me. / 寝てる人がいる。ぼくだ。
 安静。 / Quiet, please. / 静かに。
 我刚数到第九百只羊。 / I was on sheep nine hundred. / 羊が九百まで来てたのに。
-海不介意，我介意。 / The sea won't mind. I do. / 海は平気、ぼくは無理。
 我在写信呢。 / I'm trying to write a letter. / 手紙を書いてるんだ。
+@ gull eat
+没人要？那我不客气了。 / Nobody? Then I will. / だれもいらない？じゃあ遠慮なく。
+这叫不浪费。 / Waste not. / もったいないからね。
+下次多放点糖。 / More sugar next time. / 次はもっと甘くして。
 @ noah clear
-挡着门了。 / It's in the doorway. / 戸口をふさいでる。
+门口只有这么大。 / There's only so much doorway. / 戸口は広くないんだ。
 借过，借过。 / Coming through. / ちょっと通るよ。
-门口不能放东西。 / Not in front of the door. / 戸の前はだめだ。
+来一个，走一个。 / One in, one out. / ひとつ来たら、ひとつ出る。
 我是店主，不是仓库。 / I run a pub, not a shed. / うちは酒場、倉庫じゃない。
 客人会绊倒的。 / Someone will trip on it. / お客がつまずく。
 往那边挪一点点。 / Just over there a bit. / ちょっとそっちへ。
-@ noah carry
-树下好想棋。 / I think better under the tree. / 木の下のほうが読める。
-来一盘。 / A quick game, then. / 一局やろう。
-今天能赢。 / Today I win. / 今日は勝てる。
-@ noah rest
+@ rest chess
 该谁走了？ / Whose move is it? / どっちの番だ？
 跟自己下，也会输。 / I can lose to myself, too. / 自分にも負けるんだ。
 嗯……再想想。 / Hmm. Let me think. / うーん……待てよ。
@@ -69,24 +68,18 @@
 抓到一条鱼！ / Caught one! / 一匹釣れた！
 抱歉，颠着你们了。 / Sorry about the swell, you two. / 揺らしてすまんね。
 一滴都没洒。 / Didn't spill a drop. / 一滴もこぼしてない。
-@ evan carry
-放树底下正好。 / Just right under the tree. / 木の下にちょうどいい。
-我帮它找个阴凉。 / I'll find it some shade. / 日陰に入れてやろう。
-这个我用得上。 / I have a use for this. / これ、使えるな。
-慢慢来，不急。 / No rush. Easy does it. / ゆっくり、ゆっくり。
-别人不要，我要。 / If nobody wants it, I do. / だれもいらないなら、ぼくが。
 @ evan mend
 我修得好。 / I can fix that. / 直せるよ。
 只是有点歪。 / It's only a bit bent. / 少し曲がっただけ。
 交给我。 / Leave it to me. / まかせて。
 多出来一颗螺丝，正常。 / One screw left over. Normal. / ねじが一本余る。よくある。
 声音不对，但还活着。 / Sounds wrong, but it lives. / 音は変だけど、生きてる。
-@ evan rest
+@ rest
 我就躺一会儿。 / Just for a minute. / ちょっとだけ。
 正好。 / Perfect. / ぴったりだ。
 谁也别叫我。 / Nobody wake me. / だれも起こさないで。
 我是在试它结不结实。 / I'm testing if it holds. / 丈夫か試してるんだ。
-@ evan wake
+@ wake
 ……怎么了？ / What... what is it? / ……なに？
 ……到站了？ / Is this my stop? / ……着いた？
 ……我没睡。 / I wasn't asleep. / ……寝てない。
@@ -185,3 +178,83 @@
 路牌说还得往前。 / The sign says further on. / 看板によると、もっと先。
 哦，不是这儿。 / Oh. Not here, then. / あ、ここじゃないのか。
 它指那边，那就那边。 / It points that way, so that way. / あっちと言うなら、あっち。
+@ noah carry
+树下好想棋。 / I think better under the tree. / 木の下のほうが読める。
+来一盘。 / A quick game, then. / 一局やろう。
+今天能赢。 / Today I win. / 今日は勝てる。
+谁也别动棋子。 / Nobody touch the pieces. / 駒にはさわらないでくれ。
+@ rest tub
+水温正好。 / Just the right temperature. / いい湯だ。
+谁也别进来。 / Occupied! / 入ってます！
+我就泡到天黑。 / I'll only stay till dark. / 暗くなるまでね。
+肥皂呢？ / Has anyone got the soap? / せっけんは？
+@ rest telescope
+对面也有人在看我。 / Someone over there is looking at me. / 向こうもこっちを見てる。
+那边比这边好看。 / It's nicer over there. / あっちのほうがきれい。
+怎么是黑的？哦，盖子。 / It's all dark. Oh. The cap. / 真っ暗だ。あ、ふたか。
+我看见我家了。灯没关。 / I can see my house. I left the light on. / うちが見える。明かり、消し忘れた。
+@ leo snore
+连床带人，一起去海边。 / Bed and all. To the sea. / ベッドごと、海へ。
+打呼噜的，请到外面打。 / Snoring is done outside. / いびきは外でどうぞ。
+我数羊，它数我。 / I count sheep. This counts me. / 羊を数えても、これじゃだめだ。
+@ mia throw
+接着！ / Catch! / それっ！
+蛋糕会飞！ / Food can fly! / 食べものは飛ぶよ！
+我瞄的是那边。 / I was aiming over there. / あっちをねらったの。
+先到先得！ / First come, first served! / 早い者勝ち！
+@ sofia paint
+别动，就一下。 / Hold still. One moment. / 動かないで。すぐだから。
+你这儿缺点颜色。 / You could use some colour. / ここに色が足りないの。
+画布太小了。 / The canvas is too small. / 画用紙が小さすぎるわ。
+@ shoo
+那个还要用呢！ / We needed that! / それ、まだ使うのに！
+那不是吃的！ / That isn't food! / それは食べものじゃない！
+你怎么什么都吃！ / Is there anything you don't eat? / なんでも食べるんだから！
+走开走开！ / Off you go! / あっち行って！
+那是我最喜欢的！ / That was my favourite! / お気に入りだったのに！
+@ end carry
+……它早上在那儿吗？ / ...Was that there this morning? / ……朝からそこにあった？
+这下满意了？ / Happy now? / これで満足？
+搬了半天，就为这个。 / All that, for this. / あんなに運んで、これか。
+我就当它一直在这儿。 / Let's say it was always there. / 前からあったことにしよう。
+明天又得搬回去。 / It'll be back tomorrow. / 明日にはまた戻ってるよ。
+@ end rest
+嘘。 / Shh. / しーっ。
+现在的人，在哪儿都能待着。 / Some people can settle anywhere. / どこでもくつろげる人っているね。
+下一个轮到我。 / I'm next. / 次、わたしの番。
+看着真舒服。 / That does look nice. / 気持ちよさそう。
+@ end mend
+原来是好的吧？ / Wasn't it fine before? / もともと直ってたよね？
+越修越有个性。 / It has more character now. / 味が出てきたね。
+那这颗螺丝是哪儿的？ / Then what's this screw? / じゃあ、このねじは？
+先别碰它。 / Nobody touch it. / さわらないでおこう。
+@ end hit
+……我什么都没看见。 / ...I saw nothing. / ……なにも見てない。
+挺适合你的。 / It suits you. / 似合ってるよ。
+今天不是你的日子。 / It's not your day, is it. / 今日はついてないね。
+要毛巾吗？ / Towel? / タオル、いる？
+换我早躲开了。 / I'd have moved. / わたしなら、よけてたな。
+@ end roll
+它自己来的。 / It came by itself. / 自分で来たんだよ。
+……停了吗？ / ...Has it stopped? / ……止まった？
+谁也别碰，正好。 / Leave it. It's perfect. / そのまま。ちょうどいい。
+刚才那边可没坡。 / There isn't even a slope. / 坂なんてないのに。
+@ end air
+……东西是会掉下来的。 / ...Things do come down. / ……ものは落ちてくるんだね。
+今天出门该戴帽子。 / I should have worn a hat. / 帽子をかぶってくればよかった。
+怎么下来，是另一回事。 / Getting it down is another matter. / 下ろすのは、また別の話。
+我刚才就站在那儿。 / I was standing right there. / さっきまで、そこに立ってた。
+@ end noise
+……什么？ / ...What? / ……え、なに？
+你说什么？大点声！ / Speak up! I can't hear you! / なんて？もっと大きな声で！
+我耳朵里还有一个。 / There's still one in my ears. / まだ耳の中で鳴ってる。
+终于安静了。 / Quiet, at last. / やっと静かになった。
+@ end gull
+它看我们的样子，好像是我们偷的。 / It looks at us as if we took it. / こっちが盗んだみたいな顔してる。
+下回写上名字。 / We should put names on things. / 次は名前を書いておこう。
+算了，它也有家要养。 / Oh well. It has a family to feed. / まあ、あの子にも家族がいるし。
+@ end goat
+它还没吃饱。 / It's still hungry. / まだおなかすいてるよ。
+别看它，它会过来。 / Don't look at it. It'll come over. / 目を合わせると来るよ。
+谁家的？ / Whose is it, anyway? / どこの子？
+它下一个想吃我的帽子。 / It wants my hat next. / 次はわたしの帽子をねらってる。

@@ -43,10 +43,6 @@ pub struct Outcome {
     pub trail: Vec<Actor>,
     /// The new page of the album it came to.
     pub scene: Option<usize>,
-    /// Whether it went on for longer than anything before.
-    pub record: bool,
-    /// The longest anything had gone on until then.
-    pub before: usize,
 }
 
 /// A friend's harbour, on the morning they sent. Nothing in it is kept.
@@ -132,20 +128,13 @@ impl Game {
         self.outcome.as_ref().filter(|_| self.phase == Phase::Done)
     }
 
-    /// The longest anything has gone on, and how many pages the album has:
-    /// what is still happening is not given away.
-    pub fn best(&self) -> usize {
-        self.going().map_or(self.harbour().best(), |it| it.before)
-    }
-
+    /// How many pages the album has: one that is still happening is not
+    /// given away.
     pub fn seen(&self) -> usize {
-        let new = self.going().is_some_and(|it| it.scene.is_some());
+        let going = self.phase == Phase::Chain && self.visit.is_none();
+        let new = self.outcome.as_ref().filter(|_| going);
+        let new = new.is_some_and(|it| it.scene.is_some());
         self.own.pages().len() - usize::from(new)
-    }
-
-    fn going(&self) -> Option<&Outcome> {
-        let here = self.phase == Phase::Chain && self.visit.is_none();
-        self.outcome.as_ref().filter(|_| here)
     }
 
     /// How many things have happened so far, while they do.
@@ -259,7 +248,7 @@ impl Game {
             return Ok(());
         }
         let (board, marks) = (self.harbour().standing(), self.harbour().marks());
-        let (day, best) = (self.harbour().day(), self.harbour().best());
+        let day = self.harbour().day();
         let start = self.as_it_stands(&board, &marks);
         let made = match &mut self.visit {
             Some(visit) => {
@@ -273,26 +262,16 @@ impl Game {
                 made
             }
         };
-        self.act(start, &board, &made, day as usize + spot, best);
+        self.act(start, &board, &made, day as usize + spot);
         Ok(())
     }
 
-    fn act(
-        &mut self,
-        start: Stage,
-        board: &[(usize, usize)],
-        made: &Chain,
-        turn: usize,
-        best: usize,
-    ) {
+    fn act(&mut self, start: Stage, board: &[(usize, usize)], made: &Chain, turn: usize) {
         let links = made.links.len() - 1;
         self.outcome = Some(Outcome {
             links,
             trail: trail(&made.links),
             scene: made.scene.map(|(scene, ..)| scene),
-            // The first of all is no record yet.
-            record: self.visit.is_none() && best > 0 && links > best,
-            before: best,
         });
         self.show(Phase::Chain, act_out(start, board, made, turn));
     }
@@ -340,7 +319,7 @@ impl Game {
             ours: None,
         });
         let start = Stage::morning(&board, &[]);
-        self.act(start, &board, &made, invite.day as usize + invite.spot, 0);
+        self.act(start, &board, &made, invite.day as usize + invite.spot);
     }
 
     /// Back from a friend's harbour.
@@ -544,7 +523,7 @@ mod tests {
         until(&mut game, Phase::Morning);
         assert_eq!((game.own().day(), game.own().standing()), (day, before));
         assert!(game.own().offer().contains(&thing));
-        assert!(game.own().best() > 0 && game.own().pages().len() == 1);
+        assert_eq!(game.own().pages().len(), 1);
     }
 
     #[test]

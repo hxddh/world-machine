@@ -4,8 +4,8 @@
 
 use crate::game::{Game, Phase};
 use crate::text;
-use harbour::cast::{HIGH, SPOTS, THINGS, WIDE};
-use harbour::play::Sound;
+use harbour::cast::{Actor, HIGH, SPOTS, THINGS, WIDE};
+use harbour::play::{Frame, Part, Pose, Sound, Stage};
 use harbour::Tongue;
 use std::sync::OnceLock;
 use world_paint::{hex, Colour, Path, Pen, Seg};
@@ -125,11 +125,24 @@ pub struct Held {
     pub dragged: bool,
 }
 
+/// Somebody who has seen where the thing in the hand might go.
+#[derive(Clone, Copy, Debug)]
+struct Heed {
+    who: Actor,
+    /// What it is that is held, and where.
+    thing: usize,
+    spot: usize,
+    /// How much they mind, from not at all to 1, and for how long they have.
+    much: f32,
+    since: f32,
+}
+
 pub struct Table {
     pub game: Game,
     pub held: Option<Held>,
     /// The spot the thing in the hand would go to.
     pub target: Option<usize>,
+    heeds: Vec<Heed>,
     size: (f32, f32),
     eye: Eye,
     /// Where the middle of a narrow window is, along the harbour.
@@ -164,6 +177,7 @@ impl Table {
             game,
             held: None,
             target: None,
+            heeds: Vec::new(),
             size: (0.0, 0.0),
             eye: Eye {
                 x: 0.0,
@@ -553,7 +567,77 @@ impl Table {
         }
         self.edge(seconds);
         self.look(seconds);
+        self.heed(seconds);
         heard
+    }
+
+    /// Whoever would be the first to do something about the thing in the
+    /// hand where it is held looks up; the last one who did looks away.
+    fn heed(&mut self, seconds: f32) {
+        let held = self.held.zip(self.target).filter(|_| self.game.open());
+        let now = held.and_then(|(held, spot)| {
+            let same = |heed: &&Heed| (heed.thing, heed.spot) == (held.thing, spot);
+            let known = self.heeds.iter().find(same).map(|heed| heed.who);
+            let who = known.or_else(|| self.game.harbour().stirs(held.thing, spot))?;
+            Some((who, held.thing, spot))
+        });
+        if let Some((who, thing, spot)) = now {
+            if !self
+                .heeds
+                .iter()
+                .any(|it| (it.who, it.thing, it.spot) == (who, thing, spot))
+            {
+                self.heeds.retain(|it| it.who != who);
+                let (much, since) = (0.0, 0.0);
+                self.heeds.push(Heed {
+                    who,
+                    thing,
+                    spot,
+                    much,
+                    since,
+                });
+            }
+        }
+        let calm = self.calm;
+        self.heeds.retain_mut(|it| {
+            let on = now == Some((it.who, it.thing, it.spot));
+            let step = if calm { 1.0 } else { seconds * 5.0 };
+            it.much = (it.much + if on { step } else { -step }).clamp(0.0, 1.0);
+            it.since += seconds;
+            on || it.much > 0.0
+        });
+    }
+
+    /// They turn to it and lean that way, and that is all: no more is given
+    /// away.
+    fn lean(&self, stage: &mut Stage) {
+        for heed in &self.heeds {
+            let being = &mut stage.beings[heed.who.index()];
+            let much = heed.much * heed.much * (3.0 - 2.0 * heed.much);
+            let aside = SPOTS[heed.spot].x - being.get(Part::X);
+            let side = if aside < 0.0 { -1.0 } else { 1.0 };
+            let part = |being: &mut harbour::play::Being, part: Part, by: f32| {
+                being.0[part as usize] += by * much;
+            };
+            if heed.who.as_thing().is_some() {
+                if !self.calm {
+                    part(being, Part::Tilt, (self.t * 24.0).sin() * 0.06);
+                }
+                continue;
+            }
+            if aside.abs() > 12.0 {
+                being.0[Part::Face as usize] = side;
+                part(being, Part::X, side * (aside.abs() * 0.4).min(30.0));
+            }
+            if being.pose() == Pose::Sit || being.pose() == Pose::Peck {
+                being.0[Part::Pose as usize] = 0.0;
+            }
+            part(being, Part::Tilt, side * 0.14);
+            if !self.calm {
+                let hop = (heed.since / 0.34).min(1.0) * std::f32::consts::PI;
+                part(being, Part::Lift, hop.sin() * 24.0);
+            }
+        }
     }
 
     // ---- what is shown ----
@@ -582,7 +666,8 @@ impl Table {
     pub fn moving(&self, (left, right, foot): (f32, f32, f32), covered: bool) -> Pen {
         let mut pen = Pen::new();
         let season = self.game.season();
-        let frame = self.game.frame();
+        let mut frame = self.game.frame();
+        self.lean(&mut frame.stage);
         let night = frame.stage.night;
         harbour_art::water(&mut pen, night, self.t, left, right, foot);
         let open = self.game.open() && !covered;
@@ -604,6 +689,7 @@ impl Table {
                 hex(0xfbf5e6),
             );
         }
+        self.ticks(&mut pen, &frame);
         if self.game.open() {
             self.rafts(&mut pen, night);
         }
@@ -626,6 +712,37 @@ impl Table {
             });
         }
         pen
+    }
+
+    /// Three short strokes over the head of whoever has looked up.
+    fn ticks(&self, pen: &mut Pen, frame: &Frame<'_>) {
+        for heed in &self.heeds {
+            // One thing at a time is on anybody's mind.
+            if frame.moods.iter().any(|mood| mood.what.0 == heed.who) {
+                continue;
+            }
+            let being = frame.stage.get(heed.who);
+            let (x, y) = match heed.who.as_thing() {
+                Some(thing) => {
+                    let top = being.get(Part::Y) - being.get(Part::Lift);
+                    (being.get(Part::X), top - half_and_high(thing).1 - 4.0)
+                }
+                None => {
+                    let (x, y) = harbour_art::mouth(heed.who, being);
+                    (x, y - 6.0)
+                }
+            };
+            let much = heed.much;
+            for turn in [-0.6_f32, 0.0, 0.6] {
+                let (s, c) = turn.sin_cos();
+                let at = |far: f32| (x + s * far, y - c * far);
+                let mut path = Path::default();
+                path.0.push(Seg::Move(at(4.0 + 4.0 * much)));
+                path.0.push(Seg::Line(at(4.0 + 17.0 * much)));
+                pen.stroke(path.clone(), 8.5, hex(0xfffaf0).fade(much));
+                pen.stroke(path, 4.4, hex(0xd9503f).fade(much));
+            }
+        }
     }
 
     /// What the tide has brought, afloat.
@@ -735,6 +852,44 @@ mod tests {
         }
         assert!((table.view().right - WIDE).abs() < 1.0 && !table.moves());
         assert!(table.game.open());
+    }
+
+    /// The first who minds looks up, whoever that is, and nothing is
+    /// decided by it.
+    #[test]
+    fn whoever_minds_looks_up_before_it_is_put_down() {
+        let (mut minded, mut all) = (0, 0);
+        for seed in 0..12 {
+            let mut table = Table::new(Game::new(Harbour::new(seed)), false);
+            let quiet = table.game.frame().stage;
+            for index in 0..3 {
+                table.take_number(index);
+                for _ in 0..SPOTS.len() {
+                    for _ in 0..12 {
+                        table.tick(1.0 / 30.0);
+                    }
+                    let (held, spot) = (table.held.unwrap(), table.target.unwrap());
+                    let who = table.game.harbour().stirs(held.thing, spot);
+                    all += 1;
+                    minded += usize::from(who.is_some());
+                    assert_eq!(table.heeds.len(), usize::from(who.is_some()));
+                    let mut stage = quiet.clone();
+                    table.lean(&mut stage);
+                    let same = |who: &Actor| stage.get(*who) == quiet.get(*who);
+                    let moved =
+                        (0..Actor::COUNT).filter(|it| stage.beings[*it] != quiet.beings[*it]);
+                    assert!(moved.count() <= 1);
+                    assert!(who.is_none_or(|who| who.as_thing().is_some() || !same(&who)));
+                    table.turn_to(1);
+                }
+                table.let_go();
+            }
+            for _ in 0..12 {
+                table.tick(1.0 / 30.0);
+            }
+            assert!(table.heeds.is_empty() && table.game.open());
+        }
+        assert!(minded * 10 > all * 8, "{minded} of {all}");
     }
 
     /// Everything that happens is in sight while it happens.

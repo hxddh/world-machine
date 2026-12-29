@@ -216,23 +216,44 @@ impl Stage {
 /// The top of the lighthouse, which is the gull's.
 pub const PERCH: (f32, f32) = (1322.0, 214.0);
 
-/// Where a thing stands at its spot: in the middle alone, to one side
-/// when there are two.
+/// Where a thing stands at its spot: in the middle alone, to one side when
+/// there are two, and the third a little in front.
 pub fn stands(thing: usize, spot: usize, placed: &[(usize, usize)]) -> (f32, f32) {
     let Spot { x, y } = Spot::of(spot);
     let here: Vec<_> = placed.iter().filter(|(_, at)| *at == spot).collect();
-    let side = match (
-        here.len(),
-        here.iter().position(|(which, _)| *which == thing),
-    ) {
-        (2, Some(0)) => -GAP,
-        (2, Some(_)) => GAP,
-        _ => 0.0,
+    let place = here.iter().position(|(which, _)| *which == thing);
+    let (side, front) = match (here.len(), place) {
+        (2, Some(0)) => (-GAP, 0.0),
+        (2, Some(_)) => (GAP, 0.0),
+        (3.., Some(0)) => (-WIDER, -4.0),
+        (3.., Some(1)) => (WIDER, -4.0),
+        (3.., _) => (0.0, 10.0),
+        _ => (0.0, 0.0),
     };
-    (x + side, y)
+    (x + side, y + front)
 }
 
 const GAP: f32 = 58.0;
+const WIDER: f32 = 96.0;
+
+/// Where everything at a spot goes for `scene`: those it is about as it
+/// likes them, and the rest out of its way.
+fn posed(scene: &Scene, here: &[usize]) -> Vec<(usize, f32)> {
+    let mut away = [-WIDER - 40.0, WIDER + 40.0].into_iter().cycle();
+    let both = scene.things.len() == 2;
+    let place = |(index, thing): (usize, &usize)| {
+        let part = scene.things.iter().position(|it| it == thing);
+        let x = match (part, here.len()) {
+            (Some(0), _) if both => -GAP,
+            (Some(_), _) if both => GAP,
+            (_, 2) if !both => [-GAP, GAP][index],
+            (Some(_), _) => 0.0,
+            (None, _) => away.next().unwrap_or_default(),
+        };
+        (*thing, x)
+    };
+    here.iter().enumerate().map(place).collect()
+}
 
 struct Spot {
     x: f32,
@@ -792,23 +813,15 @@ impl Hand {
     /// The thing lands, and moves up if it has to share.
     fn set_down(&mut self, thing: usize, scene: &Scene, placed: &[(usize, usize)]) {
         let who = Actor::thing(thing);
-        let mut here: Vec<_> = placed
+        let here: Vec<_> = placed
             .iter()
             .filter(|(_, at)| *at == self.spot)
             .map(|(thing, _)| *thing)
             .collect();
-        // A scene for two has its own idea of who stands on which side.
-        if here.len() == 2 && scene.things.len() == 2 {
-            here.clone_from(&scene.things);
-        }
-        for (index, each) in here.iter().enumerate() {
-            let actor = Actor::thing(*each);
-            let x = match (here.len(), index) {
-                (2, 0) => self.at.x - GAP,
-                (2, _) => self.at.x + GAP,
-                _ => self.at.x,
-            };
-            if *each == thing {
+        for (each, x) in posed(scene, &here) {
+            let actor = Actor::thing(each);
+            let x = self.at.x + x;
+            if each == thing {
                 self.set(actor, Part::X, x);
             } else {
                 self.tween(actor, Part::X, x, 0.35, Ease::Both);

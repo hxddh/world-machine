@@ -2,7 +2,7 @@
 //! everything it set off, each an event with what caused it.
 
 use crate::cast::{Actor, SPOTS, THINGS};
-use crate::chain::{chain, Chain, Deed};
+use crate::chain::{chain, room, Chain, Deed};
 use crate::script::{self, scenes};
 use std::fmt;
 use world_core::{
@@ -18,7 +18,7 @@ const STANDS: i64 = 7;
 const FIRST: usize = 4;
 /// How far a thing put down should reach, on the whole: the tide brings
 /// what comes near it.
-const REACH: f32 = 4.5;
+const REACH: f32 = 4.0;
 
 const HARBOUR: EntityId = EntityId(1);
 const THING: u64 = 100;
@@ -116,7 +116,7 @@ impl Invite {
         all.extend(&offer);
         all.sort_unstable();
         let once = all.windows(2).all(|two| two[0] != two[1]);
-        let fits = |spot| board.iter().filter(|(_, at)| *at == spot).count() <= 2;
+        let fits = |spot| board.iter().filter(|(_, at)| *at == spot).count() <= room(spot);
         let sound = once && (0..SPOTS.len()).all(fits) && offer.len() == 3;
         (sound && offer.contains(&thing)).then_some(())?;
         Some(Self {
@@ -225,11 +225,6 @@ impl Harbour {
         self.number("links") as usize
     }
 
-    /// The most a chain here has had.
-    pub fn best(&self) -> usize {
-        self.number("best") as usize
-    }
-
     /// What has changed for good.
     pub fn marks(&self) -> Vec<String> {
         marks(self.world.state())
@@ -278,6 +273,28 @@ impl Harbour {
     /// What would come of `thing` at `spot`.
     pub fn would(&self, thing: usize, spot: usize) -> Chain {
         chain(&self.standing(), thing, spot, &self.open())
+    }
+
+    /// Who would be the first to do something about `thing` at `spot`. No
+    /// more than that is told before it is put down.
+    pub fn stirs(&self, thing: usize, spot: usize) -> Option<Actor> {
+        let made = self.would(thing, spot);
+        let itself = Actor::thing(thing);
+        let first = made.links[1..].iter().find_map(|link| {
+            let alive = link.by.as_thing().is_none();
+            let who = if alive { Some(link.by) } else { link.whom };
+            who.or(Some(link.by)).filter(|who| *who != itself)
+        });
+        first.or_else(|| {
+            let (scene, ..) = made.scene?;
+            let mut words = scenes()[scene]
+                .moves
+                .iter()
+                .flat_map(|(_, line)| line.split(|c: char| !c.is_ascii_alphanumeric()));
+            words.find_map(|word| {
+                Actor::named(word).filter(|who| who.as_resident().is_some() || *who == Actor::GULL)
+            })
+        })
     }
 
     /// Every page of the album, in the order they were seen.
@@ -419,17 +436,22 @@ impl Harbour {
         let mut all: Vec<(f32, usize)> = (0..THINGS.len())
             .filter(|thing| board.iter().all(|(other, _)| other != thing))
             .map(|thing| {
-                let (mut links, mut new) = (0, 0);
+                let (mut links, mut new, mut fun) = (0, 0, 0);
                 for spot in 0..SPOTS.len() {
                     let made = chain(&board, thing, spot, &open);
                     links += made.links.len() - 1;
+                    fun += usize::from(made.links.iter().any(|it| it.deed.silly()));
                     let scene = made.scene.map(|(scene, ..)| &scenes()[scene]);
                     new += usize::from(scene.is_some_and(script::Scene::choosy));
                 }
                 let many = SPOTS.len() as f32;
-                let good = 1.5 * new as f32 / many - 0.15 * (links as f32 / many - REACH).abs();
+                let good = 1.5 * new as f32 / many + 0.6 * fun as f32 / many
+                    - 0.3 * (links as f32 / many - REACH).abs();
                 let again = if before.contains(&thing) { 0.7 } else { 0.0 };
-                (1.5 * dice.unit() + good + wants(thing) - again, thing)
+                // Everything has its turn, however little comes of it.
+                let turn = (thing as u64 * 5 + seed) % 12 == day as u64 % 12;
+                let due = if turn { 1.2 } else { 0.0 };
+                (1.5 * dice.unit() + good + wants(thing) + due - again, thing)
             })
             .collect();
         all.sort_by(|a, b| b.0.total_cmp(&a.0));
@@ -457,7 +479,6 @@ fn baseline(seed: u64, day: i64, board: &[(usize, usize)]) -> WorldState {
             .with_component("day", day)
             .with_component("done", true)
             .with_component("links", 0)
-            .with_component("best", 0)
             .with_component("marks", Value::List(Vec::new()))
             .with_component("morning", Value::List(Vec::new()))
             .with_component("offer", Value::List(Vec::new())),
@@ -796,9 +817,6 @@ impl Action for SetOff {
         }
         let links = number(state, HARBOUR, "links").unwrap_or_default() + 1;
         event.changes.push(set(HARBOUR, "links", links));
-        if number(state, HARBOUR, "best").is_none_or(|best| best < links) {
-            event.changes.push(set(HARBOUR, "best", links));
-        }
         Ok(event)
     }
 }

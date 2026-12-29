@@ -470,7 +470,7 @@ impl Brush<'_> {
         self.pen.fill(foam(16.0), shallow.mix(hex(0xffffff), 0.28));
         self.pen.fill(foam(9.0), hex(0xf4fbf8).fade(0.85));
         // Quay wall.
-        self.pen.rect(left, 774.0, wide, 9.0, hex(0xefe1c0));
+        self.pen.rect(left, 774.0, wide, 14.0, hex(0xefe1c0));
         self.pen.rect(
             left,
             783.0,

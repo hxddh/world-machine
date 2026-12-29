@@ -2,6 +2,23 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v4.1.0 (2026-12-29)
+
+Look before you let go.
+
+- **Somebody looks up.** Hold a thing over a spot, and whoever would be the first to do something about it turns to it. Who, and no more than that: what they do, and what comes of it, is still for afterwards.
+- **Less carrying, more mischief.** Being carried off and being pushed along used to be six links in ten; now they are two in ten. Instead people deal with a thing where it is. They sleep in the bed and bathe in the tub, wherever those are. Leo sits on whatever is making the noise. Evan mends what has fallen, and what has not. Sofia paints whoever is nearest. Mia throws the cake. The goat eats more, runs further, and is sent away more often, and the bees do not wait to be asked.
+- **It ends on somebody's face.** A day that comes to no scene used to stop at its last link. Now everybody near looks at what it has come to, and one of them says so.
+- **It stays where you put it.** Three things fit in most places, not two, and more than half the time what you put down is still there in the evening.
+
+**Gone:** your longest run. It is in the nature of a day here to be short, and counting made the short ones look like failures. How long today went on is still told, and a friend can still try to do better.
+
+Also: the photographs in the album no longer have a faint line along the edge of the quay.
+
+A script that puts anything anywhere, in eight harbours for 180 days each, sets off 2.6 things a day on average; by the same measure it was about 4 in 4.0. Nothing at all happens on 3 days in a hundred. Its longest runs are shorter as well, and so is the watching: 13 seconds a day. A script that goes after new pages fills the album in 270 to 430 days, which is slower than in 4.0.
+
+**Not done, and not measured.** As for 4.0: nobody has played it but the machine that built it, it has not been run by hand on a Mac, a Windows PC or a real telephone, the sound has not been listened to, no native reader has gone over the three languages, and the builds are not signed or notarized. See [known issues](docs/KNOWN_ISSUES.md).
+
 ## v4.0.0 (2026-12-28)
 
 Put one thing down, and the whole harbour sets off.

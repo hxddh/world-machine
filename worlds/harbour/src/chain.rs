@@ -43,12 +43,14 @@ pub enum Deed {
     Sting,
     /// Somebody gets wet, painted or dressed up.
     Daub,
-    /// Mara sends the goat away.
+    /// The goat is sent away.
     Shoo,
+    /// Evan sees to it.
+    Mend,
 }
 
 impl Deed {
-    pub const ALL: [(Self, &'static str); 15] = [
+    pub const ALL: [(Self, &'static str); 16] = [
         (Self::Put, "put"),
         (Self::Carry, "carry"),
         (Self::Rest, "rest"),
@@ -64,10 +66,20 @@ impl Deed {
         (Self::Sting, "sting"),
         (Self::Daub, "daub"),
         (Self::Shoo, "shoo"),
+        (Self::Mend, "mend"),
     ];
 
     pub fn id(self) -> &'static str {
         Self::ALL[self as usize].1
+    }
+
+    /// What is never quite somebody's own doing, and always somebody's own
+    /// fault.
+    pub fn silly(self) -> bool {
+        matches!(
+            self,
+            Self::Eat | Self::Splat | Self::Sting | Self::Shoo | Self::Daub
+        )
     }
 
     pub fn named(id: &str) -> Option<Self> {
@@ -126,6 +138,8 @@ const GULL: usize = 8;
 pub const ROOF: usize = 0;
 const PUB: usize = 1;
 const BAKERY: usize = 2;
+const TREE: usize = 3;
+const BEACH: usize = 4;
 const LIGHT: usize = 5;
 const PIER: usize = 6;
 
@@ -133,30 +147,57 @@ pub fn food(thing: usize) -> bool {
     matches!(THINGS[thing].id, "cake" | "pot" | "jam" | "egg")
 }
 
+/// What does not survive a throw.
+fn messy(thing: usize) -> bool {
+    matches!(THINGS[thing].id, "cake" | "jam")
+}
+
 /// What makes a noise as soon as it is down.
 fn loud(thing: usize) -> bool {
     matches!(THINGS[thing].id, "drum" | "gramophone" | "clock")
 }
 
+/// How many things there is room for.
+pub fn room(spot: usize) -> usize {
+    if spot == ROOF {
+        2
+    } else {
+        3
+    }
+}
+
 /// Where someone wants a thing they care for.
 fn wants(who: usize, thing: usize) -> Option<usize> {
     let to = match (who, THINGS[thing].id) {
-        (EVAN, "bed" | "tent" | "bench" | "ladder" | "door" | "signpost") | (NOAH, "chess") => {
-            "tree"
-        }
         (EMMA, "umbrella" | "snowman") => "beach",
-        (EMMA, "mailbox") | (MARA, "cake" | "pot" | "jam" | "egg" | "scarecrow") => "bakery",
-        (EMMA, "lantern")
-        | (JONAS, "fishbowl" | "goat" | "beehive" | "cannon" | "tub" | "bottle") => "pier",
-        (SOFIA, "mirror" | "statue" | "telescope" | "easel" | "rug") => "light",
+        (NOAH, "chess") => "tree",
+        (EMMA, "mailbox") | (MARA, "cake" | "pot" | "jam" | "egg") => "bakery",
+        (EMMA, "lantern") | (JONAS, "fishbowl" | "cannon" | "bottle") => "pier",
+        (SOFIA, "mirror") => "light",
         _ => return None,
     };
     spot(to)
 }
 
-/// What is sat or lain down with once it is where it is wanted.
-fn restful(thing: usize) -> bool {
-    matches!(THINGS[thing].id, "bed" | "tent" | "bench" | "chess")
+/// What whoever is nearest sits, lies or looks at, there and then.
+pub fn restful(thing: usize) -> bool {
+    matches!(
+        THINGS[thing].id,
+        "bed" | "tent" | "bench" | "chess" | "tub" | "telescope"
+    )
+}
+
+/// What Evan can never leave as it is.
+fn crooked(thing: usize) -> bool {
+    matches!(THINGS[thing].id, "ladder" | "door" | "signpost" | "clock")
+}
+
+/// Who is frightened by a bang next door.
+fn timid(thing: usize) -> bool {
+    matches!(
+        THINGS[thing].id,
+        "snowman" | "fishbowl" | "scarecrow" | "egg"
+    )
 }
 
 fn far(from: (f32, f32), to: usize) -> f32 {
@@ -175,15 +216,6 @@ fn near(from: usize) -> Vec<usize> {
 fn next_to(from: usize) -> usize {
     let mut all = near(from).into_iter();
     all.find(|to| *to != ROOF).expect("there are others")
-}
-
-/// Whether the goat can run from one to the other.
-fn level(spot: usize) -> u8 {
-    match spot {
-        ROOF => 0,
-        PUB | BAKERY => 1,
-        _ => 2,
-    }
 }
 
 /// All that came of it.
@@ -361,12 +393,12 @@ impl Run<'_> {
             Kind::Put
         };
         self.queue.push_back((kind, thing, spot, cause));
-        while self.many(spot) > 2 {
-            // Two fit: the one that was there first makes way.
+        while self.many(spot) > room(spot) {
+            // The one that was there first makes way.
             let old = self.pushed(thing, spot).unwrap_or(thing);
             let to = near(spot)
                 .into_iter()
-                .find(|to| *to != ROOF && self.many(*to) < 2)
+                .find(|to| *to != ROOF && self.many(*to) < room(*to))
                 .unwrap_or(ROOF);
             self.roll(old, to, cause);
         }
@@ -379,9 +411,31 @@ impl Run<'_> {
         if self.scene.is_none() {
             self.brings(thing, spot);
         }
-        if !self.held(thing) {
-            self.temper(thing, spot, how, cause);
+        if self.held(thing) {
+            return;
         }
+        if THINGS[thing].id == "beehive" {
+            self.swarm(cause);
+        }
+        self.temper(thing, spot, how, cause);
+    }
+
+    /// The bees come out after whoever is nearest, if they have not yet.
+    fn swarm(&mut self, cause: usize) -> bool {
+        let hive = thing_named("beehive").expect("a thing");
+        let Some(spot) = self.at(hive).filter(|_| !self.held(hive)) else {
+            return false;
+        };
+        if !self.spend(hive) {
+            return false;
+        }
+        let whom = self.nearest(spot);
+        self.acted[whom] = true;
+        self.people[whom] = (SPOTS[BEACH].x, SPOTS[BEACH].y);
+        let whom = Some(Actor::resident(whom));
+        let by = Actor::thing(hive);
+        self.link(Deed::Sting, by, hive, spot, Some(spot), whom, cause);
+        true
     }
 
     fn roll(&mut self, thing: usize, to: usize, cause: usize) {
@@ -466,33 +520,19 @@ impl Run<'_> {
                         }
                     }
                 }
-                "beehive" if self.spend(it) => {
-                    let whom = match how {
-                        How::Carried(who) => who,
-                        _ => self.nearest(spot),
-                    };
-                    self.acted[whom] = true;
-                    self.link(
-                        Deed::Sting,
-                        by,
-                        it,
-                        spot,
-                        Some(spot),
-                        Some(Actor::resident(whom)),
-                        cause,
-                    );
-                    self.people[whom] = (SPOTS[4].x, SPOTS[4].y);
+                "beehive" if there => {
+                    self.swarm(cause);
                 }
                 "drum" | "bell" | "clock" | "piano" if there && hard && self.spend(it) => {
                     self.ring(it, spot, cause);
                 }
                 "tub" | "easel" if there && hard && self.spend(it) => {
-                    self.daub(it, spot, self.nearest(spot), cause);
+                    self.daub(by, it, spot, self.nearest(spot), cause);
                 }
                 "trunk" if there => {
                     if let How::Carried(who) = how {
                         if self.spend(it) {
-                            self.daub(it, spot, who, cause);
+                            self.daub(by, it, spot, who, cause);
                         }
                     }
                 }
@@ -501,10 +541,10 @@ impl Run<'_> {
         }
     }
 
-    fn daub(&mut self, thing: usize, spot: usize, whom: usize, cause: usize) {
+    fn daub(&mut self, by: Actor, thing: usize, spot: usize, whom: usize, cause: usize) {
         self.link(
             Deed::Daub,
-            Actor::thing(thing),
+            by,
             thing,
             spot,
             Some(spot),
@@ -523,7 +563,8 @@ impl Run<'_> {
     /// `prey` goes through the air to `to`, unless somebody has it first.
     fn fly(&mut self, by: Actor, prey: usize, to: usize, cause: usize) {
         let from = self.at(prey).expect("it stands");
-        if food(prey) && !self.acted[GULL] && to != LIGHT {
+        let splats = messy(prey);
+        if food(prey) && !splats && !self.acted[GULL] && to != LIGHT {
             self.acted[GULL] = true;
             let it = self.link(
                 Deed::Fly,
@@ -552,7 +593,7 @@ impl Run<'_> {
             let it = self.link(Deed::Fly, by, prey, from, Some(to), Some(who), cause);
             return self.carry(who, prey, home, it);
         }
-        if matches!(THINGS[prey].id, "cake" | "jam") {
+        if splats {
             let it = self.link(Deed::Fly, by, prey, from, Some(to), None, cause);
             let whom = Some(Actor::resident(self.nearest(to)));
             self.link(Deed::Splat, Actor::thing(prey), prey, to, None, whom, it);
@@ -574,8 +615,17 @@ impl Run<'_> {
     }
 
     fn nearest(&self, spot: usize) -> usize {
+        // Whoever does it is not whom it happens to.
+        self.nearest_but(
+            spot,
+            self.links.last().and_then(|link| link.by.as_resident()),
+        )
+    }
+
+    fn nearest_but(&self, spot: usize, not: Option<usize>) -> usize {
         let away = |who: &usize| far(self.people[*who], spot);
         (0..RESIDENTS.len())
+            .filter(|who| Some(*who) != not)
             .min_by(|a, b| away(a).total_cmp(&away(b)))
             .expect("somebody lives here")
     }
@@ -615,7 +665,10 @@ impl Run<'_> {
             let scared = self
                 .other(thing, spot)
                 .is_some_and(|it| THINGS[it].id == "scarecrow");
-            if !scared {
+            // Nor does it come where it is seen to: Mara stands at her own
+            // door, and Mia has plans for a cake.
+            let watched = spot == BAKERY || !self.acted[MIA] && throws(thing, spot);
+            if !scared && !watched {
                 self.acted[GULL] = true;
                 let it = self.link(
                     Deed::Steal,
@@ -630,28 +683,46 @@ impl Run<'_> {
                 return self.missed(thing, it);
             }
         }
-        if new && (edible(thing) || THINGS[thing].id == "mirror") {
-            // It knows a cake, and another goat, from anywhere on its level.
-            let goat = thing_named("goat").expect("a thing");
-            if let Some(from) = self
-                .at(goat)
-                .filter(|from| *from != spot && !self.held(goat))
-            {
-                if level(from) == level(spot) && !self.spent.contains(&goat) {
+        let goat = thing_named("goat").expect("a thing");
+        if new && !self.spent.contains(&goat) && !self.held(goat) {
+            // It knows a cake, and another goat, from anywhere on the ground.
+            let smells = |thing: usize| edible(thing) || THINGS[thing].id == "mirror";
+            let to = if thing == goat {
+                let mut all = self.board.iter().rev();
+                all.find(|(it, at)| edible(*it) && *at != spot && *at != ROOF && !self.held(*it))
+                    .map(|(_, at)| *at)
+            } else {
+                smells(thing).then_some(spot)
+            };
+            let from = self.at(goat).filter(|from| *from != ROOF);
+            if let (Some(from), Some(to)) = (from, to.filter(|to| *to != ROOF)) {
+                if from != to {
                     let by = Actor::thing(goat);
-                    let it = self.link(Deed::Run, by, goat, from, Some(spot), None, cause);
-                    return self.arrive(goat, spot, How::Pushed, it);
+                    let it = self.link(Deed::Run, by, goat, from, Some(to), None, cause);
+                    return self.arrive(goat, to, How::Pushed, it);
                 }
             }
+        }
+        if matches!(kind, Kind::Loud | Kind::Crash) && self.swarm(cause) {
+            return;
         }
         let mut near: Vec<usize> = (0..RESIDENTS.len())
             .filter(|who| !self.acted[*who])
             .collect();
         near.sort_by(|a, b| far(self.people[*a], spot).total_cmp(&far(self.people[*b], spot)));
+        // A board goes under the tree, where there is always a game.
+        let elsewhere = THINGS[thing].id == "chess" && spot != TREE && !self.acted[NOAH];
+        if let Some(who) = near.first().filter(|_| new && restful(thing) && !elsewhere) {
+            return self.rest(*who, thing, spot, cause);
+        }
         for who in near {
             if self.act(who, kind, thing, spot, cause) {
                 return;
             }
+        }
+        if kind == Kind::Stolen && messy(thing) {
+            // Nobody wants it back.
+            self.link(Deed::Eat, Actor::GULL, thing, spot, None, None, cause);
         }
     }
 
@@ -659,7 +730,7 @@ impl Run<'_> {
         let who = Actor::resident(index);
         let id = THINGS[thing].id;
         let new = matches!(kind, Kind::Put | Kind::Crash);
-        if index == MARA && kind == Kind::Eaten {
+        if kind == Kind::Eaten {
             self.acted[index] = true;
             self.people[index] = (SPOTS[spot].x, SPOTS[spot].y);
             let to = next_to(spot);
@@ -675,35 +746,62 @@ impl Run<'_> {
             self.plays(who, thing, spot, cause);
             return true;
         }
+        if index == MIA && new && throws(thing, spot) {
+            self.acted[index] = true;
+            self.people[index] = (SPOTS[spot].x, SPOTS[spot].y);
+            let to = next_to(spot);
+            let it = self.link(Deed::Fly, who, thing, spot, Some(to), None, cause);
+            let whom = Some(Actor::resident(self.nearest(to)));
+            self.link(Deed::Splat, Actor::thing(thing), thing, to, None, whom, it);
+            return true;
+        }
+        if index == SOFIA && new && id == "easel" && self.spend(thing) {
+            self.acted[index] = true;
+            self.people[index] = (SPOTS[spot].x, SPOTS[spot].y);
+            let whom = self.nearest_but(spot, Some(index));
+            self.daub(who, thing, spot, whom, cause);
+            return true;
+        }
+        let broken = kind == Kind::Crash && !food(thing) && id != "goat";
+        if index == EVAN && (broken || new && crooked(thing)) {
+            self.acted[index] = true;
+            self.people[index] = (SPOTS[spot].x, SPOTS[spot].y);
+            self.mend(who, thing, spot, cause);
+            return true;
+        }
         let missed = kind == Kind::Stolen && index == MARA;
         if new || missed {
             if let Some(to) = wants(index, thing) {
                 if to != spot {
                     self.carry(who, thing, to, cause);
                 }
-                if restful(thing) && self.at(thing) == Some(to) {
-                    self.acted[index] = true;
-                    let last = self.links.len() - 1;
-                    let from = if to == spot { cause } else { last };
-                    self.people[index] = (SPOTS[to].x, SPOTS[to].y);
-                    self.link(Deed::Rest, who, thing, to, Some(to), None, from);
-                    return true;
-                }
                 return to != spot;
             }
+        }
+        if index == LEO && kind == Kind::Loud && id != "bed" {
+            // It is hard to be loud with somebody sitting on you.
+            self.acted[index] = true;
+            self.people[index] = (SPOTS[spot].x, SPOTS[spot].y);
+            self.link(Deed::Rest, who, thing, spot, Some(spot), None, cause);
+            return true;
         }
         let to = match index {
             LEO if kind == Kind::Loud => PIER,
             SOFIA if kind == Kind::Loud && matches!(id, "gramophone" | "piano") => LIGHT,
-            NOAH if new && matches!(spot, PUB | BAKERY) && !food(thing) => next_to(spot),
-            EVAN if kind == Kind::Crash && !food(thing) && id != "goat" => 3,
-            EMMA if matches!(kind, Kind::Loud | Kind::Crash) => {
-                let Some(other) = self.other(thing, spot) else {
+            NOAH if new && spot == PUB => {
+                // One in, one out.
+                let other = self.other(thing, spot).filter(|it| !self.held(*it));
+                let Some(other) = other else {
                     return false;
                 };
-                if THINGS[other].id == "goat" || self.held(other) {
+                self.carry(who, other, next_to(spot), cause);
+                return true;
+            }
+            EMMA if matches!(kind, Kind::Loud | Kind::Crash) => {
+                let other = self.other(thing, spot);
+                let Some(other) = other.filter(|it| timid(*it) && !self.held(*it)) else {
                     return false;
-                }
+                };
                 self.carry(who, other, next_to(spot), cause);
                 return true;
             }
@@ -714,6 +812,42 @@ impl Run<'_> {
         }
         self.carry(who, thing, to, cause);
         true
+    }
+
+    /// Whoever is nearest makes themselves comfortable with it.
+    fn rest(&mut self, index: usize, thing: usize, spot: usize, cause: usize) {
+        let who = Actor::resident(index);
+        self.acted[index] = true;
+        self.people[index] = (SPOTS[spot].x, SPOTS[spot].y);
+        let it = self.link(Deed::Rest, who, thing, spot, Some(spot), None, cause);
+        match THINGS[thing].id {
+            // There is always one who snores.
+            "bed" => self.queue.push_back((Kind::Loud, thing, spot, it)),
+            // In goes one, and out comes the water.
+            "tub" if self.spend(thing) => {
+                let by = Actor::thing(thing);
+                self.daub(by, thing, spot, self.nearest(spot), it);
+            }
+            _ => {}
+        }
+    }
+
+    /// It is as good as new, or nearly.
+    fn mend(&mut self, who: Actor, thing: usize, spot: usize, cause: usize) {
+        let it = self.link(Deed::Mend, who, thing, spot, Some(spot), None, cause);
+        match THINGS[thing].id {
+            "clock" | "gramophone" | "drum" | "bell" | "piano" => {
+                self.spend(thing);
+                self.ring(thing, spot, it);
+            }
+            "ladder" if self.spend(thing) => {
+                // It leans on what is next to it.
+                if let Some(other) = self.other(thing, spot).filter(|it| !self.held(*it)) {
+                    self.roll(other, next_to(spot), it);
+                }
+            }
+            _ => {}
+        }
     }
 
     fn plays(&mut self, who: Actor, thing: usize, spot: usize, cause: usize) {
@@ -742,7 +876,7 @@ impl Run<'_> {
 fn edible(thing: usize) -> bool {
     matches!(
         THINGS[thing].id,
-        "cake" | "pot" | "jam" | "scarecrow" | "rug"
+        "cake" | "pot" | "jam" | "scarecrow" | "rug" | "kite" | "easel"
     )
 }
 
@@ -753,4 +887,9 @@ fn toy(thing: usize, spot: usize) -> bool {
         "balloons" | "kite" => spot != ROOF,
         _ => false,
     }
+}
+
+/// What Mia throws, where there is room to.
+fn throws(thing: usize, spot: usize) -> bool {
+    messy(thing) && matches!(spot, TREE | BEACH | PIER)
 }
