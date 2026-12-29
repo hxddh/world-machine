@@ -103,7 +103,6 @@ pub fn paint(
                     let _ = window.paint_image(bounds, bounds, Corners::default(), image, 0, false);
                 }
             }
-            Op::Text { .. } => {}
         }
     }
 }

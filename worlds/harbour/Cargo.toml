@@ -8,3 +8,6 @@ description = "The harbour: what the tide brings, where it may stand, what happe
 
 [dependencies]
 world-core = { path = "../../crates/world-core" }
+
+[dev-dependencies]
+world-persistence = { path = "../../crates/world-persistence" }

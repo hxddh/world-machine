@@ -33,16 +33,6 @@ pub enum Op {
         r: f32,
         colour: Colour,
     },
-    /// Words, centred on `x` with their baseline at `y`. The rasteriser
-    /// has no type and leaves them out.
-    Text {
-        x: f32,
-        y: f32,
-        size: f32,
-        bold: bool,
-        colour: Colour,
-        text: String,
-    },
 }
 
 pub type P = (f32, f32);
@@ -209,18 +199,6 @@ impl Pen {
             y,
             r: r * by,
             colour: colour.fade(self.alpha),
-        });
-    }
-
-    pub fn text(&mut self, (x, y): P, size: f32, bold: bool, colour: Colour, text: &str) {
-        let (x, y) = self.map((x, y));
-        self.ops.push(Op::Text {
-            x,
-            y,
-            size,
-            bold,
-            colour: colour.fade(self.alpha),
-            text: text.to_owned(),
         });
     }
 }

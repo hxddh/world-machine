@@ -322,7 +322,6 @@ fn expose(sheet: &mut Pixmap, mut pen: Pen, photo: &Photo) {
         let (l, t, r, b) = match op {
             Op::Fill { path, .. } | Op::Stroke { path, .. } => path.bounds(),
             Op::Glow { x, y, r, .. } => (x - r, y - r, x + r, y + r),
-            Op::Text { .. } => return false,
         };
         r > left - 8.0 && l < right + 8.0 && b > top - 8.0 && t < foot + 8.0
     });
