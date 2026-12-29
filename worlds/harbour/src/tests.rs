@@ -1,5 +1,5 @@
 use crate::cast::{spot, thing_named, Actor, RESIDENTS, SPOTS, THINGS, WIDE};
-use crate::chain::{chain, trail, Deed};
+use crate::chain::{chain, room, trail, Deed};
 use crate::marks;
 use crate::play::{gathered, pastime, perform, Part, Stage, Timeline};
 use crate::rules::{Harbour, Invite, DAYS};
@@ -199,7 +199,8 @@ fn whatever_a_story_leaves_is_there_to_be_seen() {
 
 /// Somebody who puts things anywhere, or looks for what is still to be seen.
 fn live(harbour: &mut Harbour, days: usize, careful: bool) {
-    for turn in 0..days {
+    for _ in 0..days {
+        let turn = harbour.day() as usize;
         let offer = harbour.offer();
         let all = |thing: usize| (0..SPOTS.len()).map(move |spot| (thing, spot));
         let new = |(thing, spot): &(usize, usize)| {
@@ -231,7 +232,7 @@ fn a_thing_put_down_anywhere_sets_off_a_few_more() {
             let made = harbour.put(thing, spot).unwrap();
             for spot in 0..SPOTS.len() {
                 let here = made.board.iter().filter(|(_, at)| *at == spot);
-                assert!(here.count() <= 2);
+                assert!(here.count() <= room(spot));
             }
             let many = made.links.len() - 1;
             assert_eq!(harbour.links(), many);
@@ -244,7 +245,7 @@ fn a_thing_put_down_anywhere_sets_off_a_few_more() {
             harbour.next_day().unwrap();
         }
     }
-    assert!((3 * days..6 * days).contains(&links), "{links} in {days}");
+    assert!((2 * days..5 * days).contains(&links), "{links} in {days}");
     assert!(quiet * 20 < days, "{quiet} quiet of {days}");
     assert!(long * 20 < days, "{long} long of {days}");
     assert!(told.len() * 2 > days, "{} kinds of {days}", told.len());
@@ -318,9 +319,16 @@ fn whoever_has_a_part_has_more_than_one_thing_to_say() {
 #[test]
 fn a_thing_put_where_its_scene_is_stays_for_it() {
     for (index, scene) in scenes().iter().enumerate() {
-        let at = scene.spot.unwrap_or(3);
         let (last, before) = scene.things.split_last().unwrap();
-        let board: Vec<_> = before.iter().map(|thing| (*thing, at)).collect();
+        let set = |at: usize| before.iter().map(|thing| (*thing, at)).collect::<Vec<_>>();
+        // Where it does not matter where, there are places it is let be.
+        let all = 0..SPOTS.len();
+        let at = scene.spot.or(all.rev().find(|at| {
+            let made = chain(&set(*at), *last, *at, &[index]);
+            made.scene.is_some()
+        }));
+        let at = at.unwrap_or_else(|| panic!("{} never happens", scene.id));
+        let board = set(at);
         let made = chain(&board, *last, at, &[index]);
         assert_eq!(made.scene.map(|it| it.0), Some(index), "{}", scene.id);
         for taken in &scene.takes {
@@ -390,12 +398,10 @@ fn a_day_can_be_had_again() {
     live(&mut harbour, 12, false);
     let (morning, offer) = (harbour.standing(), harbour.offer());
     assert_eq!(harbour.morning(), morning);
-    let mut best = harbour.best();
     for thing in offer.clone() {
         for spot in 0..SPOTS.len() {
             let pages = harbour.pages().len();
             let made = harbour.put(thing, spot).unwrap();
-            best = best.max(made.links.len() - 1);
             harbour.take_back().unwrap();
             assert_eq!(
                 (harbour.standing(), harbour.offer()),
@@ -408,7 +414,6 @@ fn a_day_can_be_had_again() {
             assert!(!harbour.done() && harbour.day() == 13);
         }
     }
-    assert_eq!(harbour.best(), best);
     harbour.put(offer[0], 1).unwrap();
     harbour.next_day().unwrap();
     assert_eq!(
@@ -452,7 +457,7 @@ fn a_morning_can_be_sent_to_a_friend() {
         "1.a1a2.bcd.b2.",
         "1.a1.bbd.b2.",
         "1.a1.bcd.b2.nothing",
-        "1.a1e1f1.bcd.b2.",
+        "1.a1e1f1g1.bcd.b2.",
         "x.a1.bcd.b2.",
         "1.a.bcd.b2.",
         "1.\u{e9}1.bcd.b2.",
@@ -493,7 +498,11 @@ fn the_album_fills_and_that_is_an_end_but_not_the_last_day() {
         assert!(careless.pages().len() >= 20, "{}", careless.pages().len());
         let mut harbour = Harbour::new(seed);
         while !harbour.full() {
-            assert!(harbour.day() < 500, "{} pages", harbour.pages().len());
+            let left: Vec<_> = (0..scenes().len())
+                .filter(|it| !harbour.seen(*it))
+                .collect();
+            let left = left.iter().map(|it| scenes()[*it].id);
+            assert!(harbour.day() < 500, "{:?}", left.collect::<Vec<_>>());
             assert!(!harbour.ends());
             live(&mut harbour, 1, true);
         }

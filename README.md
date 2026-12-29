@@ -4,9 +4,9 @@
 
 Every day the tide brings three things to a small harbour. You put one of them somewhere. Then you see who comes, and what happens.
 
-![The harbour in autumn](docs/screenshots/harbour.jpg)
+![The harbour in autumn, and somebody who minds where that is going](docs/screenshots/harbour.jpg)
 
-It does not stay where you put it. Leave jam by the lighthouse and the gull takes it, drops it on the bed, and Mara has to come and clean up. Put balloons beside a goat and the goat goes up. Things have tempers, everyone cares about one or two of them, and nobody does more than one thing a day, so it always comes to an end. How long it goes on is up to where you begin.
+Hold a thing over a spot, and whoever minds looks up. Let go, and find out why. Put a drum anywhere and it wakes Leo, who comes and sits on it. Leave cake by the tree and Mia throws it. Put balloons beside a goat and the goat goes up. Things have tempers, everyone cares about one or two of them, and nobody does more than one thing a day, so it always comes to an end. How long it goes on is up to where you begin.
 
 ![One thing has led to another](docs/screenshots/chain.jpg)
 

@@ -2,11 +2,12 @@
 //! the scene it comes to. What happens was decided before ([`crate::chain`]).
 
 use super::*;
-use crate::chain::{food, Chain, Deed, Link, ROOF};
+use crate::chain::{food, room, Chain, Deed, Link, ROOF};
 use crate::script::{small_talk, talk};
 
 const LIGHT: usize = 5;
 const LEO: usize = 2;
+const MARA: usize = 4;
 /// Seconds after the last link before everyone breathes out.
 const REST: f32 = 0.9;
 
@@ -34,7 +35,10 @@ pub fn act_out(start: Stage, board: &[(usize, usize)], made: &Chain, turn: usize
     act.hand.now = act.hand.over() + 0.3;
     match made.scene {
         Some((scene, spot, _)) => act.climax(&crate::scenes()[scene], spot),
-        None => act.hand.now += REST,
+        None => {
+            act.witness();
+            act.hand.now += REST;
+        }
     }
     act.quiet();
     let end = act.hand.over();
@@ -93,6 +97,7 @@ impl Act<'_> {
             Deed::Sting => self.sting(link),
             Deed::Daub => self.daub(link),
             Deed::Shoo => self.shoo(link),
+            Deed::Mend => self.mend(link),
         }
     }
 
@@ -178,14 +183,15 @@ impl Act<'_> {
         self.hand.now += 0.24;
     }
 
-    /// Everything at `spot` moves to where it stands. A third stands in the
-    /// middle until the first has made way.
+    /// Everything at `spot` moves to where it stands. One too many stands in
+    /// the middle until the first has made way.
     fn settle(&mut self, spot: usize) {
         for (thing, at) in self.board.clone() {
             let who = Actor::thing(thing);
             let (x, y) = stands(thing, spot, &self.board);
-            let three = self.board.iter().filter(|(_, at)| *at == spot).count() > 2;
-            if at == spot && !three && (self.hand.stage.x(who) - x).abs() > 0.5 {
+            let many = self.board.iter().filter(|(_, at)| *at == spot).count();
+            let off = (self.hand.stage.x(who) - x).abs() + (self.hand.stage.y(who) - y).abs();
+            if at == spot && many <= room(spot) && off > 0.5 {
                 self.hand.tween(who, Part::X, x, 0.22, Ease::Both);
                 self.hand.set(who, Part::Y, y);
             }
@@ -198,16 +204,17 @@ impl Act<'_> {
         let up: Vec<Actor> = up.into_iter().map(|it| it.0).collect();
         self.resting.retain(|it| it.1 != thing);
         for who in up {
-            let slept = self.hand.stage.get(who).pose() == Pose::Sleep;
+            let slept = self.hand.stage.get(who).pose() == Pose::Lie;
             self.get_up(who);
             if slept {
                 self.hand.mood(who, Mood::Surprise, 1.0);
-                self.say(who, "evan wake");
+                self.say(who, "wake");
             }
         }
     }
 
     fn get_up(&mut self, who: Actor) {
+        self.resting.retain(|it| it.0 != who);
         let now = self.hand.now;
         for mood in &mut self.hand.made.moods {
             if mood.what.0 == who && mood.end > now {
@@ -216,6 +223,9 @@ impl Act<'_> {
         }
         self.hand.set(who, Part::Pose, 0.0);
         self.hand.set(who, Part::Near, 0.0);
+        if self.hand.stage.get(who).get(Part::Lift).abs() > 0.5 {
+            self.hand.set(who, Part::Lift, 0.0);
+        }
     }
 
     /// Everybody starts at a bang.
@@ -267,8 +277,7 @@ impl Act<'_> {
         let at = self.pos(Actor::thing(thing));
         let from = self.pos(who);
         self.aim(from, at);
-        if let Some(place) = self.resting.iter().position(|it| it.0 == who) {
-            self.resting.remove(place);
+        if self.resting.iter().any(|it| it.0 == who) {
             self.get_up(who);
         }
         self.hand.now += 0.12;
@@ -402,6 +411,16 @@ impl Act<'_> {
         let what = Actor::thing(link.thing);
         let sender = link.by.as_thing().map_or("", id);
         match sender {
+            "" => {
+                self.hand.mood(link.by, Mood::Idea, 0.9);
+                self.approach(link.by, link.thing, 46.0);
+                self.say(link.by, "mia throw");
+                self.hand.now += 0.4;
+                let up = Pose::Up as u8 as f32;
+                self.hand.set(link.by, Part::Pose, up);
+                self.hand.hear(Sound::Once("whoosh"));
+                self.hand.now += 0.1;
+            }
             "cannon" => self.fire(link.by, what),
             "goat" => self.butt(link.by, what, to),
             "seesaw" if !std::mem::take(&mut self.cocked) => {
@@ -475,6 +494,10 @@ impl Act<'_> {
                 .tween(what, Part::Lift, 84.0, long / 2.0, Ease::In);
             self.hand.now = begun + long;
             self.board.push((link.thing, to));
+            if link.by.as_resident().is_some() {
+                let cheer = Pose::Cheer as u8 as f32;
+                self.hand.set(link.by, Part::Pose, cheer);
+            }
             return;
         }
         self.hand.tween(what, Part::Lift, 0.0, long / 2.0, Ease::In);
@@ -724,6 +747,12 @@ impl Act<'_> {
     fn daub(&mut self, link: Link) {
         let Some(who) = link.whom else { return };
         let what = Actor::thing(link.thing);
+        if link.by.as_resident().is_some() {
+            self.hand.mood(link.by, Mood::Love, 1.0);
+            self.approach(link.by, link.thing, 58.0);
+            self.say(link.by, "sofia paint");
+            self.hand.now += 0.5;
+        }
         let at = self.pos(what);
         let from = self.pos(who);
         self.aim(from, at);
@@ -759,6 +788,7 @@ impl Act<'_> {
                 "wet"
             }
         };
+        self.get_up(who);
         self.hand.mood(who, Mood::Surprise, 0.9);
         self.hand.now += 0.3;
         self.say(who, of);
@@ -785,6 +815,7 @@ impl Act<'_> {
         let crumbs = match id(link.thing) {
             "cake" => "flour",
             "scarecrow" => "straw",
+            "easel" => "leaf",
             _ => "red",
         };
         for mode in 1..=2 {
@@ -799,9 +830,14 @@ impl Act<'_> {
         self.hand.set(what, Part::Show, 0.0);
         self.hand.set(who, Part::Pose, 0.0);
         self.hand.set(who, Part::Near, 0.0);
-        self.hand.set(who, Part::Mode, 2.0);
-        self.say(who, "goat eat");
-        self.hand.hear(Sound::Once("bleat"));
+        if who == Actor::GULL {
+            self.say(who, "gull eat");
+            self.hand.hear(Sound::Once("squawk"));
+        } else {
+            self.hand.set(who, Part::Mode, 2.0);
+            self.say(who, "goat eat");
+            self.hand.hear(Sound::Once("bleat"));
+        }
         self.hand.now += 0.5;
         self.leave(link.thing);
     }
@@ -891,9 +927,9 @@ impl Act<'_> {
             _ if again && cause.thing == link.thing => return ("sign".into(), Mood::Wonder),
             "mara" if link.from == LIGHT && food(link.thing) => ("back", Mood::Cross),
             "mara" => ("carry", Mood::Love),
-            "leo" => ("hush", Mood::Cross),
-            "noah" if id(link.thing) != "chess" => ("clear", Mood::Idea),
-            "evan" if cause.deed == Deed::Fly => ("mend", Mood::Idea),
+            "leo" => ("snore", Mood::Cross),
+            "noah" if id(link.thing) == "chess" => ("carry", Mood::Love),
+            "noah" => ("clear", Mood::Idea),
             "emma" if cause.thing != link.thing => ("save", Mood::Love),
             "sofia" | "emma" => ("carry", Mood::Love),
             _ => ("carry", Mood::Idea),
@@ -941,22 +977,50 @@ impl Act<'_> {
 
     fn rest(&mut self, link: Link) {
         let who = link.by;
-        let (x, y) = self.pos(Actor::thing(link.thing));
+        let what = Actor::thing(link.thing);
+        let (x, y) = self.pos(what);
         self.aim(self.pos(who), (x, y));
         self.hand.now += 0.1;
-        let sleeps = id(link.thing) == "bed";
-        let beside = match id(link.thing) {
-            "chess" => 52.0,
-            "tent" => 8.0,
-            _ => 0.0,
+        let kind = id(link.thing);
+        let (beside, pose) = match kind {
+            "bed" => (12.0, Pose::Lie),
+            "tub" => (0.0, Pose::Stand),
+            "telescope" => (46.0, Pose::Reach),
+            "chess" => (52.0, Pose::Sit),
+            "tent" => (8.0, Pose::Sit),
+            _ => (0.0, Pose::Sit),
         };
+        let noisy = !crate::chain::restful(link.thing);
+        if noisy {
+            self.hand.mood(who, Mood::Cross, 1.2);
+        }
         self.hand.walk(who, x - beside, y + 1.0, 420.0);
+        if noisy {
+            self.hand.set(what, Part::Mode, 0.0);
+            self.quiet();
+        }
         self.hand.set(who, Part::Face, 1.0);
-        let pose = if sleeps { Pose::Sleep } else { Pose::Sit };
         self.hand.set(who, Part::Pose, pose as u8 as f32);
         self.hand.set(who, Part::Near, 4.0);
-        self.say(who, &format!("{} rest", RESIDENTS[who.index()].id));
-        if sleeps {
+        if kind == "bed" {
+            self.hand.tween(who, Part::Lift, 34.0, 0.25, Ease::Out);
+        }
+        if kind == "tub" {
+            self.hand.set(who, Part::Near, -1.0);
+            self.hand.set(who, Part::Lift, 14.0);
+            self.hand.hear(Sound::Once("splash"));
+        }
+        self.say(
+            who,
+            match kind {
+                _ if noisy => "leo hush",
+                "chess" => "rest chess",
+                "tub" => "rest tub",
+                "telescope" => "rest telescope",
+                _ => "rest",
+            },
+        );
+        if kind == "bed" {
             self.hand.hear(Sound::Once("snore"));
             self.hand.mood(who, Mood::Asleep, 60.0);
         }
@@ -964,18 +1028,39 @@ impl Act<'_> {
         self.hand.now += 0.8;
     }
 
+    /// Three taps, and it is as good as new.
+    fn mend(&mut self, link: Link) {
+        let (who, what) = (link.by, Actor::thing(link.thing));
+        self.hand.mood(who, Mood::Idea, 1.0);
+        self.approach(who, link.thing, 54.0);
+        self.say(who, "evan mend");
+        self.hand.set(who, Part::Pose, Pose::Reach as u8 as f32);
+        for _ in 0..3 {
+            self.hand.hear(Sound::Once("click"));
+            self.wobble(what, Part::Tilt, 0.04, 50.0, 0.18);
+            self.hand.now += 0.26;
+        }
+        self.hand.set(who, Part::Pose, 0.0);
+        self.hand.now += 0.25;
+    }
+
     fn shoo(&mut self, link: Link) {
         let Some(to) = link.to else { return };
         let what = Actor::thing(link.thing);
         self.hand.mood(link.by, Mood::Cross, 1.2);
         self.approach(link.by, link.thing, 70.0);
-        self.say(link.by, "mara shoo");
+        let hers = link.by == Actor::resident(MARA) && self.ate_food(link);
+        self.say(link.by, if hers { "mara shoo" } else { "shoo" });
         self.hand.now += 0.4;
         self.hand.hear(Sound::Once("bleat"));
         self.aim(self.pos(what), middle(to));
         self.leave(link.thing);
         self.gallop(what, middle(to));
         self.arrive(link.thing, to);
+    }
+
+    fn ate_food(&self, link: Link) -> bool {
+        food(self.links[link.cause].thing)
     }
 
     fn play(&mut self, index: usize) {
@@ -1091,6 +1176,94 @@ impl Act<'_> {
         self.hand.now += 1.6;
     }
 
+    /// It is over, and it takes a moment to sink in: everyone near looks at
+    /// what it has come to, and somebody who had no part in it says so.
+    fn witness(&mut self) {
+        let [_, .., link] = self.links else { return };
+        let of = match link.deed {
+            Deed::Carry => "end carry",
+            Deed::Rest => "end rest",
+            Deed::Mend => "end mend",
+            Deed::Splat | Deed::Daub | Deed::Sting => "end hit",
+            Deed::Put | Deed::Roll => "end roll",
+            Deed::Fly | Deed::Rise => "end air",
+            Deed::Ring | Deed::Play => "end noise",
+            Deed::Steal => "end gull",
+            Deed::Eat if link.by == Actor::GULL => "end gull",
+            Deed::Eat | Deed::Run | Deed::Shoo => "end goat",
+        };
+        let hurt = link.whom.filter(|_| of == "end hit");
+        let at = self.pos(hurt.unwrap_or(Actor::thing(link.thing)));
+        let far = |who: &Actor| {
+            let from = self.pos(*who);
+            (from.0 - at.0).hypot((from.1 - at.1) * 1.6)
+        };
+        let mut near: Vec<(Actor, f32)> = (0..RESIDENTS.len())
+            .map(Actor::resident)
+            .filter(|who| *who != link.by && Some(*who) != link.whom)
+            .filter(|who| {
+                let being = self.hand.stage.get(*who);
+                matches!(being.pose(), Pose::Stand | Pose::Dance | Pose::Cheer)
+                    && being.get(Part::Lift).abs() < 0.5
+            })
+            .map(|who| (who, far(&who)))
+            .collect();
+        near.sort_by(|a, b| a.1.total_cmp(&b.1));
+        let Some((who, away)) = near.first().copied() else {
+            return;
+        };
+        self.quiet();
+        self.hand.now += 0.25;
+        // The proud and the sorry.
+        if let Some(who) = hurt {
+            let sad = Pose::Sad as u8 as f32;
+            self.hand.set(who, Part::Pose, sad);
+        } else if matches!(link.deed, Deed::Carry | Deed::Mend | Deed::Shoo) {
+            let cheer = Pose::Cheer as u8 as f32;
+            self.hand.set(link.by, Part::Pose, cheer);
+        }
+        self.aim(self.pos(who), at);
+        for (other, away) in &near {
+            if *away < 460.0 {
+                self.hand.look(*other, at.0);
+            }
+        }
+        if away > 210.0 {
+            let side = if self.pos(who).0 < at.0 { -1.0 } else { 1.0 };
+            // Beside it all, not in the middle of anything.
+            let clear = |x: f32| {
+                let things = self.board.iter().map(|(thing, _)| Actor::thing(*thing));
+                let people = (0..RESIDENTS.len()).map(Actor::resident);
+                let mut all = things.chain(people).filter(|other| *other != who);
+                (40.0..WIDE - 40.0).contains(&x)
+                    && all.all(|other| {
+                        let (there, y) = self.pos(other);
+                        (there - x).abs() > 64.0 || (y - at.1).abs() > 60.0
+                    })
+            };
+            let mut places = [150.0, -150.0, 210.0, -210.0, 100.0, -100.0].into_iter();
+            let place = places.find(|far| clear(at.0 + side * far));
+            let x = (at.0 + side * place.unwrap_or(150.0)).clamp(40.0, WIDE - 40.0);
+            if at.1 > middle(ROOF).1 + 40.0 {
+                self.hand.walk(who, x, at.1.min(800.0) + 4.0, 420.0);
+            }
+            self.hand.look(who, at.0);
+        }
+        self.hand.set(who, Part::Pose, 0.0);
+        self.hand.now += 0.55;
+        self.hand.mood(who, Mood::Wonder, 0.6);
+        self.hand.now += 0.6;
+        self.say(who, of);
+        self.hand.now += 1.3;
+        if !matches!(link.deed, Deed::Rest) {
+            for who in [Some(link.by), link.whom].into_iter().flatten() {
+                if matches!(self.hand.stage.get(who).pose(), Pose::Cheer | Pose::Sad) {
+                    self.hand.set(who, Part::Pose, 0.0);
+                }
+            }
+        }
+    }
+
     /// The scene it has all come to.
     fn climax(&mut self, scene: &Scene, spot: usize) {
         self.quiet();
@@ -1098,6 +1271,12 @@ impl Act<'_> {
         self.hand.made.begins = self.hand.now;
         self.hand.spot = spot;
         self.hand.at = Spot::of(spot);
+        for (who, _) in std::mem::take(&mut self.resting) {
+            // Beside it, not in front of it.
+            let x = self.hand.stage.x(who);
+            let side = if x < WIDE / 2.0 { 84.0 } else { -84.0 };
+            self.hand.tween(who, Part::X, x + side, 0.35, Ease::Both);
+        }
         for index in 0..RESIDENTS.len() {
             let who = Actor::resident(index);
             self.get_up(who);
@@ -1106,14 +1285,15 @@ impl Act<'_> {
                 self.hand.set(who, Part::Mode, 0.0);
             }
         }
-        for (place, thing) in scene.things.iter().enumerate() {
-            let who = Actor::thing(*thing);
-            let x = match (scene.things.len(), place) {
-                (2, 0) => at.0 - GAP,
-                (2, _) => at.0 + GAP,
-                _ => stands(*thing, spot, &self.board).0,
-            };
-            self.hand.tween(who, Part::X, x, 0.35, Ease::Both);
+        let here = self.board.iter().filter(|(_, at)| *at == spot);
+        let here: Vec<usize> = here.map(|(thing, _)| *thing).collect();
+        for (thing, x) in posed(scene, &here) {
+            let who = Actor::thing(thing);
+            self.hand.tween(who, Part::X, at.0 + x, 0.35, Ease::Both);
+            if !scene.things.contains(&thing) {
+                continue;
+            }
+            self.hand.set(who, Part::Y, at.1);
             for part in [Part::Mode, Part::Tilt, Part::Lift, Part::Near] {
                 self.hand.set(who, part, 0.0);
             }
@@ -1175,10 +1355,12 @@ mod tests {
             for (index, who) in RESIDENTS.iter().enumerate() {
                 let it = end.get(Actor::resident(index));
                 let x = it.get(Part::X);
+                // In the tub, or in bed.
+                let high = if it.pose() == Pose::Lie { 34.5 } else { 14.5 };
                 if it.get(Part::Show) < 0.99
                     || it.get(Part::Walking) > 0.0
                     || !(20.0..WIDE - 20.0).contains(&x)
-                    || made.scene.is_none() && it.get(Part::Lift).abs() > 0.5
+                    || made.scene.is_none() && it.get(Part::Lift).abs() > high
                 {
                     wrong.push(format!("{} {it:?} {of}", who.id));
                 }

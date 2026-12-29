@@ -11,7 +11,7 @@ const fn w(zh: &'static str, en: &'static str, ja: &'static str) -> Words {
 pub const WIDE: f32 = 1500.0;
 pub const HIGH: f32 = 940.0;
 
-/// A place a thing can be put. Two things fit.
+/// A place a thing can be put. Three things fit, and two on the roof.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Spot {
     pub id: &'static str,
