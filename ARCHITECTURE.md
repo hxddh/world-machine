@@ -13,7 +13,7 @@ world-persistence      harbour-art       ├── world-machine-desktop
 
 | Part | What it is | What it may not know |
 | --- | --- | --- |
-| `crates/world-core` | Actions, events, state, and history with causes. No dependencies. | Any world, window or model |
+| `crates/world-core` | Actions, events with their causes, and state. No dependencies. | Any world, window or model |
 | `crates/world-persistence` | A World as text and back, and files written whole or not at all. | Any world or window |
 | `crates/world-paint` | A picture as a list of strokes, and a rasteriser for it. | Any world or window |
 | `crates/world-sound` | The sound as a pure function of commands. | Any world, window or sound device |
@@ -33,11 +33,11 @@ world-persistence      harbour-art       ├── world-machine-desktop
 
 A link to a friend holds the morning (what stood where, and what the tide brought) and what was put down, not what came of it: that comes out the same. The friend's visit is a World of its own that is never kept.
 
-An old page is played again from its Event. Nothing is decided again, and nothing is recorded.
+A page of the album holds all it takes to play it again. Nothing is decided again, and nothing is recorded.
 
 ## What is kept
 
-`Harbour.world` holds the World as it began and every Event since; reading it applies the recorded changes in order. It is written after every change, beside a copy of the one before. A file that cannot be read is put aside under another name, never deleted. Language, sound and the window's place are in a settings file of their own: they are not the World's.
+`Harbour.world` holds the harbour as it stood before today, its album included, and every Event since; reading it applies the recorded changes in order. The record begins again with each morning, and with each new try at the same one, so a save is as large as its album, not as its years. It is written after every change, beside a copy of the one before. A file that cannot be read is put aside under another name, never deleted. Language, sound and the window's place are in a settings file of their own: they are not the World's.
 
 ## Drawing
 

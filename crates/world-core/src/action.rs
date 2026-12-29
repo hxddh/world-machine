@@ -1,11 +1,10 @@
-use crate::{EntityId, EventId, Payload, StateChange, Value, WorldState};
+use crate::{EventId, StateChange, Value, WorldState};
 use std::collections::{BTreeMap, HashMap};
 use std::error::Error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ActionRequest {
-    pub actor: Option<EntityId>,
     pub action: String,
     pub args: BTreeMap<String, Value>,
     pub caused_by: Vec<EventId>,
@@ -14,16 +13,10 @@ pub struct ActionRequest {
 impl ActionRequest {
     pub fn new(action: impl Into<String>) -> Self {
         Self {
-            actor: None,
             action: action.into(),
             args: BTreeMap::new(),
             caused_by: Vec::new(),
         }
-    }
-
-    pub fn actor(mut self, actor: EntityId) -> Self {
-        self.actor = Some(actor);
-        self
     }
 
     pub fn arg(mut self, key: impl Into<String>, value: impl Into<Value>) -> Self {
@@ -40,10 +33,7 @@ impl ActionRequest {
 #[derive(Clone, Debug, PartialEq)]
 pub struct EventDraft {
     pub kind: String,
-    pub actor: Option<EntityId>,
-    pub targets: Vec<EntityId>,
-    pub caused_by: Vec<EventId>,
-    pub payload: Payload,
+    pub payload: BTreeMap<String, Value>,
     pub changes: Vec<StateChange>,
 }
 
@@ -51,10 +41,7 @@ impl EventDraft {
     pub fn new(kind: impl Into<String>) -> Self {
         Self {
             kind: kind.into(),
-            actor: None,
-            targets: Vec::new(),
-            caused_by: Vec::new(),
-            payload: Payload::new(),
+            payload: BTreeMap::new(),
             changes: Vec::new(),
         }
     }

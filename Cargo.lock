@@ -2392,6 +2392,7 @@ name = "harbour"
 version = "0.1.0"
 dependencies = [
  "world-core",
+ "world-persistence",
 ]
 
 [[package]]

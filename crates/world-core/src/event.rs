@@ -1,39 +1,26 @@
-use crate::{Entity, EntityId, EventId, Name, Payload, Relation, RelationId, Value};
+use crate::{Entity, EntityId, EventId, Value};
+use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum StateChange {
     CreateEntity(Entity),
-    RemoveEntity(EntityId),
     SetComponent {
         entity: EntityId,
-        key: Name,
+        key: String,
         value: Value,
     },
     RemoveComponent {
         entity: EntityId,
-        key: Name,
-    },
-    CreateRelation(Relation),
-    RemoveRelation(RelationId),
-    SetRelationProperty {
-        relation: RelationId,
-        key: Name,
-        value: Value,
-    },
-    RemoveRelationProperty {
-        relation: RelationId,
-        key: Name,
+        key: String,
     },
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Event {
     pub id: EventId,
-    pub kind: Name,
-    pub world_time: u64,
-    pub actor: Option<EntityId>,
-    pub targets: Vec<EntityId>,
+    pub kind: String,
     pub caused_by: Vec<EventId>,
-    pub payload: Payload,
+    /// What it says beside its changes.
+    pub payload: BTreeMap<String, Value>,
     pub changes: Vec<StateChange>,
 }

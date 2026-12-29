@@ -5,7 +5,7 @@
 //! nothing about how any of it looks. [`script`] holds the little scenes,
 //! written one move to a line in `scenes/*.txt`, and [`play`] turns one into
 //! a [`play::Timeline`] that can be read at any moment. A scene seen once is
-//! kept as an event, and is played again from that event alone.
+//! kept as a page of the album, and is played again from that page alone.
 
 #![forbid(unsafe_code)]
 
