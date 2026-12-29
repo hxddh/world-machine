@@ -81,7 +81,6 @@ pub const NOT_KEPT: Words = w(
     "ここには港を残しておけません。閉じると、今日のことは消えます。",
 );
 pub const UNSEEN: Words = w("还没见过", "Not seen yet", "まだ見ていない");
-pub const LATER_ON: Words = w("后来的事", "Later on", "それからのこと");
 pub const EARLIER: Words = w("上一页", "Previous", "前へ");
 pub const LATER: Words = w("下一页", "Next", "次へ");
 pub const LANGUAGE: Words = w("语言", "Language", "言語");
@@ -213,17 +212,10 @@ pub fn said(tongue: Tongue, game: &Game) -> Said {
     let (title, page, line) = match (visiting, outcome.scene) {
         (Some((theirs, Some(ours))), _) => (versus(tongue, theirs, ours), "", String::new()),
         (_, Some(scene)) => {
+            // A scene speaks for itself.
             let scene = &scenes()[scene];
-            let went = if outcome.links > 0 {
-                went
-            } else {
-                String::new()
-            };
-            (
-                scene.title.of(tongue).into(),
-                scene.caption.of(tongue),
-                went,
-            )
+            let title = scene.title.of(tongue).into();
+            (title, scene.caption.of(tongue), String::new())
         }
         (_, None) => (went, "", String::new()),
     };
@@ -231,12 +223,21 @@ pub fn said(tongue: Tongue, game: &Game) -> Said {
         title,
         page,
         line,
-        trail: if outcome.links == 0 {
+        trail: if outcome.links < 2 || !page.is_empty() {
             Vec::new()
         } else {
             trail(tongue, &outcome.trail)
         },
         scene,
+    }
+}
+
+/// How many pages come after others not seen yet: nobody tells of those.
+pub fn later(tongue: Tongue, pages: usize) -> String {
+    match tongue {
+        Tongue::Chinese => format!("还有 {pages} 张，是后来的事。"),
+        Tongue::English => format!("And {pages} more, for later on."),
+        Tongue::Japanese => format!("あと{pages}枚は、それからのこと。"),
     }
 }
 

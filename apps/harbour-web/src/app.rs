@@ -5,7 +5,7 @@ use harbour::cast::{HIGH, SPOTS, THINGS, WIDE};
 use harbour::play::{Part, Sound};
 use harbour::{scenes, Harbour, Tongue};
 use serde_json::{json, Value};
-use world_machine_desktop::album::Picture;
+use world_machine_desktop::album::{Picture, Shelves};
 use world_machine_desktop::film::Film;
 use world_machine_desktop::game::{Game, Phase};
 use world_machine_desktop::table::{Fit, Table};
@@ -19,6 +19,8 @@ const FILM: u32 = 600;
 pub struct App {
     pub table: Table,
     pub tongue: Tongue,
+    /// Whether there was a save, and it could not be read.
+    pub lost: bool,
     covered: bool,
     pub sound: Sounding,
     film: Option<Film>,
@@ -40,14 +42,16 @@ pub struct Sounding {
 impl App {
     /// The game `save` tells of, or a new one.
     pub fn new(seed: u64, save: &str, tongue: Tongue, calm: bool) -> Self {
-        let harbour = world_persistence::read(save)
+        let kept = world_persistence::read(save)
             .ok()
             .map(Harbour::from_world)
-            .filter(Harbour::is_whole)
-            .unwrap_or_else(|| Harbour::new(seed));
+            .filter(Harbour::is_whole);
+        let lost = kept.is_none() && !save.is_empty();
+        let harbour = kept.unwrap_or_else(|| Harbour::new(seed));
         Self {
             table: Table::new(Game::new(harbour), calm),
             tongue,
+            lost,
             covered: false,
             sound: Sounding::default(),
             film: None,
@@ -201,6 +205,8 @@ impl App {
         json!({
             "phase": phase,
             "visit": visit,
+            "again": game.can_play_again(),
+            "lively": self.table.moves() || game.lively() || self.table.held.is_some(),
             "corner": corner,
             "count": text::count(tongue, game.seen()),
             "said": said,
@@ -226,13 +232,15 @@ impl App {
                 "why": text::because(tongue, page.day, game.own().began(scene)),
             });
         }
-        let later = !game.own().open().contains(&scene);
-        let (title, words) = if later {
-            (text::LATER_ON, "")
-        } else {
-            (text::UNSEEN, text::clue(tongue, scene))
-        };
-        json!({"seen": false, "later": later, "title": title.of(tongue), "words": words})
+        json!({"seen": false, "title": text::UNSEEN.of(tongue), "words": text::clue(tongue, scene)})
+    }
+
+    /// The album: what is in it, and in what order.
+    pub fn album(&self) -> Value {
+        let game = &self.table.game;
+        let shelves = Shelves::of(game.own());
+        let later = (shelves.later > 0).then(|| text::later(self.tongue, shelves.later));
+        json!({"seen": shelves.seen, "unseen": shelves.unseen, "later": later})
     }
 
     /// What comes after the `#` of the address that shows a friend today.
@@ -241,11 +249,13 @@ impl App {
         invite.map_or(String::new(), |invite| invite.name())
     }
 
-    /// Goes to a friend's harbour.
-    pub fn visit(&mut self, address: &str) {
-        if let Some(invite) = invite::read(address) {
-            self.table.game.open_invite(&invite);
+    /// Goes to a friend's harbour, if that is where `address` leads.
+    pub fn visit(&mut self, address: &str) -> bool {
+        let invite = invite::read(address);
+        if let Some(invite) = &invite {
+            self.table.game.open_invite(invite);
         }
+        invite.is_some()
     }
 
     /// The words on the page's own buttons.
@@ -254,7 +264,8 @@ impl App {
         json!({
             "title": of(text::TITLE), "licences": of(text::LICENCES), "album": of(text::ALBUM), "settings": of(text::SETTINGS), "back": of(text::BACK),
             "next": of(text::TOMORROW), "more": of(text::ONCE_MORE), "skip": of(text::SKIP), "again": of(text::AGAIN),
-            "over": of(text::START_OVER), "yes": of(text::YES_START_OVER),
+            "over": of(text::START_OVER), "sure": of(text::OVER_SURE),
+            "notkept": of(text::NOT_KEPT), "badlink": of(text::BAD_LINK), "yes": of(text::YES_START_OVER),
             "cancel": of(text::CANCEL), "close": of(text::CLOSE), "note": of(text::ALBUM_NOTE),
             "language": of(text::LANGUAGE), "sound": of(text::SOUND), "music": of(text::MUSIC),
             "on": of(text::ON), "off": of(text::OFF), "toalbum": of(text::TO_ALBUM),
@@ -419,15 +430,18 @@ mod tests {
         let save = unpack(app.bytes.clone());
         assert!(save.len() > 3 * app.bytes.len());
         assert_eq!(unpack(save.clone().into_bytes()), save);
+        let broken = App::new(9, &save[..save.len() / 2], Tongue::English, true);
+        assert!(broken.lost && !app.lost);
         let mut again = App::new(9, &save, Tongue::English, true);
+        assert!(!again.lost);
         assert_eq!(again.table.game.own().day(), 2);
         assert!(read(&again, "count")
             .as_str()
             .unwrap()
             .ends_with(&format!("/{}", scenes().len())));
-        again.visit(&sent);
+        assert!(!again.visit("1.x") && again.visit(&sent));
         assert_eq!(read(&again, "visit"), 1);
-        assert_eq!(read(&again, "corner")[0], "A friend's harbour");
+        assert_eq!(read(&again, "corner")[0], "A friend’s harbour");
     }
 
     #[test]

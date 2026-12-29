@@ -103,9 +103,15 @@ pub extern "C" fn once_more() {
 
 /// Goes to the harbour a friend sent the address of, which the page wrote.
 #[no_mangle]
-pub extern "C" fn visit(address: *mut u8, size: usize) {
+pub extern "C" fn visit(address: *mut u8, size: usize) -> u32 {
     let address = String::from_utf8(written(address, size)).unwrap_or_default();
-    with(|app| app.visit(&address));
+    with(|app| app.visit(&address).into())
+}
+
+/// Whether the save the page wrote could not be read.
+#[no_mangle]
+pub extern "C" fn lost() -> u32 {
+    with(|app| app.lost.into())
 }
 
 #[no_mangle]
@@ -164,10 +170,9 @@ pub extern "C" fn words() -> *const u8 {
     say(|app| app.words().to_string())
 }
 
-/// The scenes, in the album's order.
 #[no_mangle]
-pub extern "C" fn order() -> *const u8 {
-    say(|_| serde_json::json!(world_machine_desktop::album::order()).to_string())
+pub extern "C" fn album() -> *const u8 {
+    say(|app| app.album().to_string())
 }
 
 /// Lets `seconds` go by; the strokes of everything that moves.

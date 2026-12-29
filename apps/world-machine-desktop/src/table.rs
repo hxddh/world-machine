@@ -14,9 +14,11 @@ use world_paint::{hex, Colour, Path, Pen, Seg};
 const DRAG: f32 = 6.0;
 /// The least of the harbour that is looked at at once: what is smaller than
 /// this makes it can no longer be made out.
-const LEAST: f32 = 740.0;
+const LEAST: f32 = 640.0;
 /// The least and the most a narrow window looks at while things happen.
-const NARROW: (f32, f32) = (540.0, 900.0);
+const NARROW: (f32, f32) = (480.0, 860.0);
+/// How much nearer than a wide window a narrow one goes to the same thing.
+const NEARER: f32 = 0.84;
 /// How much nearer than all of it a wide window looks.
 pub const NEAR: f32 = 1.6;
 
@@ -284,7 +286,7 @@ impl Table {
                 Eye {
                     x,
                     y,
-                    across: wide.clamp(least, most),
+                    across: (if narrow { wide * NEARER } else { wide }).clamp(least, most),
                     low,
                 }
             }
