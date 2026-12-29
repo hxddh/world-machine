@@ -35,6 +35,10 @@ pub(crate) fn tone(colour: Colour, season: Season) -> Colour {
 }
 
 const DARK: Colour = hex(0x9097cc);
+/// People are who it is all about, so the night is kinder to them, and a
+/// lamp near by kinder still.
+const DUSKY: Colour = hex(0xb4b2dc);
+const LAMPLIGHT: Colour = hex(0xffdcae);
 
 /// What gives its own light, which the night does not dim.
 fn shines(actor: Actor, being: &Being) -> bool {
@@ -105,6 +109,13 @@ pub fn frame(pen: &mut Pen, season: Season, frame: &Frame<'_>, t: f32) {
         }
         let being = stage.get(actor);
         let dim = night * if shines(actor, being) { 0.0 } else { 1.0 };
+        if let Some(who) = actor.as_resident() {
+            let lit = place::lit(stage, being.get(Part::X), being.get(Part::Y));
+            pen.wash((dim > 0.0).then_some((mix(DUSKY, LAMPLIGHT, lit), dim)));
+            let mind = people::Mind::of(actor, frame, t);
+            people::person(pen, who, being, t, mind);
+            continue;
+        }
         pen.wash((dim > 0.0).then_some((DARK, dim)));
         one(pen, actor, being, t, night);
     }
@@ -157,10 +168,8 @@ fn leaves(pen: &mut Pen, season: Season, night: f32) {
     place::crown(pen, season);
 }
 
+/// The gull, the whale, a thing, or whatever else there is but people.
 fn one(pen: &mut Pen, actor: Actor, being: &Being, t: f32, night: f32) {
-    if let Some(who) = actor.as_resident() {
-        return people::person(pen, who, being, t);
-    }
     if actor == Actor::GULL {
         return creatures::gull(pen, being, t);
     }
@@ -276,7 +285,22 @@ pub fn photograph(
 ) -> Pixmap {
     let night = moment.stage.night > 0.5;
     let mut sheet = ground(season, night, photo, width, height);
-    figures(&mut sheet, season, moment, photo, 1.0);
+    // Nobody is in it by half.
+    let (left, top, right, foot) = edges(photo, width, height);
+    let mut moment = moment.clone();
+    for who in 0..harbour::cast::RESIDENTS.len() {
+        let being = &mut moment.stage.beings[who].0;
+        let (x, y) = (being[Part::X as usize], being[Part::Y as usize]);
+        let y = y - being[Part::Lift as usize];
+        let within = x > left + 26.0 && x < right - 26.0 && y - 118.0 > top && y - 40.0 < foot;
+        if !within {
+            being[Part::Show as usize] = 0.0;
+        }
+    }
+    let gone = |who: Actor| moment.stage.get(who).get(Part::Show) < 0.01;
+    let moods = moment.moods.iter().filter(|it| !gone(it.what.0));
+    moment.moods = moods.copied().collect();
+    figures(&mut sheet, season, &moment, photo, 1.0);
     sheet
 }
 
@@ -322,7 +346,6 @@ fn expose(sheet: &mut Pixmap, mut pen: Pen, photo: &Photo) {
         let (l, t, r, b) = match op {
             Op::Fill { path, .. } | Op::Stroke { path, .. } => path.bounds(),
             Op::Glow { x, y, r, .. } => (x - r, y - r, x + r, y + r),
-            Op::Text { .. } => return false,
         };
         r > left - 8.0 && l < right + 8.0 && b > top - 8.0 && t < foot + 8.0
     });

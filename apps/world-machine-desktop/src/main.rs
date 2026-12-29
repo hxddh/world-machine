@@ -20,6 +20,11 @@ fn main() {
         eprintln!("world-machine: this computer has nowhere to keep a save");
         std::process::exit(1);
     };
+    // Two of them would undo each other's days: the first one stays.
+    let Some(_alone) = world_machine_desktop::files::alone(&folder) else {
+        eprintln!("world-machine: it is open already");
+        return;
+    };
     let files = world_machine_desktop::files::Files::new(folder);
     gpui_platform::application().run(move |cx| window::open(files, cx));
 }

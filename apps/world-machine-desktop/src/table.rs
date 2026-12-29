@@ -5,7 +5,7 @@
 use crate::game::{Game, Phase};
 use crate::text;
 use harbour::cast::{Actor, HIGH, SPOTS, THINGS, WIDE};
-use harbour::play::{Frame, Part, Pose, Sound, Stage};
+use harbour::play::{Frame, Mood, Part, Pose, Sound, Stage};
 use harbour::Tongue;
 use std::sync::OnceLock;
 use world_paint::{hex, Colour, Path, Pen, Seg};
@@ -14,9 +14,11 @@ use world_paint::{hex, Colour, Path, Pen, Seg};
 const DRAG: f32 = 6.0;
 /// The least of the harbour that is looked at at once: what is smaller than
 /// this makes it can no longer be made out.
-const LEAST: f32 = 740.0;
+const LEAST: f32 = 640.0;
 /// The least and the most a narrow window looks at while things happen.
-const NARROW: (f32, f32) = (540.0, 900.0);
+const NARROW: (f32, f32) = (480.0, 860.0);
+/// How much nearer than a wide window a narrow one goes to the same thing.
+const NEARER: f32 = 0.84;
 /// How much nearer than all of it a wide window looks.
 pub const NEAR: f32 = 1.6;
 
@@ -284,7 +286,7 @@ impl Table {
                 Eye {
                     x,
                     y,
-                    across: wide.clamp(least, most),
+                    across: (if narrow { wide * NEARER } else { wide }).clamp(least, most),
                     low,
                 }
             }
@@ -668,6 +670,14 @@ impl Table {
         let season = self.game.season();
         let mut frame = self.game.frame();
         self.lean(&mut frame.stage);
+        // Whatever is in the hand, everybody watches it.
+        if let Some(held) = self.held.filter(|_| self.game.open()) {
+            frame.eyes = Some((held.at.0, held.at.1, None));
+            for heed in self.heeds.iter().filter(|it| it.much > 0.5) {
+                frame.feelings.retain(|it| it.0 != heed.who);
+                frame.feelings.push((heed.who, Mood::Wonder));
+            }
+        }
         let night = frame.stage.night;
         harbour_art::water(&mut pen, night, self.t, left, right, foot);
         let open = self.game.open() && !covered;

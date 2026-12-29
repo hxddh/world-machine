@@ -70,7 +70,6 @@ pub fn draw_on(sheet: &mut Pixmap, ops: &[Op], scale: f32, corner: (f32, f32)) {
                     sheet.fill_path(&shape, &with(shader), skia::FillRule::Winding, view, None);
                 }
             }
-            Op::Text { .. } => {}
         }
     }
 }

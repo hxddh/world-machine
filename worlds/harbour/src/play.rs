@@ -25,6 +25,7 @@ use crate::marks;
 use crate::{Scene, Words};
 
 mod chain;
+mod photo;
 pub use chain::act_out;
 
 /// What about an actor a scene can move.
@@ -342,6 +343,9 @@ pub struct Burst {
     pub many: u32,
 }
 
+/// Seconds a feeling stays on a face once the sign of it has gone.
+const LINGERS: f32 = 1.4;
+
 /// Seconds a burst takes to fall.
 pub const BURST: f32 = 0.9;
 
@@ -404,6 +408,10 @@ pub struct Frame<'a> {
     pub bursts: Vec<&'a Shown<Burst>>,
     /// Who holds which kite's string.
     pub strings: Vec<(Actor, Actor)>,
+    /// What shows on their faces, which outlasts the sign over their heads.
+    pub feelings: Vec<(Actor, Mood)>,
+    /// Where everybody looks, and at whom, if it is somebody.
+    pub eyes: Option<(f32, f32, Option<Actor>)>,
 }
 
 impl Timeline {
@@ -473,9 +481,12 @@ impl Timeline {
             thing[Part::Near as usize] = by.get(Part::Near) + 2.0;
             thing[Part::Show as usize] *= shown;
         }
+        let eyes = self.eyes(t, &stage);
         Frame {
             at: t,
             stage,
+            feelings: self.feelings(t),
+            eyes,
             lines: self.lines.iter().filter(|line| line.on(t)).collect(),
             moods: self.moods.iter().filter(|mood| mood.on(t)).collect(),
             bursts: self.bursts.iter().filter(|burst| burst.on(t)).collect(),
@@ -486,6 +497,45 @@ impl Timeline {
                 .map(|string| string.what)
                 .collect(),
         }
+    }
+
+    fn feelings(&self, t: f32) -> Vec<(Actor, Mood)> {
+        let mut all: Vec<(Actor, Mood, f32)> = Vec::new();
+        for mood in &self.moods {
+            // Nobody is asleep for longer than it says.
+            let after = if mood.what.1 == Mood::Asleep {
+                0.0
+            } else {
+                LINGERS
+            };
+            if mood.start <= t && t < mood.end + after {
+                all.retain(|it| it.0 != mood.what.0 || it.2 > mood.start);
+                if all.iter().all(|it| it.0 != mood.what.0) {
+                    all.push((mood.what.0, mood.what.1, mood.start));
+                }
+            }
+        }
+        all.into_iter().map(|(who, mood, _)| (who, mood)).collect()
+    }
+
+    /// Whoever speaks is looked at, or else whoever has just felt something,
+    /// or else what is going on.
+    fn eyes(&self, t: f32, stage: &Stage) -> Option<(f32, f32, Option<Actor>)> {
+        let last = |all: &mut dyn Iterator<Item = (f32, Actor)>| {
+            all.max_by(|a, b| a.0.total_cmp(&b.0)).map(|it| it.1)
+        };
+        let says = self.lines.iter().filter(|it| it.on(t));
+        let feels = self.moods.iter().filter(|it| it.on(t));
+        let moves = self.moves.iter().filter(|it| {
+            let moving = matches!(it.part, Part::X | Part::Y | Part::Lift);
+            moving && it.start <= t && t < it.end + 0.6
+        });
+        let who = last(&mut says.map(|it| (it.start, it.what.0)))
+            .or_else(|| last(&mut feels.map(|it| (it.start, it.what.0))))
+            .or_else(|| last(&mut moves.map(|it| (it.start, it.who))))?;
+        let being = stage.get(who);
+        let (x, y) = (being.get(Part::X), being.get(Part::Y));
+        Some((x, y - being.get(Part::Lift) - 60.0, Some(who)))
     }
 
     /// What is heard after `from` and by `to`.
@@ -807,7 +857,9 @@ impl Hand {
             return Err(format!("{}: takes no photo", scene.id));
         }
         let end = self.now;
-        Ok(self.made.finish(end + 0.6))
+        let mut made = self.made.finish(end + 0.6);
+        made.photo = made.framed(scene);
+        Ok(made)
     }
 
     /// The thing lands, and moves up if it has to share.
@@ -840,19 +892,12 @@ impl Hand {
 
     /// Those with no part in it step out of the picture.
     fn make_room(&mut self, scene: &Scene) {
-        let named = |who: usize| {
-            let id = RESIDENTS[who].id;
-            scene.moves.iter().any(|(_, line)| {
-                line.split(|c: char| !c.is_ascii_alphanumeric())
-                    .any(|word| word == id)
-            })
-        };
         let (mut left, mut right) = (0.0, 0.0);
         let begun = self.now;
         for index in 0..RESIDENTS.len() {
             let who = Actor::resident(index);
             let (x, y) = (self.stage.x(who), self.stage.y(who));
-            if named(index) || level(y) != level(self.at.y) || (x - self.at.x).abs() > 250.0 {
+            if scene.names(who) || level(y) != level(self.at.y) || (x - self.at.x).abs() > 250.0 {
                 continue;
             }
             self.now = begun;

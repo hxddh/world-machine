@@ -19,9 +19,7 @@ pub enum Picture {
 impl Picture {
     pub fn of(harbour: &Harbour, scene: usize) -> Self {
         harbour
-            .pages()
-            .into_iter()
-            .find(|page| page.scene == scene)
+            .page(scene)
             .map_or(Self::Unseen(scene), |page| Self::Seen(Box::new(page)))
     }
 
@@ -46,16 +44,40 @@ impl Picture {
     }
 }
 
-/// The scenes in the order the album shows them: a thing's own together,
-/// by whichever of its things comes first.
-pub fn order() -> Vec<usize> {
-    let mut all: Vec<_> = (0..scenes().len()).collect();
-    all.sort_by_key(|scene| {
-        let things = &scenes()[*scene].things;
-        let first = things.iter().min().copied().unwrap_or(THINGS.len());
-        (first, things.len(), *scene)
-    });
-    all
+/// How the album is laid out.
+pub struct Shelves {
+    /// The pages there are, the newest first.
+    pub seen: Vec<usize>,
+    /// The scenes there is a rumour of: a thing's own together, by whichever
+    /// of its things comes first.
+    pub unseen: Vec<usize>,
+    /// How many come after one of those, and are only counted.
+    pub later: usize,
+}
+
+impl Shelves {
+    pub fn of(harbour: &Harbour) -> Self {
+        let seen: Vec<_> = harbour
+            .pages()
+            .iter()
+            .rev()
+            .map(|page| page.scene)
+            .collect();
+        let open = harbour.open();
+        let mut unseen: Vec<_> = (0..scenes().len())
+            .filter(|scene| open.contains(scene) && !seen.contains(scene))
+            .collect();
+        unseen.sort_by_key(|scene| {
+            let things = &scenes()[*scene].things;
+            let first = things.iter().min().copied().unwrap_or(THINGS.len());
+            (first, things.len(), *scene)
+        });
+        Self {
+            later: scenes().len() - seen.len() - unseen.len(),
+            seen,
+            unseen,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -90,10 +112,19 @@ mod tests {
 
     #[test]
     fn every_scene_has_one_place_in_the_album() {
-        let mut all = order();
-        assert_eq!(all.len(), scenes().len());
-        all.sort_unstable();
-        all.dedup();
-        assert_eq!(all.len(), scenes().len());
+        let mut harbour = Harbour::new(3);
+        for day in 0..40 {
+            let shelves = Shelves::of(&harbour);
+            assert_eq!(shelves.seen.len(), harbour.pages().len());
+            let mut all = [shelves.seen.clone(), shelves.unseen].concat();
+            all.sort_unstable();
+            all.dedup();
+            assert_eq!(all.len() + shelves.later, scenes().len());
+            let made = harbour.put(harbour.offer()[day % 3], day % 7).unwrap();
+            if let Some((scene, ..)) = made.scene {
+                assert_eq!(Shelves::of(&harbour).seen[0], scene, "the newest first");
+            }
+            harbour.next_day().unwrap();
+        }
     }
 }

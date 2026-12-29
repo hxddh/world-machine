@@ -87,6 +87,7 @@ const must = (is, what) => { if (!is) throw new Error(what) };
   async function album() {
     let page = await open(desk, 'days.json');
     await shot(page, 'later'); await page.click('#toalbum'); await page.waitForTimeout(1500); await shot(page, 'album');
+    await page.evaluate(() => document.querySelector('#unseen').scrollIntoView()); await page.waitForTimeout(700); await shot(page, 'rumours');
     await page.context().close();
     page = await open(phone, 'days.json');
     await page.tap('#toalbum'); await page.waitForTimeout(700); await shot(page, 'phone-album');
@@ -129,13 +130,61 @@ const must = (is, what) => { if (!is) throw new Error(what) };
     await page.context().close();
   }
 
+  // Nothing that was kept is lost, and what cannot be done is said.
+  async function careful() {
+    const kept = page => page.evaluate(() => localStorage.getItem('harbour.save'));
+    const strip = page => page.waitForSelector('#strip', { timeout: 5000 }).then(it => it.textContent());
+    // The same harbour in two windows is the one played last.
+    let page = await open({ ...desk, locale: 'en-US' }, 'days.json');
+    const other = await page.context().newPage();
+    await other.goto(url); await other.waitForFunction(() => window.harbour?.state);
+    await put(other);
+    const left = await kept(other);
+    await page.bringToFront(); await page.evaluate(() => dispatchEvent(new Event('focus')));
+    await page.waitForTimeout(500);
+    must((await state(page)).count === (await state(other)).count && (await kept(page)).length > left.length / 2, 'one window undid the other');
+    // The keyboard stays in what is open, and comes back out of it.
+    await page.focus('#toalbum'); await page.keyboard.press('Enter');
+    must(await page.evaluate(() => document.activeElement.id === 'album' && document.querySelector('#sea').inert), 'the album has not the keyboard');
+    await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+    must(await page.isVisible('#look'), 'no page opened');
+    await page.keyboard.press('Escape');
+    must(await page.evaluate(() => document.activeElement.classList.contains('seen')), 'the keyboard lost its place');
+    await page.keyboard.press('Escape');
+    must(await page.evaluate(() => document.activeElement.id === 'toalbum'), 'the keyboard did not come back');
+    await page.context().close();
+    // A save that cannot be read is put aside.
+    page = await (await browser.newContext(desk)).newPage();
+    await page.addInitScript(() => localStorage.getItem('harbour.save') || localStorage.setItem('harbour.save', '{"spoiled'));
+    await page.goto(url); await page.waitForFunction(() => window.harbour?.state);
+    must(await page.evaluate(() => localStorage.getItem('harbour.save.aside')) === '{"spoiled', 'a spoiled save was thrown away');
+    // A link with words after it leads there all the same, and a broken one says so.
+    await page.evaluate(() => { location.hash = '#30.h205' });
+    must(/少了一截/.test(await strip(page)), 'a broken link says nothing');
+    await page.click('#toset');
+    await page.evaluate(() => { location.hash = '#30.h205.xw8.x6.clock。快来' });
+    await page.waitForFunction(() => harbour.state.visit === 1);
+    await page.waitForSelector('#set', { state: 'hidden', timeout: 2000 });
+    await page.context().close();
+    // Where nothing can be kept, that is said once.
+    page = await (await browser.newContext({ ...phone, viewport: { width: 320, height: 568 }, locale: 'en-US' })).newPage();
+    await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('full') } });
+    await page.goto(url);
+    must(/kept/.test(await strip(page)), 'nobody said that nothing is kept');
+    await page.waitForTimeout(800); await shot(page, 'small');
+    const box = async it => (await page.locator(it).boundingBox());
+    const [corner, top] = [await box('#corner'), await box('#top')];
+    must(corner.x + corner.width < top.x, 'the day is under the buttons');
+    await page.context().close();
+  }
+
   async function last() {
     const page = await open(desk, 'last.json');
     await until(page, 'last'); await page.waitForTimeout(3000); await shot(page, 'last-night');
     await page.click('#skip'); await until(page, 'morning');
     await page.context().close();
   }
-  await Promise.all([days('desk', desk), days('phone', phone), days('side', side), ...(saves ? [album(), friends(), last()] : [])]);
+  await Promise.all([days('desk', desk), days('phone', phone), days('side', side), ...(saves ? [album(), friends(), careful(), last()] : [])]);
   await browser.close(); server.close();
   must(!wrong.length, wrong.join('\n'));
   console.log(`played: ${fs.readdirSync(out).length} pictures in ${out}`);

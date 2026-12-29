@@ -1,7 +1,10 @@
 //! The harbour as a World: what the tide brought, what was put where, and
 //! everything it set off, each an event with what caused it.
+//!
+//! The record is of today. What came before it is how things stand, the
+//! album among them, so a harbour is no larger for its years.
 
-use crate::cast::{Actor, SPOTS, THINGS};
+use crate::cast::{Actor, Thing, SPOTS, THINGS};
 use crate::chain::{chain, room, Chain, Deed};
 use crate::script::{self, scenes};
 use std::fmt;
@@ -206,11 +209,6 @@ impl Harbour {
         self.number("day")
     }
 
-    /// Which season it is, from 1.
-    pub fn season(&self) -> i64 {
-        season(self.day())
-    }
-
     /// Whether today's thing has been put down.
     pub fn done(&self) -> bool {
         self.held("done") == Some(&Value::Bool(true))
@@ -218,11 +216,6 @@ impl Harbour {
 
     pub fn offer(&self) -> Vec<usize> {
         numbers(self.held("offer"))
-    }
-
-    /// How many links today's chain had, without the putting down.
-    pub fn links(&self) -> usize {
-        self.number("links") as usize
     }
 
     /// What has changed for good.
@@ -299,50 +292,52 @@ impl Harbour {
 
     /// Every page of the album, in the order they were seen.
     pub fn pages(&self) -> Vec<Page> {
-        let index = self.world.history_index();
-        let seen = index.of_kind("scene_seen").iter();
-        seen.filter_map(|id| page(self.world.event(*id)?)).collect()
+        let state = self.world.state();
+        let mut all: Vec<_> = pages(state).filter_map(page).collect();
+        all.sort_by_cached_key(|page| number(state, page_id(page.scene), "order"));
+        all
     }
 
-    /// Whether every scene it has seen is one there is, and is where it was:
-    /// not so for a harbour from a version with other scenes.
+    /// The page of `scene`, once it has been seen.
+    pub fn page(&self, scene: usize) -> Option<Page> {
+        page(self.world.state().entity(page_id(scene))?)
+    }
+
+    /// Whether everything in it is something there is: not so for a harbour
+    /// from a version with other scenes or other things.
     pub fn is_whole(&self) -> bool {
-        let pages = self.pages();
-        self.held("links").is_some()
-            && pages.len() == self.world.history_index().of_kind("scene_seen").len()
-            && pages.iter().all(|page| self.seen(page.scene))
+        let state = self.world.state();
+        let known = |(index, thing): (usize, &Thing)| {
+            let name = state.entity(thing_id(index))?.component("name");
+            name.and_then(text).filter(|name| name == thing.id)
+        };
+        THINGS.iter().enumerate().all(|it| known(it).is_some())
+            && self.day() > 0
+            && !self.offer().is_empty()
+            && self.offer().iter().all(|thing| *thing < THINGS.len())
+            && sound(&self.standing())
+            && sound(&self.morning())
+            && pages(state).all(|it| page(it).is_some())
     }
 
     /// The thing a page began with: what was put down, before everything
     /// that came of it brought the page about.
     pub fn began(&self, scene: usize) -> Option<usize> {
-        let index = self.world.history_index();
-        let mut seen = index.of_kind("scene_seen").iter();
-        let mut event = seen.find_map(|id| {
-            let event = self.world.event(*id)?;
-            (said(event, "scene")? == scene as i64).then_some(event)
-        })?;
-        while event.kind.as_str() != "put_down" {
-            event = self.world.event(*event.caused_by.last()?)?;
-        }
-        said(event, "thing").map(|thing| thing as usize)
+        number(self.world.state(), page_id(scene), "began").map(|thing| thing as usize)
     }
 
     /// Today as somebody else could try it, once something is down.
     pub fn invite(&self) -> Option<Invite> {
-        let index = self.world.history_index();
-        let put = self.world.event(*index.of_kind("put_down").last()?)?;
-        self.done().then_some(())?;
-        let scene = index.of_kind("scene_seen").last();
-        let scene = scene.filter(|id| **id > put.id);
+        let of = |kind: &str| self.world.events().iter().find(|event| event.kind == kind);
+        let put = of("put_down")?;
         Some(Invite {
             day: self.day(),
             board: self.morning(),
             offer: self.offer(),
             thing: said(put, "thing")? as usize,
             spot: said(put, "spot")? as usize,
-            scene: scene
-                .and_then(|id| said(self.world.event(*id)?, "scene"))
+            scene: of("scene_seen")
+                .and_then(|seen| said(seen, "scene"))
                 .map(|scene| scene as usize),
         })
     }
@@ -351,10 +346,10 @@ impl Harbour {
     /// of it.
     pub fn put(&mut self, thing: usize, spot: usize) -> Result<Chain, HarbourError> {
         let made = self.would(thing.min(THINGS.len() - 1), spot.min(SPOTS.len() - 1));
-        let before = self.world.checkpoint();
+        let before = self.world.clone();
         let kept = self.keep(thing, spot, &made);
         if kept.is_err() {
-            self.world.rollback(before);
+            self.world = before;
         }
         kept.map(|()| made)
     }
@@ -385,6 +380,7 @@ impl Harbour {
                 .arg("scene", scene as i64)
                 .arg("spot", spot as i64)
                 .arg("thing", thing as i64)
+                .arg("began", made.links[0].thing as i64)
                 .caused_by(events[last.unwrap_or_default()]);
             self.act(request)?;
         }
@@ -394,7 +390,7 @@ impl Harbour {
     /// Has today again, as it was before anything was put down. What was
     /// seen has been seen.
     pub fn take_back(&mut self) -> Result<(), HarbourError> {
-        self.act(ActionRequest::new("take_back")).map(|_| ())
+        self.begin(ActionRequest::new("take_back"))
     }
 
     /// Lets the night go by.
@@ -408,7 +404,16 @@ impl Harbour {
         let request = ActionRequest::new("bring_tide")
             .arg("day", day)
             .arg("offer", list(offer));
-        self.act(request).map(|_| ())
+        self.begin(request)
+    }
+
+    /// Begins the record again with `request`: what led up to it is from now
+    /// on only how things stand.
+    fn begin(&mut self, request: ActionRequest) -> Result<(), HarbourError> {
+        let mut world = World::new(self.world.state().clone());
+        world.execute(&self.actions, &request).map_err(refused)?;
+        self.world = world;
+        Ok(())
     }
 
     /// The tide is kind: of all it could bring it brings what sets off
@@ -478,7 +483,6 @@ fn baseline(seed: u64, day: i64, board: &[(usize, usize)]) -> WorldState {
             .with_component("seed", (seed >> 1) as i64)
             .with_component("day", day)
             .with_component("done", true)
-            .with_component("links", 0)
             .with_component("marks", Value::List(Vec::new()))
             .with_component("morning", Value::List(Vec::new()))
             .with_component("offer", Value::List(Vec::new())),
@@ -534,29 +538,36 @@ fn morning(state: &WorldState) -> Vec<Placed> {
 }
 
 fn marks(state: &WorldState) -> Vec<String> {
-    match state.entity(HARBOUR).and_then(|it| it.component("marks")) {
-        Some(Value::List(marks)) => marks.iter().filter_map(text).collect(),
-        _ => Vec::new(),
-    }
+    texts(state.entity(HARBOUR).and_then(|it| it.component("marks")))
 }
 
-fn page(event: &Event) -> Option<Page> {
-    let scene = said(event, "scene")? as usize;
-    let name = event.payload.get("name").and_then(text)?;
+/// Whether every one is a thing there is, at a spot there is.
+fn sound(all: &[(usize, usize)]) -> bool {
+    let mut all = all.iter();
+    all.all(|(thing, spot)| *thing < THINGS.len() && *spot < SPOTS.len())
+}
+
+fn pages(state: &WorldState) -> impl Iterator<Item = &Entity> {
+    state.entities().filter(|entity| entity.kind == "page")
+}
+
+fn page(entity: &Entity) -> Option<Page> {
+    let scene = entity.id.0.checked_sub(PAGE)? as usize;
+    let of = |key| entity.component(key).and_then(integer);
+    let name = entity.component("scene").and_then(text)?;
     (scenes().get(scene)?.id == name).then_some(())?;
-    let stood = numbers(event.payload.get("stood"));
+    let stood = numbers(entity.component("stood"));
     let stood = stood.as_chunks::<2>().0.iter();
-    Some(Page {
+    let page = Page {
         scene,
-        day: said(event, "day")?,
-        spot: said(event, "spot")? as usize,
-        thing: said(event, "thing")? as usize,
+        day: of("day")?,
+        spot: of("spot")? as usize,
+        thing: of("thing")? as usize,
         stood: stood.map(|[thing, spot]| (*thing, *spot)).collect(),
-        marks: match event.payload.get("marks") {
-            Some(Value::List(marks)) => marks.iter().filter_map(text).collect(),
-            _ => Vec::new(),
-        },
-    })
+        marks: texts(entity.component("marks")),
+    };
+    let here = [(page.thing, page.spot), (of("began")? as usize, page.spot)];
+    (sound(&here) && sound(&page.stood)).then_some(page)
 }
 
 /// Numbers nobody can foresee and anyone can have again.
@@ -587,6 +598,13 @@ fn integer(value: &Value) -> Option<i64> {
     match value {
         Value::Integer(number) => Some(*number),
         _ => None,
+    }
+}
+
+fn texts(value: Option<&Value>) -> Vec<String> {
+    match value {
+        Some(Value::List(all)) => all.iter().filter_map(text).collect(),
+        _ => Vec::new(),
     }
 }
 
@@ -673,12 +691,6 @@ fn awaits(state: &WorldState, scene: usize) -> bool {
     state.entity(page_id(scene)).is_none() && follows(state, scene, today)
 }
 
-fn draft(kind: &str, request: &ActionRequest) -> EventDraft {
-    let mut draft = EventDraft::new(kind);
-    draft.caused_by.clone_from(&request.caused_by);
-    draft
-}
-
 fn done(state: &WorldState) -> bool {
     let harbour = state.entity(HARBOUR);
     harbour.and_then(|harbour| harbour.component("done")) == Some(&Value::Bool(true))
@@ -708,7 +720,7 @@ impl Action for BringTide {
         if offer.is_empty() || offer.iter().any(|thing| *thing >= THINGS.len()) {
             return Err(invalid("the tide brings something"));
         }
-        let mut event = draft("tide_came", request);
+        let mut event = EventDraft::new("tide_came");
         event.payload.insert("day".into(), day.into());
         event.payload.insert("offer".into(), list(&offer));
         let (mut stay, mut gone) = (Vec::new(), Vec::new());
@@ -725,7 +737,6 @@ impl Action for BringTide {
         event.changes = vec![
             set(HARBOUR, "day", day),
             set(HARBOUR, "done", false),
-            set(HARBOUR, "links", 0),
             set(HARBOUR, "offer", list(&offer)),
             set(
                 HARBOUR,
@@ -760,8 +771,7 @@ impl Action for PutDown {
             return Err(invalid("the tide did not bring that today"));
         }
         let day = number(state, HARBOUR, "day").unwrap_or_default();
-        let mut event = draft("put_down", request);
-        event.targets = vec![thing_id(thing)];
+        let mut event = EventDraft::new("put_down");
         event.payload.insert("thing".into(), (thing as i64).into());
         event.payload.insert("spot".into(), (spot as i64).into());
         event.changes = stand(state, thing, spot, day).to_vec();
@@ -795,8 +805,7 @@ impl Action for SetOff {
         if number(state, thing_id(thing), "spot") != Some(from as i64) {
             return Err(invalid("it is not there"));
         }
-        let mut event = draft("set_off", request);
-        event.targets = vec![thing_id(thing)];
+        let mut event = EventDraft::new("set_off");
         event.payload.insert("deed".into(), deed.id().into());
         for (key, value) in [("by", by), ("thing", thing), ("from", from)] {
             event.payload.insert(key.into(), (value as i64).into());
@@ -815,8 +824,6 @@ impl Action for SetOff {
         } else {
             event.changes.extend(lift(thing));
         }
-        let links = number(state, HARBOUR, "links").unwrap_or_default() + 1;
-        event.changes.push(set(HARBOUR, "links", links));
         Ok(event)
     }
 }
@@ -835,6 +842,7 @@ impl Action for Happen {
     ) -> Result<EventDraft, ActionError> {
         let index = within(asked(request, "scene")?, scenes().len(), "scene")?;
         let thing = within(asked(request, "thing")?, THINGS.len(), "thing")?;
+        let began = within(asked(request, "began")?, THINGS.len(), "thing")?;
         let spot = within(asked(request, "spot")?, SPOTS.len(), "spot")?;
         let scene = &scenes()[index];
         let today = number(state, HARBOUR, "day").unwrap_or_default();
@@ -857,25 +865,19 @@ impl Action for Happen {
             return Err(invalid("what it needs is not there"));
         }
         let mut marks: Vec<Value> = marks(state).into_iter().map(Value::Text).collect();
-        let stood = standing.iter().flat_map(|it| [it.thing, it.spot]);
-        let mut event = draft("scene_seen", request);
-        for (key, value) in [
-            ("scene", index as i64),
-            ("thing", thing as i64),
-            ("spot", spot as i64),
-            ("day", today),
-        ] {
-            event.payload.insert(key.into(), value.into());
-        }
-        let stood: Vec<usize> = stood.collect();
-        event.payload.insert("name".into(), scene.id.into());
-        event.payload.insert("stood".into(), list(&stood));
-        event
-            .payload
-            .insert("marks".into(), Value::List(marks.clone()));
+        let stood: Vec<usize> = standing.iter().flat_map(|it| [it.thing, it.spot]).collect();
+        let mut event = EventDraft::new("scene_seen");
+        event.payload.insert("scene".into(), (index as i64).into());
+        // All it takes to show it again, whatever becomes of the record.
         let page = Entity::new(page_id(index), "page")
             .with_component("scene", scene.id)
-            .with_component("day", today);
+            .with_component("order", pages(state).count() as i64)
+            .with_component("day", today)
+            .with_component("spot", spot as i64)
+            .with_component("thing", thing as i64)
+            .with_component("began", began as i64)
+            .with_component("stood", list(&stood))
+            .with_component("marks", Value::List(marks.clone()));
         event.changes = vec![StateChange::CreateEntity(page)];
         for used in &scene.takes {
             event.changes.extend(lift(*used));
@@ -898,16 +900,12 @@ impl Action for TakeBack {
         "take_back"
     }
 
-    fn evaluate(
-        &self,
-        state: &WorldState,
-        request: &ActionRequest,
-    ) -> Result<EventDraft, ActionError> {
+    fn evaluate(&self, state: &WorldState, _: &ActionRequest) -> Result<EventDraft, ActionError> {
         if !done(state) {
             return Err(invalid("nothing is down yet"));
         }
-        let mut event = draft("taken_back", request);
-        event.changes = vec![set(HARBOUR, "done", false), set(HARBOUR, "links", 0)];
+        let mut event = EventDraft::new("taken_back");
+        event.changes = vec![set(HARBOUR, "done", false)];
         for it in placed(state) {
             event.changes.extend(lift(it.thing));
         }

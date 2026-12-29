@@ -5,11 +5,12 @@ use crate::window::{
     button, card, letters, measure, shade, HarbourWindow, Over, DEEP, FAINT, INK, PAPER,
 };
 use gpui::{
-    div, hsla, img, prelude::*, px, rgb, AnyElement, ClickEvent, Context, FontWeight, MouseButton,
-    ObjectFit, Role, SharedString, Window,
+    div, ease_out_quint, hsla, img, prelude::*, px, rgb, Animation, AnimationExt, AnyElement,
+    ClickEvent, Context, FontWeight, MouseButton, ObjectFit, Role, SharedString, Window,
 };
 use harbour::{scenes, Tongue};
-use world_machine_desktop::album::{self, Picture};
+use std::time::Duration;
+use world_machine_desktop::album::{Picture, Shelves};
 use world_machine_desktop::film::Film;
 use world_machine_desktop::game::Phase;
 use world_machine_desktop::{platform, release_version, text};
@@ -34,6 +35,7 @@ fn photo(
 ) -> AnyElement {
     let high = (wide / shape).round();
     let size = (dots(wide, window), dots(high, window));
+    let ground = matches!(picture, Picture::Seen(_));
     let image = this
         .photos
         .of(picture, size, |this| &mut this.photos, window, cx);
@@ -41,7 +43,7 @@ fn photo(
         .w(px(wide))
         .h(px(high))
         .flex_none()
-        .bg(rgb(GROUND))
+        .when(ground, |photo| photo.bg(rgb(GROUND)))
         .children(image.map(|image| img(image).size_full().object_fit(ObjectFit::Fill)))
         .into_any_element()
 }
@@ -136,6 +138,15 @@ pub fn over(
     }
 }
 
+/// Comes in softly, rising `from` below; again whenever `id` is another.
+fn softly(id: impl Into<gpui::ElementId>, from: f32, what: gpui::Div) -> AnyElement {
+    let how = Animation::new(Duration::from_millis(260)).with_easing(ease_out_quint());
+    what.with_animation(id, how, move |what, done| {
+        what.opacity(done).mt(px(from * (1.0 - done)))
+    })
+    .into_any_element()
+}
+
 /// A sheet of paper in the middle of a dimmed harbour.
 fn sheet(inside: gpui::Div, dim: f32) -> AnyElement {
     div()
@@ -146,12 +157,14 @@ fn sheet(inside: gpui::Div, dim: f32) -> AnyElement {
         .justify_center()
         .bg(hsla(0.6, 0.4, 0.12, dim))
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-        .child(
+        .child(softly(
+            "sheet",
+            16.0,
             inside
                 .bg(rgb(PAPER))
                 .text_color(rgb(INK))
                 .shadow(shade(10.0)),
-        )
+        ))
         .into_any_element()
 }
 
@@ -188,12 +201,6 @@ fn came_of_it(
         })
         .child(
             div()
-                .text_size(px(14.0 * k))
-                .text_color(rgb(FAINT))
-                .child(said.line),
-        )
-        .child(
-            div()
                 .flex()
                 .flex_wrap()
                 .text_size(px(14.0 * k))
@@ -210,11 +217,7 @@ fn came_of_it(
             false,
             k,
             cx,
-            |this, _, cx| {
-                this.table.game.once_more();
-                this.copied = false;
-                this.keep(cx);
-            },
+            |this, _, cx| this.once_more(cx),
         ))
     } else {
         row
@@ -246,12 +249,9 @@ fn came_of_it(
             true,
             k,
             cx,
-            |this, _, cx| {
-                this.copied = false;
-                this.go_on(cx);
-            },
+            |this, _, cx| this.go_on(cx),
         ));
-    div()
+    let all = div()
         .absolute()
         .left_0()
         .right_0()
@@ -271,8 +271,8 @@ fn came_of_it(
                 .children(photo)
                 .child(words)
                 .child(row),
-        )
-        .into_any_element()
+        );
+    softly("came-of-it", 0.0, all)
 }
 
 /// A picture painted large, as a file.
@@ -316,56 +316,77 @@ fn save(
 
 // ---- the album ----
 
-struct Grid {
-    across: usize,
-    down: usize,
-    wide: f32,
+/// How much of the window is above the pages, and how much of a page is
+/// words.
+const HEAD: f32 = 92.0;
+const WORDS: f32 = 86.0;
+
+/// The album as this window has it: so many pages of photographs, and then
+/// of rumours.
+struct Book {
+    shelves: Shelves,
+    /// How many photographs go across and down, and how wide each is.
+    photos: (usize, usize, f32),
+    /// The same of what is only told of.
+    rumours: (usize, usize, f32),
     gap: f32,
 }
 
-const HEAD: f32 = 132.0;
-const WORDS: f32 = 90.0;
-
-fn grid(k: f32, window: &Window) -> Grid {
-    let size = window.viewport_size();
-    let (width, height) = (f32::from(size.width), f32::from(size.height));
-    let gap = 16.0 * k;
-    let (across_room, down_room) = ((width - 72.0 * k).min(1560.0 * k), height - HEAD * k);
-    // As many rows as leave a photograph large enough to make out, and as
-    // many of that size to a row as fit.
-    let of_rows = |down: usize| {
-        let high = (down_room - gap * 0.5) / down as f32 - gap - WORDS * k;
-        let most = high * SHAPE + 14.0 * k;
-        let across = ((across_room + gap) / (most + gap)).ceil().max(2.0);
-        let wide = ((across_room + gap) / across - gap).min(most).floor();
-        Grid {
-            across: across as usize,
-            down,
-            wide,
+impl Book {
+    fn of(this: &HarbourWindow, k: f32, window: &Window) -> Self {
+        let size = window.viewport_size();
+        let (width, height) = (f32::from(size.width), f32::from(size.height));
+        let gap = 16.0 * k;
+        let (across_room, down_room) = ((width - 72.0 * k).min(1560.0 * k), height - HEAD * k);
+        // As many rows as leave a photograph large enough to look at, and as
+        // many of that size to a row as fit.
+        let of_rows = |down: usize| {
+            let high = (down_room - gap * 0.5) / down as f32 - gap - WORDS * k;
+            let most = high * SHAPE + 14.0 * k;
+            let across = ((across_room + gap) / (most + gap)).ceil().max(2.0);
+            let wide = ((across_room + gap) / across - gap).min(most).floor();
+            (across as usize, down, wide)
+        };
+        let photos = (1..=3)
+            .rev()
+            .map(of_rows)
+            .find(|(.., wide)| *wide >= 240.0 * k)
+            .unwrap_or_else(|| of_rows(1));
+        let across = ((across_room + gap) / (330.0 * k + gap)).floor().max(1.0);
+        let down = ((down_room - 64.0 * k) / (RUMOUR * k)).floor().max(1.0);
+        let wide = ((across_room + gap) / across - gap).floor();
+        Self {
+            shelves: Shelves::of(this.table.game.own()),
+            photos,
+            rumours: (across as usize, down as usize, wide),
             gap,
         }
-    };
-    (2..=4)
-        .rev()
-        .map(of_rows)
-        .find(|grid| grid.wide >= 170.0 * k)
-        .unwrap_or_else(|| of_rows(2))
+    }
+
+    /// How many pages are photographs, and how many there are.
+    fn pages(&self) -> (usize, usize) {
+        let of = |all: usize, (across, down, _): (usize, usize, f32)| all.div_ceil(across * down);
+        let seen = of(self.shelves.seen.len(), self.photos);
+        (
+            seen,
+            (seen + of(self.shelves.unseen.len(), self.rumours)).max(1),
+        )
+    }
 }
+
+/// How high a line of what is only told of is.
+const RUMOUR: f32 = 92.0;
 
 /// Where the album would be open one page on or back.
 pub fn turned(this: &HarbourWindow, by: isize, window: &Window) -> Option<Over> {
     match this.over {
         Over::Album(at) => {
-            let grid = grid(measure(window), window);
-            let last = (scenes().len() - 1) / (grid.across * grid.down);
-            let next = at.min(last).checked_add_signed(by)?;
-            (next <= last).then_some(Over::Album(next))
+            let (_, all) = Book::of(this, measure(window), window).pages();
+            let next = at.min(all - 1).checked_add_signed(by)?;
+            (next < all).then_some(Over::Album(next))
         }
         Over::Picture { scene, from } => {
-            let seen: Vec<_> = album::order()
-                .into_iter()
-                .filter(|scene| this.table.game.own().seen(*scene))
-                .collect();
+            let seen = Shelves::of(this.table.game.own()).seen;
             let at = seen.iter().position(|other| *other == scene)?;
             let scene = *seen.get(at.checked_add_signed(by)?)?;
             Some(Over::Picture { scene, from })
@@ -382,26 +403,34 @@ fn pages(
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     let tongue = this.tongue;
-    let grid = grid(k, window);
-    let each = grid.across * grid.down;
-    let order = album::order();
-    let last = (order.len() - 1) / each;
-    let at = at.min(last);
-    let seen = this.table.game.own().pages().len();
+    let book = Book::of(this, k, window);
+    let (photos, all) = book.pages();
+    let at = at.min(all - 1);
+    let told = at >= photos;
+    let (scenes, (across, down, wide), page) = if told {
+        (&book.shelves.unseen, book.rumours, at - photos)
+    } else {
+        (&book.shelves.seen, book.photos, at)
+    };
+    let each = across * down;
     let mut tiles = Vec::new();
-    for scene in order.into_iter().skip(at * each).take(each) {
-        tiles.push(tile(this, scene, at, &grid, k, window, cx));
+    for scene in scenes.iter().skip(page * each).take(each) {
+        tiles.push(if told {
+            rumour(this, *scene, wide, k, window, cx)
+        } else {
+            tile(this, *scene, at, wide, k, window, cx)
+        });
     }
     let mut tiles = tiles.into_iter();
-    let rows = (0..grid.down).map(|_| {
-        let row = tiles.by_ref().take(grid.across).collect::<Vec<_>>();
-        div().flex().gap(px(grid.gap)).children(row)
+    let rows = (0..down).map(|_| {
+        let row = tiles.by_ref().take(across).collect::<Vec<_>>();
+        div().flex().gap(px(book.gap)).children(row)
     });
     let rows = rows.collect::<Vec<_>>();
-    let wide = grid.across as f32 * (grid.wide + grid.gap) - grid.gap;
+    let wide = across as f32 * (wide + book.gap) - book.gap;
     let turn =
         |id: &'static str, words: &'static str, by: isize, cx: &mut Context<HarbourWindow>| {
-            let ends = if by < 0 { at == 0 } else { at == last };
+            let ends = if by < 0 { at == 0 } else { at == all - 1 };
             button(id, words, false, k, cx, move |this, window, cx| {
                 if let Some(over) = turned(this, by, window) {
                     this.show(over, window, cx);
@@ -409,6 +438,19 @@ fn pages(
             })
             .when(ends, |button| button.opacity(0.35))
         };
+    // What comes after something not seen yet is nobody's to tell.
+    let later = (told && at == all - 1 && book.shelves.later > 0)
+        .then(|| text::later(tongue, book.shelves.later));
+    let note = told.then(|| {
+        let note = text::ALBUM_NOTE.of(tongue).to_string();
+        note + if tongue == Tongue::English { " " } else { "" } + &later.unwrap_or_default()
+    });
+    let shown = div()
+        .w(px(wide))
+        .flex()
+        .flex_col()
+        .gap(px(if told { 0.0 } else { book.gap }))
+        .children(rows);
     div()
         .absolute()
         .inset_0()
@@ -427,15 +469,18 @@ fn pages(
                     div()
                         .flex_1()
                         .text_size(px(28.0 * k))
-                        .child(text::count(tongue, seen)),
+                        .child(text::count(tongue, book.shelves.seen.len())),
                 )
-                .child(turn("earlier", text::EARLIER.of(tongue), -1, cx))
-                .child(div().px(px(4.0 * k)).text_size(px(15.0 * k)).child(format!(
-                    "{}/{}",
-                    at + 1,
-                    last + 1
-                )))
-                .child(turn("later", text::LATER.of(tongue), 1, cx))
+                .when(all > 1, |head| {
+                    head.child(turn("earlier", text::EARLIER.of(tongue), -1, cx))
+                        .child(
+                            div()
+                                .px(px(4.0 * k))
+                                .text_size(px(15.0 * k))
+                                .child(format!("{}/{all}", at + 1)),
+                        )
+                        .child(turn("later", text::LATER.of(tongue), 1, cx))
+                })
                 .child(button(
                     "harbour-again",
                     text::BACK.of(tongue),
@@ -445,22 +490,54 @@ fn pages(
                     |this, window, cx| this.show(Over::Nothing, window, cx),
                 )),
         )
-        .child(
+        .children(note.map(|note| {
             div()
                 .w(px(wide))
                 .pt(px(8.0 * k))
-                .pb(px(12.0 * k))
                 .text_size(px(15.0 * k))
                 .text_color(rgb(FAINT))
-                .child(text::ALBUM_NOTE.of(tongue)),
-        )
+                .child(note)
+        }))
+        .child(div().h(px(16.0 * k)))
+        .child(softly(("shown", at), 0.0, shown))
+        .into_any_element()
+}
+
+/// A line of words on a page of the album, `lines` of it at most.
+fn told(words: &'static str, lines: usize, k: f32) -> gpui::Div {
+    div()
+        .text_size(px(13.5 * k))
+        .line_height(px(18.0 * k))
+        .text_color(rgb(FAINT))
+        .text_ellipsis()
+        .line_clamp(lines)
+        // So narrow a line would leave a full stop on the next by itself.
+        .child(words.trim_end_matches('。'))
+}
+
+/// What there is to go on about a scene not seen yet.
+fn rumour(
+    this: &mut HarbourWindow,
+    scene: usize,
+    wide: f32,
+    k: f32,
+    window: &mut Window,
+    cx: &mut Context<HarbourWindow>,
+) -> AnyElement {
+    let shape = photo(this, Picture::Unseen(scene), 84.0 * k, SHAPE, window, cx);
+    div()
+        .w(px(wide))
+        .h(px(RUMOUR * k))
+        .flex()
+        .items_center()
+        .gap(px(14.0 * k))
+        .border_b_1()
+        .border_color(rgb(0xd4c39d))
+        .child(div().flex_none().opacity(0.66).child(shape))
         .child(
-            div()
-                .w(px(wide))
-                .flex()
-                .flex_col()
-                .gap(px(grid.gap))
-                .children(rows),
+            told(text::clue(this.tongue, scene), 4, k)
+                .flex_1()
+                .min_w_0(),
         )
         .into_any_element()
 }
@@ -469,83 +546,41 @@ fn tile(
     this: &mut HarbourWindow,
     scene: usize,
     from: usize,
-    grid: &Grid,
+    wide: f32,
     k: f32,
     window: &mut Window,
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     let tongue = this.tongue;
     let picture = Picture::of(this.table.game.own(), scene);
-    let seen = matches!(picture, Picture::Seen(_));
-    let frame = 7.0 * k;
-    // What comes after something not seen yet is nobody's to tell.
-    let later = !seen && !this.table.game.own().open().contains(&scene);
-    let wide = grid.wide - frame * 2.0 - 4.0;
-    let photo = if later {
-        div()
-            .w(px(wide))
-            .h(px((wide / SHAPE).round()))
-            .bg(rgb(LINEN))
-            .into_any_element()
-    } else {
-        photo(this, picture, wide, SHAPE, window, cx)
-    };
-    let told = &scenes()[scene];
-    let (title, line): (SharedString, SharedString) = if seen {
-        (
-            told.title.of(tongue).into(),
-            // So narrow a line would leave a full stop on the next by itself.
-            told.caption
-                .of(tongue)
-                .trim_end_matches('。')
-                .to_string()
-                .into(),
-        )
-    } else if later {
-        (text::LATER_ON.of(tongue).into(), "".into())
-    } else {
-        (
-            text::UNSEEN.of(tongue).into(),
-            text::clue(tongue, scene).trim_end_matches('。').into(),
-        )
-    };
+    let frame = 8.0 * k;
+    let photo = photo(this, picture, wide - frame * 2.0 - 4.0, SHAPE, window, cx);
+    let title = scenes()[scene].title.of(tongue);
     let words = div()
-        .h(px((WORDS - 14.0) * k))
+        .h(px((WORDS - 16.0) * k))
         .overflow_hidden()
-        .pt(px(4.0 * k))
+        .pt(px(5.0 * k))
         .child(
             div()
-                .text_size(px(15.5 * k))
-                .line_height(px(21.0 * k))
+                .text_size(px(17.0 * k))
+                .line_height(px(23.0 * k))
                 .whitespace_nowrap()
                 .text_ellipsis()
                 .overflow_hidden()
-                .when(!seen, |title| title.text_color(rgb(FAINT)))
-                .child(title.clone()),
+                .child(title),
         )
-        .child(
-            div()
-                .text_size(px(12.5 * k))
-                .line_height(px(17.0 * k))
-                .text_color(rgb(FAINT))
-                .text_ellipsis()
-                .line_clamp(3)
-                .child(line),
-        );
-    let page = div()
+        .child(told(scenes()[scene].caption.of(tongue), 2, k));
+    div()
         .id(("page", scene))
-        .w(px(grid.wide))
+        .w(px(wide))
         .p(px(frame))
         .bg(rgb(0xffffff))
         .shadow(shade(1.5 * k))
         .border_2()
         .border_color(rgb(0xffffff))
         .child(photo)
-        .child(words);
-    if !seen {
-        return page.opacity(0.86).into_any_element();
-    }
-    page.role(Role::Button)
+        .child(words)
+        .role(Role::Button)
         .aria_label(title)
         .focusable()
         .tab_index(0)
@@ -581,8 +616,7 @@ fn picture(
     let photo = photo(this, kept.clone(), wide.round(), SHAPE, window, cx);
     let told = &scenes()[scene];
     let name = told.title.of(tongue);
-    // An old page can be played again only from a quiet morning.
-    let free = matches!(this.table.game.phase(), Phase::Morning | Phase::Done);
+    let free = this.table.game.can_play_again();
     div()
         .absolute()
         .inset_0()
@@ -622,11 +656,7 @@ fn picture(
                         true,
                         k,
                         cx,
-                        move |this, window, cx| {
-                            this.show(Over::Nothing, window, cx);
-                            this.table.game.play_again(scene);
-                            cx.notify();
-                        },
+                        move |this, window, cx| this.play_again(scene, window, cx),
                     ))
                 })
                 .child(button(
@@ -787,12 +817,7 @@ fn settings(this: &mut HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -
             ))
             .child(button(
                 "paste",
-                if this.no_link {
-                    text::NO_LINK
-                } else {
-                    text::PASTE
-                }
-                .of(tongue),
+                text::PASTE.of(tongue),
                 false,
                 k,
                 cx,
@@ -886,6 +911,12 @@ fn settings(this: &mut HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -
             .child(line(text::MUSIC.of(tongue), music, k, cx))
             .child(rule())
             .child(below)
+            .children(this.sorry.map(|(words, _)| {
+                div()
+                    .mt(px(12.0 * k))
+                    .text_size(px(15.0 * k))
+                    .child(words.of(tongue))
+            }))
             .child(
                 div()
                     .mt(px(14.0 * k))

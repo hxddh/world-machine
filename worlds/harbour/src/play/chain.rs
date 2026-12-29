@@ -143,6 +143,18 @@ impl Act<'_> {
             y: (to.1 + from.1) / 2.0,
             width: (dx + 520.0).max(dy * 1.6 + 560.0),
         });
+        // Whoever is near turns to see, one a moment after another.
+        let begun = self.hand.now;
+        for who in (0..RESIDENTS.len()).map(Actor::resident) {
+            let being = self.hand.stage.get(who);
+            let (x, y) = self.pos(who);
+            let near = (x - from.0).hypot((y - from.1) * 1.4) < 400.0;
+            if near && being.pose() == Pose::Stand && being.get(Part::Walking) == 0.0 {
+                self.hand.now += 0.07;
+                self.hand.look(who, to.0);
+            }
+        }
+        self.hand.now = begun;
     }
 
     fn wobble(&mut self, who: Actor, part: Part, amount: f32, speed: f32, seconds: f32) {

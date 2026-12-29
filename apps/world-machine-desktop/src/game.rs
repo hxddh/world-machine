@@ -119,8 +119,7 @@ impl Game {
     }
 
     pub fn page(&self, scene: usize) -> Option<Page> {
-        let mut pages = self.own.pages().into_iter();
-        pages.find(|page| page.scene == scene)
+        self.own.page(scene)
     }
 
     /// What came of today's thing, once it has all happened.
@@ -276,9 +275,14 @@ impl Game {
         self.show(Phase::Chain, act_out(start, board, made, turn));
     }
 
+    /// Whether an old page can be: not while something else happens.
+    pub fn can_play_again(&self) -> bool {
+        self.visit.is_none() && matches!(self.phase, Phase::Morning | Phase::Done)
+    }
+
     /// Plays an old page again, over whatever is showing.
     pub fn play_again(&mut self, scene: usize) {
-        if self.visit.is_some() || !matches!(self.phase, Phase::Morning | Phase::Done) {
+        if !self.can_play_again() {
             return;
         }
         let Some(page) = self.page(scene) else { return };

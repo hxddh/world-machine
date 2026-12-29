@@ -10,9 +10,17 @@ pub fn address(harbour: &Harbour) -> Option<String> {
     Some(format!("https://{}#{}", text::PAGE, invite.name()))
 }
 
-/// The morning an address, or only what is after its `#`, tells of.
+/// The morning an address, or only what is after its `#`, tells of,
+/// whatever was said around it when it was sent.
 pub fn read(address: &str) -> Option<Invite> {
-    Invite::read(address.trim().rsplit('#').next()?)
+    let name = |text: &str| {
+        let ours = |letter: char| letter.is_ascii_alphanumeric() || letter == '.';
+        let end = text.find(|letter| !ours(letter)).unwrap_or(text.len());
+        let name = &text[..end];
+        // A full stop after it is no part of it, unless it is.
+        Invite::read(name).or_else(|| Invite::read(name.strip_suffix('.')?))
+    };
+    address.split('#').rev().find_map(|part| name(part.trim()))
 }
 
 #[cfg(test)]
@@ -27,6 +35,17 @@ mod tests {
         let sent = address(&harbour).unwrap();
         assert!(sent.len() < 110, "{sent}");
         assert_eq!(read(&format!(" {sent}\n")), harbour.invite());
+        for around in [
+            "看 {} 呀",
+            "{}。",
+            "{}.",
+            "({})",
+            "{}?fbclid=x1#y",
+            "{}\nTry it!",
+        ] {
+            let said = around.replace("{}", &sent);
+            assert_eq!(read(&said), harbour.invite(), "{said}");
+        }
         for other in ["", "https://example.com", "#", "hello"] {
             assert_eq!(read(other), None);
         }

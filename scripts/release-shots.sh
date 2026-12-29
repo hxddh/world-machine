@@ -67,6 +67,10 @@ pages() {
     sleep 3
     shot "$OUT/page.png"
     key Escape
+    for _ in $(seq 8); do key Right; done
+    sleep 4
+    shot "$OUT/rumours.png"
+    key Escape
     key Escape
     sleep 1
     shot "$OUT/settings.png"

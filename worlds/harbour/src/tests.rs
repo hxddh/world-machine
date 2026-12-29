@@ -2,7 +2,7 @@ use crate::cast::{spot, thing_named, Actor, RESIDENTS, SPOTS, THINGS, WIDE};
 use crate::chain::{chain, room, trail, Deed};
 use crate::marks;
 use crate::play::{gathered, pastime, perform, Part, Stage, Timeline};
-use crate::rules::{Harbour, Invite, DAYS};
+use crate::rules::{season, Harbour, Invite, DAYS};
 use crate::script::{scenes, small_talk, talk};
 use std::collections::BTreeSet;
 
@@ -235,7 +235,6 @@ fn a_thing_put_down_anywhere_sets_off_a_few_more() {
                 assert!(here.count() <= room(spot));
             }
             let many = made.links.len() - 1;
-            assert_eq!(harbour.links(), many);
             assert_eq!(harbour.standing(), made.board);
             days += 1;
             links += many;
@@ -346,35 +345,141 @@ fn a_thing_put_where_its_scene_is_stays_for_it() {
 #[test]
 fn what_happened_is_recorded_with_why_and_plays_back_without_deciding_again() {
     let mut harbour = Harbour::new(11);
-    live(&mut harbour, 60, true);
-    let world = harbour.world();
-    let again = world.replay().unwrap();
-    assert_eq!(again.state(), world.state());
     let mut links = 0;
-    for event in world.events() {
-        match event.kind.as_str() {
-            "tide_came" | "put_down" => assert!(event.caused_by.is_empty()),
-            _ => {
-                links += 1;
-                let [cause] = event.caused_by[..] else {
-                    panic!("{event:?}");
-                };
-                assert!(cause < event.id);
-                assert_ne!(world.event(cause).unwrap().kind.as_str(), "tide_came");
+    for turn in 0..60 {
+        live(&mut harbour, 1, true);
+        harbour.put(harbour.offer()[turn % 3], turn % 7).unwrap();
+        let world = harbour.world();
+        assert_eq!(world.replay().unwrap().state(), world.state());
+        for event in world.events() {
+            match event.kind.as_str() {
+                "tide_came" | "put_down" => assert!(event.caused_by.is_empty()),
+                _ => {
+                    links += 1;
+                    let [cause] = event.caused_by[..] else {
+                        panic!("{event:?}");
+                    };
+                    assert!(cause < event.id);
+                    assert_ne!(world.event(cause).unwrap().kind, "tide_came");
+                }
             }
         }
+        harbour.next_day().unwrap();
     }
     assert!(links > 150, "{links}");
-    let harbour = Harbour::from_world(again);
     assert!(harbour.is_whole() && harbour.pages().len() > 30);
     for page in harbour.pages() {
         let scene = &scenes()[page.scene];
+        assert_eq!(harbour.page(page.scene).as_ref(), Some(&page));
         assert!(harbour.began(page.scene).is_some(), "{}", scene.id);
         // The page alone says enough to play the scene again.
         let marks: Vec<&str> = page.marks.iter().map(String::as_str).collect();
         let start = Stage::morning(&page.stood, &marks);
         perform(scene, page.spot, page.thing, start, &page.stood).unwrap();
     }
+}
+
+/// The record is of one try at one day, however many there have been; the
+/// album stays, in the order it was seen.
+#[test]
+fn a_harbour_remembers_its_album_and_forgets_its_days() {
+    let mut harbour = Harbour::new(6);
+    let mut seen = Vec::new();
+    for turn in 0..90 {
+        for spot in 0..3 {
+            let (thing, spot) = (harbour.offer()[turn % 3], (turn + spot) % 7);
+            let made = harbour.put(thing, spot).unwrap();
+            if let Some((scene, ..)) = made.scene {
+                seen.push((scene, harbour.day()));
+                assert_eq!(harbour.began(scene), Some(thing));
+            }
+            assert!(harbour.world().events().len() <= made.links.len() + 2);
+            harbour.take_back().unwrap();
+            assert_eq!(harbour.world().events().len(), 1);
+            assert!(harbour.invite().is_none());
+        }
+        live(&mut harbour, 1, false);
+        let new = harbour.pages().into_iter().skip(seen.len());
+        seen.extend(new.map(|page| (page.scene, page.day)));
+        assert_eq!(harbour.world().events().len(), 1);
+    }
+    let pages = harbour.pages().into_iter();
+    assert_eq!(pages.map(|it| (it.scene, it.day)).collect::<Vec<_>>(), seen);
+}
+
+fn reopened(harbour: &Harbour) -> Harbour {
+    let kept = world_persistence::write(harbour.world());
+    let harbour = Harbour::from_world(world_persistence::read(&kept).unwrap());
+    assert!(harbour.is_whole());
+    harbour
+}
+
+/// Closed and opened again at any moment, it goes on just the same.
+#[test]
+fn a_harbour_that_was_kept_goes_on_as_if_it_never_was() {
+    let (mut one, mut other) = (Harbour::new(8), Harbour::new(8));
+    for turn in 0..80 {
+        for at in [turn % 7, (turn + 2) % 7] {
+            let thing = one.offer()[turn % 3];
+            assert_eq!(one.put(thing, at).unwrap(), other.put(thing, at).unwrap());
+            other = reopened(&other);
+            assert_eq!(one.invite(), other.invite());
+            if at == turn % 7 {
+                one.take_back().unwrap();
+                other.take_back().unwrap();
+                other = reopened(&other);
+            }
+        }
+        one.next_day().unwrap();
+        other.next_day().unwrap();
+        assert_eq!(one.world(), other.world());
+        assert_eq!(one.pages(), other.pages());
+    }
+}
+
+#[test]
+fn a_save_is_as_large_as_its_album_not_as_its_years() {
+    let size = |harbour: &Harbour| world_persistence::write(harbour.world()).len();
+    let mut harbour = Harbour::new(3);
+    let mut full = 0;
+    while harbour.day() <= 1000 {
+        for spot in 0..3 {
+            harbour.put(harbour.offer()[spot], spot).unwrap();
+            harbour.take_back().unwrap();
+        }
+        let looks = !harbour.full();
+        live(&mut harbour, 1, looks);
+        assert!(size(&harbour) < 200_000, "{}", size(&harbour));
+        if harbour.full() && full == 0 {
+            full = size(&harbour);
+        }
+    }
+    assert!(full > 0 && size(&harbour) < full + 2_000, "{full}");
+}
+
+/// A harbour from another version is known for one, whatever it lacks.
+#[test]
+fn a_harbour_of_another_kind_is_not_whole() {
+    let mut harbour = Harbour::new(3);
+    live(&mut harbour, 20, true);
+    let kept = world_persistence::write(harbour.world());
+    let whole = |kept: &str| {
+        let world = world_persistence::read(kept).ok();
+        world.is_some_and(|world| Harbour::from_world(world).is_whole())
+    };
+    assert!(whole(&kept));
+    for (one, other) in [
+        ("\"version\":2", "\"version\":1"),
+        ("\"began\"", "\"begun\""),
+        ("\"stood\":[", "\"stood\":[99,99,"),
+        ("\"drum\"", "\"trumpet\""),
+        ("\"offer\",\"to\":[", "\"offer\",\"to\":[99,"),
+        ("\"kind\":\"harbour\"", "\"kind\":\"harbour\",\"id\":7"),
+    ] {
+        let spoiled = kept.replace(one, other);
+        assert!(spoiled != kept && !whole(&spoiled), "{other}");
+    }
+    assert!(!Harbour::from_world(world_core::World::new(Default::default())).is_whole());
 }
 
 #[test]
@@ -518,7 +623,7 @@ fn the_tide_brings_different_things_and_the_seasons_turn() {
     let mut met = BTreeSet::new();
     for day in 1..=60 {
         assert_eq!(
-            (harbour.day(), harbour.season()),
+            (harbour.day(), season(harbour.day())),
             (day, (day - 1) / DAYS + 1)
         );
         let offer = harbour.offer();

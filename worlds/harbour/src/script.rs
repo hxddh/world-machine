@@ -49,6 +49,17 @@ impl Scene {
     pub fn choosy(&self) -> bool {
         self.spot.is_some() || self.things.len() > 1
     }
+
+    /// Whether `actor` does anything in it.
+    pub fn names(&self, actor: cast::Actor) -> bool {
+        let gull = actor == cast::Actor::GULL;
+        self.moves.iter().any(|(_, line)| {
+            let mut words = line.split(|c: char| !c.is_ascii_alphanumeric());
+            words.any(|word| {
+                cast::Actor::named(word) == Some(actor) || gull && matches!(word, "fly" | "peck")
+            })
+        })
+    }
 }
 
 #[derive(Debug, Default)]
