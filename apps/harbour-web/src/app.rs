@@ -191,7 +191,7 @@ impl App {
         let said = game.outcome().map(|_| {
             let said = text::said(tongue, game);
             json!({
-                "title": said.title, "page": said.page, "line": said.line,
+                "title": said.title, "page": said.page,
                 "trail": said.trail, "scene": said.scene,
             })
         });
@@ -232,7 +232,7 @@ impl App {
                 "why": text::because(tongue, page.day, game.own().began(scene)),
             });
         }
-        json!({"seen": false, "title": text::UNSEEN.of(tongue), "words": text::clue(tongue, scene)})
+        json!({"seen": false, "words": text::clue(tongue, scene)})
     }
 
     /// The album: what is in it, and in what order.

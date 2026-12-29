@@ -12,7 +12,7 @@ use gpui::{
 };
 use harbour::cast::{SPOTS, THINGS};
 use harbour::play::{Part, Sound};
-use harbour::{scenes, Harbour, Tongue};
+use harbour::{scenes, Harbour, Tongue, Words};
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -118,7 +118,10 @@ pub fn open(files: Files, cx: &mut App) {
     cx.on_action(|_: &Quit, cx| cx.quit());
     let leaving = root.clone();
     cx.on_app_quit(move |cx| {
-        leaving.update(cx, |root, _| root.files.finish());
+        leaving.update(cx, |root, _| {
+            root.files.keep_settings(&root.settings);
+            root.files.finish();
+        });
         async {}
     })
     .detach();
@@ -178,8 +181,8 @@ pub struct HarbourWindow {
     pub sure: bool,
     /// Whether the link to today has been copied.
     pub copied: bool,
-    /// Whether there was no link to be pasted.
-    pub no_link: bool,
+    /// What could not be done, and until when that is said.
+    pub sorry: Option<(Words, f32)>,
     pub update: Option<AvailableUpdate>,
     pub photos: Photos,
     pub focus: FocusHandle,
@@ -211,11 +214,6 @@ impl HarbourWindow {
             }
         })
         .detach();
-        let this = cx.entity();
-        window.on_window_should_close(cx, move |_, cx| {
-            this.update(cx, |this, _| this.files.keep_settings(&this.settings));
-            true
-        });
         let mut window = Self {
             table: Table::new(Game::new(harbour), calm),
             files,
@@ -223,7 +221,7 @@ impl HarbourWindow {
             over: Over::Nothing,
             sure: false,
             copied: false,
-            no_link: false,
+            sorry: None,
             update: None,
             photos: Photos::default(),
             focus,
@@ -260,7 +258,7 @@ impl HarbourWindow {
             self.noise(name);
         }
         if self.table.game.take_unsaved() {
-            self.files.keep_harbour(self.table.game.harbour());
+            self.files.keep_harbour(self.table.game.own());
         }
         cx.notify();
     }
@@ -288,7 +286,7 @@ impl HarbourWindow {
         self.table.let_go();
         self.over = over;
         self.sure = false;
-        self.no_link = false;
+        self.sorry = None;
         self.focus.focus(window, cx);
         cx.notify();
     }
@@ -302,8 +300,24 @@ impl HarbourWindow {
     }
 
     pub fn go_on(&mut self, cx: &mut Context<Self>) {
+        self.copied = false;
         self.table.game.go_on();
         self.keep(cx);
+    }
+
+    /// Today again, for something else.
+    pub fn once_more(&mut self, cx: &mut Context<Self>) {
+        self.copied = false;
+        self.table.game.once_more();
+        self.keep(cx);
+    }
+
+    /// Plays an old page again, unless something else is happening.
+    pub fn play_again(&mut self, scene: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if self.table.game.can_play_again() {
+            self.show(Over::Nothing, window, cx);
+            self.table.game.play_again(scene);
+        }
     }
 
     /// Has the link that shows a friend today ready to be sent.
@@ -319,14 +333,18 @@ impl HarbourWindow {
     /// Goes to the harbour of the link that was copied, if one was.
     pub fn paste(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let copied = cx.read_from_clipboard().and_then(|it| it.text());
-        match copied.and_then(|link| invite::read(&link)) {
+        let copied = copied.unwrap_or_default();
+        match invite::read(&copied) {
             Some(invite) => {
                 self.show(Over::Nothing, window, cx);
+                self.copied = false;
                 self.table.game.open_invite(&invite);
                 self.keep(cx);
             }
             None => {
-                self.no_link = true;
+                let ours = copied.contains(text::PAGE);
+                let words = if ours { text::BAD_LINK } else { text::NO_LINK };
+                self.sorry = Some((words, self.table.t + 9.0));
                 cx.notify();
             }
         }
@@ -387,10 +405,7 @@ impl HarbourWindow {
                 }
             }
             "c" => self.copy_link(cx),
-            "r" if self.table.game.outcome().is_some() => {
-                self.table.game.once_more();
-                self.keep(cx);
-            }
+            "r" => self.once_more(cx),
             "left" | "up" => self.turn_to(-1, cx),
             "right" | "down" => self.turn_to(1, cx),
             _ => {
@@ -416,11 +431,7 @@ impl HarbourWindow {
         };
         match (self.over, key) {
             (Over::Picture { from, .. }, "escape") => self.show(Over::Album(from), window, cx),
-            (Over::Picture { scene, .. }, "enter") => {
-                self.show(Over::Nothing, window, cx);
-                self.table.game.play_again(scene);
-                cx.notify();
-            }
+            (Over::Picture { scene, .. }, "enter") => self.play_again(scene, window, cx),
             (Over::Licences, "escape") => self.show(Over::Settings, window, cx),
             (_, "escape") => self.show(Over::Nothing, window, cx),
             (Over::Album(_), "a") => self.show(Over::Nothing, window, cx),
@@ -439,6 +450,7 @@ impl HarbourWindow {
         let now = Instant::now();
         let seconds = now.duration_since(self.last).as_secs_f32().min(0.1);
         self.last = now;
+        self.sorry = self.sorry.filter(|(_, until)| self.table.t < *until);
         for sound in self.table.tick(seconds) {
             match sound {
                 Sound::Once(name) => self.noise(name),
@@ -450,7 +462,7 @@ impl HarbourWindow {
             }
         }
         if self.table.game.take_unsaved() {
-            self.files.keep_harbour(self.table.game.harbour());
+            self.files.keep_harbour(self.table.game.own());
             cx.notify();
         }
     }
@@ -504,7 +516,7 @@ impl HarbourWindow {
             Phase::Done => {
                 let said = text::said(tongue, &self.table.game);
                 let trail = said.trail.join(", ");
-                format!("{}. {} {} {trail}", said.title, said.page, said.line)
+                format!("{}. {} {trail}", said.title, said.page)
             }
             _ => text::HARBOUR.of(tongue).into(),
         }
@@ -828,6 +840,9 @@ impl Render for HarbourWindow {
                 )
             },
         );
+        let sorry = self.sorry.filter(|_| self.over == Over::Nothing);
+        let sorry = sorry.map(|(words, _)| words.of(self.tongue).into());
+        let strip = sorry.or_else(|| self.table.strip(self.tongue));
         root.cursor(hand)
             .on_mouse_down(MouseButton::Left, cx.listener(Self::mouse_down))
             .on_mouse_move(cx.listener(Self::mouse_move))
@@ -850,7 +865,7 @@ impl Render for HarbourWindow {
             .child(canvas.absolute().inset_0().size_full())
             .children(self.labels(view, k, window, cx))
             .child(self.corner(k))
-            .children(self.table.strip(self.tongue).map(|words| {
+            .children(strip.map(|words| {
                 div()
                     .absolute()
                     .w_full()

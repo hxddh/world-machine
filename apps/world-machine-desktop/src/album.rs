@@ -19,9 +19,7 @@ pub enum Picture {
 impl Picture {
     pub fn of(harbour: &Harbour, scene: usize) -> Self {
         harbour
-            .pages()
-            .into_iter()
-            .find(|page| page.scene == scene)
+            .page(scene)
             .map_or(Self::Unseen(scene), |page| Self::Seen(Box::new(page)))
     }
 
@@ -59,10 +57,12 @@ pub struct Shelves {
 
 impl Shelves {
     pub fn of(harbour: &Harbour) -> Self {
-        let mut pages = harbour.pages();
-        // Two of one day stay as they were made.
-        pages.sort_by_key(|page| page.day);
-        let seen: Vec<_> = pages.iter().rev().map(|page| page.scene).collect();
+        let seen: Vec<_> = harbour
+            .pages()
+            .iter()
+            .rev()
+            .map(|page| page.scene)
+            .collect();
         let open = harbour.open();
         let mut unseen: Vec<_> = (0..scenes().len())
             .filter(|scene| open.contains(scene) && !seen.contains(scene))

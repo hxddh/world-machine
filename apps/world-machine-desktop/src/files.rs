@@ -77,6 +77,19 @@ impl Settings {
     }
 }
 
+/// Holds the folder for this copy of the app until it is let go, unless
+/// another has it. A disk that cannot be asked is nobody's.
+pub fn alone(folder: &Path) -> Option<Option<fs::File>> {
+    let _ = fs::create_dir_all(folder);
+    let Ok(file) = fs::File::create(folder.join("Harbour.lock")) else {
+        return Some(None);
+    };
+    match file.try_lock() {
+        Err(fs::TryLockError::WouldBlock) => None,
+        _ => Some(Some(file)),
+    }
+}
+
 enum Job {
     Write(PathBuf, String),
 }
@@ -230,6 +243,16 @@ mod tests {
             std::env::temp_dir().join(format!("world-machine-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&folder);
         folder
+    }
+
+    #[test]
+    fn a_folder_is_one_copys_at_a_time() {
+        let folder = folder("alone");
+        let first = alone(&folder);
+        assert!(first.is_some() && alone(&folder).is_none());
+        drop(first);
+        assert!(alone(&folder).is_some());
+        fs::remove_dir_all(folder).unwrap();
     }
 
     #[test]

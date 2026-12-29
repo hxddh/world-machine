@@ -2,6 +2,30 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v4.2.0 (2026-12-29)
+
+Nothing new to do. Everything there was, done with more care.
+
+- **Faces.** People are surprised, puzzled, cross, delighted and sorry, with their eyes, brows and mouths, the four with beards too. Their eyes follow what is in your hand. When something happens, whoever is near turns to see it. At night their faces catch the light of the nearest lamp.
+- **Photographs.** All 164 are framed again: nearer, on whoever it is about, with nobody cut in half at the edge. On a telephone the harbour is larger and there is less sky over it.
+- **A lighter album.** Pages come newest first, and larger. What you have not seen is a list of shapes and rumours after them, and what comes later still is one line. After a day that came to a scene you are told its title and its one sentence, and no more. Panels come and go softly.
+- **Words.** Every line has been gone over again in the three languages. Clues that gave the ending away no longer do.
+- **Smaller.** A harbour of a year is a save of under 40 KB. It was between 0.9 and 3.7 MB, and it grew for ever. About 3,000 lines the game did not use are gone from under it.
+
+Put right:
+
+- Two windows of the web page, or two copies of the app, no longer undo each other's days.
+- A save that cannot be read is put aside in a browser too. Where nothing can be kept, the page says so.
+- On a telephone the first day is heard as well.
+- A friend's link works with words around it, and one that is cut short says so. It opens even with the album or the settings in the way.
+- *Watch again* is only there when it would do something. *Link copied* does not outstay its day.
+- The keyboard stays inside an open panel, and goes back to where it was.
+- The app opens where its window was left however it was closed.
+
+**A harbour from 4.1 does not open here.** It is put aside, and a new one begins.
+
+**Not done, and not measured.** As for 4.1: nobody has played it but the machine that built it, it has not been run by hand on a Mac, a Windows PC or a real telephone, the sound has not been listened to, no native reader has gone over the three languages, and the builds are not signed or notarized. See [known issues](docs/KNOWN_ISSUES.md).
+
 ## v4.1.0 (2026-12-29)
 
 Look before you let go.

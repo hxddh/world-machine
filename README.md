@@ -4,11 +4,11 @@
 
 Every day the tide brings three things to a small harbour. You put one of them somewhere. Then you see who comes, and what happens.
 
-![The harbour in autumn, and somebody who minds where that is going](docs/screenshots/harbour.jpg)
+![The harbour in autumn, and somebody who minds where the lantern is going](docs/screenshots/harbour.jpg)
 
 Hold a thing over a spot, and whoever minds looks up. Let go, and find out why. Put a drum anywhere and it wakes Leo, who comes and sits on it. Leave cake by the tree and Mia throws it. Put balloons beside a goat and the goat goes up. Things have tempers, everyone cares about one or two of them, and nobody does more than one thing a day, so it always comes to an end. How long it goes on is up to where you begin.
 
-![One thing has led to another](docs/screenshots/chain.jpg)
+![A lantern, a kite, and something to wish on](docs/screenshots/chain.jpg)
 
 There are 36 things, eight people and a gull. Sometimes a run of it brings the right things together, and there is a small scene: 164 of them, each a page of your album. Some belong to stories that go on for weeks, and what comes of those stays. A season is fourteen days. The harbour never starts over by itself.
 

@@ -80,7 +80,6 @@ pub const NOT_KEPT: Words = w(
     "The harbour can’t be kept here. Close it, and today is gone.",
     "ここには港を残しておけません。閉じると、今日のことは消えます。",
 );
-pub const UNSEEN: Words = w("还没见过", "Not seen yet", "まだ見ていない");
 pub const EARLIER: Words = w("上一页", "Previous", "前へ");
 pub const LATER: Words = w("下一页", "Next", "次へ");
 pub const LANGUAGE: Words = w("语言", "Language", "言語");
@@ -190,7 +189,6 @@ pub struct Said {
     pub title: String,
     /// What the new page says, if there is one.
     pub page: &'static str,
-    pub line: String,
     pub trail: Vec<&'static str>,
     pub scene: Option<usize>,
 }
@@ -201,7 +199,6 @@ pub fn said(tongue: Tongue, game: &Game) -> Said {
         return Said {
             title: String::new(),
             page: "",
-            line: String::new(),
             trail: Vec::new(),
             scene: None,
         };
@@ -209,20 +206,19 @@ pub fn said(tongue: Tongue, game: &Game) -> Said {
     let went = went(tongue, outcome);
     // A page of a friend's is no page of one's own.
     let scene = outcome.scene.filter(|_| visiting.is_none());
-    let (title, page, line) = match (visiting, outcome.scene) {
-        (Some((theirs, Some(ours))), _) => (versus(tongue, theirs, ours), "", String::new()),
+    let (title, page) = match (visiting, outcome.scene) {
+        (Some((theirs, Some(ours))), _) => (versus(tongue, theirs, ours), ""),
         (_, Some(scene)) => {
             // A scene speaks for itself.
             let scene = &scenes()[scene];
             let title = scene.title.of(tongue).into();
-            (title, scene.caption.of(tongue), String::new())
+            (title, scene.caption.of(tongue))
         }
-        (_, None) => (went, "", String::new()),
+        (_, None) => (went, ""),
     };
     Said {
         title,
         page,
-        line,
         trail: if outcome.links < 2 || !page.is_empty() {
             Vec::new()
         } else {

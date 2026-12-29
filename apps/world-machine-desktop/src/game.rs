@@ -119,8 +119,7 @@ impl Game {
     }
 
     pub fn page(&self, scene: usize) -> Option<Page> {
-        let mut pages = self.own.pages().into_iter();
-        pages.find(|page| page.scene == scene)
+        self.own.page(scene)
     }
 
     /// What came of today's thing, once it has all happened.

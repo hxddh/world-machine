@@ -35,7 +35,14 @@ mod tests {
         let sent = address(&harbour).unwrap();
         assert!(sent.len() < 110, "{sent}");
         assert_eq!(read(&format!(" {sent}\n")), harbour.invite());
-        for around in ["看 {} 呀", "{}。", "{}.", "({})", "{}?fbclid=x1#y", "{}\nTry it!"] {
+        for around in [
+            "看 {} 呀",
+            "{}。",
+            "{}.",
+            "({})",
+            "{}?fbclid=x1#y",
+            "{}\nTry it!",
+        ] {
             let said = around.replace("{}", &sent);
             assert_eq!(read(&said), harbour.invite(), "{said}");
         }

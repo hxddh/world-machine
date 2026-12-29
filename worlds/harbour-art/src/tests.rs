@@ -28,14 +28,14 @@ fn everything_named_is_drawn() {
     assert_eq!(RESIDENTS.len(), 8);
 }
 
-/// Everybody can look seven ways, those with a beard too.
+/// Everybody can look five ways, those with a beard too.
 #[test]
 fn a_feeling_shows_on_every_face() {
     use harbour::play::Mood;
     let being = Being([0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
     let stage = Stage::morning(&[], &[]);
     let still = Timeline::still(stage);
-    for who in 0..RESIDENTS.len() {
+    for (who, resident) in RESIDENTS.iter().enumerate() {
         let face = |mood: Option<Mood>| {
             let mut frame = still.at(0.0);
             let feels = mood.map(|mood| (Actor::resident(who), mood));
@@ -49,7 +49,7 @@ fn a_feeling_shows_on_every_face() {
         let mut faces: Vec<_> = moods.into_iter().chain([None]).map(face).collect();
         faces.sort();
         faces.dedup();
-        assert_eq!(faces.len(), 5, "{}", RESIDENTS[who].id);
+        assert_eq!(faces.len(), 5, "{}", resident.id);
     }
 }
 
