@@ -342,6 +342,9 @@ pub struct Burst {
     pub many: u32,
 }
 
+/// Seconds a feeling stays on a face once the sign of it has gone.
+const LINGERS: f32 = 1.4;
+
 /// Seconds a burst takes to fall.
 pub const BURST: f32 = 0.9;
 
@@ -404,6 +407,10 @@ pub struct Frame<'a> {
     pub bursts: Vec<&'a Shown<Burst>>,
     /// Who holds which kite's string.
     pub strings: Vec<(Actor, Actor)>,
+    /// What shows on their faces, which outlasts the sign over their heads.
+    pub feelings: Vec<(Actor, Mood)>,
+    /// Where everybody looks, and at whom, if it is somebody.
+    pub eyes: Option<(f32, f32, Option<Actor>)>,
 }
 
 impl Timeline {
@@ -473,9 +480,12 @@ impl Timeline {
             thing[Part::Near as usize] = by.get(Part::Near) + 2.0;
             thing[Part::Show as usize] *= shown;
         }
+        let eyes = self.eyes(t, &stage);
         Frame {
             at: t,
             stage,
+            feelings: self.feelings(t),
+            eyes,
             lines: self.lines.iter().filter(|line| line.on(t)).collect(),
             moods: self.moods.iter().filter(|mood| mood.on(t)).collect(),
             bursts: self.bursts.iter().filter(|burst| burst.on(t)).collect(),
@@ -488,12 +498,96 @@ impl Timeline {
         }
     }
 
+    fn feelings(&self, t: f32) -> Vec<(Actor, Mood)> {
+        let mut all: Vec<(Actor, Mood, f32)> = Vec::new();
+        for mood in &self.moods {
+            // Nobody is asleep for longer than it says.
+            let after = if mood.what.1 == Mood::Asleep {
+                0.0
+            } else {
+                LINGERS
+            };
+            if mood.start <= t && t < mood.end + after {
+                all.retain(|it| it.0 != mood.what.0 || it.2 > mood.start);
+                if all.iter().all(|it| it.0 != mood.what.0) {
+                    all.push((mood.what.0, mood.what.1, mood.start));
+                }
+            }
+        }
+        all.into_iter().map(|(who, mood, _)| (who, mood)).collect()
+    }
+
+    /// Whoever speaks is looked at, or else whoever has just felt something,
+    /// or else what is going on.
+    fn eyes(&self, t: f32, stage: &Stage) -> Option<(f32, f32, Option<Actor>)> {
+        let last = |all: &mut dyn Iterator<Item = (f32, Actor)>| {
+            all.max_by(|a, b| a.0.total_cmp(&b.0)).map(|it| it.1)
+        };
+        let says = self.lines.iter().filter(|it| it.on(t));
+        let feels = self.moods.iter().filter(|it| it.on(t));
+        let moves = self.moves.iter().filter(|it| {
+            let moving = matches!(it.part, Part::X | Part::Y | Part::Lift);
+            moving && it.start <= t && t < it.end + 0.6
+        });
+        let who = last(&mut says.map(|it| (it.start, it.what.0)))
+            .or_else(|| last(&mut feels.map(|it| (it.start, it.what.0))))
+            .or_else(|| last(&mut moves.map(|it| (it.start, it.who))))?;
+        let being = stage.get(who);
+        let (x, y) = (being.get(Part::X), being.get(Part::Y));
+        Some((x, y - being.get(Part::Lift) - 60.0, Some(who)))
+    }
+
     /// What is heard after `from` and by `to`.
     pub fn heard(&self, from: f32, to: f32) -> impl Iterator<Item = Sound> + '_ {
         self.sounds
             .iter()
             .filter(move |(at, _)| from < *at && *at <= to)
             .map(|(_, sound)| *sound)
+    }
+
+    /// The photograph, closed in on those it is about: nobody's head cut
+    /// off, and no more paving than there has to be.
+    fn framed(&self, scene: &Scene) -> Photo {
+        let photo = self.photo;
+        let moment = self.at(photo.at);
+        let (half, high) = (photo.width / 2.0, photo.width / PORTRAIT / 2.0);
+        let named = |actor: &Actor| {
+            let part = actor.as_thing().map(|it| scene.things.contains(&it));
+            part.unwrap_or_else(|| scene.names(*actor))
+        };
+        let (mut left, mut right) = (f32::MAX, f32::MIN);
+        let (mut top, mut foot) = (f32::MAX, f32::MIN);
+        for actor in Actor::all().filter(named) {
+            let being = moment.stage.get(actor);
+            let (x, y) = (being.get(Part::X), being.get(Part::Y));
+            let stands = y - being.get(Part::Lift);
+            let near = (x - photo.x).abs() < half && (stands - 60.0 - photo.y).abs() < high;
+            if being.get(Part::Show) < 0.5 || !near {
+                continue;
+            }
+            let (wide, tall) = bulk(actor);
+            let feels = moment.moods.iter().any(|it| it.what.0 == actor);
+            left = left.min(x - wide);
+            right = right.max(x + wide);
+            top = top.min(stands - tall - if feels { 52.0 } else { 0.0 });
+            foot = foot.max(stands + if actor == Actor::WHALE { 34.0 } else { 0.0 });
+        }
+        if left > right {
+            return photo;
+        }
+        // On the upper street what is below is only the lamps and the hats
+        // of those on the quay.
+        let below = [120.0, 15.0, 50.0][level(foot) as usize];
+        let wide = right - left + 76.0;
+        // The middle is where it is for a page of either shape.
+        let tall = (foot + below + 14.0 - top) / (0.5 / BETWEEN + 0.5 / LANDSCAPE);
+        let width = wide.max(tall).max(CLOSEST).min(photo.width * 1.12);
+        Photo {
+            x: (left + right) / 2.0,
+            y: foot + below - width / BETWEEN / 2.0,
+            width,
+            ..photo
+        }
     }
 
     fn finish(mut self, end: f32) -> Self {
@@ -766,6 +860,31 @@ struct Hand {
     at: Spot,
 }
 
+/// How wide a photograph is for its height, in the album and on its own.
+const PORTRAIT: f32 = 1.2;
+const LANDSCAPE: f32 = 1.6;
+const BETWEEN: f32 = 1.4;
+/// The least of the harbour there is in a photograph, from side to side.
+const CLOSEST: f32 = 380.0;
+
+/// About how much room somebody or something takes in a photograph: to
+/// either side, and up.
+fn bulk(actor: Actor) -> (f32, f32) {
+    if let Some(who) = actor.as_resident() {
+        let hat = RESIDENTS[who].id == "mara";
+        return (34.0, if hat { 168.0 } else { 146.0 });
+    }
+    match actor.as_thing().map(|it| THINGS[it].id) {
+        Some("umbrella") => (98.0, 176.0),
+        Some("ladder" | "balloons" | "clock" | "tent") => (60.0, 165.0),
+        Some("bed" | "tub" | "piano" | "bench" | "seesaw") => (74.0, 100.0),
+        Some("jam" | "cake" | "bottle" | "fishbowl") => (34.0, 84.0),
+        Some(_) => (52.0, 128.0),
+        None if actor == Actor::WHALE => (150.0, 130.0),
+        None => (36.0, 64.0),
+    }
+}
+
 /// Roof, upper street, lower quay.
 fn level(y: f32) -> u8 {
     match y {
@@ -807,7 +926,9 @@ impl Hand {
             return Err(format!("{}: takes no photo", scene.id));
         }
         let end = self.now;
-        Ok(self.made.finish(end + 0.6))
+        let mut made = self.made.finish(end + 0.6);
+        made.photo = made.framed(scene);
+        Ok(made)
     }
 
     /// The thing lands, and moves up if it has to share.
@@ -840,19 +961,12 @@ impl Hand {
 
     /// Those with no part in it step out of the picture.
     fn make_room(&mut self, scene: &Scene) {
-        let named = |who: usize| {
-            let id = RESIDENTS[who].id;
-            scene.moves.iter().any(|(_, line)| {
-                line.split(|c: char| !c.is_ascii_alphanumeric())
-                    .any(|word| word == id)
-            })
-        };
         let (mut left, mut right) = (0.0, 0.0);
         let begun = self.now;
         for index in 0..RESIDENTS.len() {
             let who = Actor::resident(index);
             let (x, y) = (self.stage.x(who), self.stage.y(who));
-            if named(index) || level(y) != level(self.at.y) || (x - self.at.x).abs() > 250.0 {
+            if scene.names(who) || level(y) != level(self.at.y) || (x - self.at.x).abs() > 250.0 {
                 continue;
             }
             self.now = begun;

@@ -73,6 +73,23 @@ const LAMPS: [P; 5] = [
     (838.0, 704.0),
     (24.0, 720.0),
 ];
+/// How much of a lamp's light, or a lantern's, falls on somebody at (x, y).
+pub(crate) fn lit(stage: &harbour::play::Stage, x: f32, y: f32) -> f32 {
+    use harbour::play::Part;
+    let near = |at: P, reach: f32| {
+        let far = (at.0 - x).hypot((at.1 - y) * 1.5);
+        (1.0 - far / reach).max(0.0)
+    };
+    let lanterns = harbour::cast::Actor::all().filter_map(|actor| {
+        let being = stage.get(actor);
+        let shows = being.get(Part::Show) > 0.5 && crate::shines(actor, being);
+        (shows && actor.as_thing().is_some())
+            .then(|| near((being.get(Part::X), being.get(Part::Y)), 260.0))
+    });
+    let lamps = LAMPS.into_iter().map(|at| near(at, 210.0));
+    lamps.chain(lanterns).fold(0.0, f32::max).sqrt() * 0.75
+}
+
 pub(crate) const NIGHT: Colour = hex(0x4a559c);
 
 struct Brush<'a> {

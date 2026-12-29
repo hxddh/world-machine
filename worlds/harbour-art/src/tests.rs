@@ -19,10 +19,38 @@ fn everything_named_is_drawn() {
             being.0[Part::Lift as usize] = 1.0;
         }
         let mut pen = Pen::new();
-        one(&mut pen, actor, &being, 0.5, 0.0);
+        match actor.as_resident() {
+            Some(who) => people::person(&mut pen, who, &being, 0.5, people::Mind::default()),
+            None => one(&mut pen, actor, &being, 0.5, 0.0),
+        }
         assert!(!pen.ops.is_empty(), "nothing draws {actor:?}");
     }
     assert_eq!(RESIDENTS.len(), 8);
+}
+
+/// Everybody can look seven ways, those with a beard too.
+#[test]
+fn a_feeling_shows_on_every_face() {
+    use harbour::play::Mood;
+    let being = Being([0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+    let stage = Stage::morning(&[], &[]);
+    let still = Timeline::still(stage);
+    for who in 0..RESIDENTS.len() {
+        let face = |mood: Option<Mood>| {
+            let mut frame = still.at(0.0);
+            let feels = mood.map(|mood| (Actor::resident(who), mood));
+            frame.feelings.extend(feels);
+            let mut pen = Pen::new();
+            let mind = people::Mind::of(Actor::resident(who), &frame, 2.0);
+            people::person(&mut pen, who, &being, 2.0, mind);
+            format!("{:?}", pen.ops)
+        };
+        let moods = [Mood::Surprise, Mood::Wonder, Mood::Love, Mood::Cross].map(Some);
+        let mut faces: Vec<_> = moods.into_iter().chain([None]).map(face).collect();
+        faces.sort();
+        faces.dedup();
+        assert_eq!(faces.len(), 5, "{}", RESIDENTS[who].id);
+    }
 }
 
 /// Nobody in a photograph is cut off at the edge of what matters: whoever

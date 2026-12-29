@@ -1,7 +1,8 @@
 //! People, toy-sized: a big head, a coat, and a way of standing.
 
 use crate::ink;
-use harbour::play::{Being, Part, Pose, LOOKS};
+use harbour::cast::Actor;
+use harbour::play::{Being, Frame, Mood, Part, Pose, LOOKS};
 use world_paint::{hex, mix, Colour, Paint, Path, Pen, P};
 
 struct Look {
@@ -37,6 +38,17 @@ const PLAIN: Look = Look {
     souwester: false,
     small: 1.0,
 };
+
+/// Nobody looks straight ahead for long.
+fn idle(actor: Actor, t: f32) -> (f32, f32) {
+    let own = actor.index() as f32 * 2.3;
+    let turn = (t * 0.31 + own).sin() + (t * 0.17 + own * 1.9).sin();
+    match turn {
+        turn if turn > 0.7 => (0.8, 0.1),
+        turn if turn < -1.0 => (-0.8, 0.0),
+        _ => (0.0, 0.0),
+    }
+}
 
 /// As the residents are listed: Evan, Emma, Leo, Noah, Mara, Sofia, Mia,
 /// Jonas.
@@ -132,7 +144,35 @@ pub fn crown(who: usize, being: &Being) -> f32 {
     (height + hat) * LOOK[who].small + being.get(Part::Lift)
 }
 
-pub fn person(pen: &mut Pen, who: usize, being: &Being, t: f32) {
+/// What shows on somebody's face: how they feel, and where they look, from
+/// -1 to 1 across and up and down.
+#[derive(Clone, Copy, Default)]
+pub struct Mind {
+    mood: Option<Mood>,
+    gaze: (f32, f32),
+}
+
+impl Mind {
+    pub fn of(actor: Actor, frame: &Frame<'_>, t: f32) -> Self {
+        let being = frame.stage.get(actor);
+        let mut feelings = frame.feelings.iter();
+        let mood = feelings.find(|it| it.0 == actor).map(|it| it.1);
+        let seen = frame.eyes.filter(|(.., who)| *who != Some(actor));
+        let gaze = seen.map_or_else(
+            || idle(actor, t),
+            |(x, y, _)| {
+                let own = being.get(Part::Y) - being.get(Part::Lift) - 92.0;
+                let across = (x - being.get(Part::X)) * being.get(Part::Face);
+                let up = y - own;
+                let far = across.hypot(up).max(60.0);
+                (across / far, up / far)
+            },
+        );
+        Self { mood, gaze }
+    }
+}
+
+pub fn person(pen: &mut Pen, who: usize, being: &Being, t: f32, mind: Mind) {
     let look = &LOOK[who];
     let k = look.small * being.get(Part::Scale);
     let seed = who as f32 * 1.7 + 0.4;
@@ -163,11 +203,11 @@ pub fn person(pen: &mut Pen, who: usize, being: &Being, t: f32) {
             pen.shift(70.0, -20.0);
             pen.turn(-std::f32::consts::FRAC_PI_2);
         }
-        body(pen, look, being, pose, t, seed);
+        body(pen, look, being, pose, t, seed, mind);
     });
 }
 
-fn body(pen: &mut Pen, look: &Look, being: &Being, pose: Pose, t: f32, seed: f32) {
+fn body(pen: &mut Pen, look: &Look, being: &Being, pose: Pose, t: f32, seed: f32, mind: Mind) {
     let night = hex(0x241a38);
     let coat = hex(look.coat);
     let legs = hex(look.legs);
@@ -284,10 +324,10 @@ fn body(pen: &mut Pen, look: &Look, being: &Being, pose: Pose, t: f32, seed: f32
         Pose::Sad => pen.turn(0.22),
         _ => {}
     }
-    head(pen, look, being, pose, t, seed);
+    head(pen, look, being, pose, t, seed, mind);
 }
 
-fn head(pen: &mut Pen, look: &Look, being: &Being, pose: Pose, t: f32, seed: f32) {
+fn head(pen: &mut Pen, look: &Look, being: &Being, pose: Pose, t: f32, seed: f32, mind: Mind) {
     let skin = hex(look.skin);
     let hair = hex(look.hair);
     let on = LOOKS[being.mode() as usize % LOOKS.len()];
@@ -333,11 +373,43 @@ fn head(pen: &mut Pen, look: &Look, being: &Being, pose: Pose, t: f32, seed: f32
         pen.oval(12.0, 1.0, 2.7, 3.3, ink());
     }
     let shut = matches!(pose, Pose::Sleep | Pose::Lie) || (t * 1.3 + seed * 3.0) % 5.0 < 0.12;
-    for x in [-2.0, 12.0] {
-        if shut {
+    let mood = mind.mood;
+    let glad =
+        matches!(mood, Some(Mood::Love | Mood::Note)) || matches!(pose, Pose::Cheer | Pose::Dance);
+    let sad = pose == Pose::Sad;
+    let (gx, gy) = (mind.gaze.0 * 2.8, mind.gaze.1 * 2.2);
+    let brow = mix(hair, ink(), 0.45);
+    for (x, out) in [(-2.0, -1.0), (12.0, 1.0)] {
+        if glad && !shut {
+            pen.bend((x - 3.6, 2.6), (x, -3.4), (x + 3.6, 2.6), 2.3, ink());
+        } else if shut {
             pen.bend((x - 3.0, 1.0), (x, 4.0), (x + 3.0, 1.0), 2.2, ink());
         } else if !(on == "soot" && x > 0.0) {
-            pen.oval(x, 1.0, 2.7, 3.3, ink());
+            if mood == Some(Mood::Surprise) {
+                pen.oval(x, 0.0, 5.0, 5.8, hex(0xfffaf0));
+                pen.oval(x + gx * 0.7, 0.4 + gy * 0.8, 2.5, 3.0, ink());
+            } else {
+                pen.oval(x + gx, 1.0 + gy, 2.7, 3.3, ink());
+            }
+        }
+        let lift = match mood {
+            Some(Mood::Surprise) => 4.0,
+            Some(Mood::Wonder) if out > 0.0 => 3.4,
+            _ => 0.0,
+        };
+        match mood {
+            Some(Mood::Cross) => {
+                pen.line(&[(x + out * 4.6, -8.0), (x - out * 3.4, -3.8)], 2.6, brow)
+            }
+            Some(Mood::Surprise | Mood::Wonder | Mood::Idea) => pen.bend(
+                (x - 4.0, -5.4 - lift),
+                (x, -8.4 - lift),
+                (x + 4.0, -5.4 - lift),
+                2.3,
+                brow,
+            ),
+            _ if sad => pen.line(&[(x + out * 4.4, -3.8), (x - out * 3.0, -7.4)], 2.3, brow),
+            _ => {}
         }
     }
     let blush = hex(0xe2745a).fade(0.33);
@@ -346,9 +418,30 @@ fn head(pen: &mut Pen, look: &Look, being: &Being, pose: Pose, t: f32, seed: f32
     if talking {
         let open = 2.0 + (t * 16.0).sin().abs() * 3.0;
         pen.oval(5.0, 12.0, 4.0, open, hex(0x7a2f35));
-    } else if look.beard.is_none() {
-        let by = if pose == Pose::Sad { 9.0 } else { 15.0 };
-        pen.bend((1.0, 11.0), (5.0, by), (9.0, 11.0), 2.0, hex(0x7a3a3a));
+    } else {
+        let bearded = look.beard.is_some();
+        let line = if bearded {
+            mix(hex(look.beard.unwrap_or(0)), hex(0x3a1c1c), 0.62)
+        } else {
+            hex(0x7a3a3a)
+        };
+        let y = if bearded { 13.0 } else { 11.0 };
+        match mood {
+            Some(Mood::Surprise) => pen.oval(5.0, y + 2.4, 2.8, 3.6, hex(0x7a2f35)),
+            Some(Mood::Wonder) => pen.line(&[(3.0, y + 2.0), (8.6, y + 0.6)], 2.0, line),
+            Some(Mood::Cross) => {
+                pen.bend((0.6, y + 4.0), (5.0, y - 1.6), (9.4, y + 4.0), 2.2, line)
+            }
+            _ if sad => pen.bend((1.4, y + 3.4), (5.0, y - 0.4), (8.6, y + 3.4), 2.0, line),
+            _ if glad => pen.fill(
+                Path::from((-0.6, y - 0.6))
+                    .quad((5.0, y + 11.0), (10.6, y - 0.6))
+                    .close(),
+                hex(0x7a2f35),
+            ),
+            _ if bearded => pen.bend((1.6, y), (5.0, y + 2.8), (8.4, y), 2.0, line),
+            _ => pen.bend((1.0, 11.0), (5.0, 15.0), (9.0, 11.0), 2.0, line),
+        }
     }
     match on {
         "crown" => {

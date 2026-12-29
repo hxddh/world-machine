@@ -43,7 +43,7 @@ fn main() {
     }
     save("things", &sheet);
     save("shape", &silhouette(&[0, 18], hex(0xb9a894), 300, 200));
-    let (w, h) = (300, 200);
+    let (w, h) = (300, 250);
     for part in 0..scenes().len().div_ceil(30) {
         let mut sheet = Pixmap::new(6 * w, 5 * h).unwrap();
         for index in 0..30 {
