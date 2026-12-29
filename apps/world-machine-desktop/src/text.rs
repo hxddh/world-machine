@@ -23,32 +23,38 @@ pub const SETTINGS: Words = w("设置", "Settings", "設定");
 pub const BACK: Words = w("回港口", "Back to the harbour", "港へもどる");
 pub const TO_ALBUM: Words = w("回画册", "Back to the album", "アルバムへもどる");
 pub const TOMORROW: Words = w("明天", "Tomorrow", "明日へ");
-pub const ONCE_MORE: Words = w("今天重来", "Today again", "今日をもう一度");
+pub const ONCE_MORE: Words = w("今天重来", "Same day again", "今日をもう一度");
 pub const SKIP: Words = w("跳过", "Skip", "とばす");
 pub const AGAIN: Words = w("再看一遍", "Watch again", "もう一度見る");
-pub const SAVE_PICTURE: Words = w("存成图片", "Save picture", "画像を保存");
-pub const SAVE_MOVING: Words = w("存成动图", "Save moving picture", "動く画像を保存");
+pub const SAVE_PICTURE: Words = w("存成图片", "Save as picture", "画像を保存");
+pub const SAVE_MOVING: Words = w("存成动图", "Save as moving picture", "動く画像を保存");
 pub const SEND: Words = w("发给朋友", "Send to a friend", "友だちに送る");
 /// A friend sees what happened, and may try the same morning.
-pub const INVITE: Words = w("让朋友试试", "Let a friend try", "友だちに見せる");
+pub const INVITE: Words = w("让朋友试试", "Let a friend try", "友だちにもすすめる");
 pub const INVITED: Words = w("链接已复制", "Link copied", "リンクをコピーしました");
 /// On what a friend sends back.
 pub const REPLY: Words = w("发回去", "Send it back", "送り返す");
 /// Where the app takes the link a friend sent.
 pub const PASTE: Words = w(
     "粘贴朋友的链接",
-    "Paste a friend's link",
+    "Paste a friend’s link",
     "友だちのリンクを貼る",
 );
 pub const NO_LINK: Words = w(
     "还没复制链接",
     "No link copied yet",
-    "リンクがまだありません",
+    "まだコピーしていません",
+);
+/// When the link a friend sent leads nowhere.
+pub const BAD_LINK: Words = w(
+    "这个链接到不了朋友的港口，也许少了一截。",
+    "This link doesn’t reach a friend’s harbour. Perhaps the end is missing.",
+    "このリンクでは友だちの港に行けません。途中で切れているのかも。",
 );
 /// Over a friend's harbour, and after what they put down in it.
 pub const FROM_A_FRIEND: Words = w(
     "这是朋友的港口，看朋友放下了什么。",
-    "A friend's harbour, and what they put in it.",
+    "A friend’s harbour, and what they put in it.",
     "友だちの港。何を置いたのかな。",
 );
 pub const YOUR_TURN: Words = w(
@@ -57,21 +63,27 @@ pub const YOUR_TURN: Words = w(
     "同じ日の、同じ三つのもの。こんどはあなたが置く番。",
 );
 pub const MY_TURN: Words = w("换我来", "My turn", "わたしの番");
-pub const FRIENDS_HARBOUR: Words = w("朋友的港口", "A friend's harbour", "友だちの港");
+pub const FRIENDS_HARBOUR: Words = w("朋友的港口", "A friend’s harbour", "友だちの港");
 pub const YOUR_HARBOUR: Words = w("去我的港口", "To my harbour", "自分の港へ");
 pub const HOME_SCREEN: Words = w("主屏幕", "Home screen", "ホーム画面");
 pub const ADD: Words = w("添加", "Add", "追加");
 /// Where the browser has no button of its own for it.
 pub const HOME_SCREEN_HOW: Words = w(
     "在浏览器的分享菜单里选“添加到主屏幕”，没网也能玩。在 iPhone 上，那里会是一个新的港口。",
-    "Choose Add to Home Screen in the browser's share menu to play without a connection. \
-     On an iPhone, the harbour there is a new one.",
+    "In the browser’s share menu, choose “Add to Home Screen” to play offline. \
+     On an iPhone, a new harbour begins there.",
     "ブラウザの共有メニューから「ホーム画面に追加」を選ぶと、通信なしでも遊べます。iPhoneでは、新しい港から始まります。",
+);
+/// Where nothing can be saved: a private window, or no room left.
+pub const NOT_KEPT: Words = w(
+    "这儿留不住港口。关上以后，今天就不见了。",
+    "The harbour can’t be kept here. Close it, and today is gone.",
+    "ここには港を残しておけません。閉じると、今日のことは消えます。",
 );
 pub const UNSEEN: Words = w("还没见过", "Not seen yet", "まだ見ていない");
 pub const LATER_ON: Words = w("后来的事", "Later on", "それからのこと");
-pub const EARLIER: Words = w("上一页", "Earlier", "前へ");
-pub const LATER: Words = w("下一页", "Later", "次へ");
+pub const EARLIER: Words = w("上一页", "Previous", "前へ");
+pub const LATER: Words = w("下一页", "Next", "次へ");
 pub const LANGUAGE: Words = w("语言", "Language", "言語");
 pub const SOUND: Words = w("声音", "Sound", "音");
 pub const MUSIC: Words = w("音乐", "Music", "音楽");
@@ -83,6 +95,12 @@ pub const START_OVER_SURE: Words = w(
     "画册会清空。现在的港口会留在存档文件夹里。",
     "The album will be empty. This harbour stays in the save folder.",
     "アルバムは空になります。今の港は保存フォルダに残ります。",
+);
+/// Before starting over, where nothing of the old harbour is kept.
+pub const OVER_SURE: Words = w(
+    "港口和画册都从头开始，现在的就没有了。",
+    "The harbour and the album begin again, and the ones you have now are gone.",
+    "港もアルバムも最初から始まります。今のものは、なくなります。",
 );
 pub const YES_START_OVER: Words = w("清空，从头来", "Yes, start over", "はい、最初から");
 pub const CANCEL: Words = w("算了", "Cancel", "やめる");
@@ -103,8 +121,8 @@ pub const HARBOUR: Words = w(
     "港。1から3でものを選び、左右で場所を選び、Enterで置く。",
 );
 pub const ALBUM_NOTE: Words = w(
-    "没见过的，看得出要用什么东西，还有一点风声。",
-    "Of what you haven't seen: the things it takes, and what people are saying.",
+    "没见过的，只有个影子，和一点风声。",
+    "Of what you haven’t seen, there are only shapes and rumours.",
     "まだ見ていないものは、使うものの形と、うわさ話だけ。",
 );
 pub const LAST_NIGHT: Words = w(
@@ -139,7 +157,7 @@ pub fn count(tongue: Tongue, seen: usize) -> String {
 /// While one thing sets off another.
 pub fn going(tongue: Tongue, links: usize) -> String {
     match tongue {
-        Tongue::Chinese => format!("连着动了 {links} 下"),
+        Tongue::Chinese => format!("一连 {links} 下"),
         Tongue::English => format!("{links} in a row"),
         Tongue::Japanese => format!("{links}つ続いた"),
     }
@@ -157,7 +175,7 @@ pub fn went(tongue: Tongue, outcome: &Outcome) -> String {
 }
 
 const ONE: Words = w("只动了一下", "Just the one", "ひとつだけ動いた");
-const NOTHING: Words = w("什么也没动", "Nothing stirred", "なにも起きなかった");
+const NOTHING: Words = w("什么也没动", "Nothing stirred", "なにも動かなかった");
 
 /// In a friend's harbour: how far the friend's thing went, and one's own.
 pub fn versus(tongue: Tongue, theirs: usize, ours: usize) -> String {

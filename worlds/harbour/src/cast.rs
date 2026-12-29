@@ -114,9 +114,9 @@ pub const THINGS: [Thing; 36] = [
     thing("signpost", w("路牌", "signpost", "道しるべ")),
     thing("beehive", w("蜂箱", "beehive", "ミツバチの箱")),
     thing("rug", w("地毯", "rug", "じゅうたん")),
-    thing("clock", w("座钟", "tall clock", "柱時計")),
+    thing("clock", w("落地钟", "tall clock", "のっぽの時計")),
     thing("pot", w("汤锅", "soup pot", "大鍋")),
-    thing("bottle", w("漂流瓶", "message bottle", "瓶の手紙")),
+    thing("bottle", w("漂流瓶", "message in a bottle", "瓶の手紙")),
 ];
 
 pub fn thing_named(id: &str) -> Option<usize> {
