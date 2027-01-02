@@ -31,6 +31,8 @@ unmaintained = "workspace"
 unsound = "all"
 ignore = [
   # Each entry says why it is accepted, and is removed as soon as it can be.
+  { id = "RUSTSEC-2026-0740", reason = "zbus 5.19.1 is a Linux-only GPUI transitive dep (not linked on macOS/Windows/Web). Remove once zbus is bumped to >= 5.19.3." },
+  { id = "RUSTSEC-2026-0741", reason = "zvariant 5.15.0 is a Linux-only GPUI transitive dep (not linked on macOS/Windows/Web). Remove once zvariant is bumped to >= 5.15.2." },
   { id = "RUSTSEC-2026-0752", reason = "zbus 5.19.1 is a Linux-only GPUI transitive dep (not linked on macOS/Windows/Web) and only affects D-Bus services; World Machine exposes no D-Bus service. Remove once zbus is bumped to >= 5.19.3." },
 ]
 
