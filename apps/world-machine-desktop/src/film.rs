@@ -184,7 +184,10 @@ impl Film {
             let mut pen = Pen::new();
             pen.card(from, over, w, h, size * 0.6, hex(PAPER));
             let tail = size * 0.4;
-            let tail_x = x.clamp(from + size * 0.8, (from + w - size * 0.8).max(from + size * 0.8));
+            let tail_x = x.clamp(
+                from + size * 0.8,
+                (from + w - size * 0.8).max(from + size * 0.8),
+            );
             pen.poly(
                 &[
                     (tail_x - tail, foot - 1.0),

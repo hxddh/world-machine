@@ -79,7 +79,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let Some(mono) = effect(name, 1, RATE as f32) else {
             continue;
         };
-        write_clip("Effect", name, &format!("effect-{name}.wav"), &stereo(&mono))?;
+        write_clip(
+            "Effect",
+            name,
+            &format!("effect-{name}.wav"),
+            &stereo(&mono),
+        )?;
     }
 
     for (idx, seed) in VOICES.into_iter().enumerate() {

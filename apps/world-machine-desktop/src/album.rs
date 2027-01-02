@@ -76,7 +76,9 @@ impl Shelves {
             .collect();
         let open = harbour.open();
         let mut unseen: Vec<_> = (0..scenes().len())
-            .filter(|scene| (open.contains(scene) || Some(*scene) == hidden) && !seen.contains(scene))
+            .filter(|scene| {
+                (open.contains(scene) || Some(*scene) == hidden) && !seen.contains(scene)
+            })
             .collect();
         unseen.sort_by_key(|scene| {
             let things = &scenes()[*scene].things;

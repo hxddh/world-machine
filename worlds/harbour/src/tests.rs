@@ -665,12 +665,16 @@ fn last_night_plays_its_opening_music_and_pastime_visits_marks() {
     let morning = Stage::morning(&[(0, 3)], &all_marks);
     for season in 1..=4_u8 {
         for turn in 0..18_u64 {
-            let idle = crate::play::pastime_in(morning.clone(), turn, &[(0, 3)], &all_marks, season);
+            let idle =
+                crate::play::pastime_in(morning.clone(), turn, &[(0, 3)], &all_marks, season);
             assert!((2.0..16.0).contains(&idle.length), "{season}/{turn}");
             let end = idle.at(idle.length + 0.01).stage;
             for (before, after) in morning.beings.iter().zip(&end.beings) {
                 for (a, b) in before.0.iter().zip(&after.0) {
-                    assert!((a - b).abs() < 0.01, "{season}/{turn}: {before:?} {after:?}");
+                    assert!(
+                        (a - b).abs() < 0.01,
+                        "{season}/{turn}: {before:?} {after:?}"
+                    );
                 }
             }
         }

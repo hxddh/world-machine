@@ -158,9 +158,7 @@ fn visit_mark(from: Stage, what: &str, (mx, my): (f32, f32), turn: u64) -> Optio
     hand.set(who, Part::Pose, before.get(Part::Pose));
     hand.set(who, Part::Near, before.get(Part::Near));
     let end = hand.now;
-    (2.0..15.5)
-        .contains(&end)
-        .then(|| hand.made.finish(end))
+    (2.0..15.5).contains(&end).then(|| hand.made.finish(end))
 }
 
 /// Someone who is near goes and does what one does with `thing`, and goes

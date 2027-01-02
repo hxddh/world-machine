@@ -99,8 +99,14 @@ mod tests {
 
     #[test]
     fn same_or_older_release_is_not_offered() {
-        assert_eq!(newer_than_current(&body("v0.2.0", false), "0.2.0", &[]), None);
-        assert_eq!(newer_than_current(&body("v0.1.0", false), "0.2.0", &[]), None);
+        assert_eq!(
+            newer_than_current(&body("v0.2.0", false), "0.2.0", &[]),
+            None
+        );
+        assert_eq!(
+            newer_than_current(&body("v0.1.0", false), "0.2.0", &[]),
+            None
+        );
     }
 
     #[test]

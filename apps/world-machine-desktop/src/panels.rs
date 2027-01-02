@@ -915,7 +915,8 @@ fn settings(this: &mut HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -
                 k,
                 cx,
                 |this, _, cx| {
-                    let bytes = world_persistence::write(this.table.game.own().world()).into_bytes();
+                    let bytes =
+                        world_persistence::write(this.table.game.own().world()).into_bytes();
                     let folder = platform::support_dir().unwrap_or_else(platform::pictures_dir);
                     save_in(&folder, "Harbour", "world", move || Ok(bytes), cx);
                 },

@@ -38,8 +38,16 @@ impl Fit {
     /// As much of it as can still be made out in a window as narrow as a
     /// telephone, around `pan`.
     pub fn part(width: f32, height: f32, pan: f32) -> Self {
-        let width = if width.is_finite() { width.max(1.0) } else { 1.0 };
-        let height = if height.is_finite() { height.max(1.0) } else { 1.0 };
+        let width = if width.is_finite() {
+            width.max(1.0)
+        } else {
+            1.0
+        };
+        let height = if height.is_finite() {
+            height.max(1.0)
+        } else {
+            1.0
+        };
         let across = (WIDE * width / height / 1.2).clamp(LEAST, WIDE);
         let scale = (width / across).min(height / HIGH).max(0.05);
         let (wide, high) = (width / scale, height / scale);
@@ -66,8 +74,16 @@ impl Fit {
 
     /// The harbour around `eye` in a window of this size.
     fn seen((width, height): (f32, f32), eye: Eye) -> Self {
-        let width = if width.is_finite() { width.max(1.0) } else { 1.0 };
-        let height = if height.is_finite() { height.max(1.0) } else { 1.0 };
+        let width = if width.is_finite() {
+            width.max(1.0)
+        } else {
+            1.0
+        };
+        let height = if height.is_finite() {
+            height.max(1.0)
+        } else {
+            1.0
+        };
         let across = eye.across.max(1.0);
         let scale = (width / across).max(1e-4);
         let high = height / scale;
@@ -589,7 +605,11 @@ impl Table {
         let held = self.held.zip(self.target).filter(|_| self.game.open());
         let now = held.and_then(|(held, spot)| {
             let same = |heed: &&Heed| (heed.thing, heed.spot) == (held.thing, spot);
-            let known = self.heeds.iter().find(same).map(|heed| (heed.who, heed.scene));
+            let known = self
+                .heeds
+                .iter()
+                .find(same)
+                .map(|heed| (heed.who, heed.scene));
             let (who, scene) =
                 known.or_else(|| self.game.harbour().stirs_detail(held.thing, spot))?;
             Some((who, held.thing, spot, scene))

@@ -355,7 +355,12 @@ impl Game {
                     &mut self.timeline,
                     Timeline::still(Stage::morning(&[], &[])),
                 );
-                Some((self.phase.clone(), timeline, self.clock, self.outcome.take()))
+                Some((
+                    self.phase.clone(),
+                    timeline,
+                    self.clock,
+                    self.outcome.take(),
+                ))
             }
         };
         self.visit = Some(Visit {

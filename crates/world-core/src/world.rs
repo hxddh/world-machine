@@ -248,12 +248,8 @@ mod tests {
             World::from_history(baseline.clone(), vec![event(1, vec![]), event(1, vec![])])
                 .is_err()
         );
-        assert!(
-            World::from_history(baseline.clone(), vec![event(1, vec![EventId(1)])]).is_err()
-        );
-        assert!(
-            World::from_history(baseline.clone(), vec![event(1, vec![EventId(9)])]).is_err()
-        );
+        assert!(World::from_history(baseline.clone(), vec![event(1, vec![EventId(1)])]).is_err());
+        assert!(World::from_history(baseline.clone(), vec![event(1, vec![EventId(9)])]).is_err());
         let mut at_max = World::from_history(baseline, vec![event(u64::MAX, vec![])]).unwrap();
         assert!(at_max.execute(&actions, &give(2, 1)).is_err());
         let (mut fresh, actions) = self::world();

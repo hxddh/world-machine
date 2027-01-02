@@ -81,7 +81,9 @@ pub fn open(files: Files, cx: &mut App) {
     let kept = settings.window.filter(|place| place.reachable(&displays));
     let bounds = match kept {
         Some(place) => {
-            let screen = displays.iter().find(|display| place.reachable(&[**display]));
+            let screen = displays
+                .iter()
+                .find(|display| place.reachable(&[**display]));
             let (width, height) = match screen {
                 Some(display) => (
                     place.width.min(display.width).max(760.0),
@@ -832,32 +834,31 @@ impl Render for HarbourWindow {
             Some(_) => CursorStyle::ClosedHand,
             None => CursorStyle::Arrow,
         };
-        let root =
-            div()
-                .id("harbour")
-                .size_full()
-                .relative()
-                .overflow_hidden()
-                .bg(rgb(0xb9dfec))
-                .font_family(text::typeface(self.tongue))
-                .font_weight(FontWeight::NORMAL)
-                .text_color(rgb(INK))
-                .role(Role::Group)
-                .aria_label(self.told())
-                .track_focus(&self.focus)
-                .on_key_down(cx.listener(Self::key))
-                .on_action(cx.listener(|this, _: &ShowAlbum, window, cx| {
-                    if this.table.game.visiting().is_none() {
-                        this.show(Over::Album(0), window, cx);
-                    }
-                }))
-                .on_action(cx.listener(|this, _: &ShowSettings, window, cx| {
-                    this.show(Over::Settings, window, cx)
-                }))
-                .on_action(cx.listener(|this, _: &Paste, window, cx| this.paste(window, cx)))
-                .on_action(|_: &FullScreen, window, _| window.toggle_fullscreen())
-                .on_action(|_: &NextControl, window, cx| window.focus_next(cx))
-                .on_action(|_: &LastControl, window, cx| window.focus_prev(cx));
+        let root = div()
+            .id("harbour")
+            .size_full()
+            .relative()
+            .overflow_hidden()
+            .bg(rgb(0xb9dfec))
+            .font_family(text::typeface(self.tongue))
+            .font_weight(FontWeight::NORMAL)
+            .text_color(rgb(INK))
+            .role(Role::Group)
+            .aria_label(self.told())
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(Self::key))
+            .on_action(cx.listener(|this, _: &ShowAlbum, window, cx| {
+                if this.table.game.visiting().is_none() {
+                    this.show(Over::Album(0), window, cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &ShowSettings, window, cx| {
+                this.show(Over::Settings, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &Paste, window, cx| this.paste(window, cx)))
+            .on_action(|_: &FullScreen, window, _| window.toggle_fullscreen())
+            .on_action(|_: &NextControl, window, cx| window.focus_next(cx))
+            .on_action(|_: &LastControl, window, cx| window.focus_prev(cx));
         if !shown {
             return root.child(panels::over(self, k, window, cx));
         }

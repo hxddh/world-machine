@@ -47,13 +47,7 @@ impl App {
 
     /// Opens raw bytes from storage, distinguishing corrupt compressed saves
     /// from an empty save, and choosing whether a finished day wakes to dawn.
-    pub fn open_bytes(
-        seed: u64,
-        raw: Vec<u8>,
-        tongue: Tongue,
-        calm: bool,
-        wake: bool,
-    ) -> Self {
+    pub fn open_bytes(seed: u64, raw: Vec<u8>, tongue: Tongue, calm: bool, wake: bool) -> Self {
         let had = !raw.is_empty();
         let text = unpack(raw);
         Self::open_save(seed, text.as_deref(), had, tongue, calm, wake)
@@ -518,7 +512,10 @@ mod tests {
         let packed = app.bytes.clone();
         let save = unpack(packed.clone()).expect("packed save unpacks");
         assert!(save.len() > 3 * packed.len());
-        assert_eq!(unpack(save.clone().into_bytes()).as_deref(), Some(save.as_str()));
+        assert_eq!(
+            unpack(save.clone().into_bytes()).as_deref(),
+            Some(save.as_str())
+        );
         let broken = App::new(9, &save[..save.len() / 2], Tongue::English, true);
         assert!(broken.lost && !app.lost);
         let corrupt_packed = App::open_bytes(
