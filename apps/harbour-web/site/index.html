@@ -88,9 +88,9 @@ button.strong{background:var(--deep);border-color:var(--deep);color:var(--paper)
 <div id="strip" class="card" role="status" hidden></div>
 <button id="skip" hidden></button>
 <section id="done" class="card" role="status" hidden><canvas width="288" height="240"></canvas><div><h2></h2><p></p><p class="faint"></p></div><nav></nav></section>
-<section id="album" class="sheet" role="dialog" aria-modal="true" aria-labelledby="count" tabindex="-1" hidden><header><h1 id="count"></h1><button class="strong"></button></header><div id="tiles"><div id="seen"></div><h2></h2><div id="unseen"></div><p id="later"></p></div></section>
+<section id="album" class="sheet" role="dialog" aria-modal="true" aria-labelledby="count" tabindex="-1" hidden><header><h1 id="count"></h1><button id="postcard"></button><button id="close-album" class="strong"></button></header><div id="tiles"><div id="seen"></div><h2></h2><div id="unseen"></div><p id="later"></p></div></section>
 <section id="look" class="sheet" role="dialog" aria-modal="true" aria-labelledby="title" tabindex="-1" hidden><div class="box card"><canvas width="1056" height="660"></canvas><img hidden alt=""><h2 id="title"></h2><p></p><p class="why"></p><div class="row"></div></div></section>
-<section id="set" class="sheet" role="dialog" aria-modal="true" tabindex="-1" hidden><div class="box card" style="max-width:440px"><div class="set"></div><p class="sure" hidden></p><p class="how" hidden></p><div class="row"></div><a href="licences.txt" target="_blank" rel="noopener"></a></div></section>
+<section id="set" class="sheet" role="dialog" aria-modal="true" tabindex="-1" hidden><div class="box card" style="max-width:440px"><div class="set"></div><p class="sure" hidden></p><p class="how" hidden></p><div class="row"></div><input id="import-file" type="file" accept=".world,.json" hidden><a href="licences.txt" target="_blank" rel="noopener"></a></div></section>
 <div id="load">⋯</div>
 <script src="wasm.js"></script>
 <script src="game.js"></script>

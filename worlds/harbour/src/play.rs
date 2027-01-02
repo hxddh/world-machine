@@ -25,8 +25,10 @@ use crate::marks;
 use crate::{Scene, Words};
 
 mod chain;
+mod idle;
 mod photo;
 pub use chain::act_out;
+pub use idle::pastime_in;
 
 /// What about an actor a scene can move.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -542,7 +544,9 @@ impl Timeline {
     pub fn heard(&self, from: f32, to: f32) -> impl Iterator<Item = Sound> + '_ {
         self.sounds
             .iter()
-            .filter(move |(at, _)| from < *at && *at <= to)
+            .filter(move |(at, _)| {
+                (from < *at || (from == 0.0 && *at == 0.0 && to > 0.0)) && *at <= to
+            })
             .map(|(_, sound)| *sound)
     }
 
@@ -691,120 +695,7 @@ pub fn last_night(placed: &[(usize, usize)], marks: &[&str]) -> Timeline {
 /// steps and back, sits for a while, or the gull goes for a look. Everyone
 /// ends where they began.
 pub fn pastime(from: Stage, turn: u64, placed: &[(usize, usize)]) -> Timeline {
-    if !placed.is_empty() && !turn.is_multiple_of(3) {
-        let (thing, spot) = placed[(turn / 2) as usize % placed.len()];
-        return use_of(from, thing, spot, turn);
-    }
-    let mut hand = Hand::new(from, 0);
-    // Whoever has a seat of their own keeps it.
-    let who = (0..RESIDENTS.len())
-        .map(|next| Actor::resident((turn as usize * 5 + next) % RESIDENTS.len()))
-        .find(|who| hand.stage.get(*who).pose() == Pose::Stand)
-        .unwrap_or(Actor::GULL);
-    let (x, y) = (hand.stage.x(who), hand.stage.y(who));
-    let face = hand.stage.get(who).get(Part::Face);
-    let (pose, near) = (
-        hand.stage.get(who).get(Part::Pose),
-        hand.stage.get(who).get(Part::Near),
-    );
-    match turn % 5 {
-        0 | 3 => {
-            let away = if turn.is_multiple_of(2) { 64.0 } else { -58.0 };
-            hand.walk(who, x + away, y, 110.0);
-            hand.now += 1.6;
-            hand.look(who, x);
-            hand.now += 0.9;
-            hand.walk(who, x, y, 110.0);
-        }
-        1 => {
-            hand.set(who, Part::Pose, Pose::Sit as u8 as f32);
-            hand.now += 5.0;
-            hand.set(who, Part::Pose, 0.0);
-        }
-        2 => {
-            hand.fly((PERCH.0 - 330.0, 190.0), 300.0, true);
-            hand.fly((PERCH.0 - 560.0, 250.0), 300.0, true);
-            hand.fly(PERCH, 300.0, false);
-            hand.set(Actor::GULL, Part::Face, -1.0);
-        }
-        _ => {
-            hand.look(who, x - face);
-            hand.now += 1.2;
-            hand.mood(who, Mood::Note, 1.5);
-            hand.now += 1.5;
-        }
-    }
-    hand.set(who, Part::Face, face);
-    hand.set(who, Part::Pose, pose);
-    hand.set(who, Part::Near, near);
-    hand.set(Actor::GULL, Part::Near, 0.0);
-    let end = hand.now;
-    hand.made.finish(end)
-}
-
-/// Someone who is near goes and does what one does with `thing`, and goes
-/// home again.
-fn use_of(from: Stage, thing: usize, spot: usize, turn: u64) -> Timeline {
-    let mut hand = Hand::new(from, spot);
-    let actor = Actor::thing(thing);
-    let (x, y) = (hand.stage.x(actor), hand.at.y);
-    let mut near: Vec<Actor> = (0..RESIDENTS.len())
-        .map(Actor::resident)
-        .filter(|who| hand.stage.get(*who).pose() == Pose::Stand)
-        .collect();
-    near.sort_by(|a, b| {
-        let far = |who: &Actor| (hand.stage.x(*who) - x).hypot((hand.stage.y(*who) - y) * 2.0);
-        far(a).total_cmp(&far(b))
-    });
-    let Some(who) = near.get(turn as usize % 3).copied() else {
-        return hand.made;
-    };
-    let before = *hand.stage.get(who);
-    let side = if before.get(Part::X) < x { -1.0 } else { 1.0 };
-    let id = THINGS[thing].id;
-    let on = matches!(id, "bench" | "bed" | "tub" | "trunk" | "rug" | "seesaw");
-    let beside = if on { 0.0 } else { side * 62.0 };
-    hand.walk(who, x + beside, y + if on { 1.0 } else { 5.0 }, 190.0);
-    hand.set(who, Part::Face, -side);
-    let (sound, mood, long) = match id {
-        "bed" => (Some("snore"), Mood::Asleep, 4.5),
-        "bench" | "trunk" | "rug" | "seesaw" => (None, Mood::Note, 4.0),
-        "tub" => (Some("splash"), Mood::Note, 4.0),
-        "bell" => (Some("bell"), Mood::Surprise, 1.4),
-        "drum" => (Some("drum"), Mood::Note, 1.8),
-        "piano" => (Some("piano"), Mood::Note, 2.6),
-        "clock" => (Some("tick"), Mood::Wonder, 2.0),
-        "goat" => (Some("bleat"), Mood::Love, 2.2),
-        "beehive" => (Some("buzz"), Mood::Surprise, 1.2),
-        "cake" | "pot" | "jam" => (None, Mood::Love, 2.2),
-        "chess" | "telescope" | "bottle" | "signpost" => (None, Mood::Wonder, 3.0),
-        "mirror" | "statue" | "easel" | "gramophone" => (None, Mood::Idea, 2.4),
-        _ => (None, Mood::Wonder, 2.2),
-    };
-    if on {
-        let pose = if id == "bed" { Pose::Sleep } else { Pose::Sit };
-        hand.set(who, Part::Pose, pose as u8 as f32);
-        hand.set(who, Part::Near, 4.0);
-    } else if sound.is_some() {
-        hand.set(who, Part::Pose, Pose::Reach as u8 as f32);
-        hand.made.wobbles.push(Wobble {
-            who: actor,
-            part: Part::Tilt,
-            start: hand.now,
-            end: hand.now + 0.8,
-            amount: 0.05,
-            speed: 14.0,
-        });
-    }
-    if let Some(sound) = sound {
-        hand.hear(Sound::Once(sound));
-    }
-    hand.mood(who, mood, long * 0.7);
-    hand.now += long;
-    hand.walk(who, before.get(Part::X), before.get(Part::Y), 190.0);
-    hand.set(who, Part::Face, before.get(Part::Face));
-    let end = hand.now;
-    hand.made.finish(end)
+    idle::pastime_in(from, turn, placed, &[], 1)
 }
 
 /// Writes a timeline, with a clock and the stage as it will be.

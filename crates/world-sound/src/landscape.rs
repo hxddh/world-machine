@@ -229,9 +229,10 @@ impl Wind {
         if self.next_change == 0 {
             self.gust.target = self.dice.range(0.15, 1.0);
             self.wander.target = self.dice.unit();
-            self.next_change = (self.dice.range(1.5, 5.0) * rate / left.len().max(1) as f32) as u32;
+            self.next_change =
+                ((self.dice.range(1.5, 5.0) * rate / left.len().max(1) as f32) as u32).max(1);
         }
-        self.next_change -= 1;
+        self.next_change = self.next_change.saturating_sub(1);
         let gust = self.gust.step();
         let wander = self.wander.step();
         let strength = self.strength.step();

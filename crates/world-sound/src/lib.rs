@@ -104,6 +104,9 @@ struct Said {
     right: f32,
 }
 
+/// The most voices or noises played at once.
+const MAX_SAID: usize = 12;
+
 /// The whole mix.
 pub struct Engine {
     rate: f32,
@@ -123,6 +126,11 @@ pub struct Engine {
     noises: [Vec<f32>; 2],
     limit: f32,
     limit_release: f32,
+    /// Leftover interleaved samples when a caller asks for a buffer that is
+    /// not a multiple of `SLICE` frames, so output does not depend on chunking.
+    pending: [f32; SLICE * 2],
+    pending_at: usize,
+    pending_len: usize,
 }
 
 /// How each channel is trimmed so that at a gain of 1 it is as loud as its
@@ -144,6 +152,11 @@ impl Engine {
     /// A silent graph at `rate` samples a second, its choices seeded by
     /// `seed`. Nothing sounds until it has levels, and a scene or an act.
     pub fn new(rate: f32, seed: u64) -> Self {
+        let rate = if rate.is_finite() && rate > 0.0 {
+            rate.clamp(8_000.0, 384_000.0)
+        } else {
+            RATE as f32
+        };
         let control = rate / SLICE as f32;
         let slice = || [vec![0.0; SLICE], vec![0.0; SLICE]];
         Self {
@@ -156,7 +169,7 @@ impl Engine {
             music: music::Music::new(rate, seed, control),
             land: landscape::Landscape::new(rate, seed, control),
             pool: Pool::new(40),
-            said: Vec::with_capacity(12),
+            said: Vec::with_capacity(MAX_SAID),
             room: Room::new(rate),
             buses: std::array::from_fn(|_| slice()),
             ambience: slice(),
@@ -164,6 +177,9 @@ impl Engine {
             noises: slice(),
             limit: 1.0,
             limit_release: 1.0 - dsp::decay(0.25, rate),
+            pending: [0.0; SLICE * 2],
+            pending_at: 0,
+            pending_len: 0,
         }
     }
 
@@ -185,7 +201,11 @@ impl Engine {
             }
             Command::Levels(levels) => {
                 for (channel, gain) in self.channels.iter_mut().zip(levels.gains()) {
-                    channel.target = gain.clamp(0.0, 2.0);
+                    channel.target = if gain.is_finite() {
+                        gain.clamp(0.0, 2.0)
+                    } else {
+                        0.0
+                    };
                 }
             }
             Command::Say { samples, place } => self.say(samples, place, false),
@@ -196,7 +216,8 @@ impl Engine {
     fn say(&mut self, samples: Vec<f32>, place: f32, noise: bool) {
         // Twelve at once is a din; a thirteenth is not heard, rather than
         // cutting anyone off.
-        if self.said.len() < self.said.capacity() {
+        if self.said.len() < MAX_SAID {
+            let place = if place.is_finite() { place } else { 0.0 };
             let (left, right) = pan(place);
             self.said.push(Said {
                 noise,
@@ -210,14 +231,41 @@ impl Engine {
 
     /// Fills `out` with interleaved stereo samples, left then right.
     pub fn render(&mut self, out: &mut [f32]) {
-        for frames in out.chunks_mut(SLICE * 2) {
-            self.render_slice(frames);
+        let mut cursor = 0;
+        let want = out.len() & !1;
+        if self.pending_at < self.pending_len {
+            let take = (self.pending_len - self.pending_at).min(want);
+            out[..take].copy_from_slice(&self.pending[self.pending_at..self.pending_at + take]);
+            self.pending_at += take;
+            cursor += take;
+            if self.pending_at >= self.pending_len {
+                self.pending_at = 0;
+                self.pending_len = 0;
+            }
+        }
+        while cursor + SLICE * 2 <= want {
+            self.render_slice(&mut out[cursor..cursor + SLICE * 2]);
+            cursor += SLICE * 2;
+        }
+        if cursor < want {
+            let mut full = [0.0_f32; SLICE * 2];
+            self.render_slice(&mut full);
+            let take = want - cursor;
+            out[cursor..want].copy_from_slice(&full[..take]);
+            self.pending[..SLICE * 2 - take].copy_from_slice(&full[take..]);
+            self.pending_at = 0;
+            self.pending_len = SLICE * 2 - take;
         }
     }
 
     /// Renders `seconds` of sound, interleaved stereo.
     pub fn render_seconds(&mut self, seconds: f32) -> Vec<f32> {
-        let mut out = vec![0.0; (seconds * self.rate) as usize * 2];
+        let frames = if seconds.is_finite() && seconds > 0.0 {
+            (seconds * self.rate) as usize
+        } else {
+            0
+        };
+        let mut out = vec![0.0; frames * 2];
         self.render(&mut out);
         out
     }
@@ -343,5 +391,60 @@ mod tests {
             .render_seconds(0.5)
             .iter()
             .all(|sample| sample.abs() < 1e-9));
+    }
+
+    #[test]
+    fn chunk_size_does_not_change_what_is_heard() {
+        let scene = Scene {
+            tune: Tune::of([0x5da2cf, 0xdceadf, 0x8fb58a, 0x2f7f98, 0xfff0c4]),
+            hour: 14.0,
+            sky: Sky::Clear,
+            festival: false,
+        };
+        let levels = Levels {
+            music: 0.25,
+            ambience: 0.35,
+            voices: 0.4,
+            interface: 0.4,
+        };
+        let render_in = |chunk_frames: usize| {
+            let mut engine = Engine::new(RATE as f32, 7);
+            engine.apply(Command::Levels(levels));
+            engine.apply(Command::Scene(Some(scene.clone())));
+            let mut out = vec![0.0; 4_410 * 2];
+            for chunk in out.chunks_mut(chunk_frames * 2) {
+                engine.render(chunk);
+            }
+            out
+        };
+        let a = render_in(256);
+        let b = render_in(441);
+        let max_diff = a
+            .iter()
+            .zip(&b)
+            .fold(0.0_f32, |m, (x, y)| m.max((x - y).abs()));
+        assert!(max_diff == 0.0, "chunk-size drift: {max_diff}");
+    }
+
+    #[test]
+    fn invalid_rates_and_nans_stay_finite() {
+        assert!(effect("bell", 1, f32::NAN).is_none());
+        assert!(effect("bell", 1, 0.0).is_none());
+        assert!(babble(1, 3, 0, -1.0).is_empty());
+        let mut engine = Engine::new(f32::NAN, 3);
+        engine.apply(Command::Levels(Levels {
+            music: f32::NAN,
+            ambience: 0.3,
+            voices: 0.4,
+            interface: 0.4,
+        }));
+        engine.apply(Command::Noise {
+            samples: vec![0.1; 64],
+            place: f32::NAN,
+        });
+        assert!(engine
+            .render_seconds(0.1)
+            .iter()
+            .all(|sample| sample.is_finite()));
     }
 }

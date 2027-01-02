@@ -23,14 +23,17 @@
   let sorry = '', until = 0;
   // Words over the harbour for a while: something that cannot be done.
   const tell = name => { sorry = name; until = performance.now() + 9000 };
-  const begin = save => {
-    let text = new Uint8Array();
-    try { text = (save || '')[0] === '{' ? new TextEncoder().encode(save) : Uint8Array.from(atob(save), c => c.charCodeAt(0)) } catch {}
+  const begin = (save, wake = true) => {
+    let text = new Uint8Array(), broken = false;
+    if (save) {
+      try { text = save[0] === '{' ? new TextEncoder().encode(save) : Uint8Array.from(atob(save), c => c.charCodeAt(0)) }
+      catch { broken = true }
+    }
     const at = text.length ? wasm.room(text.length) : 0;
-    new Uint8Array(wasm.memory.buffer).set(text, at);
-    wasm.begin(Date.now() % 1e9 + Math.random() * 1e6 | 0, at, text.length, LANGS.indexOf(lang), calm ? 1 : 0);
+    if (text.length) new Uint8Array(wasm.memory.buffer).set(text, at);
+    (wake ? wasm.begin : wasm.reload)(Date.now() % 1e9 + Math.random() * 1e6 | 0, at, text.length, LANGS.indexOf(lang), calm ? 1 : 0);
     // One that cannot be read is put aside, not lost.
-    if (wasm.lost()) keep.set('save.aside', save);
+    if (broken || wasm.lost()) keep.set('save.aside', save);
   };
   begin(keep.get('save'));
 
@@ -43,7 +46,7 @@
     const at = wasm.room(name.length);
     new Uint8Array(wasm.memory.buffer).set(name, at);
     if (!wasm.visit(at, name.length)) tell('badlink');
-    history.replaceState(null, '', location.pathname + location.search);
+    try { history.replaceState(null, '', location.pathname + location.search) } catch {}
     return true;
   }
   opened(); addEventListener('hashchange', () => { if (opened()) open(null) });
@@ -108,8 +111,8 @@
     if (!it || it.key !== key) it = laid = { key, box, sheets: [] };
     if (!it.sheets[night]) {
       const [l, t, r, f, scale] = box, sheet = document.createElement('canvas');
-      const k = Math.min(scale * dots, 4096 / (r - l), Math.sqrt(12e6 / ((r - l) * (f - t))));
-      sheet.width = Math.ceil((r - l) * k); sheet.height = Math.ceil((f - t) * k);
+      const k = Math.min(scale * dots, 4096 / Math.max(1, r - l), Math.sqrt(12e6 / Math.max(1, (r - l) * (f - t))));
+      sheet.width = Math.max(1, Math.ceil((r - l) * k)); sheet.height = Math.max(1, Math.ceil((f - t) * k));
       const on = sheet.getContext('2d');
       on.setTransform(k, 0, 0, k, -l * k, -t * k);
       draw(on, strokes(wasm.place(night, l, t, r, f)));
@@ -122,12 +125,14 @@
     pen.drawImage(it.sheets[night], l, t, it.sheets[night].width / it.k, it.sheets[night].height / it.k);
   }
 
+  const pins = $('#pins'), pool = { pin: [], said: [] };
   function size() {
-    wide = innerWidth; high = innerHeight;
+    wide = Math.max(1, innerWidth); high = Math.max(1, innerHeight);
     dots = Math.min(devicePixelRatio || 1, most, Math.sqrt(12e6 / (wide * high)));
-    sea.width = Math.round(wide * dots); sea.height = Math.round(high * dots);
+    sea.width = Math.max(1, Math.round(wide * dots)); sea.height = Math.max(1, Math.round(high * dots));
     const k = Math.min(1.35, Math.max(.86, Math.min(high / 860, wide / 1280)));
     document.documentElement.style.setProperty('--k', k);
+    for (const list of Object.values(pool)) for (const it of list) it.size = null;
     wasm.resize(wide, high);
     laid = null;
   }
@@ -142,7 +147,6 @@
     sea.setAttribute('aria-label', words.harbour);
   };
   say();
-  const pins = $('#pins'), pool = { pin: [], said: [] };
   function show(kind, all, above) {
     all.forEach((one, i) => {
       let it = pool[kind][i];
@@ -164,11 +168,17 @@
     const w = canvas.width, h = canvas.height, at = wasm.picture(scene, w, h);
     canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(wasm.memory.buffer.slice(at, at + w * h * 4)), w, h), 0, 0);
   }
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
 
   // ---- panels ----
-  let over = null, state, was = '', from = null;
+  let over = null, state, was = '', from = null, holds = null;
   const open = name => {
     if (name && !over) from = document.activeElement;
+    if (name) holds = null;
     for (const it of ['album', 'look', 'set']) {
       $('#' + it).hidden = it !== name && !(name === 'look' && it === 'album' && lookFrom);
       $('#' + it).inert = it !== name;
@@ -190,7 +200,9 @@
   const watch = new IntersectionObserver(all => { for (const it of all) if (it.isIntersecting) { watch.unobserve(it.target); queue.push(it.target) } }, { rootMargin: '200px' });
   function album() {
     lookFrom = false; queue = [];
-    $('#album h1').textContent = state.count; $('#album header button').textContent = words.back;
+    $('#album h1').textContent = state.count;
+    $('#postcard').textContent = words.postcard;
+    $('#close-album').textContent = words.back;
     const { seen, unseen, later } = ask(wasm.album());
     const tile = scene => {
       const page = ask(wasm.page(scene)), tile = document.createElement(page.seen ? 'button' : 'div'), shot = document.createElement('canvas');
@@ -209,13 +221,18 @@
     open('album'); $('#tiles').scrollTop = 0;
   }
   const letters = {};
-  // The typeface of the words in a moving picture: only fetched for one.
-  const typeface = () => letters[lang] ||= new Promise((done, fail) => {
-    const it = document.createElement('script');
-    it.src = `fonts/${lang}.js`; it.onerror = () => { delete letters[lang]; fail() };
-    it.onload = () => done(Uint8Array.from(atob(HARBOUR_LETTERS), c => c.charCodeAt(0)));
-    document.head.append(it);
-  });
+  let fontLoad = Promise.resolve();
+  // The typeface of the words in a moving picture: only fetched for one, serialized so globals never collide.
+  const typeface = () => {
+    const l = lang;
+    return letters[l] ||= (fontLoad = fontLoad.catch(() => {}).then(() => new Promise((done, fail) => {
+      const it = document.createElement('script');
+      it.src = `fonts/${l}.js`;
+      it.onerror = () => { delete letters[l]; fail() };
+      it.onload = () => done(Uint8Array.from(atob(HARBOUR_LETTERS), c => c.charCodeAt(0)));
+      document.head.append(it);
+    })));
+  };
   // Makes the picture that is looked at move, a little at a time, and then
   // offers it: to another app where there is a way to, or as a file.
   async function moving(scene, title, button) {
@@ -235,7 +252,7 @@
         if (shown !== still) return;
       }
     } catch { if (shown === still) { button.textContent = words.moving; button.disabled = false } return }
-    const made = new Uint8Array(wasm.memory.buffer).slice(wasm.film_file(), wasm.film_file() + wasm.bytes_size());
+    const at = wasm.film_file(), made = new Uint8Array(wasm.memory.buffer).slice(at, at + wasm.bytes_size());
     const gif = new File([made], name, { type: 'image/gif' }), url = URL.createObjectURL(gif);
     const image = $('#look img'); image.src = url; image.alt = title; image.hidden = false; $('#look canvas').hidden = true;
     for (const it of ['h2', 'p', '.why']) $('#look ' + it).hidden = true; // It says them itself.
@@ -282,6 +299,10 @@
     const send = [visit ? words.reply : words.invite, e => invite(e.currentTarget)];
     buttons($('#done nav'), visit === 1 ? [next] : visit ? [send, next] : [[words.more, () => wasm.once_more()], send, next]);
   }
+  function exportSave() {
+    const at = wasm.export_save(), bytes = new Uint8Array(wasm.memory.buffer).slice(at, at + wasm.bytes_size());
+    download(new Blob([bytes], { type: 'application/json' }), 'Harbour.world');
+  }
   function settings(sure) {
     lookFrom = false;
     // Everything in it is made anew: the keyboard stays where it was.
@@ -306,16 +327,29 @@
     $('#set .sure').textContent = words.sure; $('#set .sure').hidden = sure !== true;
     buttons($('#set .row'), sure === true
       ? [[words.cancel, () => settings()], [words.yes, () => { begin(''); listen(); open(null) }, true]]
-      : [[words.over, () => settings(true)], [words.close, () => open(null), true]]);
+      : [[words.export, exportSave], [words.import, () => $('#import-file').click()], [words.over, () => settings(true)], [words.close, () => open(null), true]]);
     $('#set a').textContent = words.licences; $('#set').setAttribute('aria-label', words.settings);
     if (over !== 'set') open('set'); else $('#set').querySelectorAll('button')[at]?.focus();
   }
-  $('#toset').onclick = () => settings(); $('#toalbum').onclick = () => state.visit ? wasm.home() : album();
-  $('#album header button').onclick = () => open(null);
+  $('#import-file').onchange = async e => {
+    const file = e.target.files?.[0]; e.target.value = '';
+    if (!file) return;
+    const raw = new Uint8Array(await file.arrayBuffer());
+    const at = raw.length ? wasm.room(raw.length) : 0;
+    if (raw.length) new Uint8Array(wasm.memory.buffer).set(raw, at);
+    if (wasm.import_save(at, raw.length)) { listen(); open(null) }
+    else { open(null); tell('importbad') }
+  };
+  $('#postcard').onclick = () => {
+    const at = wasm.postcard(1500, 960), bytes = new Uint8Array(wasm.memory.buffer).slice(at, at + wasm.bytes_size());
+    if (bytes.length) download(new Blob([bytes], { type: 'image/png' }), 'Harbour.png');
+  };
+  $('#toset').onclick = () => settings();
+  $('#toalbum').onclick = () => { if (!state) return; state.visit ? wasm.home() : album() };
+  $('#close-album').onclick = () => open(null);
   $('#skip').onclick = () => wasm.go_on();
-  
+
   // ---- the hand ----
-  let holds = null;
   sea.addEventListener('pointerdown', e => {
     if (over || again() || (holds !== null && holds !== e.pointerId)) return;
     e.preventDefault(); sea.focus({ preventScroll: true }); listen();
@@ -325,9 +359,9 @@
   sea.addEventListener('pointermove', e => { if (!over && (holds === null || holds === e.pointerId)) wasm.touch(1, e.clientX, e.clientY, +(e.pointerType !== 'mouse')) });
   // Only the end of a touch lets a page be heard.
   for (const name of ['pointerup', 'click']) addEventListener(name, () => listen(), true);
-  for (const [name, kind] of [['pointerup', 2], ['pointercancel', 3]]) sea.addEventListener(name, e => { if (holds === e.pointerId) { holds = null; wasm.touch(kind, e.clientX, e.clientY, +(e.pointerType !== 'mouse')) } });
+  for (const [name, kind] of [['pointerup', 2], ['pointercancel', 3], ['lostpointercapture', 3]]) sea.addEventListener(name, e => { if (holds === e.pointerId) { holds = null; wasm.touch(kind, e.clientX, e.clientY, +(e.pointerType !== 'mouse')) } });
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!state || e.metaKey || e.ctrlKey || e.altKey) return;
     listen(); again();
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (over) { if (e.key === 'Escape') { if (over === 'look' && lookFrom) { lookFrom = false; open('album') } else open(null) } return }
@@ -351,15 +385,21 @@
       out = new Out();
     }
     if (!out) return;
-    if (out.state !== 'running' && sound) out.resume().catch(() => {});
+    if (!sound) {
+      wasm.listen(out.sampleRate, 0, +music);
+      if (out.state === 'running') out.suspend().catch(() => {});
+      return;
+    }
+    if (out.state !== 'running') out.resume().catch(() => {});
     wasm.listen(out.sampleRate, +sound, +music);
   }
   function hear() {
-    if (!out || out.state !== 'running') return;
+    if (!out || !sound || out.state !== 'running') return;
     const some = 2048;
     if (next < out.currentTime) next = out.currentTime + .03;
     for (let n = 0; n < 4 && next < out.currentTime + .16; n++) {
-      const heard = new Float32Array(wasm.memory.buffer, wasm.hear(some), some * 2), sheet = out.createBuffer(2, some, out.sampleRate);
+      const at = wasm.hear(some);
+      const heard = new Float32Array(wasm.memory.buffer, at, some * 2), sheet = out.createBuffer(2, some, out.sampleRate);
       for (let side = 0; side < 2; side++) { const line = sheet.getChannelData(side); for (let i = 0; i < some; i++) line[i] = heard[i * 2 + side] }
       const it = out.createBufferSource(); it.buffer = sheet; it.connect(out.destination); it.start(next); next += some / out.sampleRate;
     }
@@ -372,7 +412,7 @@
   addEventListener('storage', e => { if (e.key === 'harbour.save' && e.newValue) stale = true });
   function again() {
     if (!stale) return false;
-    stale = false; begin(keep.get('save')); wasm.resize(wide, high); listen(); open(null);
+    stale = false; begin(keep.get('save'), false); wasm.resize(wide, high); listen(); open(null);
     return true;
   }
   addEventListener('focus', again);
@@ -391,13 +431,13 @@
     requestAnimationFrame(beat);
     // While the harbour only breathes, half as often is as good.
     if (state && !over && !state.lively && now - last < 30) return;
-    // A device that cannot keep up is given fewer dots to fill.
-    const took = now - last;
-    slow = Math.max(0, slow + (took > 42 && took < 400 ? took : -took));
-    if (slow > 900 && dots > 1) { slow = 0; most = Math.max(1, dots - .5); size() }
-    const seconds = Math.min(.1, (now - last) / 1000); last = now;
+    const took = Math.max(0, now - last);
+    const seconds = Math.min(.1, took / 1000); last = now;
     if (over === 'album') { hear(); const shot = queue.shift(); if (shot) picture(shot, shot.scene); return }
     if (over) { hear(); return }
+    // A device that cannot keep up is given fewer dots to fill.
+    slow = Math.max(0, slow + (took > 42 && took < 400 ? took : -took));
+    if (slow > 900 && dots > 1) { slow = 0; most = Math.max(1, dots - .5); size() }
     // A copy: painting the place writes over them.
     const moving = strokes(wasm.tick(seconds)).slice();
     state = ask(wasm.state());
@@ -417,7 +457,7 @@
     $('#skip').hidden = !['chain', 'again', 'last'].includes(state.phase);
     if (state.phase !== was) {
       was = state.phase; $('#done').hidden = was !== 'done';
-      if (was === 'done') done(state.said, state.visit);
+      if (was === 'done') done(state.said || { title: '', page: '', trail: [], scene: null }, state.visit);
     }
     if (wasm.unsaved() && !stale && !keep.set('save', packed()) && !warned) { warned = true; tell('notkept') }
   }

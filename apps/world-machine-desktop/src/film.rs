@@ -184,11 +184,12 @@ impl Film {
             let mut pen = Pen::new();
             pen.card(from, over, w, h, size * 0.6, hex(PAPER));
             let tail = size * 0.4;
+            let tail_x = x.clamp(from + size * 0.8, (from + w - size * 0.8).max(from + size * 0.8));
             pen.poly(
                 &[
-                    (x - tail, foot - 1.0),
-                    (x + tail, foot - 1.0),
-                    (x, foot + tail),
+                    (tail_x - tail, foot - 1.0),
+                    (tail_x + tail, foot - 1.0),
+                    (tail_x, foot + tail),
                 ],
                 hex(PAPER),
             );
@@ -253,9 +254,12 @@ fn under(letters: &Lettering, page: &Page, tongue: Tongue, width: u32) -> Pixmap
     let wide = width as f32;
     let (large, small, edge) = (wide / 21.0, wide / 28.0, wide / 30.0);
     let mut pen = Pen::new();
-    let mut y = edge * 0.5 + large;
+    let mut y = edge * 0.5;
     let title = scene.title.of(tongue);
-    letters.write(&mut pen, title, large, (edge, y), hex(INK));
+    for line in letters.lines(title, large, wide - edge * 2.0) {
+        y += large * 1.15;
+        letters.write(&mut pen, &line, large, (edge, y), hex(INK));
+    }
     y += small * 0.45;
     for line in letters.lines(scene.caption.of(tongue), small, wide - edge * 2.0) {
         y += small * 1.4;

@@ -3,7 +3,7 @@
 # benchlight | bench | light
 = 各坐一头 / One end each / 端と端
 > 吵了三天的两个人，灯塔下只有一条长椅。 / Three days into a quarrel, and only one bench by the lighthouse. / けんかして三日目のふたり。灯台の下にベンチはひとつだけ。
-? 有两个人三天没说话了。给他们一个不得不挨着的地方。 / Two people have not spoken for three days. They need somewhere they can’t help sitting together. / 三日も口をきいていないふたりがいる。いやでも隣り合う場所があれば。
+? 有两个人三天没说话了。灯塔底下，给他们一个不得不挨着的地方。 / Two people have not spoken for three days. By the lighthouse, they need somewhere they can’t help sitting together. / 三日も口をきいていないふたりがいる。灯台の下に、いやでも隣り合う場所があれば。
 sit evan -50 left | sit emma 50 right
 mood evan cross ; mood emma cross ; wait 0.9
 say emma 那个派是你吃的。 / You ate my pie. / あのパイ、食べたでしょ。
@@ -344,7 +344,7 @@ string x kite cut ; to kite lift=0 0.3 ; pose evan stand ; pose mia cheer ; wait
 # kitetree | kite | tree
 = 叠罗汉 / Three high / 三段肩車
 > 三个人够不着的，一只鸟够得着。 / Three people could not reach it. One bird could. / 三人で届かなくて、一羽で届いた。
-? 三个人叠起来，差一点点就够着了。 / Three people high, and still just short. / 三人重なっても、あとほんの少し届かない。
+? 三个人在大树下叠起来，差一点点就够着了。 / Three people high under the big tree, and still just short. / 大きな木の下で三人重なっても、あとほんの少し届かない。
 to kite x=-96 lift=190 0.6 ; to kite near=80 0
 walk jonas 40 | walk evan 110 | walk mia 160
 look jonas left ; look evan left ; look mia left

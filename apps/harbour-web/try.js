@@ -87,6 +87,9 @@ const must = (is, what) => { if (!is) throw new Error(what) };
   async function album() {
     let page = await open(desk, 'days.json');
     await shot(page, 'later'); await page.click('#toalbum'); await page.waitForTimeout(1500); await shot(page, 'album');
+    const [card] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('#postcard')]);
+    must(/\.png$/.test(card.suggestedFilename()), `not a postcard: ${card.suggestedFilename()}`);
+    await card.saveAs(path.join(out, 'postcard.png'));
     await page.evaluate(() => document.querySelector('#unseen').scrollIntoView()); await page.waitForTimeout(700); await shot(page, 'rumours');
     await page.context().close();
     page = await open(phone, 'days.json');
@@ -143,10 +146,18 @@ const must = (is, what) => { if (!is) throw new Error(what) };
     await page.bringToFront(); await page.evaluate(() => dispatchEvent(new Event('focus')));
     await page.waitForTimeout(500);
     must((await state(page)).count === (await state(other)).count && (await kept(page)).length > left.length / 2, 'one window undid the other');
+    // Export and import a portable .world save.
+    await page.click('#toset');
+    const [exported] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#set .row button:nth-child(1)')]);
+    must(/\.world$/.test(exported.suggestedFilename()), `not a world save: ${exported.suggestedFilename()}`);
+    const savePath = path.join(out, 'exported.world');
+    await exported.saveAs(savePath);
+    await page.setInputFiles('#import-file', savePath);
+    await page.waitForSelector('#set', { state: 'hidden', timeout: 3000 });
     // The keyboard stays in what is open, and comes back out of it.
     await page.focus('#toalbum'); await page.keyboard.press('Enter');
     must(await page.evaluate(() => document.activeElement.id === 'album' && document.querySelector('#sea').inert), 'the album has not the keyboard');
-    await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
     must(await page.isVisible('#look'), 'no page opened');
     await page.keyboard.press('Escape');
     must(await page.evaluate(() => document.activeElement.classList.contains('seen')), 'the keyboard lost its place');

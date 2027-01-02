@@ -11,7 +11,7 @@ scripts/soak.sh OUT               # the same for twenty minutes, watching memory
 | What | Where |
 | --- | --- |
 | Actions, events, causes, replay | `crates/world-core` |
-| A chain always ends, nobody acts twice in it, every link has a cause, and everything ends up where the rules say, in 1,500 of them; the tide brings what sets something off; every one of the 164 scenes can be reached, plays to its end and leaves nobody missing; a day can be had again; a link leads to the same morning and the same chain | `worlds/harbour/src/tests.rs`, `worlds/harbour/src/play/chain.rs` |
+| A chain always ends, nobody acts twice in it, every link has a cause, and everything ends up where the rules say, in 1,500 of them; the tide brings what sets something off; every one of the 176 scenes can be reached, plays to its end and leaves nobody missing; a day can be had again; a link leads to the same morning and the same chain | `worlds/harbour/src/tests.rs`, `worlds/harbour/src/play/chain.rs` |
 | Everything a scene names is drawn; whoever a photograph is of is in it; a feeling shows on every face | `worlds/harbour-art/src/tests.rs` |
 | A day from the tide to the next tide, a friend's morning, and the last night; the hand, and who looks up at what it holds; a chain is followed wherever it goes; saves, spoiled saves, one copy at a time; the album; a moving picture | `apps/world-machine-desktop/src` |
 | A day played with a finger, and the page's numbers | `apps/harbour-web/src/app.rs` |
@@ -19,7 +19,7 @@ scripts/soak.sh OUT               # the same for twenty minutes, watching memory
 | The type has every character shown; every crate is acknowledged | `apps/world-machine-desktop/tests/bundled.rs` |
 | Sound: loudness, no clicks, cost | `crates/world-sound/tests/bars.rs` |
 
-`cargo test -p world-sound --release -- --ignored write_sounds` writes the sounds to listen to.
+`cargo test -p world-sound --release -- --ignored write_sounds` writes the mix to listen to, and `cargo run --release -p world-sound --example audition` writes an offline HTML listening sheet for every effect, voice and ambience mood.
 
 ## In the window on Linux
 

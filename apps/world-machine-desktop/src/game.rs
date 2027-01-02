@@ -7,7 +7,7 @@
 use harbour::cast::Actor;
 use harbour::chain::{trail, Chain};
 use harbour::play::{
-    act_out, dawn, last_night, pastime, perform, Frame, Part, Sound, Stage, Timeline,
+    act_out, dawn, last_night, pastime_in, perform, Frame, Part, Sound, Stage, Timeline,
 };
 use harbour::{scenes, Harbour, HarbourError, Invite, Page};
 use harbour_art::Season;
@@ -47,10 +47,13 @@ pub struct Outcome {
 
 /// A friend's harbour, on the morning they sent. Nothing in it is kept.
 struct Visit {
+    invite: Invite,
     harbour: Harbour,
     /// How far the friend's own thing went, and then the visitor's.
     theirs: usize,
     ours: Option<usize>,
+    /// The player's own harbour view before opening the link, restored by `home`.
+    before: Option<(Phase, Timeline, f32, Option<Outcome>)>,
 }
 
 pub struct Game {
@@ -76,6 +79,16 @@ fn names(marks: &[String]) -> Vec<&str> {
 
 impl Game {
     pub fn new(harbour: Harbour) -> Self {
+        Self::build(harbour, true, true)
+    }
+
+    /// A harbour read back from storage: starts clean (`unsaved == false`) and
+    /// only advances a finished day when `wake` is true.
+    pub fn loaded(harbour: Harbour, wake: bool) -> Self {
+        Self::build(harbour, false, wake)
+    }
+
+    fn build(harbour: Harbour, unsaved: bool, wake: bool) -> Self {
         let mut game = Self {
             timeline: Timeline::still(Stage::morning(&[], &[])),
             own: harbour,
@@ -87,9 +100,17 @@ impl Game {
             rest: 0.0,
             turn: 0,
             calm: false,
-            unsaved: true,
+            unsaved,
         };
-        game.wake();
+        if wake {
+            game.wake();
+        } else if game.own.done() {
+            let (standing, marks) = (game.own.standing(), game.own.marks());
+            let stage = Stage::morning(&standing, &names(&marks));
+            game.show(Phase::Done, Timeline::still(stage));
+        } else {
+            game.settle();
+        }
         game
     }
 
@@ -119,6 +140,9 @@ impl Game {
     }
 
     pub fn page(&self, scene: usize) -> Option<Page> {
+        if self.unseen_in_flight() == Some(scene) {
+            return None;
+        }
         self.own.page(scene)
     }
 
@@ -127,13 +151,20 @@ impl Game {
         self.outcome.as_ref().filter(|_| self.phase == Phase::Done)
     }
 
+    /// A newly triggered scene that is still playing out in `Phase::Chain` and
+    /// should not be spoiled in the album yet.
+    pub fn unseen_in_flight(&self) -> Option<usize> {
+        let going = self.phase == Phase::Chain && self.visit.is_none();
+        going
+            .then_some(self.outcome.as_ref())
+            .flatten()
+            .and_then(|it| it.scene)
+    }
+
     /// How many pages the album has: one that is still happening is not
     /// given away.
     pub fn seen(&self) -> usize {
-        let going = self.phase == Phase::Chain && self.visit.is_none();
-        let new = self.outcome.as_ref().filter(|_| going);
-        let new = new.is_some_and(|it| it.scene.is_some());
-        self.own.pages().len() - usize::from(new)
+        self.own.pages().len() - usize::from(self.unseen_in_flight().is_some())
     }
 
     /// How many things have happened so far, while they do.
@@ -317,36 +348,61 @@ impl Game {
             return;
         };
         self.end_again();
+        let before = match self.visit.take() {
+            Some(prev) => prev.before,
+            None => {
+                let timeline = std::mem::replace(
+                    &mut self.timeline,
+                    Timeline::still(Stage::morning(&[], &[])),
+                );
+                Some((self.phase.clone(), timeline, self.clock, self.outcome.take()))
+            }
+        };
         self.visit = Some(Visit {
+            invite: invite.clone(),
             harbour,
             theirs: made.links.len() - 1,
             ours: None,
+            before,
         });
         let start = Stage::morning(&board, &[]);
         self.act(start, &board, &made, invite.day as usize + invite.spot);
     }
 
-    /// Back from a friend's harbour.
+    /// Back from a friend's harbour, restoring the player's own harbour without
+    /// skipping an open `Phase::Done` screen.
     pub fn home(&mut self) {
-        if self.visit.take().is_some() {
-            self.outcome = None;
-            self.wake();
+        if let Some(visit) = self.visit.take() {
+            if let Some((phase, timeline, clock, outcome)) = visit.before {
+                self.outcome = outcome;
+                self.show(phase, timeline);
+                self.clock = clock;
+            } else {
+                self.outcome = None;
+                self.wake();
+            }
         }
     }
 
     /// The same morning again, for something else.
     pub fn once_more(&mut self) {
-        if self.phase != Phase::Done {
+        if self.phase != Phase::Done || self.visit.is_some() {
             return;
         }
-        let harbour = match &mut self.visit {
-            Some(visit) => &mut visit.harbour,
-            None => &mut self.own,
-        };
-        if let Err(error) = harbour.take_back() {
+        if let Err(error) = self.own.take_back() {
             return eprintln!("world-machine: {error}");
         }
-        self.unsaved |= self.visit.is_none();
+        self.unsaved = true;
+        let from = self.timeline.at(self.timeline.length).stage;
+        self.dawn(from);
+    }
+
+    /// Resets the friend's morning cleanly from the original invite so the
+    /// visitor starts with the exact same open scenes and morning board.
+    fn visitor_turn(&mut self) {
+        let Some(visit) = &mut self.visit else { return };
+        visit.harbour = Harbour::visit(&visit.invite);
+        visit.ours = None;
         let from = self.timeline.at(self.timeline.length).stage;
         self.dawn(from);
     }
@@ -370,7 +426,7 @@ impl Game {
                     let end = self.timeline.at(over).stage;
                     self.show(Phase::Dusk, Timeline::still(end));
                 }
-                Some((_, None)) => self.once_more(),
+                Some((_, None)) => self.visitor_turn(),
                 Some(_) => self.home(),
             },
             Phase::Again(_) => self.end_again(),
@@ -380,6 +436,11 @@ impl Game {
 
     /// Lets `seconds` go by, and tells what is heard in them.
     pub fn tick(&mut self, seconds: f32) -> Vec<Sound> {
+        let seconds = if seconds.is_finite() {
+            seconds.max(0.0)
+        } else {
+            0.0
+        };
         let from = self.clock;
         self.clock += seconds;
         let mut heard: Vec<_> = self.timeline.heard(from, self.clock).collect();
@@ -391,7 +452,9 @@ impl Game {
                     self.turn += 1;
                     let stage = self.timeline.at(self.clock).stage;
                     let placed = self.harbour().standing();
-                    let told = pastime(stage, self.turn as u64, &placed);
+                    let marks = self.harbour().marks();
+                    let season = harbour::season(self.harbour().day()) as u8;
+                    let told = pastime_in(stage, self.turn as u64, &placed, &names(&marks), season);
                     self.show(Phase::Morning, told);
                 }
             }
@@ -645,5 +708,40 @@ mod tests {
         until(&mut game, Phase::Morning);
         assert_eq!(game.own().day(), day + 1);
         assert!(game.own().full() && !game.own().ends());
+    }
+
+    #[test]
+    fn visiting_restores_done_phase_and_loaded_does_not_wake() {
+        let own = Harbour::new(4);
+        let first = own.offer()[0];
+        let mut game = Game::new(own);
+        game.put(first, 0).unwrap();
+        until(&mut game, Phase::Done);
+        assert_eq!(*game.phase(), Phase::Done);
+        let saved = world_persistence::write(game.own().world());
+        let done_harbour = Harbour::from_world(world_persistence::read(&saved).unwrap());
+
+        // Opening a finished harbour with wake=false stays on Done and clean.
+        let mut loaded = Game::loaded(done_harbour, false);
+        assert_eq!(*loaded.phase(), Phase::Done);
+        assert!(!loaded.take_unsaved());
+
+        // Visiting from Done, guarding once_more, then returning home restores Done.
+        let mut friend = Harbour::new(9);
+        let fthing = friend.offer()[0];
+        friend.put(fthing, 2).unwrap();
+        let invite = friend.invite().unwrap();
+        game.open_invite(&invite);
+        until(&mut game, Phase::Done);
+        let before_visit_events = game.harbour().world().events().len();
+        game.once_more();
+        assert_eq!(game.harbour().world().events().len(), before_visit_events);
+        leave(&mut game);
+        until(&mut game, Phase::Morning);
+        assert!(game.harbour().pages().is_empty());
+        assert_eq!(game.harbour().standing(), invite.board);
+        game.home();
+        assert!(game.visiting().is_none());
+        assert_eq!(*game.phase(), Phase::Done);
     }
 }

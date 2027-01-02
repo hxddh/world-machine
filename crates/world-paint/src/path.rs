@@ -121,12 +121,14 @@ impl Path {
     /// What of it is above `y`: the rest is pressed flat against that line.
     pub fn above(&self, y: f32) -> Self {
         let mut out = Self::default();
+        let mut start = (0.0, 0.0);
         let mut last = (0.0, 0.0);
         let press = |(px, py): P| (px, f32::min(py, y));
         for seg in &self.0 {
             match *seg {
                 Seg::Move(p) => {
                     out.0.push(Seg::Move(press(p)));
+                    start = p;
                     last = p;
                 }
                 Seg::Line(p) => {
@@ -151,7 +153,20 @@ impl Path {
                     }
                     last = p;
                 }
-                Seg::Close => out.0.push(Seg::Close),
+                Seg::Close => {
+                    if last != start {
+                        for step in 1..=8 {
+                            let u = step as f32 / 8.0;
+                            let at = (
+                                last.0 + (start.0 - last.0) * u,
+                                last.1 + (start.1 - last.1) * u,
+                            );
+                            out.0.push(Seg::Line(press(at)));
+                        }
+                    }
+                    last = start;
+                    out.0.push(Seg::Close);
+                }
             }
         }
         out

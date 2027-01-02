@@ -46,7 +46,7 @@ say jonas ……这人挺准。 / …He’s good. / ……よく当たるな、�
 # farlight | lantern | light
 = 晚安 / Good night / おやすみ
 > 两位港务长每晚互道晚安。谁也没提见面。见了面，就得比谁的灯塔高。 / The two harbour masters say good night every evening. Neither has suggested meeting. They would have to compare lighthouses. / ふたりの港長は毎晩おやすみを言い合う。会おうとはどちらも言わない。会えば、灯台の背比べになる。
-? 白天的正事都谈完了。诺亚想在天黑以后，再说一句不是正事的。 / The day’s business is settled. After dark, Noah would like to say something that isn’t business. / 昼の仕事の話は済んだ。暗くなったら、仕事でないことをひとつ言いたい。
+? 白天的正事都谈完了。诺亚想在天黑以后，去灯塔下再说一句不是正事的。 / The day’s business is settled. After dark, Noah would like to say something that isn’t business by the lighthouse. / 昼の仕事の話は済んだ。暗くなったら灯台の下で、仕事でないことをひとつ言いたい。
 ! after farweather
 ! leaves far
 night
@@ -79,7 +79,7 @@ drop mugs
 # scarepier | scarecrow | pier
 = 彩排 / Rehearsal / 予行演習
 > 他练了十一遍。十一遍都说到了鱼。 / He practised it eleven times. Eleven times it turned into fish. / 十一回練習した。十一回とも魚の話になった。
-? 乔纳斯有句话要对玛拉说。先找个不会笑他的人练一练。 / Jonas has something to say to Mara. He wants to try it first on somebody who won’t laugh. / ヨナスはマーラに言いたいことがある。まずは笑わない相手に練習したい。
+? 乔纳斯有句话要对玛拉说。先在码头上找个不会笑他的人练一练。 / Jonas has something to say to Mara. He wants to try it first on the pier, with somebody who won’t laugh. / ヨナスはマーラに言いたいことがある。まずは桟橋で、笑わない相手に練習したい。
 ! after potpier
 walk jonas -84 ; look jonas right ; pose jonas up ; wait 0.3 ; pose jonas stand
 say jonas 玛拉，我一直想说……今天鱼不错。 / Mara, I’ve been meaning to tell you… the fish are good today. / マーラ、ずっと言いたかったんだが……今日は魚がいい。
@@ -192,7 +192,7 @@ to egg x=-58 lift=0 near=0 0.5
 # telescopepub | telescope | pub
 = 看天气 / Watching the weather / 天気を見ているだけ
 > 他对着大海看了九天。它在他身后站了九天。 / He watched the sea for nine days. For nine days it stood behind him. / レオは九日間、海を見ていた。九日間、うしろにだれかが立っていた。
-? 蛋走了以后，利奥忽然很关心海上的天气。 / Since the egg left, Leo has taken a great interest in the weather out at sea. / 卵がいなくなってから、レオは急に海の天気を気にしはじめた。
+? 蛋走了以后，利奥总爱在酒馆门口望海上的天气。 / Since the egg left, Leo has taken to watching the weather out at sea from the pub. / 卵がいなくなってから、レオは酒場の前で海の天気を気にするようになった。
 ! after eggbeach
 ! leaves chick
 walk leo 66 ; look leo left ; pose leo reach ; wait 0.5
@@ -208,7 +208,7 @@ mood leo heart 2 ; wait 0.9
 # tubbeach | tub | beach
 = 游泳课 / A swimming lesson / 水泳教室
 > 利奥教它游泳。教到一半，换它教。 / Leo taught it to swim. Halfway through they changed places. / レオが泳ぎを教えた。途中から、教わるほうになった。
-? 小家伙该学游泳了。利奥说他会，他在书上看过。 / It is time the little one learned to swim. Leo says he knows how. He has read about it. / そろそろ泳ぎを覚える年ごろだ。レオは「まかせろ」と言う。本で読んだらしい。
+? 小家伙该在沙滩边学游泳了。利奥说他会，他在书上看过。 / It is time the little one learned to swim on the beach. Leo says he knows how. He has read about it. / そろそろ砂浜で泳ぎを覚える年ごろだ。レオは「まかせろ」と言う。本で読んだらしい。
 ! after telescopepub
 mode tub 1 ; put chick 92
 walk leo 0 -2 ; to leo lift=10 near=-1 0 ; splash 0 -54 ; look leo right
@@ -225,7 +225,7 @@ wait 0.4
 # scarepost | mailbox | pub
 = 明信片 / A postcard / 絵はがき
 > 上面一个字都没有。利奥说，一看就是它写的。 / There was not one word on it. Leo knew at once who it was from. / 一文字も書いていない。レオは、ひと目でだれからかわかった。
-? 有个朋友往南去了，没留地址。利奥每天都问有没有他的信。 / A friend went south and left no address. Every day Leo asks if there is any post. / 南へ行った友だちは住所を残さなかった。レオは毎日、手紙は来ていないかと聞く。
+? 有个朋友往南去了，没留地址。利奥每天都在酒馆外头问有没有他的信。 / A friend went south and left no address. Every day Leo asks outside the pub if there is any post. / 南へ行った友だちは住所を残さなかった。レオは毎日、酒場の外で手紙は来ていないかと聞く。
 ! after scarekite
 walk leo 74 ; look leo left ; pose leo reach ; sound creak ; wait 0.3 ; put letter leo-28 ; to letter lift=62 near=3 0 ; pose leo stand ; mood leo ! ; wait 0.5
 walk noah -88 ; look noah right
@@ -332,7 +332,7 @@ mood mia ! ; wait 0.8
 # snowbottle | bottle | roof
 = 醒来 / Waking up / 目がさめたら
 > 米娅把它装进瓶子，放在全港口最冷的地方。早上，它小小地站在那儿。 / Mia put it in a bottle, in the coldest place in the harbour. In the morning there it stood, very small. / ミアは瓶に入れて、港でいちばん寒い場所に置いた。朝になると、小さくなって立っていた。
-? 米娅从浴缸里舀了一瓶水，在找全港口最冷的地方。 / Mia has a bottleful from the bath, and wants the coldest place in the harbour. / ミアは浴槽の水を瓶にくんで、港でいちばん寒い場所を探している。
+? 米娅从浴缸里舀了一瓶水，想放到最高最冷的屋顶上去。 / Mia has a bottleful from the bath, and wants to leave it up on the cold roof. / ミアは浴槽の水を瓶にくんで、いちばん寒い屋根の上へ置きたい。
 ! after snowtub
 ! takes bottle
 ! leaves snow
@@ -526,7 +526,7 @@ pose leo cheer ; wait 0.8
 # tentpub | tent | pub
 = 再来三杯 / Three more / あと三杯
 > 那晚帐篷里要了十九杯。利奥数了数外面的人，八个，一个不少。 / The tent ordered nineteen that night. Leo counted the people outside. All eight were there. / その晩、テントから十九杯の注文。レオが外の人数を数えると、八人全員そろっていた。
-? 上次进帐篷的人都出来了。应该是都出来了。 / Everyone who went into the tent has come out again. At least, everyone should have. / この前テントに入った人は、みんな出てきた。出てきたはずだ。
+? 上次进帐篷的人都出来了。酒馆门口，应该是都出来了。 / Everyone who went into the tent has come out again. Outside the pub, at least, everyone should have. / この前テントに入った人は、みんな出てきた。酒場の前では、出てきたはずだ。
 ! after tent
 night
 walk leo 92 ; look leo left ; put mugs 34 6 ; mode mugs 3 ; wait 0.3
@@ -540,7 +540,7 @@ mood noah ! ; mood leo ! ; wait 0.8
 # tentlight | tent | light
 = 数影子 / Counting shadows / 影をかぞえて
 > 外面站着三个人。帐篷上有五个影子。 / There were three of them outside. There were five shadows on the tent. / 外には三人。テントには影が五つ。
-? 帐篷里到底有谁？天黑以后，从外面就能看见。 / Who is in that tent? After dark you can see from outside. / テントの中にいるのはだれだろう。暗くなれば、外から見える。
+? 帐篷里到底有谁？天黑以后，在灯塔下从外面就能看见。 / Who is in that tent? After dark by the lighthouse, you can see from outside. / テントの中にいるのはだれだろう。暗くなれば、灯台の下で外から見える。
 ! after tentpub
 night
 mode tent 5 ; walk mia -96 | walk evan -150 | walk sofia 104
@@ -554,7 +554,7 @@ wait 0.5 ; mode tent 0 ; sound click ; wait 0.9
 # tentpot | tent pot | -
 = 汤好了 / Soup’s ready / スープができたよ
 > 出来了一只螃蟹、一只海鸥和一只小鸡。还有一位只要求留一碗。 / Out came a crab, a gull and a chick. One more only asked for a bowl to be saved. / 出てきたのは、カニとカモメとひよこ。あとひとりは、一杯取っておいてと言っただけ。
-? 想知道里面有谁，不用进去。用香味叫它们出来。 / You needn’t go in to find out who’s there. Something that smells good will bring them out. / だれがいるのか、入らなくてもわかる。いいにおいで呼べばいい。
+? 想知道里面有谁，不用进去。用香味把里头的引出来。 / You needn’t go in to find out who’s there. Something that smells good will bring them out. / だれがいるのか、入らなくてもわかる。いいにおいで呼べばいい。
 ! after tentlight
 mode pot 1 ; walk mara pot+84 ; look mara left ; walk mia pot+140 ; look mia left
 say mara 汤好了！ / Soup’s ready! / スープができたわよ！
@@ -569,7 +569,7 @@ mood mara ? ; mood mia ? ; wait 0.9 ; drop crab ; drop chick ; fly home
 # doorpier | door | pier
 = 海那边有人敲门 / A knock from the sea / 海からのノック
 > 门外就是海。客人进来之前，擦了擦脚。 / There is only sea on the other side. The caller wiped its feet before coming in. / ドアの外は海。お客は、入る前に足をふいた。
-? 有了门牌，就会有客人。这回可能从没想到的那边来。 / Now that it’s an address, there will be callers. They may come from the side nobody expects. / 住所ができれば、客も来る。今度は、思いもよらない側から。
+? 有了门牌，就会有客人。这回在码头上，客人可能从没想到的那边来。 / Now that it’s an address, there will be callers. Out on the pier, they may come from the side nobody expects. / 住所ができれば、客も来る。桟橋の上なら、思いもよらない側から。
 ! after doormailbox
 wait 0.2 ; sound tick ; wait 0.2 ; sound tick ; wait 0.2 ; sound tick ; walk jonas -80 ; look jonas right ; mood jonas ?
 say jonas 谁啊？ / Who is it? / どちらさん？
@@ -623,7 +623,7 @@ say evan 这不是我的铲子吗？ / Isn’t that my spade? / それ、おれ�
 wobble crab x 4 14 0.8 ; wait 0.5
 say sofia 它说，两块。 / It says two coins. / 硬貨二枚だって。
 snap 0 -46 420
-say evan ……能便宜点吗？ / …Would it take one? / ……負けてくれない？
+say evan ……能便宜点吗？ / …Would it take one? / ……まけてくれない？
 drop crab ; drop sock ; drop picture
 
 # trunkbeach | trunk | beach
@@ -720,7 +720,7 @@ drop letter ; drop bottle
 # seesawbakery | seesaw | bakery
 = 秤 / The scales / はかり
 > 一个利奥等于四十二个面包。玛拉说，月底看账本就知道。 / One Leo is forty-two loaves. Mara could have told you from her books. / レオひとりは、パン四十二個分。マーラは帳簿を見て、とっくに知っていた。
-? 利奥说他不重，是米娅太轻。得找个公道的地方称一称。 / Leo says he isn’t heavy, Mia is light. He would like to be weighed somewhere fair. / 自分が重いのではなく、ミアが軽いのだ、とレオは言う。公平な場所で量ってほしい。
+? 利奥说他不重，是米娅太轻。得去面包房门口找个公道的地方称一称。 / Leo says he isn’t heavy, Mia is light. He would like to be weighed somewhere fair, outside the bakery. / 自分が重いのではなく、ミアが軽いのだ、とレオは言う。パン屋の前で公平に量ってほしい。
 ! after seesaw
 walk leo 64 ; to leo lift=8 near=3 0.2 ; pose leo sit ; look leo left ; mode seesaw 1 ; sound creak ; walk mara -128 ; look mara right ; pose mara reach
 put bread -64 ; to bread lift=62 near=3 0 ; sound pop ; wait 0.3 ; to bread scale=1.5 0.1 ; sound pop ; wait 0.3 ; to bread scale=2.1 0.1 ; sound pop ; wait 0.2

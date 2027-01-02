@@ -238,10 +238,22 @@ impl Tone {
 
     /// Let go now, fading in `seconds`: for a note that must make room.
     pub(crate) fn let_go(&mut self, seconds: f32, rate: f32) {
-        let release = (seconds.max(FADE_SECONDS) * rate) as u32;
-        if self.age < self.hold || self.release > release {
-            self.hold = self.age.min(self.hold);
+        let release = ((seconds.max(FADE_SECONDS) * rate) as u32).max(1);
+        if self.age < self.hold {
+            self.hold = self.age;
             self.release = release;
+        } else {
+            let old_release = self.release.max(1);
+            let elapsed = self.age.saturating_sub(self.hold);
+            let remaining = old_release.saturating_sub(elapsed);
+            if remaining > release {
+                // Rescale hold and release so the envelope continues smoothly
+                // from its current level and reaches zero in `release` samples.
+                let level = (remaining as f32 / old_release as f32).clamp(1e-4, 1.0);
+                let scaled = ((release as f32 / level).round() as u32).max(release);
+                self.hold = self.age.saturating_sub(scaled - release);
+                self.release = scaled;
+            }
         }
     }
 

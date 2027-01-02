@@ -66,10 +66,20 @@ mod output {
     use std::time::Duration;
     use world_sound::{Command, Engine, BUFFER_FRAMES};
 
+    type SynthJob = Box<dyn FnOnce(f32) -> Option<Command> + Send + 'static>;
+
+    struct SynthTask {
+        job: SynthJob,
+        commands: Sender<Command>,
+        rate: f32,
+        broken: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    }
+
     struct Output {
         commands: Sender<Command>,
         stop: Sender<()>,
         rate: f32,
+        broken: std::sync::Arc<std::sync::atomic::AtomicBool>,
     }
 
     enum Device {
@@ -77,8 +87,8 @@ mod output {
         /// Being asked for: a device can take seconds to answer.
         Opening(Receiver<Result<Output, String>>),
         Open(Output),
-        /// It would not open; not asked again until sound is turned on.
-        Silent,
+        /// It would not open; retried after a short pause when sound is on.
+        Silent(std::time::Instant),
     }
 
     pub struct Speaker {
@@ -86,15 +96,32 @@ mod output {
         levels: Levels,
         scene: Option<Scene>,
         turn: u32,
+        synth: Option<Sender<SynthTask>>,
     }
 
     impl Default for Speaker {
         fn default() -> Self {
+            let (tx, rx) = mpsc::channel::<SynthTask>();
+            let synth = std::thread::Builder::new()
+                .name("sound-synth".into())
+                .spawn(move || {
+                    while let Ok(task) = rx.recv() {
+                        if let Some(command) = (task.job)(task.rate) {
+                            if task.commands.send(command).is_err() {
+                                task.broken
+                                    .store(true, std::sync::atomic::Ordering::Release);
+                            }
+                        }
+                    }
+                })
+                .ok()
+                .map(|_| tx);
             Self {
                 device: Device::Closed,
                 levels: Levels::default(),
                 scene: None,
                 turn: 0,
+                synth,
             }
         }
     }
@@ -110,7 +137,7 @@ mod output {
                 self.send(Command::Levels(levels));
                 self.device = Device::Closed;
             } else {
-                if matches!(self.device, Device::Silent) {
+                if matches!(self.device, Device::Silent(_)) {
                     self.device = Device::Closed;
                 }
                 self.send(Command::Levels(levels));
@@ -122,6 +149,8 @@ mod output {
             if self.scene != scene {
                 self.scene.clone_from(&scene);
                 self.send(Command::Scene(scene));
+            } else {
+                self.check_health();
             }
         }
 
@@ -151,18 +180,40 @@ mod output {
             });
         }
 
+        fn check_health(&mut self) {
+            self.answer();
+            match &self.device {
+                Device::Open(output)
+                    if output.broken.load(std::sync::atomic::Ordering::Acquire) =>
+                {
+                    self.device = Device::Closed;
+                    self.open();
+                }
+                Device::Silent(since)
+                    if self.levels != Levels::default()
+                        && since.elapsed() >= Duration::from_secs(5) =>
+                {
+                    self.device = Device::Closed;
+                    self.open();
+                }
+                _ => {}
+            }
+        }
+
         /// Makes a sound away from the window, and plays it.
         fn make(&mut self, make: impl FnOnce(f32) -> Option<Command> + Send + 'static) {
-            self.answer();
+            self.check_health();
             let Device::Open(output) = &self.device else {
                 return;
             };
-            let (commands, rate) = (output.commands.clone(), output.rate);
-            std::thread::spawn(move || {
-                if let Some(command) = make(rate) {
-                    let _ = commands.send(command);
-                }
-            });
+            if let Some(synth) = &self.synth {
+                let _ = synth.send(SynthTask {
+                    job: Box::new(make),
+                    commands: output.commands.clone(),
+                    rate: output.rate,
+                    broken: output.broken.clone(),
+                });
+            }
         }
 
         /// Whether a device being opened has answered yet.
@@ -176,16 +227,16 @@ mod output {
                     }
                     Ok(Err(error)) => {
                         eprintln!("world-machine: no sound: {error}");
-                        Device::Silent
+                        Device::Silent(std::time::Instant::now())
                     }
-                    Err(TryRecvError::Disconnected) => Device::Silent,
+                    Err(TryRecvError::Disconnected) => Device::Silent(std::time::Instant::now()),
                     Err(TryRecvError::Empty) => return,
                 };
             }
         }
 
         fn send(&mut self, command: Command) {
-            self.answer();
+            self.check_health();
             match &self.device {
                 Device::Open(output) => {
                     if output.commands.send(command).is_err() {
@@ -195,7 +246,7 @@ mod output {
                     }
                 }
                 Device::Closed => self.open(),
-                Device::Opening(_) | Device::Silent => {}
+                Device::Opening(_) | Device::Silent(_) => {}
             }
         }
 
@@ -209,7 +260,7 @@ mod output {
                 .spawn(move || run(told));
             self.device = match started {
                 Ok(_) => Device::Opening(answer),
-                Err(_) => Device::Silent,
+                Err(_) => Device::Silent(std::time::Instant::now()),
             };
         }
     }
@@ -275,6 +326,7 @@ mod output {
                     commands,
                     stop,
                     rate,
+                    broken: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
                 }))
                 .is_err()
             {

@@ -32,18 +32,16 @@ pub extern "C" fn room(size: usize) -> *mut u8 {
 
 /// What the page wrote in the `size` bytes of room it was given at `at`.
 fn written(at: *mut u8, size: usize) -> Vec<u8> {
-    if size == 0 {
+    if size == 0 || at.is_null() {
         return Vec::new();
     }
     // SAFETY: the page passes on what `room` returned for this size, once.
     unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(at, size)) }.into_vec()
 }
 
-/// Begins the game in the save the page wrote, or a new one.
-#[no_mangle]
-pub extern "C" fn begin(seed: f64, save: *mut u8, size: usize, words: usize, calm: u32) {
-    let save = crate::app::unpack(written(save, size));
-    let mut app = App::new(seed as u64, &save, tongue(words), calm != 0);
+fn install(seed: f64, save: *mut u8, size: usize, words: usize, calm: u32, wake: bool) {
+    let raw = written(save, size);
+    let mut app = App::open_bytes(seed as u64, raw, tongue(words), calm != 0, wake);
     APP.with(|held| {
         if let Some(old) = held.borrow_mut().take() {
             app.table.resize(old.table.size());
@@ -51,6 +49,18 @@ pub extern "C" fn begin(seed: f64, save: *mut u8, size: usize, words: usize, cal
         }
         *held.borrow_mut() = Some(app);
     });
+}
+
+/// Begins the game in the save the page wrote, or a new one.
+#[no_mangle]
+pub extern "C" fn begin(seed: f64, save: *mut u8, size: usize, words: usize, calm: u32) {
+    install(seed, save, size, words, calm, true);
+}
+
+/// Syncs the game from another window's save without advancing a finished day.
+#[no_mangle]
+pub extern "C" fn reload(seed: f64, save: *mut u8, size: usize, words: usize, calm: u32) {
+    install(seed, save, size, words, calm, false);
 }
 
 #[no_mangle]
@@ -151,6 +161,31 @@ pub extern "C" fn bytes_size() -> usize {
 pub extern "C" fn save() -> *const u8 {
     with(|app| {
         app.pack();
+        app.bytes.as_ptr()
+    })
+}
+
+/// Portable `.world` save JSON in `bytes`.
+#[no_mangle]
+pub extern "C" fn export_save() -> *const u8 {
+    with(|app| {
+        app.export_save();
+        app.bytes.as_ptr()
+    })
+}
+
+/// Imports a `.world` save written by the page; returns 1 on success.
+#[no_mangle]
+pub extern "C" fn import_save(data: *mut u8, size: usize) -> u32 {
+    let raw = written(data, size);
+    with(|app| app.import_save(raw).into())
+}
+
+/// Paints the whole harbour as a PNG keepsake postcard in `bytes`.
+#[no_mangle]
+pub extern "C" fn postcard(width: u32, height: u32) -> *const u8 {
+    with(|app| {
+        app.postcard(width, height);
         app.bytes.as_ptr()
     })
 }

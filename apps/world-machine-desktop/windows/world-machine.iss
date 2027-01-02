@@ -20,13 +20,16 @@
 #ifndef OutputDir
   #define OutputDir "."
 #endif
+#ifndef ReleaseLabel
+  #define ReleaseLabel AppVersion
+#endif
 
 [Setup]
 ; Never change AppId: it is how Windows knows a new version replaces the old.
 AppId={{6B0B9C1E-3D4A-4C55-9E2F-57A1D0C4E8B2}
 AppName=World Machine
 AppVersion={#AppVersion}
-AppVerName=World Machine {#AppVersion}
+AppVerName=World Machine {#ReleaseLabel}
 AppPublisher=World Machine
 AppPublisherURL=https://github.com/hxddh/world-machine
 AppSupportURL=https://github.com/hxddh/world-machine/issues
@@ -39,7 +42,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir={#OutputDir}
-OutputBaseFilename=World-Machine-{#AppVersion}-Windows-x64-Setup
+OutputBaseFilename=World-Machine-{#ReleaseLabel}-Windows-x64-Setup
 SetupIconFile={#StageDir}\World Machine.ico
 UninstallDisplayIcon={app}\World Machine.ico
 Compression=lzma2/max

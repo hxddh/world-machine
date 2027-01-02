@@ -89,6 +89,7 @@ fn parts(words: &str) -> Vec<String> {
         let joined = letter == ' '
             || CLOSES.contains(letter)
             || OPENS.contains(last)
+            || (last == '’' && letter.is_ascii_alphabetic())
             || (last.is_ascii() && last != ' ' && letter.is_ascii());
         match parts.last_mut() {
             Some(part) if joined => part.push(letter),
@@ -161,6 +162,11 @@ mod tests {
         let lines = letters.lines("Nobody started it, and then nobody left.", 20.0, 130.0);
         assert!(lines.len() > 2 && lines.iter().all(|line| letters.width(line, 20.0) <= 130.0));
         assert_eq!(lines.join(" "), "Nobody started it, and then nobody left.");
+        let contracted = letters.lines("You’re not leaving the harbour.", 20.0, 85.0);
+        assert!(
+            contracted.iter().any(|line| line.contains("You’re")),
+            "contraction must not split at curly apostrophe: {contracted:?}"
+        );
         let mut pen = Pen::new();
         letters.write(&mut pen, "a 潮", 20.0, (5.0, 30.0), hex(0));
         assert_eq!(pen.ops.len(), 2, "a space has no shape");

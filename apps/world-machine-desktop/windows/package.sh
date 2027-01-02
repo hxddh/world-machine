@@ -26,6 +26,16 @@ for package in json.load(sys.stdin)["packages"]:
         break
 ')"
 LABEL="${WORLD_MACHINE_RELEASE_TAG:-v$VERSION}"
+RELEASE_LABEL="${LABEL#v}"
+
+if [[ -n "${WORLD_MACHINE_BUILD_COMMIT:-}" ]]; then
+    BUILD_COMMIT="$WORLD_MACHINE_BUILD_COMMIT"
+elif command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    BUILD_COMMIT="$(git rev-parse --short=7 HEAD)"
+else
+    BUILD_COMMIT="unknown"
+fi
+export WORLD_MACHINE_BUILD_COMMIT="$BUILD_COMMIT"
 
 sign() {
     if [[ -n "${WORLD_MACHINE_WINDOWS_SIGN:-}" ]]; then
@@ -49,7 +59,7 @@ sed "s/@VERSION@/$LABEL/" "$HERE/READ_ME_FIRST.txt" | sed 's/$/\r/' > "$STAGE/RE
 sed 's/$/\r/' LICENSE > "$STAGE/LICENSE.txt"
 
 # The zip: the app folder as the installer lays it out.
-ZIP="World-Machine-$VERSION-Windows-x64.zip"
+ZIP="World-Machine-$RELEASE_LABEL-Windows-x64.zip"
 (cd "$STAGE" && 7z a -tzip -bso0 -bsp0 "$OUT/$ZIP" .)
 
 # The installer, where Inno Setup is installed.
@@ -64,9 +74,10 @@ if [[ -n "$ISCC" ]]; then
     # path ("/Qp" -> "C:/Program Files/Git/Qp"), and ISCC then sees more
     # than one script. The paths below are already Windows paths, so no
     # argument of this call is rewritten.
-    MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Qp "/DAppVersion=$VERSION" "/DStageDir=$(cygpath -w "$STAGE")" \
+    MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Qp "/DAppVersion=$VERSION" "/DReleaseLabel=$RELEASE_LABEL" \
+        "/DStageDir=$(cygpath -w "$STAGE")" \
         "/DOutputDir=$(cygpath -w "$OUT")" "$(cygpath -w "$HERE/world-machine.iss")"
-    sign "$OUT/World-Machine-$VERSION-Windows-x64-Setup.exe"
+    sign "$OUT/World-Machine-$RELEASE_LABEL-Windows-x64-Setup.exe"
 else
     echo "::warning title=No Windows installer::Inno Setup (ISCC.exe) is not installed; only the zip was made."
 fi

@@ -81,8 +81,16 @@ impl Settings {
 /// another has it. A disk that cannot be asked is nobody's.
 pub fn alone(folder: &Path) -> Option<Option<fs::File>> {
     let _ = fs::create_dir_all(folder);
-    let Ok(file) = fs::File::create(folder.join("Harbour.lock")) else {
-        return Some(None);
+    let opened = fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(folder.join("Harbour.lock"));
+    let file = match opened {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => return None,
+        Err(_) => return Some(None),
     };
     match file.try_lock() {
         Err(fs::TryLockError::WouldBlock) => None,
@@ -128,9 +136,14 @@ impl Files {
     }
 
     pub fn settings(&self) -> Settings {
-        fs::read_to_string(self.folder.join(SETTINGS))
-            .ok()
-            .and_then(|text| serde_json::from_str(&text).ok())
+        let path = self.folder.join(SETTINGS);
+        let read = |path: &Path| {
+            fs::read_to_string(path)
+                .ok()
+                .and_then(|text| serde_json::from_str(&text).ok())
+        };
+        read(&path)
+            .or_else(|| read(&text::before(&path)))
             .unwrap_or_default()
     }
 
@@ -145,18 +158,23 @@ impl Files {
     /// other scenes, is put aside, not lost.
     pub fn harbour(&self) -> Option<Harbour> {
         let path = self.folder.join(HARBOUR);
-        let read = |path: &Path| {
-            let content = fs::read_to_string(path).ok()?;
-            let harbour = Harbour::from_world(text::read(&content).ok()?);
+        let parse = |content: &str| {
+            let harbour = Harbour::from_world(text::read(content).ok()?);
             harbour.is_whole().then_some(harbour)
         };
-        if let Some(harbour) = read(&path) {
-            return Some(harbour);
+        match fs::read_to_string(&path) {
+            Ok(content) => {
+                if let Some(harbour) = parse(&content) {
+                    return Some(harbour);
+                }
+                let _ = fs::rename(&path, self.aside());
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => {}
         }
-        if path.exists() {
-            let _ = fs::rename(&path, self.aside());
-        }
-        read(&text::before(&path))
+        fs::read_to_string(text::before(&path))
+            .ok()
+            .and_then(|content| parse(&content))
     }
 
     /// A name no file has yet.
@@ -335,8 +353,17 @@ mod tests {
         let files = Files::new(folder.clone());
         assert_eq!(files.settings(), settings);
         assert_eq!(files.settings().tongue(), Tongue::Japanese);
+        // Updating settings creates `.before`; corrupting primary falls back to `.before`.
+        let mut next = settings.clone();
+        next.music = false;
+        let mut writer = Files::new(folder.clone());
+        writer.keep_settings(&next);
+        writer.finish();
         fs::write(folder.join(SETTINGS), "{\"sound\":3}").unwrap();
-        assert_eq!(files.settings(), Settings::default());
+        assert_eq!(Files::new(folder.clone()).settings(), settings);
+        // Corrupting both falls back to defaults.
+        fs::write(world_persistence::before(&folder.join(SETTINGS)), "bad").unwrap();
+        assert_eq!(Files::new(folder.clone()).settings(), Settings::default());
         fs::remove_dir_all(folder).unwrap();
     }
 

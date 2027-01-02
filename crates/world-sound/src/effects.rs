@@ -14,8 +14,11 @@ pub const EFFECTS: [&str; 24] = [
 /// `name`'s noise as mono samples at `rate`, or none if there is no such
 /// noise. `variation` moves its pitch and its grain a little.
 pub fn effect(name: &str, variation: u32, rate: f32) -> Option<Vec<f32>> {
+    if !rate.is_finite() || rate <= 0.0 {
+        return None;
+    }
     let seed = name.bytes().fold(u64::from(variation) + 1, |seed, byte| {
-        seed.wrapping_mul(31) + u64::from(byte)
+        seed.wrapping_mul(31).wrapping_add(u64::from(byte))
     });
     let mut dice = Dice::new(seed);
     // A few percent up or down, so nothing repeats exactly.

@@ -399,8 +399,14 @@ impl Run<'_> {
             let to = near(spot)
                 .into_iter()
                 .find(|to| *to != ROOF && self.many(*to) < room(*to))
-                .unwrap_or(ROOF);
-            self.roll(old, to, cause);
+                .or_else(|| (self.many(ROOF) < room(ROOF)).then_some(ROOF));
+            match to {
+                Some(to) => self.roll(old, to, cause),
+                None => {
+                    self.board.retain(|(other, _)| *other != old);
+                    break;
+                }
+            }
         }
         if self.at(thing) != Some(spot) {
             return;

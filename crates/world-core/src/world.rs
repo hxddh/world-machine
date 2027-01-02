@@ -1,6 +1,7 @@
 use crate::{
     ActionError, ActionRegistry, ActionRequest, Event, EventId, WorldState, WorldStateError,
 };
+use std::collections::BTreeSet;
 use std::error::Error;
 use std::fmt;
 
@@ -16,6 +17,7 @@ pub struct World {
 pub enum WorldError {
     Action(ActionError),
     State(WorldStateError),
+    History(String),
 }
 
 impl fmt::Display for WorldError {
@@ -23,6 +25,7 @@ impl fmt::Display for WorldError {
         match self {
             Self::Action(error) => error.fmt(f),
             Self::State(error) => error.fmt(f),
+            Self::History(error) => f.write_str(error),
         }
     }
 }
@@ -54,7 +57,25 @@ impl World {
     /// again: only the recorded changes are applied.
     pub fn from_history(baseline: WorldState, events: Vec<Event>) -> Result<Self, WorldError> {
         let mut world = Self::new(baseline);
+        let mut seen = BTreeSet::new();
         for event in &events {
+            if event.id.0 == 0 {
+                return Err(WorldError::History("event id 0 is not valid".into()));
+            }
+            if !seen.insert(event.id) {
+                return Err(WorldError::History(format!(
+                    "duplicate event id {}",
+                    event.id.0
+                )));
+            }
+            for cause in &event.caused_by {
+                if *cause == event.id || !seen.contains(cause) {
+                    return Err(WorldError::History(format!(
+                        "event {} refers to unknown cause {}",
+                        event.id.0, cause.0
+                    )));
+                }
+            }
             world.state.apply(&event.changes)?;
         }
         world.events = events;
@@ -88,10 +109,26 @@ impl World {
         registry: &ActionRegistry,
         request: &ActionRequest,
     ) -> Result<&Event, WorldError> {
+        let next_id = match self.events.last() {
+            Some(last) => last
+                .id
+                .0
+                .checked_add(1)
+                .ok_or_else(|| WorldError::History("event id overflow".into()))?,
+            None => 1,
+        };
+        for cause in &request.caused_by {
+            if self.event(*cause).is_none() {
+                return Err(WorldError::History(format!(
+                    "action refers to unknown cause {}",
+                    cause.0
+                )));
+            }
+        }
         let draft = registry.evaluate(&self.state, request)?;
         self.state.apply(&draft.changes)?;
         self.events.push(Event {
-            id: EventId(self.events.last().map_or(1, |last| last.id.0 + 1)),
+            id: EventId(next_id),
             kind: draft.kind,
             caused_by: request.caused_by.clone(),
             payload: draft.payload,
@@ -192,6 +229,36 @@ mod tests {
         assert_eq!(world, before);
         assert!(world
             .execute(&actions, &ActionRequest::new("take"))
+            .is_err());
+    }
+
+    #[test]
+    fn broken_history_ids_and_causes_are_refused() {
+        let (world, actions) = world();
+        let baseline = world.baseline_state().clone();
+        let event = |id: u64, caused_by: Vec<EventId>| Event {
+            id: EventId(id),
+            kind: "given".into(),
+            caused_by,
+            payload: Default::default(),
+            changes: Vec::new(),
+        };
+        assert!(World::from_history(baseline.clone(), vec![event(0, vec![])]).is_err());
+        assert!(
+            World::from_history(baseline.clone(), vec![event(1, vec![]), event(1, vec![])])
+                .is_err()
+        );
+        assert!(
+            World::from_history(baseline.clone(), vec![event(1, vec![EventId(1)])]).is_err()
+        );
+        assert!(
+            World::from_history(baseline.clone(), vec![event(1, vec![EventId(9)])]).is_err()
+        );
+        let mut at_max = World::from_history(baseline, vec![event(u64::MAX, vec![])]).unwrap();
+        assert!(at_max.execute(&actions, &give(2, 1)).is_err());
+        let (mut fresh, actions) = self::world();
+        assert!(fresh
+            .execute(&actions, &give(2, 1).caused_by(EventId(99)))
             .is_err());
     }
 }

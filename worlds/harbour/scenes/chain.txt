@@ -141,18 +141,18 @@
 嗝。 / Burp. / げっぷ。
 还有吗？ / Is there more? / おかわりは？
 盘子也不错。 / The plate was good, too. / お皿もいける。
-什么蛋糕？ / What cake? / なんのこと？
+什么东西？我没看见。 / What thing? Never saw it. / なんのこと？
 @ goat butt
 让一让。 / Move. / どいて。
 这儿是我的。 / My spot. / ここ、ぼくの。
 它先看我的。 / It looked at me first. / 先に見てきたのはあっち。
 咩。 / Baa. / メェ。
 @ splat
-……是甜的。 / It’s sweet, at least. / ……甘い。
-……谁的生日？ / Whose birthday is it? / ……だれの誕生日？
-……再来一块。 / I’ll have another slice. / ……もう一切れ。
-……我刚洗的头。 / I’d just washed my hair. / ……髪、洗ったばかり。
-……谢谢，我饱了。 / Thank you, I’m full. / ……もう、おなかいっぱい。
+……挺香的。 / …Smells good, at least. / ……いいにおい。
+……谁扔的？ / …Who threw that? / ……だれが投げたの？
+……刚洗的头发。 / …I’d just washed my hair. / ……髪、洗ったばかり。
+……不用再添了，谢谢。 / …No seconds, thanks. / ……おかわりはいらないよ。
+……今天穿的还是新衣服。 / …And I wore my good coat today. / ……よりによって一張羅なのに。
 @ sting
 不是我！是它！ / It wasn’t me! It was that! / ちがう！あれのせい！
 我没动你们的蜜！ / I never touched your honey! / 蜜なんか取ってない！
@@ -199,7 +199,7 @@
 我数的是羊，不是呼噜。 / I was counting sheep, not snores. / 数えたいのは羊だ。いびきじゃない。
 @ mia throw
 接着！ / Catch! / それっ！
-蛋糕会飞！ / Food can fly! / 食べものは飛ぶよ！
+吃的会飞！ / Food can fly! / 食べものは飛ぶよ！
 我瞄的是那边。 / I was aiming over there. / あっちをねらったの。
 先到先得！ / First come, first served! / 早い者勝ち！
 @ sofia paint
@@ -208,7 +208,7 @@
 画布太小了。 / The canvas is too small. / 画用紙が小さすぎるわ。
 @ shoo
 那个还要用呢！ / We needed that! / それ、まだ使うのに！
-那不是吃的！ / That isn’t food! / それは食べものじゃない！
+快放下！ / Put that down! / それはだめ！
 你怎么什么都吃！ / Is there anything you don’t eat? / なんでも食べるんだから！
 走开走开！ / Off you go! / あっち行って！
 那是我最喜欢的！ / That was my favourite! / お気に入りだったのに！
@@ -218,43 +218,57 @@
 搬了半天，就为这个。 / All that, for this. / あんなに運んで、これか。
 我就当它一直在这儿。 / Let’s say it was always there. / 前からあったことにしよう。
 明天又得搬回去。 / It’ll be back tomorrow. / 明日にはまた戻ってるよ。
+今天大家走得挺勤快。 / Everyone’s getting their steps in. / みんなよく歩くなあ。
 @ end rest
 嘘。 / Shh. / しーっ。
 现在的人，在哪儿都能待着。 / Some people can settle anywhere. / どこでもくつろげる人っているね。
 下一个轮到我。 / I’m next. / 次、いい？
 看着真舒服。 / That does look nice. / 気持ちよさそう。
+港口里，总有人先歇一步。 / Somebody always finds the quiet corner. / 静かな場所を見つけるのがうまいね。
 @ end mend
-原来是好的吧？ / Wasn’t it fine before? / もともと直ってたよね？
+原来是好的吧？ / Wasn’t it fine before? / もともと壊れてなかったよね？
 越修越有个性。 / It has more character now. / 味が出てきたね。
 那这颗螺丝是哪儿的？ / Then what’s this screw? / じゃあ、このねじは？
 先别碰它。 / Nobody touch it. / さわらないでおこう。
+这下更像港口的东西了。 / Looks right at home now. / 港になじんできたね。
+@ end dress
+挺合身的。 / Fits surprisingly well. / 意外と似合ってる。
+今天港口里多了一位新人物。 / Somebody new in the harbour today. / 港に新しい顔がふえたね。
+等会儿别忘了还回去。 / Mind you put it back later. / あとでちゃんと戻してね。
+这一身，海风都吹不乱。 / Not even the sea breeze can spoil that. / 海風にも負けない格好だ。
 @ end hit
 ……我什么都没看见。 / …I saw nothing. / ……なにも見てない。
 挺适合你的。 / It suits you. / 似合ってるよ。
 今天不是你的日子。 / It’s not your day, is it. / 今日はついてないね。
 要毛巾吗？ / Towel? / タオル、いる？
 换我早躲开了。 / I’d have moved. / ひょいと避ければいいのに。
+下次站远一点。 / Stand a little further back next time. / 次はもう少し離れて立とう。
 @ end roll
 它自己来的。 / It came by itself. / 自分で来たんだよ。
 ……停了吗？ / …Has it stopped? / ……止まった？
 谁也别碰，正好。 / Leave it. It’s perfect. / そのまま。ちょうどいい。
 刚才那边可没坡。 / There isn’t even a slope. / 坂なんてないのに。
+这港口的东西都爱自己挪窝。 / Everything in this harbour wanders off. / この港のものは自分で歩くね。
 @ end air
 ……东西是会掉下来的。 / …Things do come down. / ……ものは落ちてくるんだね。
 今天出门该戴帽子。 / I should have worn a hat. / 帽子をかぶってくればよかった。
 怎么下来，是另一回事。 / Getting it down is another matter. / 下ろすのは、また別の話。
 我刚才就站在那儿。 / I was standing right there. / さっきまで、そこに立ってた。
+今天的风可真会挑时候。 / The wind picked its moment today. / 今日の風はタイミングがいいね。
 @ end noise
 ……什么？ / …What? / ……え、なに？
 你说什么？大点声！ / Speak up! I can’t hear you! / なんて？もっと大きな声で！
-我耳朵里还有一个。 / There’s still one in my ears. / まだ耳の中で鳴ってる。
+我耳朵里还在响。 / My ears are still ringing. / まだ耳の中で鳴ってる。
 终于安静了。 / Quiet, at last. / やっと静かになった。
+对岸肯定也听见了。 / They heard that across the bay. / 向こう岸まで聞こえたはず。
 @ end gull
 它看我们的样子，好像是我们偷的。 / It looks at us as if we took it. / こっちが盗んだみたいな顔してる。
 下回写上名字。 / We should put names on things. / 次は名前を書いておこう。
 算了，它也有家要养。 / Oh well. It has a family to feed. / まあ、あの子にも家族がいるし。
+连港口都是它的。 / It thinks it owns the quay. / 桟橋ごと自分のものだと思ってる。
 @ end goat
 它还没吃饱。 / It’s still hungry. / まだおなかすいてるよ。
 别看它，它会过来。 / Don’t look at it. It’ll come over. / 目を合わせると来るよ。
 谁家的？ / Whose is it, anyway? / どこの子？
 它下一个想吃我的帽子。 / It wants my hat next. / 次はこの帽子らしい。
+好在今天没带早饭出门。 / Good thing I didn’t bring lunch. / 弁当を持ってこなくてよかった。

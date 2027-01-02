@@ -127,3 +127,136 @@ snap 30 -54 460
 pose evan sad
 say evan ……它敲门了吗？ / …Did it knock? / ……ノックはした？
 wait 0.5 ; pose evan stand
+
+# cannonbell | cannon bell | -
+= 报时过头 / Over-announced / 鳴らしすぎ
+> 这一炮把大钟震响了六声。利奥坚持现在还是五点。 / The shot rang the bell six times. Leo insisted it was still five. / 大砲の音で鐘が六回鳴った。レオは五時だと言い張った。
+? 港口里最响的两样东西，千万别挨在一起。 / The two loudest things in the harbour had better not stand side by side. / 港でいちばんうるさい二つのものは、並べないほうがいい。
+walk evan cannon-78 ; look evan right ; pose evan reach ; sound boom ; puff cannon -30 dust 20 ; wobble cannon tilt 0.12 24 0.5
+sound bell ; wobble bell tilt 0.25 14 1.6 ; wait 0.4 ; sound bell
+walk leo bell+86 ; look leo left ; mood leo cross ; mood evan !
+snap 10 -64 460
+say leo 还是五点！ / Still five! / まだ五時だ！
+say evan ……风太大，手滑了。 / …The wind caught it. / ……風のせいだよ。
+
+# cannonumbrella | cannon umbrella | -
+= 降落伞 / Parachute / パラシュート
+> 它飞了很高，又很慢地落回了原地。米娅觉得这很科学。 / It went very high and came back very slowly. Mia called it science. / 高く飛んで、ゆっくり戻ってきた。ミアはこれを科学と呼んだ。
+? 要是把伞放进炮口，落下来的时候也许会很慢。 / Put a parasol near a cannon, and it might take its time coming down. / 傘を大砲のそばに置いたら、ゆっくり落ちてくるかもしれない。
+walk mia cannon-76 ; look mia right ; pose mia reach ; sound boom ; puff cannon -30 dust 18
+to umbrella lift=190 tilt=0.2 0.7 out ; wait 0.3 ; ~wobble umbrella tilt 0.14 6 2.2 ; to umbrella lift=0 tilt=0 2.0 even
+walk jonas umbrella+82 ; look jonas left ; pose mia cheer ; mood jonas ?
+snap 10 -90 480
+say mia 这叫慢降！ / That’s a soft landing! / ゆっくり着陸！
+say jonas 算你赢。 / Fair enough. / まあ、見事だ。
+
+# cannontrunk | cannon trunk | -
+= 礼服快递 / Express wardrobe / 衣装の急便
+> 炮响了，箱子开了，诺亚稳稳接住了一顶假发。 / The cannon fired, the trunk flew open, and Noah caught a wig on his head. / 大砲が鳴って箱が開き、ノアの頭にかつらがぴったり落ちた。
+? 大炮对着戏服箱，不知道会飞出哪一身行头。 / Point a cannon at a costume trunk, and there is no telling who ends up dressed. / 衣装箱の前に大砲を置くと、だれが着替えることになるかわからない。
+walk mia cannon-76 ; look mia right ; pose mia reach ; sound boom ; puff cannon -30 gold 18
+wobble trunk tilt 0.18 20 0.7 ; sound pop ; walk noah trunk+88 ; look noah left ; mode noah 4 ; mood noah !
+pose mia cheer ; mood mia heart
+snap 10 -64 460
+say mia 正合适！ / It suits you! / ぴったり！
+say noah ……别告诉玛拉。 / …Don’t tell Mara. / ……マーラには内緒だぞ。
+
+# goatmirror | goat mirror | -
+= 旗鼓相当 / An equal match / 好敵手
+> 两只山羊互相瞪了一上午，最后决定平手。 / The two goats stared each other down all morning, and agreed on a draw. / 二匹のヤギは午前中じゅうにらみ合い、引き分けにした。
+? 山羊遇上了一个跟自己一模一样的对手。 / The goat has met an opponent exactly its own size. / ヤギは自分とまったく同じ強さの相手に出会った。
+look goat right ; wobble goat tilt 0.1 18 0.6 ; sound bleat ; mood goat cross ; wait 0.5
+to goat x=mirror-52 0.3 ; sound thud ; wobble mirror tilt 0.12 20 0.6 ; to goat x=mirror-78 0.3
+walk emma mirror+82 ; look emma left ; mood emma ? ; mood goat heart
+snap 0 -58 440
+say emma 谁赢了？ / Who won? / どっちが勝ったの？
+sound bleat ; pose goat stand ; wait 0.5
+
+# goatdrum | goat drum | -
+= 羊蹄鼓点 / Hoofbeat / ひづめの拍子
+> 它本来只想啃一口，结果敲出了一段很好的节拍。 / It only meant to take a bite, and ended up keeping very good time. / ひとかじりするつもりが、なかなかいいリズムを刻んでしまった。
+? 山羊试着咬一口鼓，索菲亚却听出了舞曲。 / The goat tried to chew a drum, and Sofia heard a dance in it. / ヤギが太鼓をかじろうとしたら、ソフィアには音楽に聞こえた。
+to goat x=drum-46 0.4 ; look goat right ; pose goat peck ; sound drum ; wobble drum tilt 0.08 24 0.4 ; wait 0.35
+pose goat peck ; sound drum ; wobble drum tilt 0.08 24 0.4 ; walk sofia drum+84 ; look sofia left ; pose sofia dance ; mood sofia note
+snap 10 -64 460
+say sofia 别停，正合拍！ / Don’t stop, that’s the beat! / 止めないで、ちょうどいいわ！
+pose goat stand ; sound bleat ; mood goat heart ; wait 0.4
+
+# goatballoons | goat balloons | -
+= 低空飞行 / Low altitude / 低空飛行
+> 山羊啃住了绳子，离地半米，一脸镇定。 / The goat bit the string, rose half a yard, and stayed perfectly calm. / ヤギはひもをくわえたまま少し浮き、すました顔をしていた。
+? 有些东西，咬住绳子不松口就会飘起来。 / Hold onto the string with your teeth, and up you go. / ひもをくわえて離さずにいると、ふわっと浮くことがある。
+to goat x=balloons-24 0.4 ; pose goat peck ; sound bleat ; wait 0.3
+to goat lift=46 0.9 out | to balloons lift=46 0.9 out ; ~wobble goat tilt 0.06 6 2.0
+walk mara balloons+84 ; look mara left ; mood mara ! ; pose mara reach
+snap 0 -80 460
+say mara 快下来！ / Come down at once! / 早く降りなさい！
+to goat lift=0 0.6 in | to balloons lift=0 0.6 in ; pose goat stand ; wait 0.4
+
+# seesawdrum | seesaw drum | -
+= 双人合奏 / Double beat / 連打の合奏
+> 跷跷板一头跳，鼓在另一头打拍子。米娅说可以巡演。 / Jump on one end, and the drum keeps time on the other. Mia wants to tour. / 片側で跳ねると、もう片側で太鼓が鳴る。ミアは旅に出ようと言った。
+? 跷跷板的一头放面鼓，就能不用手敲。 / Put a drum on one end of a seesaw, and you need not use your hands. / シーソーの端に太鼓を置けば、手を使わずに叩ける。
+walk mia seesaw-68 run ; mode seesaw 2 ; to drum lift=76 0.35 out ; sound drum ; wait 0.1
+to drum lift=0 0.25 in ; sound drum ; mode seesaw 1 ; walk jonas drum+92 ; look jonas left ; pose jonas cheer ; mood mia note
+snap 0 -76 460
+say mia 再来一遍！ / Once more! / もう一回！
+say jonas 码头都在跟着晃。 / The whole pier is shaking. / 桟橋まで揺れてるぞ。
+
+# seesawtrunk | seesaw trunk | -
+= 空中换装 / Mid-air change / 空中お着替え
+> 她起跳的时候还是米娅，落地的时候已经是国王。 / She left the ground as Mia and landed as royalty. / 跳んだときはミアだったのに、降りたときは王さまだった。
+? 从跷跷板跳过去，刚好落进戏服箱。 / Launch from the seesaw right over the costume trunk. / シーソーから跳んで、衣装箱のうえを通過する。
+walk mia seesaw-66 run ; mode seesaw 2 ; sound pop ; to mia x=trunk lift=135 0.5 out
+mode mia 2 ; to mia x=trunk+36 lift=0 0.4 in ; pose mia cheer ; mood mia heart
+walk evan seesaw-118 ; look evan right ; mood evan !
+snap 0 -76 460
+say mia 参见国王！ / Bow to the king! / 王さまのお通りだ！
+say evan ……动作太快了。 / …That was quick. / ……早わざだな。
+
+# beehiveumbrella | beehive umbrella | -
+= 借伞躲蜂 / Under the brolly / 傘の下で
+> 蜂群路过，伞下忽然挤进了三个人，谁也没提是谁先碰的蜂箱。 / The bees came out, three people squeezed under the parasol, and nobody asked who nudged the hive. / ハチが飛び出し、傘の下に三人が並んだ。だれが巣箱に触ったかは誰も聞かない。
+? 蜜蜂生气的时候，撑一把伞也许管用。 / When the bees are cross, a parasol might be the safest roof. / ハチが怒ったとき、傘の下なら安全かもしれない。
+put bees beehive ; to bees lift=70 near=4 0 ; sound buzz ; to bees x=umbrella lift=110 0.6
+walk evan umbrella-30 run | walk emma umbrella+28 run ; look evan right ; look emma left ; mood evan ! ; mood emma !
+to bees x=umbrella-90 lift=150 0.7 ; wait 0.3
+snap 0 -72 460
+say evan 伞够大吗？ / Is it wide enough? / 足りてる？
+say emma 别动就够。 / If nobody moves. / 動かなければね。
+drop bees ; wait 0.4
+
+# beehivetub | beehive tub | -
+= 全体下水 / Everybody in / 全員どぼん
+> 乔纳斯跳进浴缸躲蜜蜂，顺口夸了一句水温正好。 / Jonas jumped into the bath to escape the bees, and remarked that the water was lovely. / ヨナスはハチから逃げて風呂へ飛び込み、いい湯加減だと言った。
+? 惹到蜜蜂以后，离水越近越好。 / Once you upset the bees, water is the nearest friend. / ハチを怒らせたら、水のある場所がいちばんだ。
+put bees beehive ; to bees lift=70 near=4 0 ; sound buzz
+walk jonas tub run ; to jonas lift=18 near=-1 0.25 ; pose jonas sit ; sound splash ; puff tub -36 water 18 ; mood jonas !
+to bees x=tub lift=130 0.6 ; walk sofia tub+96 ; look sofia left ; mood sofia ?
+snap 10 -68 460
+say jonas 水温正好。 / Just the right temperature. / いい湯加減だ。
+say sofia 你鞋还没脱。 / You still have your boots on. / 靴を履いたままよ。
+drop bees ; wait 0.4
+
+# clockpiano | clock piano | -
+= 节拍器 / Metronome / メトロノーム
+> 玛拉跟着落地钟的滴答弹曲子，利奥说钟走快了半拍。 / Mara played to the clock’s ticking. Leo said the clock was rushing. / マーラは時計の刻む音に合わせて弾いた。レオは時計が走っていると言った。
+? 弹琴要是缺个打拍子的，落地钟就在旁边。 / If the piano wants a beat, the clock is standing right beside it. / ピアノに拍子がほしいなら、時計が隣にいる。
+walk mara piano-72 ; look mara right ; pose mara reach ; sound tick ; sound piano ; music on
+wobble clock tilt 0.04 16 1.8 ; walk leo clock+80 ; look leo left ; mood leo cross ; mood mara note
+snap 0 -64 460
+say leo 钟走快了！ / The clock’s rushing! / 時計が速すぎる！
+say mara 那是你的脚慢了。 / Your foot is slow. / あなたの足が遅いのよ。
+music off ; wait 0.4
+
+# potdrum | pot drum | -
+= 开饭敲鼓 / Dinner beat / ごはんの合図
+> 锅盖还没掀，鼓刚敲三声，半个港口都端着碗来了。 / Before the lid was off, three drumbeats brought half the harbour running. / ふたを開ける前に太鼓が三回鳴り、港の半分が駆けつけた。
+? 汤快好的时候敲几下鼓，省得挨家去叫。 / Beat a drum when the soup is nearly ready, and it saves knocking on doors. / スープができそうなとき太鼓を叩けば、一軒ずつ呼ばずにすむ。
+mode pot 1 ; walk mara pot-76 ; look mara right ; walk mia drum+66 ; look mia left ; pose mia reach ; sound drum ; wait 0.25 ; sound drum
+walk jonas drum+132 run | walk evan pot-138 run ; look jonas left ; look evan right ; mood jonas heart ; mood evan heart
+snap 0 -64 480
+say mia 开饭啦！ / Soup’s on! / ごはんだよー！
+say mara 盐都还没放呢！ / I haven’t even salted it! / まだ塩も入れてないわよ！
+wait 0.4
+

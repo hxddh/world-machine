@@ -10,7 +10,7 @@ Hold a thing over a spot, and whoever minds looks up. Let go, and find out why. 
 
 ![A lantern, a kite, and something to wish on](docs/screenshots/chain.jpg)
 
-There are 36 things, eight people and a gull. Sometimes a run of it brings the right things together, and there is a small scene: 164 of them, each a page of your album. Some belong to stories that go on for weeks, and what comes of those stays. A season is fourteen days. The harbour never starts over by itself.
+There are 36 things, eight people and a gull. Sometimes a run of it brings the right things together, and there is a small scene: 176 of them, each a page of your album. Some belong to stories that go on for weeks, and what comes of those stays. A season is fourteen days. The harbour never starts over by itself.
 
 You can have the same day again and begin somewhere else. And you can send it to a friend: the link shows them what you set off, and then it is their turn, on the same morning with the same three things.
 
@@ -20,7 +20,7 @@ It plays in Chinese, English and Japanese, on Macs with Apple silicon, on Window
 
 **[Play it in your browser](https://hxddh.github.io/world-machine/)**, or download it from the [Releases page](https://github.com/hxddh/world-machine/releases); the [install guide](docs/INSTALL.md) has the one step the first launch asks for. The builds are not signed or notarized yet.
 
-Any page of the album can be saved as a picture, or as one that moves, to send to someone.
+Any page of the album can be saved as a picture, or as one that moves, to send to someone. You can also save a postcard of the whole harbour from the album, and export or import your harbour file in Settings.
 
 Drag a thing where you want it, or press `1`, `2` or `3`, the arrows and `Enter`. `A` opens the album and `Esc` the settings.
 

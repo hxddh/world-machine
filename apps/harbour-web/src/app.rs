@@ -42,14 +42,43 @@ pub struct Sounding {
 impl App {
     /// The game `save` tells of, or a new one.
     pub fn new(seed: u64, save: &str, tongue: Tongue, calm: bool) -> Self {
-        let kept = world_persistence::read(save)
-            .ok()
+        Self::open_save(seed, Some(save), !save.is_empty(), tongue, calm, true)
+    }
+
+    /// Opens raw bytes from storage, distinguishing corrupt compressed saves
+    /// from an empty save, and choosing whether a finished day wakes to dawn.
+    pub fn open_bytes(
+        seed: u64,
+        raw: Vec<u8>,
+        tongue: Tongue,
+        calm: bool,
+        wake: bool,
+    ) -> Self {
+        let had = !raw.is_empty();
+        let text = unpack(raw);
+        Self::open_save(seed, text.as_deref(), had, tongue, calm, wake)
+    }
+
+    fn open_save(
+        seed: u64,
+        save: Option<&str>,
+        had: bool,
+        tongue: Tongue,
+        calm: bool,
+        wake: bool,
+    ) -> Self {
+        let kept = save
+            .filter(|text| !text.is_empty())
+            .and_then(|text| world_persistence::read(text).ok())
             .map(Harbour::from_world)
             .filter(Harbour::is_whole);
-        let lost = kept.is_none() && !save.is_empty();
-        let harbour = kept.unwrap_or_else(|| Harbour::new(seed));
+        let lost = kept.is_none() && had;
+        let game = match kept {
+            Some(harbour) => Game::loaded(harbour, wake),
+            None => Game::new(Harbour::new(seed)),
+        };
         Self {
-            table: Table::new(Game::new(harbour), calm),
+            table: Table::new(game, calm),
             tongue,
             lost,
             covered: false,
@@ -85,6 +114,11 @@ impl App {
     // ---- time ----
 
     pub fn tick(&mut self, seconds: f32) {
+        let seconds = if seconds.is_finite() {
+            seconds.max(0.0)
+        } else {
+            0.0
+        };
         for sound in self.table.tick(seconds) {
             match sound {
                 Sound::Once(name) => self.sound.noise(name),
@@ -188,7 +222,7 @@ impl App {
         } else {
             [day, String::new()]
         };
-        let said = game.outcome().map(|_| {
+        let said = (*game.phase() == Phase::Done).then(|| {
             let said = text::said(tongue, game);
             json!({
                 "title": said.title, "page": said.page,
@@ -222,6 +256,9 @@ impl App {
     }
 
     pub fn page(&self, scene: usize) -> Value {
+        if scene >= scenes().len() {
+            return json!({"seen": false, "words": ""});
+        }
         let (tongue, game) = (self.tongue, &self.table.game);
         if let Some(page) = game.page(scene) {
             let told = &scenes()[scene];
@@ -238,7 +275,7 @@ impl App {
     /// The album: what is in it, and in what order.
     pub fn album(&self) -> Value {
         let game = &self.table.game;
-        let shelves = Shelves::of(game.own());
+        let shelves = Shelves::of_game(game);
         let later = (shelves.later > 0).then(|| text::later(self.tongue, shelves.later));
         json!({"seen": shelves.seen, "unseen": shelves.unseen, "later": later})
     }
@@ -274,6 +311,8 @@ impl App {
             "reply": of(text::REPLY), "turn": of(text::MY_TURN),
             "yours": of(text::YOUR_HARBOUR),
             "home": of(text::HOME_SCREEN), "add": of(text::ADD), "how": of(text::HOME_SCREEN_HOW),
+            "export": of(text::EXPORT_HARBOUR), "import": of(text::IMPORT_HARBOUR),
+            "importbad": of(text::IMPORT_BAD), "postcard": of(text::POSTCARD),
         })
     }
 
@@ -281,6 +320,11 @@ impl App {
 
     /// Paints a page's picture, as red, green, blue and alpha.
     pub fn picture(&mut self, scene: usize, width: u32, height: u32) {
+        let (width, height) = (width.max(1), height.max(1));
+        if scene >= scenes().len() {
+            self.bytes = vec![0; (width * height * 4) as usize];
+            return;
+        }
         let picture = Picture::of(self.table.game.own(), scene);
         self.bytes = picture.paint(width, height).take();
         // A page wants colours that are not dimmed by how clear they are.
@@ -294,14 +338,54 @@ impl App {
         }
     }
 
+    /// Paints the whole harbour as a PNG keepsake postcard into `bytes`.
+    pub fn postcard(&mut self, width: u32, height: u32) {
+        let own = self.table.game.own();
+        let standing = own.standing();
+        let marks = own.marks();
+        let mark_refs: Vec<&str> = marks.iter().map(String::as_str).collect();
+        let season = harbour_art::Season::of(harbour::season(own.day()));
+        let sheet = harbour_art::postcard(season, &standing, &mark_refs, width, height);
+        self.bytes = sheet.encode_png().unwrap_or_default();
+    }
+
     /// Leaves the save in `bytes`, packed.
     pub fn pack(&mut self) {
         let save = world_persistence::write(self.table.game.own().world());
         self.bytes = miniz_oxide::deflate::compress_to_vec(save.as_bytes(), 1);
     }
 
+    /// Leaves the portable `.world` save JSON in `bytes`.
+    pub fn export_save(&mut self) {
+        self.bytes = world_persistence::write(self.table.game.own().world()).into_bytes();
+    }
+
+    /// Replaces the current harbour with an imported `.world` save; returns
+    /// false without altering the harbour if the file is not valid.
+    pub fn import_save(&mut self, raw: Vec<u8>) -> bool {
+        let Some(text) = unpack(raw) else {
+            return false;
+        };
+        let parsed = world_persistence::read(&text)
+            .ok()
+            .map(Harbour::from_world)
+            .filter(Harbour::is_whole);
+        let Some(harbour) = parsed else {
+            return false;
+        };
+        let (size, calm) = (self.table.size(), self.table.calm);
+        self.table = Table::new(Game::new(harbour), calm);
+        self.table.resize(size);
+        self.film = None;
+        true
+    }
+
     /// Begins a page's moving picture, its words in `letters`.
     pub fn film(&mut self, scene: usize, letters: Vec<u8>) {
+        if scene >= scenes().len() {
+            self.film = None;
+            return;
+        }
         let page = self.table.game.page(scene);
         self.film = page.and_then(|page| Film::new(&page, self.tongue, letters, FILM).ok());
     }
@@ -327,10 +411,14 @@ impl App {
     }
 }
 
-/// A save that was packed, or one that never was.
-pub fn unpack(kept: Vec<u8>) -> String {
+/// A save that was packed, or one that never was; `None` if non-empty bytes
+/// could neither be inflated nor read as UTF-8.
+pub fn unpack(kept: Vec<u8>) -> Option<String> {
+    if kept.is_empty() {
+        return Some(String::new());
+    }
     let save = miniz_oxide::inflate::decompress_to_vec(&kept).unwrap_or(kept);
-    String::from_utf8(save).unwrap_or_default()
+    String::from_utf8(save).ok()
 }
 
 impl Sounding {
@@ -427,11 +515,20 @@ mod tests {
         }
         assert_eq!(read(&app, "phase"), "morning");
         app.pack();
-        let save = unpack(app.bytes.clone());
-        assert!(save.len() > 3 * app.bytes.len());
-        assert_eq!(unpack(save.clone().into_bytes()), save);
+        let packed = app.bytes.clone();
+        let save = unpack(packed.clone()).expect("packed save unpacks");
+        assert!(save.len() > 3 * packed.len());
+        assert_eq!(unpack(save.clone().into_bytes()).as_deref(), Some(save.as_str()));
         let broken = App::new(9, &save[..save.len() / 2], Tongue::English, true);
         assert!(broken.lost && !app.lost);
+        let corrupt_packed = App::open_bytes(
+            9,
+            packed[..packed.len() / 2].to_vec(),
+            Tongue::English,
+            true,
+            true,
+        );
+        assert!(corrupt_packed.lost);
         let mut again = App::new(9, &save, Tongue::English, true);
         assert!(!again.lost);
         assert_eq!(again.table.game.own().day(), 2);
@@ -442,6 +539,60 @@ mod tests {
         assert!(!again.visit("1.x") && again.visit(&sent));
         assert_eq!(read(&again, "visit"), 1);
         assert_eq!(read(&again, "corner")[0], "A friend’s harbour");
+    }
+
+    #[test]
+    fn export_import_postcard_and_bounds_are_safe() {
+        let mut app = App::new(5, "", Tongue::English, true);
+        // Zero-dimension and out-of-bounds calls never panic.
+        app.picture(99_999, 100, 100);
+        app.picture(0, 0, 0);
+        app.postcard(320, 180);
+        assert!(app.bytes.starts_with(b"\x89PNG\r\n\x1a\n"));
+
+        // Export and import round-trip, rejecting invalid saves without overwriting.
+        let mut harbour = Harbour::new(7);
+        let thing = harbour.offer()[0];
+        harbour.put(thing, 0).unwrap();
+        harbour.next_day().unwrap();
+        let saved = world_persistence::write(harbour.world());
+        assert!(!app.import_save(b"not a world file".to_vec()));
+        assert_eq!(app.table.game.own().day(), 1);
+        assert!(app.import_save(saved.into_bytes()));
+        assert_eq!(app.table.game.own().day(), 2);
+        app.export_save();
+        let exported = String::from_utf8(app.bytes.clone()).unwrap();
+        assert!(world_persistence::read(&exported).is_ok());
+    }
+
+    #[test]
+    fn album_hides_unseen_scene_while_chain_plays() {
+        let mut harbour = Harbour::new(3);
+        let (thing, spot) = loop {
+            let offer = harbour.offer();
+            if let Some(found) = offer
+                .into_iter()
+                .flat_map(|t| (0..7).map(move |s| (t, s)))
+                .find(|&(t, s)| harbour.would(t, s).scene.is_some())
+            {
+                break found;
+            }
+            let t = harbour.offer()[0];
+            harbour.put(t, 0).unwrap();
+            harbour.next_day().unwrap();
+        };
+        let save = world_persistence::write(harbour.world());
+        let mut app = App::new(3, &save, Tongue::English, true);
+        let before = app.album()["seen"].as_array().unwrap().len();
+        app.table.game.put(thing, spot).unwrap();
+        assert_eq!(read(&app, "phase"), "chain");
+        let during = app.album()["seen"].as_array().unwrap().len();
+        assert_eq!(during, before, "scene must stay hidden until Phase::Done");
+        app.table.game.go_on();
+        app.tick(0.1);
+        assert_eq!(read(&app, "phase"), "done");
+        let after = app.album()["seen"].as_array().unwrap().len();
+        assert_eq!(after, before + 1);
     }
 
     #[test]

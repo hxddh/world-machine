@@ -633,3 +633,46 @@ fn the_tide_brings_different_things_and_the_seasons_turn() {
     }
     assert!(met.len() >= 33, "{}", met.len());
 }
+
+#[test]
+fn full_board_invite_is_refused_and_full_board_chain_terminates() {
+    assert_eq!(
+        Invite::read("10.00102131415262728393a3b4c4d4e5f5g5h6i6j6.klm.k1."),
+        None
+    );
+    let mut full = Vec::new();
+    let mut thing = 0;
+    for spot in 0..SPOTS.len() {
+        for _ in 0..room(spot) {
+            full.push((thing, spot));
+            thing += 1;
+        }
+    }
+    let made = chain(&full, thing, 1, &[]);
+    assert!(!made.links.is_empty());
+}
+
+#[test]
+fn last_night_plays_its_opening_music_and_pastime_visits_marks() {
+    let timeline = crate::play::last_night(&[], &[]);
+    let heard: Vec<_> = timeline.heard(0.0, 0.05).collect();
+    assert!(heard.contains(&crate::play::Sound::Music(true)));
+    assert!(!timeline
+        .heard(0.05, 0.1)
+        .any(|s| s == crate::play::Sound::Music(true)));
+
+    let all_marks: Vec<_> = scenes().iter().filter_map(|scene| scene.leaves).collect();
+    let morning = Stage::morning(&[(0, 3)], &all_marks);
+    for season in 1..=4_u8 {
+        for turn in 0..18_u64 {
+            let idle = crate::play::pastime_in(morning.clone(), turn, &[(0, 3)], &all_marks, season);
+            assert!((2.0..16.0).contains(&idle.length), "{season}/{turn}");
+            let end = idle.at(idle.length + 0.01).stage;
+            for (before, after) in morning.beings.iter().zip(&end.beings) {
+                for (a, b) in before.0.iter().zip(&after.0) {
+                    assert!((a - b).abs() < 0.01, "{season}/{turn}: {before:?} {after:?}");
+                }
+            }
+        }
+    }
+}

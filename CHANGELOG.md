@@ -2,6 +2,28 @@
 
 Releases live on the [Releases page](https://github.com/hxddh/world-machine/releases). `0.2.0` is the first release intended to be usable without reading the repository; the `v0.1.0-pre.N` tags below were its pre-releases.
 
+## v4.3.0 (2027-01-02)
+
+Twelve more pages for the album, a livelier harbour between turns, and a way to keep a harbour for good.
+
+- **Twelve more scenes (176 in all).** New chain-driven pages for the cannon, goat, seesaw, beehive, clock and soup pot—including *Low flight* (goat and balloons), *Parachute* (cannon and umbrella), and *Over-announced* (cannon and bell)—in Chinese, English and Japanese.
+- **A livelier harbour.** Residents stroll over to admire unlocked story landmarks while you think, with subtle seasonal touches. Story marks that used to overlap on the lighthouse (`glass` and `mate`) now stand side by side. When you hold something over a spot, whoever looks up distinguishes an unseen scene (`Idea`) from an ordinary reaction (`Wonder`).
+- **A gentler late game.** Once thirty or fewer scenes remain unseen, the tide gently favours pairs that can finish what is already on the quay—bringing full-album completion across 12 measured seeds from 270–430 days down to a median of 215 days (70 days for the last 20 scenes), while keeping early variety and random quiet days at 2.5%.
+- **Harbour postcard & portable saves.** Both the desktop app and the web page can now save a panoramic PNG postcard of the whole harbour from the album, and export or import a portable `.world` save from Settings.
+- **Clues and words.** Twelve missing spot hints were restored, Japanese counters and Chinese/Japanese phrasing were cleaned up, and `trunk` witnesses now react properly.
+
+Put right:
+
+- **No crash on full-board invites or degenerate viewports.** A 20-item full-board invite is refused cleanly and full-board chains terminate without stack overflow; `0×0` / `NaN` window sizes and narrow album layouts stay finite.
+- **Cleaner friend visits.** A visitor's turn now rebuilds cleanly from the original invite, returning home restores `Phase::Done` without skipping your day, and album/repeat shortcuts are blocked while visiting.
+- **Sound determinism and reliability.** `world-sound` now renders bit-identically regardless of audio callback buffer size (256 vs 441 frames `max_diff = 0.0`), eliminates release clicks, plays the opening music on the last night (`t == 0.0`), reuses a single synth worker thread, and recovers after audio device disconnects. Added an offline audition sheet (`cargo run --release -p world-sound --example audition`) for listening by ear.
+- **Safer saves, updates and web sync.** Atomic save backups no longer have a delete-before-rename window; `settings.json` falls back to `.before`; corrupted compressed web saves are put aside instead of silently dropped; cross-tab reload stays on a finished day without advancing or crashing; update checks enforce the repository URL prefix and macOS architecture; `scripts/install.sh` defaults to stable releases and checks architecture before replacing an app; Windows packaging stamps the build commit and preserves `-pre.N` labels.
+- **Kernel & rendering polish.** `world-core` validates event IDs and causal provenance on history replay; `world-paint` closes paths cleanly and guards `NaN`; hidden actors' strings are filtered out of album photographs; desktop language choices render in their own typefaces; English curly-apostrophe contractions stay whole when wrapping.
+
+**A harbour from 4.2 opens here and goes on.**
+
+**Not done, and not measured.** As for 4.2: the app has been run automatically in Linux GPUI windows and headless Chrome, not yet by hand on a Mac, Windows PC or real telephone; the sound has been measured and rendered to an audition sheet but not yet listened to by a person; no native reader has gone over the three languages; and the builds are not signed or notarized. See [known issues](docs/KNOWN_ISSUES.md).
+
 ## v4.2.0 (2026-12-29)
 
 Nothing new to do. Everything there was, done with more care.

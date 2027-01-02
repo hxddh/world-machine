@@ -33,6 +33,9 @@ const VOWELS: [(f32, f32); 5] = [
 /// a touch of breath before some, falling a little over the line. Mono
 /// samples at `rate`, the same for the same arguments.
 pub fn babble(seed: u32, syllables: u8, variation: u8, rate: f32) -> Vec<f32> {
+    if !rate.is_finite() || rate <= 0.0 {
+        return Vec::new();
+    }
     let voice = voice(seed);
     let syllables = syllables.clamp(1, 12) as usize;
     let length = voice.syllable_seconds;
@@ -54,23 +57,28 @@ pub fn babble(seed: u32, syllables: u8, variation: u8, rate: f32) -> Vec<f32> {
         let pitch = voice.pitch * (1.06 - 0.12 * through) * (0.96 + 0.08 * roll());
         let breath = roll() < 0.4;
         let count = (length * rate) as usize;
+        // Harmonics of the pitch, loudest near the vowel's resonances.
+        let mut harmonics = [(0.0_f32, 0.0_f32); 14];
+        let mut harmonic_count = 0;
+        for harmonic in 1..=14 {
+            let frequency = pitch * harmonic as f32;
+            if frequency > rate * 0.45 {
+                break;
+            }
+            let near = |centre: f32, width: f32| (-((frequency - centre) / width).powi(2)).exp();
+            let weight = near(first, 130.0)
+                + voice.brightness * 0.7 * near(second, 220.0)
+                + 0.15 / harmonic as f32;
+            harmonics[harmonic_count] = (tau * frequency, weight);
+            harmonic_count += 1;
+        }
         let mut hiss = 0.0_f32;
         for offset in 0..count.min(total - start) {
             let t = offset as f32 / rate;
             let envelope = (t / 0.008).min(1.0) * ((length - t) / 0.02).clamp(0.0, 1.0);
             let mut sample = 0.0;
-            // Harmonics of the pitch, loudest near the vowel's resonances.
-            for harmonic in 1..=14 {
-                let frequency = pitch * harmonic as f32;
-                if frequency > rate * 0.45 {
-                    break;
-                }
-                let near =
-                    |centre: f32, width: f32| (-((frequency - centre) / width).powi(2)).exp();
-                let weight = near(first, 130.0)
-                    + voice.brightness * 0.7 * near(second, 220.0)
-                    + 0.15 / harmonic as f32;
-                sample += weight * (tau * frequency * t).sin();
+            for &(omega, weight) in &harmonics[..harmonic_count] {
+                sample += weight * (omega * t).sin();
             }
             if breath && t < 0.018 {
                 let white = roll() * 2.0 - 1.0;

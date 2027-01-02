@@ -57,15 +57,26 @@ pub struct Shelves {
 
 impl Shelves {
     pub fn of(harbour: &Harbour) -> Self {
+        Self::without(harbour, None)
+    }
+
+    /// The album as shown while `game` runs: a scene that is still playing is
+    /// not spoiled in the album before it finishes.
+    pub fn of_game(game: &crate::game::Game) -> Self {
+        Self::without(game.own(), game.unseen_in_flight())
+    }
+
+    fn without(harbour: &Harbour, hidden: Option<usize>) -> Self {
         let seen: Vec<_> = harbour
             .pages()
             .iter()
             .rev()
             .map(|page| page.scene)
+            .filter(|scene| Some(*scene) != hidden)
             .collect();
         let open = harbour.open();
         let mut unseen: Vec<_> = (0..scenes().len())
-            .filter(|scene| open.contains(scene) && !seen.contains(scene))
+            .filter(|scene| (open.contains(scene) || Some(*scene) == hidden) && !seen.contains(scene))
             .collect();
         unseen.sort_by_key(|scene| {
             let things = &scenes()[*scene].things;

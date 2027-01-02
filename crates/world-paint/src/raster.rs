@@ -106,7 +106,7 @@ fn with(shader: skia::Shader<'_>) -> skia::Paint<'_> {
 }
 
 fn ink(c: Colour) -> skia::Color {
-    let at = |v: f32| v.clamp(0.0, 1.0);
+    let at = |v: f32| if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 };
     skia::Color::from_rgba(at(c.r), at(c.g), at(c.b), at(c.a)).expect("held to 0..1")
 }
 

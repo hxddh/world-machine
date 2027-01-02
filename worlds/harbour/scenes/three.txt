@@ -74,7 +74,7 @@ say noah 好棋。 / Good move. / いい手だ。
 sound bleat
 
 # bedballoons | bed balloons | -
-= 起床气 / An early riser / 浮かれた朝
+= 睡得真高 / An early riser / 浮かれた朝
 > 米娅说她梦见自己在飞。大家决定先不告诉她。 / Mia said she had dreamed she was flying. They agreed not to mention it. / 空を飛ぶ夢を見た、とミアは言った。みんなは黙っていることにした。
 ? 米娅又梦见自己在天上，这回睡得特别轻。 / Mia is dreaming of the sky again. She is a very light sleeper tonight. / ミアはまた空の夢を見ている。今夜の眠りは、とても軽い。
 ! after kite
@@ -239,7 +239,7 @@ say evan 哪个？我出来了。 / Which one? I’m out here. / どれ？おれ
 # beegram | gramophone beehive | -
 = 圆舞曲 / A waltz / ワルツ
 > 四百只蜜蜂跳了一支舞。步子一只都没错。 / Four hundred bees danced a waltz, and not one missed a step. / 四百匹がワルツを踊った。一匹もステップをまちがえなかった。
-? 它们四百个，一直没找到合适的曲子。 / There are four hundred of them, and they have never found the right tune. / 四百匹いるのに、ぴったりの曲がまだ見つからない。
+? 它们四百只，一直没找到合适的曲子。 / There are four hundred of them, and they have never found the right tune. / 四百匹いるのに、ぴったりの曲がまだ見つからない。
 mode gramophone 1 ; music on ; put bees beehive ; to bees lift=70 near=4 0 ; sound buzz ; to bees x=0 lift=120 0.7 ; mode bees 1
 walk sofia beehive+84 ; look sofia left ; mood sofia heart ; to bees x=-40 lift=140 0.7 ; to bees x=30 lift=120 0.7
 walk leo gramophone-90 ; look leo right ; pose leo dance ; mood leo note

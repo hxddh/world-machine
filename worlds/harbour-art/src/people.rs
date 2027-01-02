@@ -380,11 +380,14 @@ fn head(pen: &mut Pen, look: &Look, being: &Being, pose: Pose, t: f32, seed: f32
     let (gx, gy) = (mind.gaze.0 * 2.8, mind.gaze.1 * 2.2);
     let brow = mix(hair, ink(), 0.45);
     for (x, out) in [(-2.0, -1.0), (12.0, 1.0)] {
+        if on == "soot" && x > 0.0 {
+            continue;
+        }
         if glad && !shut {
             pen.bend((x - 3.6, 2.6), (x, -3.4), (x + 3.6, 2.6), 2.3, ink());
         } else if shut {
             pen.bend((x - 3.0, 1.0), (x, 4.0), (x + 3.0, 1.0), 2.2, ink());
-        } else if !(on == "soot" && x > 0.0) {
+        } else {
             if mood == Some(Mood::Surprise) {
                 pen.oval(x, 0.0, 5.0, 5.8, hex(0xfffaf0));
                 pen.oval(x + gx * 0.7, 0.4 + gy * 0.8, 2.5, 3.0, ink());

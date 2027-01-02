@@ -149,10 +149,19 @@ pub fn whale(pen: &mut Pen, being: &Being, t: f32) {
         },
     );
     // What is under the water is not seen.
-    for op in &mut pen.ops[drawn..] {
-        if let Op::Fill { path, .. } | Op::Stroke { path, .. } = op {
-            *path = path.above(sea);
+    let mut index = drawn;
+    while index < pen.ops.len() {
+        match &mut pen.ops[index] {
+            Op::Stroke { path, .. } if path.bounds().1 >= sea => {
+                pen.ops.remove(index);
+                continue;
+            }
+            Op::Fill { path, .. } | Op::Stroke { path, .. } => {
+                *path = path.above(sea);
+            }
+            Op::Glow { .. } => {}
         }
+        index += 1;
     }
     pen.at((x, sea), |pen| {
         pen.scale(k, k);

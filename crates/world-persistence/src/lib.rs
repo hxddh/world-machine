@@ -81,14 +81,31 @@ pub fn keep(path: &Path, text: &str) -> io::Result<()> {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(".writing");
     let fresh = path.with_file_name(name);
-    let mut file = File::create(&fresh)?;
-    file.write_all(text.as_bytes())?;
-    file.sync_all()?;
-    drop(file);
-    if path.exists() {
-        fs::rename(path, before(path))?;
+    {
+        let mut file = File::create(&fresh)?;
+        file.write_all(text.as_bytes())?;
+        file.sync_all()?;
     }
-    fs::rename(&fresh, path)
+    if path.exists() {
+        // Keep the previous version aside without ever removing `path` first.
+        let backup = before(path);
+        let mut backup_tmp = backup.file_name().unwrap_or_default().to_os_string();
+        backup_tmp.push(".writing");
+        let backup_tmp = backup.with_file_name(backup_tmp);
+        fs::copy(path, &backup_tmp)?;
+        if let Ok(saved) = File::open(&backup_tmp) {
+            let _ = saved.sync_all();
+        }
+        fs::rename(&backup_tmp, &backup)?;
+    }
+    fs::rename(&fresh, path)?;
+    #[cfg(unix)]
+    if let Some(folder) = path.parent() {
+        if let Ok(dir) = File::open(folder) {
+            let _ = dir.sync_all();
+        }
+    }
+    Ok(())
 }
 
 fn value(value: &Value) -> Json {

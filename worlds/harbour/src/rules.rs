@@ -120,7 +120,9 @@ impl Invite {
         all.sort_unstable();
         let once = all.windows(2).all(|two| two[0] != two[1]);
         let fits = |spot| board.iter().filter(|(_, at)| *at == spot).count() <= room(spot);
-        let sound = once && (0..SPOTS.len()).all(fits) && offer.len() == 3;
+        let total_room: usize = (0..SPOTS.len()).map(room).sum();
+        let sound =
+            once && (0..SPOTS.len()).all(fits) && board.len() < total_room && offer.len() == 3;
         (sound && offer.contains(&thing)).then_some(())?;
         Some(Self {
             day: day.parse().ok().filter(|day| (1..100_000).contains(day))?,
@@ -271,6 +273,12 @@ impl Harbour {
     /// Who would be the first to do something about `thing` at `spot`. No
     /// more than that is told before it is put down.
     pub fn stirs(&self, thing: usize, spot: usize) -> Option<Actor> {
+        self.stirs_detail(thing, spot).map(|(who, _)| who)
+    }
+
+    /// Like [`Self::stirs`], and whether putting `thing` at `spot` leads to
+    /// an unseen scene.
+    pub fn stirs_detail(&self, thing: usize, spot: usize) -> Option<(Actor, bool)> {
         let made = self.would(thing, spot);
         let itself = Actor::thing(thing);
         let first = made.links[1..].iter().find_map(|link| {
@@ -278,7 +286,7 @@ impl Harbour {
             let who = if alive { Some(link.by) } else { link.whom };
             who.or(Some(link.by)).filter(|who| *who != itself)
         });
-        first.or_else(|| {
+        let who = first.or_else(|| {
             let (scene, ..) = made.scene?;
             let mut words = scenes()[scene]
                 .moves
@@ -287,7 +295,8 @@ impl Harbour {
             words.find_map(|word| {
                 Actor::named(word).filter(|who| who.as_resident().is_some() || *who == Actor::GULL)
             })
-        })
+        })?;
+        Some((who, made.scene.is_some()))
     }
 
     /// Every page of the album, in the order they were seen.
@@ -311,12 +320,21 @@ impl Harbour {
             let name = state.entity(thing_id(index))?.component("name");
             name.and_then(text).filter(|name| name == thing.id)
         };
+        let offer = self.offer();
+        let morning = self.morning();
+        let unique_offer = offer.len() == 3
+            && offer[0] != offer[1]
+            && offer[0] != offer[2]
+            && offer[1] != offer[2]
+            && offer.iter().all(|thing| *thing < THINGS.len())
+            && offer
+                .iter()
+                .all(|thing| morning.iter().all(|(stood, _)| stood != thing));
         THINGS.iter().enumerate().all(|it| known(it).is_some())
-            && self.day() > 0
-            && !self.offer().is_empty()
-            && self.offer().iter().all(|thing| *thing < THINGS.len())
+            && (1..=1_000_000_000).contains(&self.day())
+            && unique_offer
             && sound(&self.standing())
-            && sound(&self.morning())
+            && sound(&morning)
             && pages(state).all(|it| page(it).is_some())
     }
 
@@ -435,7 +453,24 @@ impl Harbour {
             let some = open
                 .iter()
                 .filter(|it| scenes()[**it].things.contains(&thing));
-            some.count() as f32 / open.len().max(1) as f32
+            let base = some.count() as f32 / open.len().max(1) as f32;
+            let boost = if open.len() <= 20 { 1.6 } else { 1.0 };
+            // If a partner for an unseen two-thing scene is already standing,
+            // give the missing piece a gentle nudge before the tide takes it.
+            let paired = open.iter().any(|it| {
+                let things = &scenes()[*it].things;
+                things.len() == 2
+                    && things.contains(&thing)
+                    && things
+                        .iter()
+                        .all(|need| *need == thing || board.iter().any(|(stood, _)| stood == need))
+            });
+            let pair = if paired && open.len() <= 30 {
+                1.25
+            } else {
+                0.0
+            };
+            base * boost + pair
         };
         let before = self.offer();
         let mut all: Vec<(f32, usize)> = (0..THINGS.len())

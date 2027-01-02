@@ -11,7 +11,7 @@ fn salt(index: usize, n: f32) -> f32 {
 
 /// Clouds, chimney smoke, and petals, leaves or snow in the air.
 pub fn air(pen: &mut Pen, season: Season, night: f32, t: f32, left: f32, right: f32) {
-    let wide = right - left + 400.0;
+    let wide = (right - left + 400.0).max(1.0);
     let cloud = mix(hex(0xffffff), hex(0x6470a8), night);
     for index in 0..5 {
         let speed = 5.0 + index as f32 * 1.6;

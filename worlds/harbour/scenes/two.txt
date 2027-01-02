@@ -411,7 +411,7 @@ wait 0.7 ; sound bleat
 # goatbakery | goat | bakery
 = 老主顾 / A regular / 常連
 > 它每天早上七点来，从不赊账，从不付钱。 / It comes at seven every morning. It never asks for credit, and it never pays. / 毎朝七時に来る。つけは頼まない。払いもしない。
-? 吃过帽子以后，它想换换口味。 / After the hat it would like something different. / 帽子の次は、違う味がいいらしい。
+? 吃过帽子以后，它闻着面包房的香味，想换换口味。 / After the hat, it caught a whiff from the bakery and would like something different. / 帽子の次は、パン屋のにおいにつられて違う味がいいらしい。
 ! after goat
 walk mara 92 ; look mara left ; put bread 50 ; to bread lift=40 near=3 0
 say mara 一个，说好就一个。 / One. We agreed on one. / ひとつだけ。約束でしょ。
@@ -530,7 +530,7 @@ to bees x=0 lift=60 0.8 ; drop bees
 
 # rug | rug | -
 = 大扫除 / Spring cleaning / 大そうじ
-> 抖出来：两枚硬币，一只袜子，半个冬天。 / Shaken out of it: two coins, one sock, half a winter. / 出てきたもの。硬貨二枚、靴下一足、冬の半分。
+> 抖出来：两枚硬币，一只袜子，半个冬天。 / Shaken out of it: two coins, one sock, half a winter. / 出てきたもの。硬貨二枚、靴下片方、冬の半分。
 ? 攒了一个冬天的灰，得几个人一起抖。 / It has a whole winter in it. It will take several people to shake it out. / 冬のあいだのほこりがたまっている。みんなではたかないと。
 walk mara -80 | walk evan 88 | walk noah 150
 look mara right ; look evan left ; look noah left
@@ -544,7 +544,7 @@ mode rug 0 ; to rug lift=0 0.2 ; pose mara stand ; pose evan stand
 # rugroof | rug | roof
 = 试飞 / Test flight / 試験飛行
 > 飞了四米。对第一次来说很远。 / It flew twelve feet. That is a long way for a first try. / 四メートル飛んだ。初めてにしては遠い。
-? 米娅听说，有的这种东西会飞。 / Mia has heard that some of these can fly. / ミアは、空を飛ぶものもあると聞いた。
+? 米娅听说，这种铺在地上的东西，有的会飞。 / Mia has heard that some of these can fly. / ミアは、空を飛ぶものもあると聞いた。
 ! takes rug
 walk mia 0 ; to mia lift=6 near=3 0 ; pose mia sit ; look mia right
 say mia 起飞！ / Take off! / 発進！

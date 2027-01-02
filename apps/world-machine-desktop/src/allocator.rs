@@ -33,8 +33,14 @@ pub const LARGE_BLOCK: usize = 128 * 1024;
 pub fn hand_back_large_blocks() -> bool {
     #[cfg(all(target_os = "linux", target_env = "gnu"))]
     {
-        // SAFETY: mallopt only sets one of malloc's parameters; it takes
-        // malloc's own lock and touches no memory of ours.
+        use std::sync::atomic::{AtomicBool, Ordering};
+        static SET: AtomicBool = AtomicBool::new(false);
+        if SET.swap(true, Ordering::AcqRel) {
+            return false;
+        }
+        // SAFETY: mallopt only sets one of malloc's parameters; it is called
+        // once from `main` before threads start, takes malloc's own lock, and
+        // touches no memory of ours.
         let threshold = libc::c_int::try_from(LARGE_BLOCK).unwrap_or(libc::c_int::MAX);
         unsafe { libc::mallopt(libc::M_MMAP_THRESHOLD, threshold) == 1 }
     }

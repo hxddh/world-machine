@@ -62,7 +62,7 @@ const KEPT: [Kept; 24] = [
     kept("score", "score", 130.0, 526.0),
     kept("palm", "palm", 815.0, 806.0),
     kept("cloud", "cloud", 510.0, 208.0),
-    kept("glass", "glass", 1376.0, 308.0),
+    kept("glass", "glass", 1418.0, 314.0),
     Kept {
         near: 20.0,
         lift: 84.0,
@@ -145,6 +145,20 @@ pub fn set_out(stage: &mut Stage, marks: &[&str]) {
     if marks.contains(&"hat") {
         stage.beings[Actor::GULL.index()].0[Part::Mode as usize] = 1.0;
     }
+}
+
+/// Ground-level landmarks left by stories that residents may stroll over to see.
+pub fn visits(marks: &[&str]) -> Vec<(&'static str, (f32, f32))> {
+    KEPT.iter()
+        .filter(|kept| {
+            marks.contains(&kept.mark)
+                && kept.lift < 1.0
+                && kept.at.1 >= 480.0
+                && kept.what != "seat"
+                && kept.what != "crab"
+        })
+        .map(|kept| (kept.what, kept.at))
+        .collect()
 }
 
 /// Whether anything is to be seen for `mark`.

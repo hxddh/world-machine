@@ -105,6 +105,14 @@ pub const CANCEL: Words = w("算了", "Cancel", "やめる");
 pub const LICENCES: Words = w("开源许可", "Licences", "ライセンス");
 pub const REPORT: Words = w("报告问题", "Report a problem", "問題を報告");
 pub const SAVES: Words = w("存档文件夹", "Save folder", "保存フォルダ");
+pub const EXPORT_HARBOUR: Words = w("导出港口", "Export harbour", "港を書き出す");
+pub const IMPORT_HARBOUR: Words = w("读入港口", "Import harbour", "港を読み込む");
+pub const IMPORT_BAD: Words = w(
+    "这个文件不是有效的港口存档。",
+    "That file is not a valid harbour save.",
+    "このファイルは有効な港のデータではありません。",
+);
+pub const POSTCARD: Words = w("拍下此刻的港口", "Harbour postcard", "いまの港を撮る");
 pub const CLOSE: Words = w("关上", "Close", "閉じる");
 pub const QUIT: Words = w("退出", "Quit", "終了");
 pub const FIRST_DAY: Words = w(
@@ -157,7 +165,7 @@ pub fn going(tongue: Tongue, links: usize) -> String {
     match tongue {
         Tongue::Chinese => format!("一连 {links} 下"),
         Tongue::English => format!("{links} in a row"),
-        Tongue::Japanese => format!("{links}つ続いた"),
+        Tongue::Japanese => format!("{links}回続いた"),
     }
 }
 
@@ -180,7 +188,7 @@ pub fn versus(tongue: Tongue, theirs: usize, ours: usize) -> String {
     match tongue {
         Tongue::Chinese => format!("你 {ours} 下，朋友 {theirs} 下"),
         Tongue::English => format!("You {ours}, your friend {theirs}"),
-        Tongue::Japanese => format!("あなたは{ours}つ、友だちは{theirs}つ"),
+        Tongue::Japanese => format!("あなたは{ours}回、友だちは{theirs}回"),
     }
 }
 

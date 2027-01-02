@@ -26,20 +26,20 @@ for tool in curl shasum ditto xattr open; do
     command -v "$tool" >/dev/null 2>&1 || fail "$tool is missing; it ships with macOS, so something is unusual about this Mac."
 done
 
+arch="$(uname -m)"
 api="https://api.github.com/repos/$REPO/releases"
 if [ -n "$WANTED_TAG" ]; then
     api="$api/tags/$WANTED_TAG"
 else
-    api="$api?per_page=10"
+    api="$api/latest"
 fi
 say "Looking up the latest World Machine release…"
 listing="$(curl -fsSL -H 'Accept: application/vnd.github+json' "$api")" \
     || fail "could not reach github.com to find the release"
 
-# The first zip in the listing belongs to the newest release; the listing is
-# newest-first and every release carries exactly one zip.
-zip_url="$(printf '%s' "$listing" | tr -d '\n' | grep -o '"browser_download_url": *"[^"]*World-Machine-[^"]*-macOS-[^"]*\.zip"' | head -n 1 | sed 's/.*"\(https[^"]*\)"/\1/')"
-[ -n "$zip_url" ] || fail "no macOS package found in the release listing"
+# Match the package for this Mac's architecture before touching any installed copy.
+zip_url="$(printf '%s' "$listing" | tr -d '\n' | grep -o "\"browser_download_url\": *\"[^\"]*World-Machine-[^\"]*-macOS-[^\"]*${arch}[^\"]*\\.zip\"" | head -n 1 | sed 's/.*"\(https[^"]*\)"/\1/')"
+[ -n "$zip_url" ] || fail "no macOS package for $arch found in the release (World Machine requires Apple silicon arm64)"
 zip_name="${zip_url##*/}"
 tag="$(printf '%s' "$zip_url" | sed 's|.*/download/\([^/]*\)/.*|\1|')"
 

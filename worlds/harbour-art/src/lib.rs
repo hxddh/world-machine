@@ -246,10 +246,17 @@ pub fn size(index: usize) -> (f32, f32) {
 /// The shapes of `things` and nothing else: what an album page shows
 /// before its scene has been seen.
 pub fn silhouette(things: &[usize], colour: Colour, width: u32, height: u32) -> Pixmap {
+    let (width, height) = (width.max(1), height.max(1));
     let sizes: Vec<_> = things.iter().map(|thing| size(*thing)).collect();
-    let wide: f32 = sizes.iter().map(|(half, _)| half * 2.0 + 14.0).sum();
+    let wide: f32 = sizes
+        .iter()
+        .map(|(half, _)| half * 2.0 + 14.0)
+        .sum::<f32>()
+        .max(1.0);
     let high = sizes.iter().fold(1.0_f32, |high, (_, h)| high.max(*h));
-    let k = (width as f32 * 0.82 / wide).min(height as f32 * 0.7 / high);
+    let k = (width as f32 * 0.82 / wide)
+        .min(height as f32 * 0.7 / high)
+        .max(1e-4);
     let mut pen = Pen::new();
     let mut x = -wide / 2.0;
     for (thing_, (half, _)) in things.iter().zip(sizes) {
@@ -283,6 +290,7 @@ pub fn photograph(
     width: u32,
     height: u32,
 ) -> Pixmap {
+    let (width, height) = (width.max(1), height.max(1));
     let night = moment.stage.night > 0.5;
     let mut sheet = ground(season, night, photo, width, height);
     // Nobody is in it by half.
@@ -300,12 +308,41 @@ pub fn photograph(
     let gone = |who: Actor| moment.stage.get(who).get(Part::Show) < 0.01;
     let moods = moment.moods.iter().filter(|it| !gone(it.what.0));
     moment.moods = moods.copied().collect();
+    let strings = moment
+        .strings
+        .iter()
+        .filter(|it| !gone(it.0) && !gone(it.1));
+    moment.strings = strings.copied().collect();
     figures(&mut sheet, season, &moment, photo, 1.0);
+    sheet
+}
+
+/// The whole harbour as it stands today, painted as a wide keepsake picture.
+pub fn postcard(
+    season: Season,
+    placed: &[(usize, usize)],
+    marks: &[&str],
+    width: u32,
+    height: u32,
+) -> Pixmap {
+    let (width, height) = (width.max(1), height.max(1));
+    let stage = harbour::play::Stage::morning(placed, marks);
+    let moment = harbour::play::Timeline::still(stage);
+    let frame = moment.at(0.0);
+    let photo = Photo {
+        at: 0.0,
+        x: harbour::cast::WIDE / 2.0,
+        y: harbour::cast::HIGH / 2.0,
+        width: harbour::cast::WIDE,
+    };
+    let mut sheet = ground(season, false, &photo, width, height);
+    figures(&mut sheet, season, &frame, &photo, 1.0);
     sheet
 }
 
 /// The place of a photograph, with nobody in it.
 pub fn ground(season: Season, night: bool, photo: &Photo, width: u32, height: u32) -> Pixmap {
+    let (width, height) = (width.max(1), height.max(1));
     let (left, top, right, foot) = edges(photo, width, height);
     let mut pen = Pen::new();
     place(
@@ -317,7 +354,7 @@ pub fn ground(season: Season, night: bool, photo: &Photo, width: u32, height: u3
         top.min(0.0),
         foot.max(harbour::cast::HIGH),
     );
-    let mut sheet = Pixmap::new(width.max(1), height.max(1)).expect("a sheet has a size");
+    let mut sheet = Pixmap::new(width, height).expect("a sheet has a size");
     expose(&mut sheet, pen, photo);
     sheet
 }

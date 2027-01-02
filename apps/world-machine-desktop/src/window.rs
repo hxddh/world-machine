@@ -80,10 +80,20 @@ pub fn open(files: Files, cx: &mut App) {
         .collect();
     let kept = settings.window.filter(|place| place.reachable(&displays));
     let bounds = match kept {
-        Some(place) => Bounds::new(
-            gpui::point(px(place.x), px(place.y)),
-            size(px(place.width), px(place.height)),
-        ),
+        Some(place) => {
+            let screen = displays.iter().find(|display| place.reachable(&[**display]));
+            let (width, height) = match screen {
+                Some(display) => (
+                    place.width.min(display.width).max(760.0),
+                    place.height.min(display.height).max(500.0),
+                ),
+                None => (place.width, place.height),
+            };
+            Bounds::new(
+                gpui::point(px(place.x), px(place.y)),
+                size(px(width), px(height)),
+            )
+        }
         None => {
             // As much of the screen as a picture wants, whatever it is.
             let room = cx
@@ -292,11 +302,38 @@ impl HarbourWindow {
     }
 
     pub fn start_over(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.copied = false;
         self.files.put_harbour_aside();
         self.table = Table::new(Game::new(fresh()), self.table.calm);
         self.keep(cx);
         self.files.keep_settings(&self.settings);
         self.show(Over::Nothing, window, cx);
+    }
+
+    pub fn home(&mut self, cx: &mut Context<Self>) {
+        self.copied = false;
+        self.table.game.home();
+        self.keep(cx);
+    }
+
+    pub fn import_harbour(&mut self, content: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let parsed = world_persistence::read(content)
+            .ok()
+            .map(Harbour::from_world)
+            .filter(Harbour::is_whole);
+        match parsed {
+            Some(harbour) => {
+                self.copied = false;
+                self.files.put_harbour_aside();
+                self.table = Table::new(Game::new(harbour), self.table.calm);
+                self.keep(cx);
+                self.show(Over::Nothing, window, cx);
+            }
+            None => {
+                self.sorry = Some((text::IMPORT_BAD, self.table.t + 9.0));
+                cx.notify();
+            }
+        }
     }
 
     pub fn go_on(&mut self, cx: &mut Context<Self>) {
@@ -390,7 +427,7 @@ impl HarbourWindow {
         // A button being pressed with the keyboard answers for itself.
         let mine = self.focus.is_focused(window);
         match key {
-            "a" => self.show(Over::Album(0), window, cx),
+            "a" if self.table.game.visiting().is_none() => self.show(Over::Album(0), window, cx),
             "escape" if self.table.held.is_some() => {
                 self.table.let_go();
                 cx.notify();
@@ -405,7 +442,7 @@ impl HarbourWindow {
                 }
             }
             "c" => self.copy_link(cx),
-            "r" => self.once_more(cx),
+            "r" if self.table.game.visiting().is_none() => self.once_more(cx),
             "left" | "up" => self.turn_to(-1, cx),
             "right" | "down" => self.turn_to(1, cx),
             _ => {
@@ -429,9 +466,10 @@ impl HarbourWindow {
             "right" | "pagedown" => 1,
             _ => 0,
         };
+        let mine = self.focus.is_focused(window);
         match (self.over, key) {
             (Over::Picture { from, .. }, "escape") => self.show(Over::Album(from), window, cx),
-            (Over::Picture { scene, .. }, "enter") => self.play_again(scene, window, cx),
+            (Over::Picture { scene, .. }, "enter") if mine => self.play_again(scene, window, cx),
             (Over::Licences, "escape") => self.show(Over::Settings, window, cx),
             (_, "escape") => self.show(Over::Nothing, window, cx),
             (Over::Album(_), "a") => self.show(Over::Nothing, window, cx),
@@ -495,11 +533,15 @@ impl HarbourWindow {
     /// What someone who cannot see the picture is told of it.
     fn told(&self) -> String {
         let tongue = self.tongue;
+        let (sep, end) = match tongue {
+            Tongue::English => (", ", ". "),
+            Tongue::Chinese | Tongue::Japanese => ("、", "。"),
+        };
         if let Some(held) = self.table.held {
             let thing = THINGS[held.thing].name.of(tongue);
             return match self.table.target {
-                Some(spot) => format!("{thing} → {}", SPOTS[spot].name.of(tongue)),
-                None => format!("{thing}. {}", text::WHERE.of(tongue)),
+                Some(spot) => format!("{thing}{sep}{}", SPOTS[spot].name.of(tongue)),
+                None => format!("{thing}{end}{}", text::WHERE.of(tongue)),
             };
         }
         let said: Vec<_> = self
@@ -515,8 +557,8 @@ impl HarbourWindow {
             _ if !said.is_empty() => said.join(" "),
             Phase::Done => {
                 let said = text::said(tongue, &self.table.game);
-                let trail = said.trail.join(", ");
-                format!("{}. {} {trail}", said.title, said.page)
+                let trail = said.trail.join(sep);
+                format!("{}{end}{} {trail}", said.title, said.page)
             }
             _ => text::HARBOUR.of(tongue).into(),
         }
@@ -656,6 +698,7 @@ impl HarbourWindow {
                 let at = point_at(fit.on_screen((x, 896.0)));
                 let name = THINGS[thing].name.of(self.tongue);
                 let held = self.table.held.is_some_and(|held| held.thing == thing);
+                let open = self.over == Over::Nothing;
                 all.push(
                     pinned(at, 220.0 * k, window)
                         .top(at.y)
@@ -664,8 +707,7 @@ impl HarbourWindow {
                                 .id(("offer", index))
                                 .role(Role::Button)
                                 .aria_label(name)
-                                .focusable()
-                                .tab_index(0)
+                                .when(open, |label| label.focusable().tab_index(0))
                                 .border_2()
                                 .border_color(rgb(PAPER))
                                 .focus_visible(|style| style.border_color(rgb(0xe08a3c)))
@@ -674,7 +716,7 @@ impl HarbourWindow {
                                 .on_click(cx.listener(
                                     move |this, event: &ClickEvent, window, cx| {
                                         // The hand answers the mouse itself.
-                                        if event.is_keyboard() {
+                                        if event.is_keyboard() && this.over == Over::Nothing {
                                             this.focus.focus(window, cx);
                                             this.table.take(thing);
                                             this.keep(cx);
@@ -805,7 +847,9 @@ impl Render for HarbourWindow {
                 .track_focus(&self.focus)
                 .on_key_down(cx.listener(Self::key))
                 .on_action(cx.listener(|this, _: &ShowAlbum, window, cx| {
-                    this.show(Over::Album(0), window, cx)
+                    if this.table.game.visiting().is_none() {
+                        this.show(Over::Album(0), window, cx);
+                    }
                 }))
                 .on_action(cx.listener(|this, _: &ShowSettings, window, cx| {
                     this.show(Over::Settings, window, cx)

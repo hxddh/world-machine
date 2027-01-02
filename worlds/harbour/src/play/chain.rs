@@ -42,7 +42,11 @@ pub fn act_out(start: Stage, board: &[(usize, usize)], made: &Chain, turn: usize
     }
     act.quiet();
     let end = act.hand.over();
-    act.hand.made.finish(end + 0.3)
+    let mut timeline = act.hand.made.finish(end + 0.3);
+    if let Some((scene, ..)) = made.scene {
+        timeline.photo = timeline.framed(&crate::scenes()[scene]);
+    }
+    timeline
 }
 
 struct Act<'a> {
@@ -1196,6 +1200,7 @@ impl Act<'_> {
             Deed::Carry => "end carry",
             Deed::Rest => "end rest",
             Deed::Mend => "end mend",
+            Deed::Daub | Deed::Play if id(link.thing) == "trunk" => "end dress",
             Deed::Splat | Deed::Daub | Deed::Sting => "end hit",
             Deed::Put | Deed::Roll => "end roll",
             Deed::Fly | Deed::Rise => "end air",

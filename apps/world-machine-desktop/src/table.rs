@@ -38,6 +38,8 @@ impl Fit {
     /// As much of it as can still be made out in a window as narrow as a
     /// telephone, around `pan`.
     pub fn part(width: f32, height: f32, pan: f32) -> Self {
+        let width = if width.is_finite() { width.max(1.0) } else { 1.0 };
+        let height = if height.is_finite() { height.max(1.0) } else { 1.0 };
         let across = (WIDE * width / height / 1.2).clamp(LEAST, WIDE);
         let scale = (width / across).min(height / HIGH).max(0.05);
         let (wide, high) = (width / scale, height / scale);
@@ -64,12 +66,15 @@ impl Fit {
 
     /// The harbour around `eye` in a window of this size.
     fn seen((width, height): (f32, f32), eye: Eye) -> Self {
-        let scale = width / eye.across;
+        let width = if width.is_finite() { width.max(1.0) } else { 1.0 };
+        let height = if height.is_finite() { height.max(1.0) } else { 1.0 };
+        let across = eye.across.max(1.0);
+        let scale = (width / across).max(1e-4);
         let high = height / scale;
-        let left = if eye.across < WIDE {
-            (eye.x - eye.across / 2.0).clamp(0.0, WIDE - eye.across)
+        let left = if across < WIDE {
+            (eye.x - across / 2.0).clamp(0.0, WIDE - across)
         } else {
-            (WIDE - eye.across) / 2.0
+            (WIDE - across) / 2.0
         };
         let top = if high < HIGH {
             (eye.y - high * 0.52).clamp(0.0, HIGH - high)
@@ -81,7 +86,7 @@ impl Fit {
             scale,
             left,
             top,
-            right: left + eye.across,
+            right: left + across,
             foot: top + high,
         }
     }
@@ -134,6 +139,8 @@ struct Heed {
     /// What it is that is held, and where.
     thing: usize,
     spot: usize,
+    /// Whether putting `thing` at `spot` leads to an unseen scene.
+    scene: bool,
     /// How much they mind, from not at all to 1, and for how long they have.
     much: f32,
     since: f32,
@@ -203,6 +210,9 @@ impl Table {
 
     /// The window is this large now.
     pub fn resize(&mut self, size: (f32, f32)) {
+        if !size.0.is_finite() || !size.1.is_finite() || size.0 < 1.0 || size.1 < 1.0 {
+            return;
+        }
         if self.size != size {
             self.size = size;
             self.eye = self.rest();
@@ -579,11 +589,12 @@ impl Table {
         let held = self.held.zip(self.target).filter(|_| self.game.open());
         let now = held.and_then(|(held, spot)| {
             let same = |heed: &&Heed| (heed.thing, heed.spot) == (held.thing, spot);
-            let known = self.heeds.iter().find(same).map(|heed| heed.who);
-            let who = known.or_else(|| self.game.harbour().stirs(held.thing, spot))?;
-            Some((who, held.thing, spot))
+            let known = self.heeds.iter().find(same).map(|heed| (heed.who, heed.scene));
+            let (who, scene) =
+                known.or_else(|| self.game.harbour().stirs_detail(held.thing, spot))?;
+            Some((who, held.thing, spot, scene))
         });
-        if let Some((who, thing, spot)) = now {
+        if let Some((who, thing, spot, scene)) = now {
             if !self
                 .heeds
                 .iter()
@@ -595,6 +606,7 @@ impl Table {
                     who,
                     thing,
                     spot,
+                    scene,
                     much,
                     since,
                 });
@@ -602,7 +614,9 @@ impl Table {
         }
         let calm = self.calm;
         self.heeds.retain_mut(|it| {
-            let on = now == Some((it.who, it.thing, it.spot));
+            let on = now.is_some_and(|(who, thing, spot, _)| {
+                (who, thing, spot) == (it.who, it.thing, it.spot)
+            });
             let step = if calm { 1.0 } else { seconds * 5.0 };
             it.much = (it.much + if on { step } else { -step }).clamp(0.0, 1.0);
             it.since += seconds;
@@ -675,7 +689,9 @@ impl Table {
             frame.eyes = Some((held.at.0, held.at.1, None));
             for heed in self.heeds.iter().filter(|it| it.much > 0.5) {
                 frame.feelings.retain(|it| it.0 != heed.who);
-                frame.feelings.push((heed.who, Mood::Wonder));
+                frame
+                    .feelings
+                    .push((heed.who, if heed.scene { Mood::Idea } else { Mood::Wonder }));
             }
         }
         let night = frame.stage.night;
@@ -992,5 +1008,44 @@ mod tests {
         assert_eq!(met.len(), SPOTS.len());
         table.drop_here();
         assert!(table.game.harbour().done());
+    }
+
+    #[test]
+    fn degenerate_viewport_stays_finite_and_unseen_scene_raises_idea() {
+        let mut table = table();
+        for bad in [(0.0, 0.0), (-20.0, 0.0), (f32::NAN, f32::INFINITY)] {
+            table.resize(bad);
+            let view = table.view();
+            assert!(view.scale.is_finite() && view.scale > 0.0);
+            assert!(view.left.is_finite() && view.right.is_finite());
+            let pt = view.in_harbour((10.0, 10.0));
+            assert!(pt.0.is_finite() && pt.1.is_finite());
+        }
+        table.resize((1200.0, 750.0));
+
+        // Find a day with an unseen scene trigger and verify Heed::scene is true.
+        let mut harbour = Harbour::new(3);
+        let (index, spot) = loop {
+            let offer = harbour.offer();
+            if let Some(found) = offer
+                .into_iter()
+                .enumerate()
+                .flat_map(|(idx, t)| (0..SPOTS.len()).map(move |s| (idx, t, s)))
+                .find(|&(_, t, s)| harbour.stirs_detail(t, s).is_some_and(|(_, scene)| scene))
+            {
+                break (found.0, found.2);
+            }
+            let t = harbour.offer()[0];
+            harbour.put(t, 0).unwrap();
+            harbour.next_day().unwrap();
+        };
+        let mut table = Table::new(Game::new(harbour), true);
+        table.resize((1200.0, 750.0));
+        table.take_number(index);
+        while table.target != Some(spot) {
+            table.turn_to(1);
+        }
+        table.tick(0.5);
+        assert!(table.heeds.iter().any(|heed| heed.scene));
     }
 }

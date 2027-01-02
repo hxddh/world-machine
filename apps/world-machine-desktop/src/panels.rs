@@ -79,10 +79,7 @@ pub fn corner(this: &HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -> 
             false,
             k,
             cx,
-            |this, _, cx| {
-                this.table.game.home();
-                this.keep(cx);
-            },
+            |this, _, cx| this.home(cx),
         ))
     } else {
         row.child(button(
@@ -290,11 +287,21 @@ fn save(
     make: impl FnOnce() -> Result<Vec<u8>, String> + Send + 'static,
     cx: &mut Context<HarbourWindow>,
 ) {
+    save_in(&platform::pictures_dir(), name, kind, make, cx);
+}
+
+fn save_in(
+    folder: &std::path::Path,
+    name: &str,
+    kind: &str,
+    make: impl FnOnce() -> Result<Vec<u8>, String> + Send + 'static,
+    cx: &mut Context<HarbourWindow>,
+) {
     let name: String = name
         .chars()
         .filter(|letter| !"/\\:*?\"<>|".contains(*letter))
         .collect();
-    let asked = cx.prompt_for_new_path(&platform::pictures_dir(), Some(&format!("{name}.{kind}")));
+    let asked = cx.prompt_for_new_path(folder, Some(&format!("{name}.{kind}")));
     cx.spawn(async move |this, cx| {
         let Ok(Ok(Some(path))) = asked.await else {
             return;
@@ -308,7 +315,38 @@ fn save(
             .await;
         let _ = this.update(cx, |this, _| match written {
             Ok(()) => this.noise("shutter"),
-            Err(error) => eprintln!("world-machine: could not write the picture: {error}"),
+            Err(error) => eprintln!("world-machine: could not write the file: {error}"),
+        });
+    })
+    .detach();
+}
+
+/// Asks for a `.world` file to bring in, reads it off the window thread, and
+/// switches to it if it is whole.
+fn import_file(window: &mut Window, cx: &mut Context<HarbourWindow>) {
+    let asked = cx.prompt_for_paths(gpui::PathPromptOptions {
+        files: true,
+        directories: false,
+        multiple: false,
+        prompt: None,
+    });
+    cx.spawn_in(window, async move |this, cx| {
+        let Ok(Ok(Some(paths))) = asked.await else {
+            return;
+        };
+        let Some(path) = paths.into_iter().next() else {
+            return;
+        };
+        let read = cx
+            .background_executor()
+            .spawn(async move { std::fs::read_to_string(&path).ok() })
+            .await;
+        let _ = this.update_in(cx, |this, window, cx| match read {
+            Some(content) => this.import_harbour(&content, window, cx),
+            None => {
+                this.sorry = Some((text::IMPORT_BAD, this.table.t + 9.0));
+                cx.notify();
+            }
         });
     })
     .detach();
@@ -337,14 +375,20 @@ impl Book {
         let size = window.viewport_size();
         let (width, height) = (f32::from(size.width), f32::from(size.height));
         let gap = 16.0 * k;
-        let (across_room, down_room) = ((width - 72.0 * k).min(1560.0 * k), height - HEAD * k);
+        let (across_room, down_room) = (
+            (width - 72.0 * k).min(1560.0 * k).max(1.0),
+            (height - HEAD * k).max(1.0),
+        );
         // As many rows as leave a photograph large enough to look at, and as
         // many of that size to a row as fit.
         let of_rows = |down: usize| {
-            let high = (down_room - gap * 0.5) / down as f32 - gap - WORDS * k;
-            let most = high * SHAPE + 14.0 * k;
+            let high = ((down_room - gap * 0.5) / down as f32 - gap - WORDS * k).max(1.0);
+            let most = (high * SHAPE + 14.0 * k).max(1.0);
             let across = ((across_room + gap) / (most + gap)).ceil().max(2.0);
-            let wide = ((across_room + gap) / across - gap).min(most).floor();
+            let wide = ((across_room + gap) / across - gap)
+                .min(most)
+                .floor()
+                .max(1.0);
             (across as usize, down, wide)
         };
         let photos = (1..=3)
@@ -354,9 +398,9 @@ impl Book {
             .unwrap_or_else(|| of_rows(1));
         let across = ((across_room + gap) / (330.0 * k + gap)).floor().max(1.0);
         let down = ((down_room - 64.0 * k) / (RUMOUR * k)).floor().max(1.0);
-        let wide = ((across_room + gap) / across - gap).floor();
+        let wide = ((across_room + gap) / across - gap).floor().max(1.0);
         Self {
-            shelves: Shelves::of(this.table.game.own()),
+            shelves: Shelves::of_game(&this.table.game),
             photos,
             rumours: (across as usize, down as usize, wide),
             gap,
@@ -386,7 +430,7 @@ pub fn turned(this: &HarbourWindow, by: isize, window: &Window) -> Option<Over> 
             (next < all).then_some(Over::Album(next))
         }
         Over::Picture { scene, from } => {
-            let seen = Shelves::of(this.table.game.own()).seen;
+            let seen = Shelves::of_game(&this.table.game).seen;
             let at = seen.iter().position(|other| *other == scene)?;
             let scene = *seen.get(at.checked_add_signed(by)?)?;
             Some(Over::Picture { scene, from })
@@ -481,6 +525,26 @@ fn pages(
                         )
                         .child(turn("later", text::LATER.of(tongue), 1, cx))
                 })
+                .child(button(
+                    "postcard",
+                    text::POSTCARD.of(tongue),
+                    false,
+                    k,
+                    cx,
+                    |this, _, cx| {
+                        let harbour = this.table.game.own();
+                        let season = harbour_art::Season::of(harbour::season(harbour.day()));
+                        let placed = harbour.standing();
+                        let marks = harbour.marks();
+                        let make = move || {
+                            let refs: Vec<&str> = marks.iter().map(String::as_str).collect();
+                            harbour_art::postcard(season, &placed, &refs, 1920, 1080)
+                                .encode_png()
+                                .map_err(|error| error.to_string())
+                        };
+                        save("Harbour", "png", make, cx);
+                    },
+                ))
                 .child(button(
                     "harbour-again",
                     text::BACK.of(tongue),
@@ -696,41 +760,56 @@ fn picture(
 
 // ---- settings ----
 
+struct Choice {
+    words: SharedString,
+    face: Option<&'static str>,
+    on: bool,
+    change: Change,
+}
+
 /// A line of the settings: what it is, and its choices.
 fn line(
     name: &'static str,
-    choices: Vec<(SharedString, bool, Change)>,
+    choices: Vec<Choice>,
     k: f32,
     cx: &mut Context<HarbourWindow>,
 ) -> AnyElement {
     let choices: Vec<_> = choices
         .into_iter()
-        .map(|(words, on, change)| {
-            div()
-                .id(SharedString::from(format!("{name}-{words}")))
-                .role(Role::RadioButton)
-                .aria_label(words.clone())
-                .aria_selected(on)
-                .focusable()
-                .tab_index(0)
-                .px(px(12.0 * k))
-                .h(px(32.0 * k))
-                .flex()
-                .items_center()
-                .rounded(px(6.0 * k))
-                .border_2()
-                .border_color(gpui::transparent_black())
-                .text_size(px(15.0 * k))
-                .cursor_pointer()
-                .when(on, |choice| choice.bg(rgb(DEEP)).text_color(rgb(PAPER)))
-                .when(!on, |choice| choice.hover(|style| style.bg(rgb(LINEN))))
-                .focus_visible(|style| style.border_color(rgb(0xe08a3c)))
-                .child(words)
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    change(this);
-                    this.settle_settings(cx);
-                }))
-        })
+        .map(
+            |Choice {
+                 words,
+                 face,
+                 on,
+                 change,
+             }| {
+                div()
+                    .id(SharedString::from(format!("{name}-{words}")))
+                    .role(Role::RadioButton)
+                    .aria_label(words.clone())
+                    .aria_selected(on)
+                    .focusable()
+                    .tab_index(0)
+                    .px(px(12.0 * k))
+                    .h(px(32.0 * k))
+                    .flex()
+                    .items_center()
+                    .rounded(px(6.0 * k))
+                    .border_2()
+                    .border_color(gpui::transparent_black())
+                    .text_size(px(15.0 * k))
+                    .when_some(face, |choice, face| choice.font_family(face))
+                    .cursor_pointer()
+                    .when(on, |choice| choice.bg(rgb(DEEP)).text_color(rgb(PAPER)))
+                    .when(!on, |choice| choice.hover(|style| style.bg(rgb(LINEN))))
+                    .focus_visible(|style| style.border_color(rgb(0xe08a3c)))
+                    .child(words)
+                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        change(this);
+                        this.settle_settings(cx);
+                    }))
+            },
+        )
         .collect();
     div()
         .flex()
@@ -745,28 +824,34 @@ type Change = Box<dyn Fn(&mut HarbourWindow)>;
 
 fn settings(this: &mut HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -> AnyElement {
     let tongue = this.tongue;
-    let switch =
-        |on: bool, set: fn(&mut HarbourWindow, bool)| -> Vec<(SharedString, bool, Change)> {
-            vec![
-                (
-                    text::ON.of(tongue).into(),
-                    on,
-                    Box::new(move |this: &mut HarbourWindow| set(this, true)),
-                ),
-                (
-                    text::OFF.of(tongue).into(),
-                    !on,
-                    Box::new(move |this: &mut HarbourWindow| set(this, false)),
-                ),
-            ]
-        };
+    let switch = |on: bool, set: fn(&mut HarbourWindow, bool)| -> Vec<Choice> {
+        vec![
+            Choice {
+                words: text::ON.of(tongue).into(),
+                face: None,
+                on,
+                change: Box::new(move |this: &mut HarbourWindow| set(this, true)),
+            },
+            Choice {
+                words: text::OFF.of(tongue).into(),
+                face: None,
+                on: !on,
+                change: Box::new(move |this: &mut HarbourWindow| set(this, false)),
+            },
+        ]
+    };
     let languages = Tongue::ALL
         .into_iter()
         .map(|other| {
             let change: Change = Box::new(move |this: &mut HarbourWindow| {
                 this.settings.language = Some(other.id().into());
             });
-            (other.name().into(), other == tongue, change)
+            Choice {
+                words: other.name().into(),
+                face: Some(text::typeface(other)),
+                on: other == tongue,
+                change,
+            }
         })
         .collect();
     let sound = switch(this.settings.sound, |this, on| this.settings.sound = on);
@@ -822,6 +907,26 @@ fn settings(this: &mut HarbourWindow, k: f32, cx: &mut Context<HarbourWindow>) -
                 k,
                 cx,
                 |this, window, cx| this.paste(window, cx),
+            ))
+            .child(button(
+                "export",
+                text::EXPORT_HARBOUR.of(tongue),
+                false,
+                k,
+                cx,
+                |this, _, cx| {
+                    let bytes = world_persistence::write(this.table.game.own().world()).into_bytes();
+                    let folder = platform::support_dir().unwrap_or_else(platform::pictures_dir);
+                    save_in(&folder, "Harbour", "world", move || Ok(bytes), cx);
+                },
+            ))
+            .child(button(
+                "import",
+                text::IMPORT_HARBOUR.of(tongue),
+                false,
+                k,
+                cx,
+                |_, window, cx| import_file(window, cx),
             ))
             .child(button(
                 "saves",
